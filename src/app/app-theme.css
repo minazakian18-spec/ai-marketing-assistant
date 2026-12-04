@@ -1,0 +1,306 @@
+/* Logged-in app look (04-12-2026), inspired by the Stripe dashboard.
+   Loaded after soft.css and before theme.css, only in the app layout (the
+   marketing site is not touched). The colours live here as tokens; the
+   older token sets used across the app point at them, so there are no loose
+   greys left: headings and body text #1a1f36, secondary text #425466 (never
+   lighter), links and accents in the Mavix purple. White pages; blocks are
+   separated by a 1px #e3e8ee border and a very light shadow. 8px radius. */
+
+.app-shell {
+  --app-ink: #1a1f36;
+  --app-text: #1a1f36;
+  --app-muted: #425466;
+  --app-bg: #ffffff;
+  --app-line: #e3e8ee;
+  --app-line-strong: #d5dbe3;
+  --app-accent: #6d28d9;
+  --app-accent-hover: #5b21b6;
+  --app-accent-soft: #f4f0fd;
+  --app-up: #0e7a3e;
+  --app-down: #c0123c;
+  --app-radius: 8px;
+  --app-shadow: 0 1px 1px rgba(26, 31, 54, 0.03), 0 1px 3px rgba(26, 31, 54, 0.06);
+
+  /* Every existing token set follows the app tokens. */
+  --min-canvas: var(--app-bg);
+  --min-card: var(--app-bg);
+  --min-ink: var(--app-ink);
+  --min-muted: var(--app-muted);
+  --min-line: var(--app-line);
+  --min-line-strong: var(--app-line-strong);
+  --min-accent: var(--app-accent);
+  --min-accent-soft: var(--app-accent-soft);
+  --min-radius: var(--app-radius);
+  --min-shadow: var(--app-shadow);
+  --ds-bg: var(--app-bg);
+  --ds-base: var(--app-bg);
+  --ds-surface: var(--app-bg);
+  --ds-surface-2: var(--app-bg);
+  --ds-heading: var(--app-ink);
+  --ds-text: var(--app-text);
+  --ds-text-2: var(--app-muted);
+  --ds-muted: var(--app-muted);
+  --ds-border: var(--app-line);
+  --ds-border-strong: var(--app-line-strong);
+  --ds-accent: var(--app-accent);
+  --ds-accent-hover: var(--app-accent-hover);
+  --ds-accent-soft: var(--app-accent-soft);
+  --ds-radius: var(--app-radius);
+  --ds-radius-sm: 6px;
+  --ds-radius-lg: var(--app-radius);
+  --ds-shadow-xs: var(--app-shadow);
+  --ds-shadow-sm: var(--app-shadow);
+  --text-heading: var(--app-ink);
+  --text-strong: var(--app-ink);
+  --text-body: var(--app-text);
+  --text-secondary: var(--app-muted);
+  --text-muted: var(--app-muted);
+  --color-text: var(--app-text);
+  --color-text-secondary: var(--app-muted);
+  --color-text-muted: var(--app-muted);
+  --ink: var(--app-ink);
+  --muted: var(--app-muted);
+  --border: var(--app-line);
+  --bg: var(--app-bg);
+  --radius-sm: 6px;
+  --radius-md: var(--app-radius);
+  --radius-lg: var(--app-radius);
+  --radius-xl: var(--app-radius);
+  --soft-pill: #f6f8fa;
+  --soft-pill-hover: #eef1f5;
+  --gradient-hero: none;
+  --gradient-soft: var(--app-accent-soft);
+  --gradient-surface: var(--app-bg);
+  --shadow-glow: none;
+
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+html:has(.app-shell),
+html:has(.app-shell) body {
+  background: #fff;
+}
+html:has(.app-shell) body::before {
+  display: none;
+}
+
+/* ---------- Frame ---------- */
+.app-shell :is(.main-shell, main, .topbar) {
+  background: var(--app-bg);
+}
+.app-shell .topbar {
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .sidebar {
+  background: var(--app-bg);
+  border-right: 1px solid var(--app-line);
+}
+.app-shell .sidebar .side-nav .nav-item {
+  border-radius: 6px;
+  color: var(--app-ink);
+}
+.app-shell .sidebar .side-nav .nav-item svg {
+  color: var(--app-muted);
+}
+.app-shell .sidebar .side-nav .nav-item:hover {
+  background: #f6f8fa;
+}
+.app-shell .sidebar .side-nav .nav-item[aria-current="page"],
+.app-shell .sidebar .side-nav .nav-item.is-active {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+.app-shell .sidebar .side-nav .nav-item[aria-current="page"] svg,
+.app-shell .sidebar .side-nav .nav-item.is-active svg {
+  color: var(--app-accent);
+}
+.app-shell .side-nav-label {
+  color: var(--app-muted);
+}
+/* The menu button: calm, square, focusable. */
+.app-shell :is(.sidebar-toggle, .mobile-toggle) {
+  border-radius: 6px;
+  color: var(--app-ink);
+}
+.app-shell .sidebar-toggle:hover {
+  border-color: var(--app-line);
+  background: #f6f8fa;
+  color: var(--app-ink);
+}
+.app-shell .scrim {
+  background: rgba(26, 31, 54, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .sidebar {
+    transition: transform 200ms ease, width 200ms ease;
+  }
+  .app-shell .main-shell {
+    transition: margin-left 200ms ease;
+  }
+}
+
+/* ---------- Text ---------- */
+.app-shell :is(h1, h2, h3, h4, strong, .page-heading h1) {
+  color: var(--app-ink);
+}
+.app-shell :is(p, li, label, td, th, dd, dt) {
+  color: inherit;
+}
+.app-shell :is(small, .muted, .hint, .help, .meta, .caption, .ads-connect-note, .aa-muted, .cs-hint, .dash-quick-text small) {
+  color: var(--app-muted);
+}
+.app-shell a:not(.button):not(.nav-item):not([class*="card"]):not([class*="item"]):not([class*="row"]) {
+  color: var(--app-accent);
+}
+
+/* ---------- Blocks: white with a hairline, no grey fills ---------- */
+.app-shell :is(.panel, .card, .ui-card, .cs-studio, .int-row, .dash-card, .quick-action, .ig-card, .ads-card, .nl-card, .rvl-card, .ga, .int-list, .agent-surface, .ag, .ov-card, .adm-stats li, .account-panel) {
+  background: var(--app-bg);
+  background-image: none;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+.app-shell :is(a.panel, a.card, .quick-action, a.ig-card):hover {
+  border-color: var(--app-line-strong);
+  box-shadow: var(--app-shadow);
+  transform: none;
+}
+.app-shell :is(.channel-kpis, .motion-kpis, .ws-metrics) > *,
+.app-shell :is(.ads-kpis-live > div, .ga-stat, .aa-grid section, .ag-suggestions, .ads-advice-summary, .adm-access, .adm-list li, .adm-demo-form, .adm-invoice-new) {
+  background: var(--app-bg);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  box-shadow: none;
+}
+.app-shell .agent-surface::before,
+.app-shell .agent-surface::after,
+.app-shell .creative-banner::before,
+.app-shell .creative-banner::after {
+  display: none;
+}
+
+/* ---------- Controls ---------- */
+.app-shell .button {
+  border-radius: 6px;
+  box-shadow: none;
+  background-image: none;
+}
+.app-shell .button.primary {
+  background: var(--app-accent);
+  border: 1px solid var(--app-accent);
+  color: #fff;
+}
+.app-shell .button.primary:hover:not(:disabled) {
+  background: var(--app-accent-hover);
+}
+.app-shell .button.secondary {
+  background: var(--app-bg);
+  border: 1px solid var(--app-line-strong);
+  color: var(--app-ink);
+}
+.app-shell .button.secondary:hover:not(:disabled) {
+  background: #f6f8fa;
+  border-color: var(--app-line-strong);
+}
+.app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+  border-radius: 6px;
+  border-color: var(--app-line-strong);
+  color: var(--app-ink);
+}
+.app-shell :is(input, textarea)::placeholder {
+  color: #5c6b7a;
+}
+.app-shell :is(input, select, textarea):focus-visible {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+  outline: none;
+}
+
+/* ---------- Dashboard: Overzicht (components/dashboard/overview.tsx) ---------- */
+.ov {
+  display: grid;
+  gap: 16px;
+}
+.ov .dash-section-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .ov-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 152px;
+  padding: 16px;
+}
+.ov-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.ov-value {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--app-ink);
+}
+.ov-value.is-empty {
+  font-size: 16px;
+  font-weight: 600;
+}
+.ov-change {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.ov-change span {
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.ov-change.is-up {
+  color: var(--app-up);
+}
+.ov-change.is-down {
+  color: var(--app-down);
+}
+.ov-note {
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.ov-spark {
+  width: 100%;
+  height: 32px;
+  margin-top: auto;
+  stroke: var(--app-accent);
+}
+.ov-spark.is-down {
+  stroke: var(--app-down);
+}
+@media (max-width: 1100px) {
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ov-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* No decorative label above the dashboard greeting. */
+.app-shell .agent-surface-eyebrow {
+  display: none;
+}

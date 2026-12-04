@@ -19,6 +19,7 @@ import "../channel-themes.css";
 import "../motion.css";
 import "../minimal.css";
 import "../soft.css";
+import "../app-theme.css";
 import "../theme.css";
 // The logged-in workspace is private: never indexed.
 export const metadata: Metadata = {

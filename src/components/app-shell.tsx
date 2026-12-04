@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { usePathname } from "next/navigation";
-import { Menu, PanelLeftClose, PanelLeftOpen, UserRound, X } from "lucide-react";
+import { Menu, PanelLeftClose, UserRound, X } from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
 import { accountLinks } from "@/components/account/account-nav";
@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="mobile-toggle"
         aria-controls="main-sidebar"
         onClick={() => setOpen(!open)}
-        aria-label="Navigatie openen of sluiten"
+        aria-label={open ? "Menu sluiten" : "Menu openen"}
         aria-expanded={open}
       >
         <Menu size={21} /> <Brand />
@@ -185,11 +185,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className="sidebar-toggle"
                 aria-controls="main-sidebar"
                 aria-expanded={!collapsed}
-                aria-label={collapsed ? "Menu openen (Ctrl+B)" : "Menu inklappen (Ctrl+B)"}
+                aria-label={collapsed ? "Menu openen" : "Menu sluiten"}
                 title={collapsed ? "Menu openen (Ctrl+B)" : "Menu inklappen (Ctrl+B)"}
                 onClick={() => setSidebarCollapsed(!collapsed)}
               >
-                {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+                {collapsed ? <Menu size={20} /> : <PanelLeftClose size={18} />}
               </button>
             )}
             <span>
