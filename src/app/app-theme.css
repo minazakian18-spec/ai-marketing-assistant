@@ -156,7 +156,7 @@ html:has(.app-shell) body::before {
 }
 
 /* ---------- Blocks: white with a hairline, no grey fills ---------- */
-.app-shell :is(.panel, .card, .ui-card, .cs-studio, .int-row, .dash-card, .quick-action, .ig-card, .ads-card, .nl-card, .rvl-card, .ga, .int-list, .agent-surface, .ag, .ov-card, .adm-stats li, .account-panel) {
+.app-shell :is(.panel, .card, .ui-card, .cs-studio, .int-row, .dash-card, .quick-action, .ig-card, .ads-card, .nl-card, .rvl-card, .ga, .int-list, .ag, .ov-card, .adm-stats li, .account-panel) {
   background: var(--app-bg);
   background-image: none;
   border: 1px solid var(--app-line);
@@ -175,8 +175,6 @@ html:has(.app-shell) body::before {
   border-radius: var(--app-radius);
   box-shadow: none;
 }
-.app-shell .agent-surface::before,
-.app-shell .agent-surface::after,
 .app-shell .creative-banner::before,
 .app-shell .creative-banner::after {
   display: none;
@@ -205,15 +203,15 @@ html:has(.app-shell) body::before {
   background: #f6f8fa;
   border-color: var(--app-line-strong);
 }
-.app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+.app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea):not(.agent-surface *) {
   border-radius: 6px;
   border-color: var(--app-line-strong);
   color: var(--app-ink);
 }
-.app-shell :is(input, textarea)::placeholder {
+.app-shell :is(input, textarea):not(.agent-surface *)::placeholder {
   color: #5c6b7a;
 }
-.app-shell :is(input, select, textarea):focus-visible {
+.app-shell :is(input, select, textarea):not(.agent-surface *):focus-visible {
   border-color: var(--app-accent);
   box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
   outline: none;
@@ -300,7 +298,30 @@ html:has(.app-shell) body::before {
     grid-template-columns: 1fr;
   }
 }
-/* No decorative label above the dashboard greeting. */
-.app-shell .agent-surface-eyebrow {
-  display: none;
+
+/* The dashboard Agent block keeps its own look exactly as before this theme:
+   the light purple card, the "Mavix Agent" label, the dark purple title and
+   the starters. Its tokens get their original values back here. */
+.app-shell .agent-surface {
+  --app-bg: #f6f6f9;
+  --app-muted: #6b6b76;
+  --app-text: #15141a;
+  --app-accent: #6d28d9;
+  --app-accent-soft: #f3effd;
+  --app-radius: 10px;
+  --app-shadow-xs: 0 1px 2px rgba(24, 18, 43, 0.04);
+  --app-shadow-sm: 0 1px 2px rgba(24, 18, 43, 0.04), 0 3px 10px rgba(24, 18, 43, 0.04);
+  --text-heading: #2a0f5c;
+  --text-strong: #121118;
+  --text-body: #26252e;
+  --text-secondary: #4b4a55;
+  --text-muted: #63626d;
+  --ds-muted: #63626d;
+  --min-muted: #5f5d72;
+  --min-line: #e6e7ee;
+  --min-line-strong: #d9dae4;
+  color: var(--text-body);
+}
+.app-shell .main-shell .agent-surface h1 {
+  color: var(--text-heading);
 }
