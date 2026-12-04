@@ -1,6 +1,7 @@
 "use client";
 import { AgentComposer } from "@/components/agent-composer";
 import { useAgent } from "./agent-provider";
+import { AgentPrompts } from "./agent-prompts";
 
 // Examples that write themselves into the empty input (Tab takes one over).
 const SUGGESTIONS = [
@@ -47,6 +48,10 @@ export function AgentSurface({ name }: { name?: string }) {
         placeholder="Vraag Mavix iets of geef een opdracht"
         suggestions={SUGGESTIONS}
       />
+      <div className="agent-surface-starters">
+        <span>Of begin met</span>
+        <AgentPrompts onPick={(p) => send(p)} limit={4} disabled={busy} />
+      </div>
     </section>
   );
 }
