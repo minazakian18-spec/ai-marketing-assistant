@@ -31,7 +31,8 @@ function Item({
       href={item.href}
       className={"nav-item" + (active ? " is-active" : "")}
       aria-current={active ? "page" : undefined}
-      title={item.label}
+      aria-label={item.label}
+      data-label={item.label}
       onClick={onNavigate}
     >
       <Icon size={17} />
