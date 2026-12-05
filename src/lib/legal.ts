@@ -9,7 +9,7 @@ export const LEGAL = {
   /** Registered business address. */
   address: "Pieter A. van Heijningestraat 131, 1035 SZ Amsterdam" as string | null,
   /** E-mail address for privacy questions and deletion requests. */
-  privacyEmail: "support@webbo-solutions.nl" as string | null,
+  privacyEmail: "mavix.helpdesk@gmail.com" as string | null,
   /** Date the texts were last changed (shown on every legal page). */
   updated: "23 november 2026",
   /** Same date for the English pages. */
