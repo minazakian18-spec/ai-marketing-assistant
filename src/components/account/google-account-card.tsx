@@ -66,6 +66,7 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
     void load();
   }
 
+  const [manage, setManage] = useState(false);
   const needsAttention = status?.services.some((s) => ["reconnect_required", "permission_missing", "error"].includes(s.status));
   return (
     <li className="int-row int-google">
@@ -99,6 +100,17 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
             })}
           </ul>
         )}
+        {manage && status?.connected && (
+          <div className="int-manage">
+            <button type="button" className="button secondary" disabled={demo || !!busy} onClick={() => void connect()}>
+              {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
+              {busy === "connect" ? "Doorsturen…" : "Opnieuw verbinden"}
+            </button>
+            <button type="button" className="button danger-text" disabled={!!busy} onClick={() => setConfirm(true)}>
+              {busy === "disconnect" ? "Ontkoppelen…" : "Ontkoppelen"}
+            </button>
+          </div>
+        )}
         {error && (
           <p role="alert" className="int-error int-inline-error">
             {error}
@@ -108,17 +120,16 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
       <span className={"int-state is-" + (!status ? "loading" : status.connected ? (needsAttention ? "reconnect" : "connected") : "disconnected")}>
         {!status ? "Laden…" : status.connected ? (needsAttention ? "Actie nodig" : "Verbonden") : "Niet verbonden"}
       </span>
-      <div className="int-actions">
-        <button type="button" className="button google-btn" disabled={demo || !!busy || !status} onClick={() => void connect()}>
-          {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : status?.connected ? <RefreshCw size={14} aria-hidden="true" /> : <GoogleMark />}
-          {busy === "connect" ? "Doorsturen…" : status?.connected ? "Opnieuw verbinden" : "Verbinden met Google"}
+      {status?.connected ? (
+        <button type="button" className="button secondary" aria-expanded={manage} disabled={demo} onClick={() => setManage((m) => !m)}>
+          Beheren
         </button>
-        {status?.connected && (
-          <button type="button" className="button danger-text" disabled={!!busy} onClick={() => setConfirm(true)}>
-            {busy === "disconnect" ? "Ontkoppelen…" : "Ontkoppelen"}
-          </button>
-        )}
-      </div>
+      ) : (
+        <button type="button" className="button google-btn" disabled={demo || !!busy || !status} onClick={() => void connect()}>
+          {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <GoogleMark />}
+          {busy === "connect" ? "Doorsturen…" : "Koppelen"}
+        </button>
+      )}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Google ontkoppelen?" confirmLabel="Ontkoppelen" onConfirm={() => void disconnect()}>
         Mavix trekt de toegang bij Google in en wist de opgeslagen sleutels voor alle Google-diensten. Je reviews, agenda en zoekcijfers zijn daarna niet meer zichtbaar in Mavix. In je Google-account zelf wordt niets verwijderd.
       </ConfirmDialog>

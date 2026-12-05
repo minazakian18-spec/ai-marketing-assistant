@@ -108,6 +108,20 @@ const dateTime = (iso?: string | null) =>
 export default function IntegrationsPage() {
   const [demo, setDemo] = useState(false);
   const [connections, setConnections] = useState<Connection[]>([]);
+  // Google Ads and Analytics have their own connect flow on their own page;
+  // here only their status, to show Beheren or Koppelen like the other rows.
+  const [linkedPages, setLinkedPages] = useState<Record<string, boolean | null>>({ google_ads: null, google_analytics: null });
+  useEffect(() => {
+    let live = true;
+    for (const id of ["google_ads", "google_analytics"])
+      fetch("/api/integrations/" + id + "/status", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => live && setLinkedPages((m) => ({ ...m, [id]: !!d?.connected && d?.status === "connected" })))
+        .catch(() => live && setLinkedPages((m) => ({ ...m, [id]: false })));
+    return () => {
+      live = false;
+    };
+  }, []);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -240,7 +254,8 @@ export default function IntegrationsPage() {
         {INTEGRATIONS.map((item) => {
           if (item.id === "google") return <GoogleAccountCard key="google" onNotice={setNotice} />;
           const c = conn(item);
-          const state = item.href ? null : loaded ? stateOf(item, c) : item.planned ? "planned" : "disconnected";
+          const pageLinked = item.href ? linkedPages[item.id] : null;
+          const state: State | null = item.href ? (pageLinked == null ? null : pageLinked ? "connected" : "disconnected") : loaded ? stateOf(item, c) : item.planned ? "planned" : "disconnected";
           const linked = !item.planned && !item.href && state !== "disconnected";
           return (
             <li key={item.id} className="int-row">
@@ -266,7 +281,7 @@ export default function IntegrationsPage() {
               {state && <span className={"int-state is-" + state}>{STATE_TEXT[state]}</span>}
               {item.href ? (
                 <Link href={item.href} className="button secondary">
-                  Openen
+                  {pageLinked ? "Beheren" : "Koppelen"}
                 </Link>
               ) : item.planned ? (
                 <button type="button" className="button secondary" disabled>

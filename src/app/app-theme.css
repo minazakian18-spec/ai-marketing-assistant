@@ -348,3 +348,34 @@ html:has(.app-shell) body::before {
   font-size: 14px;
   font-weight: 500;
 }
+
+/* Integrations: every row has the same right-hand column (status, then one
+   button: Beheren when connected, Koppelen when not). */
+.app-shell .int-row {
+  grid-template-columns: 40px minmax(0, 1fr) 130px 112px;
+}
+.app-shell .int-row > .button,
+.app-shell .int-row > a.button {
+  width: 112px;
+}
+.app-shell .int-row.int-google > :is(.int-state, .button) {
+  margin-top: 8px;
+}
+.app-shell .int-manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-line);
+}
+@media (max-width: 640px) {
+  .app-shell .int-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .app-shell .int-row > :is(.int-state, .button, a.button) {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0;
+  }
+}
