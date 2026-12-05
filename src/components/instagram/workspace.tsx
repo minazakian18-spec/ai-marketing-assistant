@@ -28,6 +28,8 @@ import { generateContent } from "@/lib/providers/mock";
 import type { Post } from "@/lib/types";
 import { InstagramOverview } from "./overview";
 import { CreateStudio } from "./create";
+import { PostWizard } from "@/components/post-wizard/wizard";
+import "@/app/post-wizard.css";
 import { AutopilotSettings } from "./autopilot";
 import { ApprovalQueue, ScheduledContent } from "./queues";
 import { publishStatusText, usePublishCapability } from "./publish";
@@ -40,6 +42,11 @@ function Workspace() {
   const [busy, setBusy] = useState(false);
 
   const editPost = data.posts.find((p) => p.id === search.get("post"));
+  // Maken: the step-by-step flow by default. The advanced editor (carousels,
+  // AI images) for ?mode=geavanceerd, for posts made there, and for links that
+  // open it with a brief, a type or a date (calendar, Agent).
+  const advancedParams = ["mode", "start", "brief", "type", "date", "time", "source", "back", "view"].some((k) => k !== "mode" ? search.has(k) : search.get(k) === "geavanceerd");
+  const wizardMode = !advancedParams && (!editPost || !!editPost.wizard);
   const settings = data.instagram || defaultInstagram;
   const tab = workspaceView(search.get("tab"), !!search.get("post"));
   // Date/time handed over from the calendar; all-day picks use the default
@@ -238,6 +245,18 @@ function Workspace() {
                 </button>
               )}
             </div>
+            {wizardMode ? (
+              <>
+                <PostWizard key={editPost?.id || "new"} postId={editPost?.id} />
+                <p className="pw-advanced">
+                  Meer opties nodig, zoals carrousels of AI-beelden? <Link href="/social?tab=assist&mode=geavanceerd">Geavanceerd maken</Link>
+                </p>
+              </>
+            ) : (
+            <>
+            <p className="pw-advanced pw-advanced-top">
+              <Link href="/social?tab=assist">Stap voor stap maken</Link>
+            </p>
             {search.get("post") && !editPost && (
               <p role="alert">
                 Dit concept is niet gevonden. Je kunt hieronder nieuwe content
@@ -257,6 +276,8 @@ function Workspace() {
               profile={data.profile}
               onPersist={persist}
             />
+            </>
+            )}
             <SettingsGroup
               title="Wacht op goedkeuring"
               description="Je handmatige en automatische concepten."

@@ -8,6 +8,7 @@ import type { Campaign, ContentVersion } from "./campaigns";
 import type { AudienceSegment, Product, BrandVoice } from "./brand-model";
 import type { BrandStrategy } from "./brand-strategy";
 import type { Goal } from "./insights";
+import type { WizardData } from "./post-wizard";
 export type Profile = {
   name: string;
   industry: string;
@@ -33,9 +34,15 @@ export type Profile = {
   brandVoice?: BrandVoice;
   /** Brand Hub setup fields (src/lib/brand-strategy.ts). */
   strategy?: BrandStrategy;
+  /** Type of business from the post onboarding: restaurant, cafe, winkel, overig. */
+  businessType?: string;
+  /** Opening hours as the owner writes them, e.g. "di-zo 16:00-22:00". */
+  openingHours?: string;
 };
 export type Post = {
   id: string;
+  /** Step-by-step flow data (src/lib/post-wizard.ts): goal, details, variants, choice, final text. */
+  wizard?: WizardData;
   /** Last edit (Content Studio); older records only have createdAt. */
   updatedAt?: string;
   prompt: string;
