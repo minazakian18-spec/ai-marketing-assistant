@@ -66,7 +66,6 @@ const LABEL: Record<ProviderId, string> = {
 // Required permissions in plain Dutch (any of the listed scope names counts).
 const REQUIRED: Partial<Record<ProviderId, [string[], string][]>> = {
   gmail: [
-    [["https://www.googleapis.com/auth/gmail.readonly"], "E-mail lezen"],
     [["https://www.googleapis.com/auth/gmail.send"], "E-mail versturen"],
   ],
   google_calendar: [[["https://www.googleapis.com/auth/calendar.events"], "Afspraken beheren"]],

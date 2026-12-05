@@ -142,8 +142,9 @@ test("integration health: customer vs Mavix steps, missing permissions, optional
   assert.equal(healthFor({ provider: "gmail", platformReady: false, connection: null }).actor, "mavix");
   assert.equal(healthFor({ provider: "gmail", platformReady: true, connection: null }).state, "not_connected");
   const g = healthFor({ provider: "gmail", platformReady: true, connection: { status: "connected", scopes: ["https://www.googleapis.com/auth/gmail.send"], lastSyncedAt: null, expiresAt: null } });
-  assert.equal(g.state, "attention");
-  assert.deepEqual(g.missing, ["E-mail lezen"]);
+  // Gmail only needs gmail.send (Mavix does not read e-mail): complete.
+  assert.deepEqual(g.missing, []);
+  assert.equal(g.state, "ready");
   const ig = healthFor({ provider: "instagram", platformReady: true, connection: { status: "connected", scopes: ["instagram_basic", "instagram_manage_messages"], lastSyncedAt: null, expiresAt: null } });
   assert.equal(ig.state, "ready");
   assert.equal(ig.extras.find((x) => x.label === "Posts publiceren").granted, false);

@@ -1,4 +1,5 @@
 "use client";
+import { GoogleMark } from "@/components/auth/google-button";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Circle, AlertTriangle, Loader2, RefreshCw } from "lucide-react";
@@ -108,9 +109,9 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
         {!status ? "Laden…" : status.connected ? (needsAttention ? "Actie nodig" : "Verbonden") : "Niet verbonden"}
       </span>
       <div className="int-actions">
-        <button type="button" className={"button " + (status?.connected && !needsAttention ? "secondary" : "primary")} disabled={demo || !!busy || !status} onClick={() => void connect()}>
-          {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : status?.connected ? <RefreshCw size={14} aria-hidden="true" /> : null}
-          {busy === "connect" ? "Doorsturen…" : status?.connected ? "Opnieuw koppelen" : "Koppel Google"}
+        <button type="button" className="button google-btn" disabled={demo || !!busy || !status} onClick={() => void connect()}>
+          {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : status?.connected ? <RefreshCw size={14} aria-hidden="true" /> : <GoogleMark />}
+          {busy === "connect" ? "Doorsturen…" : status?.connected ? "Opnieuw verbinden" : "Verbinden met Google"}
         </button>
         {status?.connected && (
           <button type="button" className="button danger-text" disabled={!!busy} onClick={() => setConfirm(true)}>

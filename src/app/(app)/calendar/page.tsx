@@ -323,7 +323,7 @@ export default function CalendarPage() {
       async () => (await api<{ event: ClientEvent }>("/api/calendar/events", { method: "POST", body: JSON.stringify({ calendarId, input }) })).event,
       !!input.repeat,
     );
-    if (ok) setToast("Afspraak opgeslagen in Google Agenda.");
+    if (ok) setToast("Toegevoegd aan Google Agenda.");
     return ok;
   }
   async function googleUpdate(event: ClientEvent, input: EventInput, targetCalendarId: string, scope: Scope) {

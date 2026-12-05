@@ -34,6 +34,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState<"" | "post" | "suggest" | "delete">("");
   const [error, setError] = useState("");
+  const [done, setDone] = useState("");
   const [confirm, setConfirm] = useState(false);
   const edited = review.updateTime && review.createTime && Date.parse(review.updateTime) - Date.parse(review.createTime) > 60000;
 
@@ -60,6 +61,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     if (!draft.trim()) return setError("Schrijf eerst een antwoord.");
     setBusy("post");
     setError("");
+    setDone("");
     try {
       const { reply } = await call<{ reply: GoogleReview["reply"] }>(`/api/reviews/${encodeURIComponent(review.id)}/reply`, {
         method: "PUT",
@@ -67,6 +69,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
       });
       onChange({ ...review, reply });
       setComposing(false);
+      setDone("Antwoord geplaatst op Google.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -81,6 +84,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     try {
       await call(`/api/reviews/${encodeURIComponent(review.id)}/reply`, { method: "DELETE" });
       onChange({ ...review, reply: null });
+      setDone("Antwoord verwijderd bij Google.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -170,6 +174,11 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             Beantwoorden
           </button>
         )
+      )}
+      {done && !error && (
+        <p role="status" className="rvl-done">
+          {done}
+        </p>
       )}
       {error && (
         <p role="alert" className="rvl-error">

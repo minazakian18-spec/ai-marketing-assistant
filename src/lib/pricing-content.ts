@@ -54,7 +54,7 @@ export const INFO = {
   autoCreate: "Mavix maakt volgens je planning zelf concepten die op je goedkeuring wachten. Nu als simulatie te bekijken; de echte automatische functie volgt.",
   autoPublish: "Ingeplande posts automatisch op Instagram plaatsen. Gebouwd, maar wacht op goedkeuring van Meta.",
   emailSend: "Campagnes versturen naar ontvangers met toestemming, met afmeldlink en afleverstatus. Beschikbaar zodra het verzenddomein is ingericht.",
-  gmail: "E-mail van je eigen Gmail lezen en beantwoorden in de Inbox. Gebouwd; wacht op verificatie door Google.",
+  gmail: "E-mails versturen vanaf je eigen adres.",
   gbp: "Je Google-reviews lezen en beantwoorden vanuit Mavix. Gebouwd; wacht op API-toegang van Google.",
   searchConsole: "Klikken en vertoningen uit Google zoeken. Gebouwd; wacht op verificatie door Google.",
   team: "Collega's uitnodigen met een eigen rol (beheerder of lid). Het aantal gebruikers hangt af van je pakket.",

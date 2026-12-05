@@ -325,3 +325,26 @@ html:has(.app-shell) body::before {
 .app-shell .main-shell .agent-surface h1 {
   color: var(--text-heading);
 }
+
+/* "Verbinden met Google" (Google branding: white, neutral border, official G). */
+.app-shell .button.google-btn {
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  font-family: Roboto, var(--font-inter), "Inter", sans-serif;
+  font-weight: 500;
+}
+.app-shell .button.google-btn:hover:not(:disabled) {
+  background: #f8f9fa;
+  border-color: #747775;
+}
+.app-shell .rvl-done {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #ecfdf3;
+  color: #0e7a3e;
+  font-size: 14px;
+  font-weight: 500;
+}

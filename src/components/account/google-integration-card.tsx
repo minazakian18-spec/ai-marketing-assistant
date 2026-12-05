@@ -82,7 +82,7 @@ export const GMAIL_CARD: GoogleCardConfig = {
     disconnected: "Beheer je klantmails rechtstreeks vanuit Mavix.",
     connected: "Klantmails komen binnen in je Inbox en je antwoordt vanuit Mavix.",
     expired: "Je Gmail-koppeling is verlopen.",
-    permission: "Mavix mist toegang tot Gmail. Koppel opnieuw en sta lezen en versturen toe.",
+    permission: "Mavix mist toegang tot Gmail. Koppel opnieuw en sta e-mails versturen toe.",
     disconnect:
       "Mavix stopt met synchroniseren en verwijdert de opgeslagen toegang. Je e-mails in Gmail blijven gewoon bestaan. Google Agenda en inloggen met Google blijven werken.",
   },

@@ -97,7 +97,7 @@ function LoginForm() {
         </button>
       </form>
       <div className="mkt-auth-divider">of</div>
-      <GoogleButton label="Doorgaan met Google" />
+      <GoogleButton label="Inloggen met Google" />
       <div className="mkt-auth-divider">of probeer de demo</div>
       <button
         type="button"

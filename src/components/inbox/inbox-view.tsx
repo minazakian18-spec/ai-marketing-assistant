@@ -57,6 +57,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [channels, setChannels] = useState<ChannelState[] | null>(null);
+  const [gmailChannel, setGmailChannel] = useState<ChannelState | undefined>(undefined);
   const [userId, setUserId] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -107,7 +108,10 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
         }>("/api/inbox?" + params);
         if (filterKey.current !== key && more) return;
         filterKey.current = key;
-        setChannels(d.channels);
+        // Gmail is not read into the Inbox (only gmail.send is requested); its
+        // status is kept apart for "Nieuwe e-mail" (sending via Gmail).
+        setGmailChannel((d.channels as { channel: Channel }[]).find((c) => c.channel === "gmail") as typeof gmailChannel);
+        setChannels((d.channels as { channel: Channel }[]).filter((c) => c.channel !== "gmail") as typeof d.channels);
         setUserId(d.userId);
         setUnreadTotal(d.unread);
         setUnreadByChannel(d.unreadByChannel || {});
@@ -165,7 +169,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
     if (!ready) return;
     if (demo) {
       setDemoData((d) => (d.length ? d : demoThreads()));
-      setChannels((["instagram", "gmail"] as Channel[]).map((c) => ({ channel: c, state: "connected", account: "Voorbeeld" })));
+      setChannels((["instagram", "messenger"] as Channel[]).map((c) => ({ channel: c, state: "connected", account: "Voorbeeld" })));
       setUserId(DEMO_MEMBERS[0].userId);
       setLoading(false);
       return;
@@ -460,7 +464,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   const linked = (channels || []).filter((c) => c.state !== "not_connected");
   const problems = linked.filter((c) => PROBLEM[c.state]);
   const nothingLinked = !demo && channels !== null && linked.length === 0;
-  const gmail = channels?.find((c) => c.channel === "gmail");
+  const gmail = gmailChannel;
   const gmailConnected = gmail?.state === "connected";
   // Empty states of the conversation list: per channel a connect or repair
   // prompt, so every channel can be opened from the rail.
@@ -474,7 +478,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   ) : nothingLinked ? (
     <div className="ib-list-connect">
       <div className="ib-empty-brands" aria-hidden="true">
-        {(["instagram", "gmail"] as Channel[]).map((c) => (
+        {(["instagram", "messenger"] as Channel[]).map((c) => (
           <BrandIcon key={c} brand={c} size={20} />
         ))}
       </div>
@@ -510,7 +514,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
       <header className={"ib-head" + (fixed ? " ib-head-embedded" : "")}>
         <div>
           {fixed ? <h2>{fixed === "gmail" ? "Binnengekomen e-mails" : "Instagram-berichten"}</h2> : <h1>Inbox</h1>}
-          <p>{fixed === "gmail" ? "Lees en beantwoord e-mails van klanten." : fixed ? "Lees en beantwoord DM's van je klanten." : "Instagram, Facebook en e-mail van je klanten op één plek."}</p>
+          <p>{fixed === "gmail" ? "Lees en beantwoord e-mails van klanten." : fixed ? "Lees en beantwoord DM's van je klanten." : "Instagram en Facebook van je klanten op één plek."}</p>
         </div>
         {!demo && fixed !== "instagram" && gmailConnected && (
           <button type="button" className="button primary ib-new-mail" onClick={() => setComposing(true)}>
@@ -611,7 +615,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           onClose={() => setComposing(false)}
           onSent={(conversationId) => {
             setComposing(false);
-            setNotice("E-mail verstuurd via Gmail.");
+            setNotice("Verzonden via Gmail.");
             void loadList(false, true).then(() => conversationId && select(conversationId));
           }}
         />

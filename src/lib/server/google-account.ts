@@ -79,13 +79,15 @@ async function storedRefreshToken(workspaceId: string, sub?: string) {
 
 /** Revokes the grant at Google (all services at once). Failures never block disconnecting in Mavix. */
 async function revoke(token: string) {
-  await fetch("https://oauth2.googleapis.com/revoke", {
+  const r = await fetch("https://oauth2.googleapis.com/revoke", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ token }),
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
   }).catch(() => null);
+  // Only the status, never the token (Google answers 200, or 400 for an already revoked token).
+  console.info(JSON.stringify({ event: "google_revoke", status: r ? r.status : 0 }));
 }
 
 /** Per service: connected or not, and what the next step is. Never tokens. */
@@ -202,8 +204,20 @@ export async function handleGoogleAccount(request: Request, action: string) {
     // ---------- disconnect: revoke at Google, clear every service
     if (action === "disconnect" && method === "POST") {
       const { data: rows } = await db().from("integration_connections").select("provider,encrypted_credentials,connected_user").eq("workspace_id", auth.workspaceId).in("provider", providers);
+      // Revoke the grant at Google: the refresh token revokes everything; without
+      // one, the stored access tokens are revoked instead.
       const refresh = await storedRefreshToken(auth.workspaceId);
       if (refresh) await revoke(refresh);
+      else
+        for (const row of rows || []) {
+          if (!row.encrypted_credentials) continue;
+          try {
+            const t = decrypt<Token>(row.encrypted_credentials, auth.workspaceId + ":" + row.provider);
+            if (t.access_token) await revoke(t.access_token);
+          } catch {
+            /* unreadable token: clearing it is enough */
+          }
+        }
       const calendarUser = (rows || []).find((r) => r.provider === "google_calendar")?.connected_user as string | undefined;
       if (calendarUser) await cleanupCalendar(auth.workspaceId, calendarUser).catch(() => {});
       const { error } = await db()

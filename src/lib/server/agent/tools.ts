@@ -298,7 +298,7 @@ const campaigns: AgentTool<Record<string, never>> = {
 const MESSAGING = ["gmail", "instagram"];
 const inbox: AgentTool<Record<string, never>> = {
   name: "get_inbox_overview",
-  description: "Read how many conversations in the Mavix Inbox have unread messages, per channel (Gmail, Instagram). Counts only; message contents are not available to you.",
+  description: "Read how many conversations in the Mavix Inbox have unread messages, per channel (Instagram, Facebook). Counts only; message contents are not available to you.",
   parameters: noArgs,
   args: z.object({}).strict(),
   roles: ALL,

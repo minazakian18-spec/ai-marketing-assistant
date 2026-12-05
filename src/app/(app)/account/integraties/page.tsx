@@ -56,7 +56,7 @@ const SCOPE_LABEL: Record<string, string> = {
 };
 const NOTICES: Record<string, string> = {
   "connected=instagram": "Instagram is verbonden.",
-  "connected=gmail": "Gmail is gekoppeld. Je klantmails verschijnen zo in de Inbox.",
+  "connected=gmail": "Gmail is gekoppeld. Je kunt nu e-mails versturen vanaf je eigen adres.",
   "error=offline_access": "Google gaf geen blijvende toegang. Koppel opnieuw; trek zo nodig eerst de toegang van Mavix in je Google-account in.",
   "error=expired": "De koppelpoging is verlopen of al gebruikt. Probeer het opnieuw.",
   "error=failed": "Koppelen is niet gelukt. Probeer het later opnieuw.",
@@ -207,7 +207,7 @@ export default function IntegrationsPage() {
       });
       const d = await r.json();
       if (!r.ok) throw Error(d.error);
-      setTest({ ...test, result: "Verzonden. Gmail-bericht-ID: " + d.id });
+      setTest({ ...test, result: "Verzonden via Gmail." });
     } catch (err) {
       setTest({ ...test, result: err instanceof Error ? err.message : "Versturen is niet gelukt." });
     } finally {

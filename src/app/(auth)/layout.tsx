@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../marketing.css";
+import { MarketingFooter } from "@/components/marketing/footer";
 
 // Account pages are reachable but not useful in search results.
 export const metadata: Metadata = {
@@ -9,5 +10,11 @@ export const metadata: Metadata = {
 export default function AuthLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <div className="mkt">{children}</div>;
+  // The footer (privacy, terms, data deletion) on every account page too.
+  return (
+    <div className="mkt">
+      {children}
+      <MarketingFooter />
+    </div>
+  );
 }

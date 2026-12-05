@@ -86,7 +86,7 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
         text: "Klantgesprekken uit je gekoppelde kanalen op één plek, met AI-hulp bij het antwoorden. Kanalen komen stap voor stap beschikbaar.",
         mini: (
           <div className="ft-inbox">
-            <BrandIcon brand="gmail" size={15} title="Gmail" />
+            <BrandIcon brand="facebook" size={15} title="Facebook" />
             <small>1 inbox voor al je kanalen</small>
           </div>
         ),
