@@ -5,6 +5,27 @@ Repository: https://github.com/minazakian18-spec/ai-marketing-assistant
 Lokale werkmap: C:\Documents\AIMI
 Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of deze omgeving dezelfde broncode gebruikt als deze werkmap voordat je aannames doet over wat live staat.
 
+
+## Stand december 2026 (lees dit eerst)
+Deze sectie gaat voor op oudere secties hieronder.
+- Stack: Next.js 16 App Router, Supabase (project `llwfsghipxkddwkgdsuy`), Hostinger deployt automatisch vanaf `main`. Live: https://mavix.webbo-solutions.nl/
+- Werkruimtedata: één JSON-document in `business_profiles.data`, opslaan via `useWorkspace().save(next, bericht)`. Posts in `data.posts`.
+- AI: `aiJson`/`aiImage` in `src/lib/server/openai.ts`, altijd via `metered(auth, feature, fn, idempotencyKey)` (credits).
+- Bibliotheek: upload via `POST /api/library/files`, verwijzen met `mediaRef(id)`; kiezen met `LibraryPicker`.
+- Social → Maken = stap-voor-stap post (`src/components/post-wizard/*`, `src/lib/post-wizard.ts`, `src/app/post-wizard.css`): merkprofiel-onboarding, doel (gaat automatisch door), foto (upload, Brand Hub-locatiefoto's uit `profile.locations`, Bibliotheek, AI-fotobewerking per opdracht met ongedaan maken), details, 3 AI-tekstvarianten, previews, plaatsen/inplannen/concept. De oude editor heet "Geavanceerd maken".
+- Integraties: Google (Gmail alleen verzenden, niet in Inbox; Business Profile; Agenda), Meta. Per rij rechts status + Beheren/Koppelen.
+- Nog open bij de eigenaar: Supabase leaked-password protection, Hostinger-omgevingsvariabelen controleren, Meta app review, besluit over Google Ads/Analytics-scopes. Echt foto's bewerken en kiezen uit de Bibliotheek in de post-wizard is nog niet met een echt account getest.
+
+## Werkafspraken met de eigenaar
+- Antwoord in het Nederlands, kort en in gewone taal.
+- Nooit tokens, sleutels of `.env.local`-inhoud tonen of committen. Nooit wachtwoorden invullen: de eigenaar logt zelf in.
+- Geen migraties op de productiedatabase en geen data verwijderen zonder expliciete toestemming.
+- Niets verzinnen; zeg eerlijk wat niet getest is.
+- Homepage/marketingsite niet aanpassen tenzij gevraagd; alleen de app.
+- Niet committen: `ai-marketing-assistant/`, `supabase/apply-pending-*.txt`. Zet `next-env.d.ts` terug vóór een commit.
+- Lokaal committen mag; pushen naar `main` (= live) alleen als de eigenaar "push" zegt. Nooit force-push.
+- Testen in demo-modus met cookie `mavix-local-demo=1` op http://localhost:3000, in een aparte browsercontext. Controleer met `npm test` en `npm run build`.
+
 ## Publieke website vs. applicatie (25 september 2026)
 Mavix heeft nu een routingstructuur met drie groepen onder `src/app/`:
 - `(marketing)`: publieke marketingsite. `/` (homepage), `/pricing`, `/legal/*`. Gebruikt `src/components/marketing/*` en `src/app/marketing.css`. Geen `WorkspaceProvider`/sidebar.
