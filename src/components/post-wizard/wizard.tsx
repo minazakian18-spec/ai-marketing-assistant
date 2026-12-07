@@ -48,6 +48,9 @@ export function PostWizard({ postId }: { postId?: string | null }) {
   const [w, setW] = useState<WizardData>(() => existing?.wizard || emptyWizard());
   const [photo, setPhoto] = useState<string>(existing?.media?.[0] || "");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [editText, setEditText] = useState("");
+  const [edits, setEdits] = useState<string[]>([]);
+  const [photoHistory, setPhotoHistory] = useState<string[]>([]);
   const locationPhotos = LOCATION_SHOTS.flatMap((s) => {
     const src = (data.profile.locations as Record<string, string> | undefined)?.[s.id];
     return src ? [{ id: s.id, label: s.label, src }] : [];
@@ -168,13 +171,50 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         ref = mediaRef((d.ids as string[])[0]);
       }
       setPhoto(ref);
-      advance(3);
       touch();
     } catch (e) {
       setError(e instanceof Error ? e.message : "De foto kon niet worden toegevoegd.");
     } finally {
       setBusy("");
     }
+  }
+
+  // Photo edits by instruction ("maak het lichter"), via the existing AI image
+  // edit (metered as image_edit). Every result goes to the Bibliotheek; the
+  // previous photo stays available through "Ongedaan maken".
+  async function editPhoto(instruction: string) {
+    const brief = instruction.trim();
+    if (!photo || brief.length < 3 || busy) return;
+    setError("");
+    if (demo) return setError("Foto's bewerken met AI werkt alleen met een echt account.");
+    setBusy("edit");
+    try {
+      const r = await fetch("/api/generate/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        body: JSON.stringify({ mode: "edit", brief, photo, format: "square" }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.image) throw new Error(d.error || "Mavix kon de foto nu niet aanpassen. Probeer het opnieuw.");
+      setPhotoHistory((h) => [...h, photo]);
+      setEdits((e) => [...e, brief]);
+      setPhoto(d.image);
+      setEditText("");
+      touch();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Mavix kon de foto nu niet aanpassen.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function undoEdit() {
+    const prev = photoHistory[photoHistory.length - 1];
+    if (!prev) return;
+    setPhoto(prev);
+    setPhotoHistory((h) => h.slice(0, -1));
+    setEdits((e) => e.slice(0, -1));
+    touch();
   }
 
   async function generate() {
@@ -311,6 +351,53 @@ export function PostWizard({ postId }: { postId?: string | null }) {
             {photo ? <img src={photo} alt="Gekozen foto" /> : busy === "photo" ? <Loader2 size={28} className="pw-spin" aria-hidden="true" /> : <Camera size={30} aria-hidden="true" />}
             <span>{busy === "photo" ? "Foto opslaan…" : photo ? "Andere foto kiezen" : "Foto maken of kiezen"}</span>
           </label>
+          {photo && (
+            <section className="pw-edit" aria-labelledby="pw-edit-title">
+              <h2 id="pw-edit-title">
+                <Sparkles size={16} aria-hidden="true" /> Foto aanpassen
+              </h2>
+              <p className="pw-edit-lead">Zeg wat er anders moet. Mavix past je foto aan.</p>
+              {edits.length > 0 && (
+                <ul className="pw-edit-log" aria-label="Gedane aanpassingen">
+                  {edits.map((e, i) => (
+                    <li key={i}>
+                      <Check size={14} aria-hidden="true" /> {e}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="pw-chips">
+                {["Maak de foto aantrekkelijker", "Fix het licht", "Maak de achtergrond rustiger", "Maak de kleuren warmer"].map((c) => (
+                  <button key={c} type="button" className="pw-chip" disabled={!!busy} onClick={() => void editPhoto(c)}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+              <form
+                className="pw-edit-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void editPhoto(editText);
+                }}
+              >
+                <input value={editText} onChange={(e) => setEditText(e.target.value)} placeholder="Bijv. zet er een glas wijn naast" aria-label="Wat moet er anders aan de foto?" maxLength={600} disabled={busy === "edit"} />
+                <button type="submit" className="pw-next" disabled={!!busy || editText.trim().length < 3}>
+                  {busy === "edit" ? <Loader2 size={18} className="pw-spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
+                  <span className="sr-only">Aanpassen</span>
+                </button>
+              </form>
+              {busy === "edit" && (
+                <p className="pw-edit-status" role="status">
+                  Mavix past je foto aan. Dit duurt ongeveer een halve minuut…
+                </p>
+              )}
+              {photoHistory.length > 0 && busy !== "edit" && (
+                <button type="button" className="pw-link" onClick={undoEdit}>
+                  <ArrowLeft size={15} aria-hidden="true" /> Ongedaan maken
+                </button>
+              )}
+            </section>
+          )}
           <section className="pw-lib" aria-labelledby="pw-lib-title">
             <h2 id="pw-lib-title">Uit je bibliotheek</h2>
             {locationPhotos.length > 0 ? (
@@ -318,7 +405,6 @@ export function PostWizard({ postId }: { postId?: string | null }) {
                 {locationPhotos.map((s) => (
                   <button key={s.id} type="button" className={"pw-lib-item" + (photo === s.src ? " is-on" : "")} aria-pressed={photo === s.src} onClick={() => {
                       setPhoto(s.src);
-                      advance(3);
                     }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- library thumbnail */}
                     <img src={s.src} alt="" />
@@ -338,7 +424,6 @@ export function PostWizard({ postId }: { postId?: string | null }) {
                 setPickerOpen(false);
                 if (imgs[0]) {
                   setPhoto(imgs[0]);
-                  advance(3);
                 }
               }} />
           </section>

@@ -577,3 +577,14 @@
 .pw-lib-item.is-on { border-color: #5b21b6; }
 .pw-lib-empty { margin: 0 0 10px; font-size: .9rem; }
 .pw-lib-more { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #d6cce8; background: #fff; font-weight: 600; cursor: pointer; color: inherit; }
+
+/* Step 2: change the chosen photo by instruction. */
+.pw-edit { margin-top: 16px; padding: 14px; border-radius: 14px; background: #f6f2fd; border: 1px solid #e4dbf5; }
+.pw-edit h2 { display: flex; align-items: center; gap: 6px; font-size: 1rem; margin: 0 0 4px; }
+.pw-edit-lead { margin: 0 0 10px; font-size: .9rem; }
+.pw-edit-log { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; font-size: .85rem; }
+.pw-edit-log li { display: flex; align-items: center; gap: 6px; }
+.pw-edit-form { display: flex; gap: 8px; margin-top: 10px; }
+.pw-edit-form input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid #d6cce8; border-radius: 10px; font: inherit; background: #fff; }
+.pw-edit-form .pw-next { min-width: 48px; padding: 0 14px; }
+.pw-edit-status { margin: 8px 0 0; font-size: .85rem; }
