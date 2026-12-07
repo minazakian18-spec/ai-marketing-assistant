@@ -12,6 +12,8 @@ import { POST_GOALS, PHOTO_TIPS, brandReady, emptyWizard, goalById, missingDetai
 import { PublishButton, usePublishCapability } from "@/components/instagram/publish";
 import { BrandOnboarding } from "./brand-onboarding";
 import { FacebookPreview, InstagramPreview } from "./previews";
+import { LibraryPicker } from "@/components/library/library-picker";
+import { LOCATION_SHOTS } from "@/lib/locations";
 
 // Social > Maken: a post in four steps (goal, photo, details, text and check).
 // Every change is saved as a draft on the post (post.wizard), so the owner
@@ -45,6 +47,11 @@ export function PostWizard({ postId }: { postId?: string | null }) {
   const [id, setId] = useState<string>(() => existing?.id || "");
   const [w, setW] = useState<WizardData>(() => existing?.wizard || emptyWizard());
   const [photo, setPhoto] = useState<string>(existing?.media?.[0] || "");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const locationPhotos = LOCATION_SHOTS.flatMap((s) => {
+    const src = (data.profile.locations as Record<string, string> | undefined)?.[s.id];
+    return src ? [{ id: s.id, label: s.label, src }] : [];
+  });
   const [step, setStep] = useState<number>(existing?.wizard?.step || 1);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -114,6 +121,18 @@ export function PostWizard({ postId }: { postId?: string | null }) {
     touch();
   };
 
+  // After a choice (goal, photo) the next step opens by itself, after a short
+  // pause so the customer sees the choice being selected.
+  function advance(next: number) {
+    window.setTimeout(() => {
+      setError("");
+      setStep(next);
+      setW((cur) => ({ ...cur, step: Math.max(cur.step, next) }));
+      touch();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 250);
+  }
+
   function go(next: number) {
     setError("");
     if (next > step) {
@@ -149,6 +168,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         ref = mediaRef((d.ids as string[])[0]);
       }
       setPhoto(ref);
+      advance(3);
       touch();
     } catch (e) {
       setError(e instanceof Error ? e.message : "De foto kon niet worden toegevoegd.");
@@ -270,7 +290,10 @@ export function PostWizard({ postId }: { postId?: string | null }) {
           {POST_GOALS.map((g) => {
             const Icon = GOAL_ICON[g.id];
             return (
-              <button key={g.id} type="button" role="radio" aria-checked={w.goal === g.id} className="pw-card" onClick={() => update({ goal: g.id, details: w.goal === g.id ? w.details : {} })}>
+              <button key={g.id} type="button" role="radio" aria-checked={w.goal === g.id} className="pw-card" onClick={() => {
+                  update({ goal: g.id, details: w.goal === g.id ? w.details : {} });
+                  advance(2);
+                }}>
                 <Icon size={22} aria-hidden="true" />
                 <strong>{g.label}</strong>
                 <span>{g.hint}</span>
@@ -288,6 +311,37 @@ export function PostWizard({ postId }: { postId?: string | null }) {
             {photo ? <img src={photo} alt="Gekozen foto" /> : busy === "photo" ? <Loader2 size={28} className="pw-spin" aria-hidden="true" /> : <Camera size={30} aria-hidden="true" />}
             <span>{busy === "photo" ? "Foto opslaan…" : photo ? "Andere foto kiezen" : "Foto maken of kiezen"}</span>
           </label>
+          <section className="pw-lib" aria-labelledby="pw-lib-title">
+            <h2 id="pw-lib-title">Uit je bibliotheek</h2>
+            {locationPhotos.length > 0 ? (
+              <div className="pw-lib-grid">
+                {locationPhotos.map((s) => (
+                  <button key={s.id} type="button" className={"pw-lib-item" + (photo === s.src ? " is-on" : "")} aria-pressed={photo === s.src} onClick={() => {
+                      setPhoto(s.src);
+                      advance(3);
+                    }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- library thumbnail */}
+                    <img src={s.src} alt="" />
+                    <span>{s.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="pw-lib-empty">
+                Nog geen foto&apos;s van je zaak. <Link href="/brand-hub">Maak ze in Brand Hub bij Locatie</Link>, dan staan ze hier klaar.
+              </p>
+            )}
+            <button type="button" className="pw-lib-more" onClick={() => setPickerOpen(true)}>
+              <ImageIcon size={18} aria-hidden="true" /> Andere foto uit Bibliotheek
+            </button>
+            <LibraryPicker open={pickerOpen} max={1} onClose={() => setPickerOpen(false)} onPick={(imgs) => {
+                setPickerOpen(false);
+                if (imgs[0]) {
+                  setPhoto(imgs[0]);
+                  advance(3);
+                }
+              }} />
+          </section>
           <ul className="pw-tips" aria-label="Tips voor een goede foto">
             {PHOTO_TIPS.map((t) => (
               <li key={t}>

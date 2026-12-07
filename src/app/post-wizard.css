@@ -566,3 +566,14 @@
     align-items: end;
   }
 }
+
+/* Step 2: photos of the business made in Brand Hub (Locatie) and the library. */
+.pw-lib { margin-top: 20px; }
+.pw-lib h2 { font-size: 1rem; margin: 0 0 10px; }
+.pw-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.pw-lib-item { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid transparent; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; font-size: .78rem; line-height: 1.25; color: inherit; box-shadow: 0 1px 3px rgba(20, 10, 40, .12); }
+.pw-lib-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.pw-lib-item:hover, .pw-lib-item:focus-visible { border-color: #7c3aed; }
+.pw-lib-item.is-on { border-color: #5b21b6; }
+.pw-lib-empty { margin: 0 0 10px; font-size: .9rem; }
+.pw-lib-more { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #d6cce8; background: #fff; font-weight: 600; cursor: pointer; color: inherit; }

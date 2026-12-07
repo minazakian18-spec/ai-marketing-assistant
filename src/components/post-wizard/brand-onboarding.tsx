@@ -74,7 +74,10 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
           </label>
           <div className="pw-choices pw-choices-4" role="radiogroup" aria-label="Type zaak">
             {BUSINESS_TYPES.map((b) => (
-              <button key={b.id} type="button" role="radio" aria-checked={form.businessType === b.id} className="pw-choice" onClick={() => set({ businessType: b.id })}>
+              <button key={b.id} type="button" role="radio" aria-checked={form.businessType === b.id} className="pw-choice" onClick={() => {
+                  set({ businessType: b.id });
+                  if (form.name.trim()) window.setTimeout(() => setStep(1), 250);
+                }}>
                 {b.label}
               </button>
             ))}
@@ -108,7 +111,10 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
           <p className="pw-lead">Kies de tekst die het best bij je zaak past.</p>
           <div className="pw-tones" role="radiogroup" aria-label="Toon">
             {TONE_PRESETS.filter((t) => t.id !== "informatief").map((t) => (
-              <button key={t.id} type="button" role="radio" aria-checked={form.tone === t.id} className="pw-tone" onClick={() => set({ tone: t.id })}>
+              <button key={t.id} type="button" role="radio" aria-checked={form.tone === t.id} className="pw-tone" onClick={() => {
+                  set({ tone: t.id });
+                  window.setTimeout(() => setStep(3), 250);
+                }}>
                 <strong>{t.label}</strong>
                 <span>“{t.example}”</span>
               </button>
