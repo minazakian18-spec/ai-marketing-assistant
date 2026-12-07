@@ -2,7 +2,7 @@
 
 # Mavix — instructies voor Claude Code
 
-Lees eerst docs/OVERDRACHT.md en docs/CONTENTKALENDER.md. README.md bevat ook historische ontwikkelnotities; de overdracht beschrijft de huidige stand.
+Lees eerst docs/OVERDRACHT.md (begin bij "Stand december 2026" en "Werkafspraken met de eigenaar") en docs/CONTENTKALENDER.md. Startprompt voor een nieuwe sessie: docs/START-PROMPT.md. README.md bevat ook historische ontwikkelnotities; de overdracht beschrijft de huidige stand.
 
 ## Project
 Nederlandstalige marketing-SaaS-MVP: Next.js App Router, React, TypeScript en Tailwind/CSS. Behoud de bestaande Mavix-branding en opgeslagen gegevens. Geen echte AI, publicatie, betalingen of externe API-koppelingen toevoegen zonder opdracht.
