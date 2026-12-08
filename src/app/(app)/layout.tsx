@@ -21,6 +21,7 @@ import "../minimal.css";
 import "../soft.css";
 import "../app-theme.css";
 import "../theme.css";
+import "../calm.css";
 // The logged-in workspace is private: never indexed.
 export const metadata: Metadata = {
   title: { default: "Mavix", template: "%s | Mavix" },
