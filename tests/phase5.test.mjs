@@ -149,7 +149,7 @@ test("integration health: customer vs Mavix steps, missing permissions, optional
   assert.equal(ig.state, "ready");
   assert.equal(ig.extras.find((x) => x.label === "Posts publiceren").granted, false);
   assert.equal(healthFor({ provider: "google_business", platformReady: true, connection: { status: "api_access_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).actor, "mavix");
-  assert.equal(healthFor({ provider: "instagram", platformReady: true, connection: { status: "reconnect_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).next.label, "Opnieuw koppelen");
+  assert.equal(healthFor({ provider: "instagram", platformReady: true, connection: { status: "reconnect_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).next.label, "Opnieuw verbinden");
 });
 
 test("integration health route never exposes configuration names or tokens", async () => {

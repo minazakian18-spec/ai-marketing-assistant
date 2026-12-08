@@ -19,11 +19,11 @@ export const CHANNEL_NAME: Record<Channel, string> = {
 };
 
 export function stateLabel(s?: ChannelState["state"]) {
-  if (!s || s === "not_connected") return "Niet gekoppeld";
+  if (!s || s === "not_connected") return "Niet verbonden";
   if (s === "connected") return "Verbonden";
-  if (s === "selection") return "Keuze nodig";
-  if (s === "reconnect") return "Opnieuw koppelen";
-  if (s === "reconsent") return "Toestemming nodig";
+  if (s === "selection") return "Actie vereist";
+  if (s === "reconnect") return "Opnieuw verbinden";
+  if (s === "reconsent") return "Actie vereist";
   return "Fout";
 }
 const tone = (s?: ChannelState["state"]) => (!s || s === "not_connected" ? "off" : s === "connected" ? "on" : "warn");

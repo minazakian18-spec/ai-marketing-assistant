@@ -50,7 +50,7 @@ const fold = (s: string) => s.toLocaleLowerCase("nl").normalize("NFD").replace(/
 
 export function GlobalSearch() {
   const router = useRouter();
-  const all = useMemo(entries, []);
+  const all = useMemo(() => entries(), []);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -104,7 +104,6 @@ export function GlobalSearch() {
 
   const listId = id + "-list";
   const optionId = (i: number) => `${id}-opt-${i}`;
-  let lastGroup = "";
   return (
     <div className="gs" ref={box}>
       <Search className="gs-icon" size={15} aria-hidden="true" />
@@ -153,8 +152,7 @@ export function GlobalSearch() {
         <div className="gs-pop">
           <ul id={listId} role="listbox" aria-label="Pagina's en instellingen" className="gs-list">
             {results.map((r, i) => {
-              const head = r.group !== lastGroup ? r.group : "";
-              lastGroup = r.group;
+              const head = i === 0 || results[i - 1].group !== r.group ? r.group : "";
               return (
                 <li key={r.href} role="presentation">
                   {head && (

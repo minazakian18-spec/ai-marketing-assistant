@@ -107,14 +107,14 @@ function LoginForm() {
       >
         Testen zonder account
       </button>
-      <p>Met voorbeeldgegevens. Wijzigingen blijven in deze browser.</p>
+      <p className="mkt-auth-hint">Met voorbeeldgegevens. Wijzigingen blijven in deze browser.</p>
     </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="mkt-auth" aria-hidden="true" />}>
       <LoginForm />
     </Suspense>
   );

@@ -117,7 +117,7 @@ export function GoogleAnalytics() {
           <p className="ads-connect-note">Zie hoeveel mensen je website bezoeken, waar ze vandaan komen (Google, Instagram, e-mail, Google Ads) en welke pagina&apos;s ze bekijken.</p>
           <button type="button" className="button primary" disabled={!!busy} onClick={() => void connect()}>
             {busy === "connect" ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Plug size={15} aria-hidden="true" />}
-            {status.status === "reconnect_required" ? "Opnieuw koppelen" : "Koppel Google Analytics"}
+            {status.status === "reconnect_required" ? "Opnieuw verbinden" : "Koppel Google Analytics"}
           </button>
           <p className="ads-connect-note">Log in met het Google-account waarmee je Google Analytics gebruikt. Mavix leest alleen mee en wijzigt niets.</p>
         </div>

@@ -297,7 +297,9 @@ function Workspace() {
         )}
       </div>
       <div className="ig-workspace-footer">
-        <Link href="/brand-hub">Brand Hub</Link>
+        <span>
+          Posts volgen de toon en huisstijl uit je <Link href="/brand-hub">Brand Hub</Link>.
+        </span>
         {!data.posts.length && (
           <button onClick={examples}>Voorbeeldcontent toevoegen</button>
         )}

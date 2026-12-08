@@ -82,14 +82,23 @@ const NOTICES: Record<string, string> = {
 };
 
 type State = "connected" | "disconnected" | "reconnect" | "permission" | "selection" | "error" | "planned";
+// One vocabulary for every integration: Verbonden, Niet verbonden, Actie
+// vereist, Opnieuw verbinden or Binnenkort. The detail behind "Actie vereist"
+// is spelled out in the management panel.
 const STATE_TEXT: Record<State, string> = {
   connected: "Verbonden",
   disconnected: "Niet verbonden",
   reconnect: "Opnieuw verbinden",
-  permission: "Nieuwe toestemming vereist",
-  selection: "Keuze nodig",
-  error: "Fout bij koppeling",
+  permission: "Actie vereist",
+  selection: "Actie vereist",
+  error: "Actie vereist",
   planned: "Binnenkort",
+};
+const STATE_DETAIL: Record<State, string> = {
+  ...STATE_TEXT,
+  permission: "Actie vereist: geef opnieuw toestemming",
+  selection: "Actie vereist: kies een account of locatie",
+  error: "Actie vereist: de koppeling geeft een fout",
 };
 
 function stateOf(item: Integration, c?: Connection): State {
@@ -281,7 +290,7 @@ export default function IntegrationsPage() {
               {state && <span className={"int-state is-" + state}>{STATE_TEXT[state]}</span>}
               {item.href ? (
                 <Link href={item.href} className="button secondary">
-                  {pageLinked ? "Beheren" : "Koppelen"}
+                  {pageLinked ? "Beheren" : demo ? "Bekijken" : "Koppelen"}
                 </Link>
               ) : item.planned ? (
                 <button type="button" className="button secondary" disabled>
@@ -326,7 +335,7 @@ export default function IntegrationsPage() {
                   <dt>Account</dt>
                   <dd>{mc.display_name || "—"}</dd>
                   <dt>Status</dt>
-                  <dd>{STATE_TEXT[ms]}</dd>
+                  <dd>{STATE_DETAIL[ms]}</dd>
                   <dt>Laatst gesynchroniseerd</dt>
                   <dd>{dateTime(mc.last_synced_at)}</dd>
                   {mc.expires_at && m.provider === "instagram" && (

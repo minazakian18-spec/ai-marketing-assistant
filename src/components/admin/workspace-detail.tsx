@@ -31,7 +31,7 @@ const month = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("n
 const INVOICE: Record<Invoice["status"], [string, "success" | "warn" | "neutral" | "accent"]> = { paid: ["Betaald", "success"], open: ["Open", "warn"], overdue: ["Te laat", "warn"], void: ["Vervallen", "neutral"] };
 const ROLE: Record<string, string> = { OWNER: "Eigenaar", ADMIN: "Beheerder", MEMBER: "Lid" };
 const STATE: Record<string, string> = { beta: "Beta (geen betaling)", active: "Actief", trialing: "Proefperiode", past_due: "Betaling mislukt", incomplete: "Niet afgerond", canceled: "Opgezegd" };
-const CONN: Record<string, string> = { connected: "Verbonden", reconnect_required: "Opnieuw koppelen", permission_missing: "Toestemming nodig", selection_required: "Keuze nodig", error: "Fout", disconnected: "Niet verbonden" };
+const CONN: Record<string, string> = { connected: "Verbonden", reconnect_required: "Opnieuw verbinden", permission_missing: "Toestemming nodig", selection_required: "Keuze nodig", error: "Fout", disconnected: "Niet verbonden" };
 const EVENT: Record<string, string> = {
   integration_authorized: "Koppeling gemaakt",
   integration_disconnected: "Koppeling verbroken",

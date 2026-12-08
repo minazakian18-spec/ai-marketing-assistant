@@ -18,10 +18,10 @@ const LABEL: Record<string, string> = {
   connected: "Werkt",
   selection_required: "Kies een locatie",
   api_access_required: "Wacht op Google",
-  reconnect_required: "Opnieuw koppelen",
+  reconnect_required: "Opnieuw verbinden",
   permission_missing: "Geen toestemming",
   error: "Fout",
-  disconnected: "Niet gekoppeld",
+  disconnected: "Niet verbonden",
 };
 
 export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) => void }) {
@@ -118,7 +118,7 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
         )}
       </div>
       <span className={"int-state is-" + (!status ? "loading" : status.connected ? (needsAttention ? "reconnect" : "connected") : "disconnected")}>
-        {!status ? "Laden…" : status.connected ? (needsAttention ? "Actie nodig" : "Verbonden") : "Niet verbonden"}
+        {!status ? "Laden…" : status.connected ? (needsAttention ? "Actie vereist" : "Verbonden") : "Niet verbonden"}
       </span>
       {status?.connected ? (
         <button type="button" className="button secondary" aria-expanded={manage} disabled={demo} onClick={() => setManage((m) => !m)}>

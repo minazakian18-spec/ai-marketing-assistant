@@ -84,7 +84,7 @@ export function InstagramPublishPanel({ capability }: { capability: Capability |
         <span>{capability.code === "demo" ? capability.message : capability.message + " Tot die tijd plan je posts in Mavix en plaats je ze zelf, bijvoorbeeld met Kopiëren."}</span>
         {["not_connected", "reconnect", "permission_missing"].includes(capability.code) && (
           <Link className="button secondary" href="/account/integraties">
-            {capability.code === "not_connected" ? "Instagram koppelen" : capability.code === "reconnect" ? "Opnieuw koppelen" : "Bekijk koppeling"}
+            {capability.code === "not_connected" ? "Instagram koppelen" : capability.code === "reconnect" ? "Opnieuw verbinden" : "Bekijk koppeling"}
           </Link>
         )}
       </div>

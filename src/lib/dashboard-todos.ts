@@ -53,7 +53,7 @@ export function buildTodos(i: TodoInput): Todo[] {
           title: `${label} opnieuw koppelen`,
           detail: "De koppeling is verlopen. Eén keer opnieuw verbinden en alles loopt weer.",
           href: "/account/integraties",
-          cta: "Opnieuw koppelen",
+          cta: "Opnieuw verbinden",
           done: false,
           urgent: true,
         });

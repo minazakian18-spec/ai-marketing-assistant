@@ -203,7 +203,9 @@ function Workspace() {
         )}
       </div>
       <div className="ig-workspace-footer">
-        <Link href="/brand-hub">Brand Hub</Link>
+        <span>
+          Antwoorden volgen de toon uit je <Link href="/brand-hub">Brand Hub</Link>.
+        </span>
       </div>
     </div>
   );

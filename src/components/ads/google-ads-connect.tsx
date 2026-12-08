@@ -69,7 +69,7 @@ export function GoogleAdsConnect({ onChange }: { onChange?: (connected: boolean)
         <>
           <button type="button" className="button primary" disabled={!!busy} onClick={() => void connect()}>
             {busy === "connect" ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Plug size={15} aria-hidden="true" />}
-            {status.status === "reconnect_required" ? "Opnieuw koppelen" : "Koppel Google Ads"}
+            {status.status === "reconnect_required" ? "Opnieuw verbinden" : "Koppel Google Ads"}
           </button>
           <p className="ads-connect-note">Je logt in met het Google-account waarmee je in Google Ads werkt en geeft Mavix leestoegang. Mavix wijzigt niets in je campagnes.</p>
         </>

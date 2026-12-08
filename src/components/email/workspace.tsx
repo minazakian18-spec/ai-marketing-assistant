@@ -292,7 +292,9 @@ function Workspace() {
         )}
       </div>
       <div className="ig-workspace-footer">
-        <Link href="/brand-hub">Brand Hub</Link>
+        <span>
+          Mails volgen de toon en huisstijl uit je <Link href="/brand-hub">Brand Hub</Link>.
+        </span>
         <Link href="/contacten">Contacten bekijken</Link>
       </div>
     </div>

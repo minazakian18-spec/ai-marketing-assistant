@@ -135,7 +135,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="mkt-auth" aria-hidden="true" />}>
       <RegisterForm />
     </Suspense>
   );

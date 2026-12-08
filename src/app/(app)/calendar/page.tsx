@@ -672,18 +672,18 @@ export default function CalendarPage() {
               <div>
                 <strong>Google Agenda</strong>
                 {conn.state === "ready" && conn.email && status !== "disconnected" && <span>{conn.email}</span>}
+                <span className={"cal-state is-" + (connected ? "ok" : status === "reconnect_required" || status === "permission_missing" ? "warn" : "off")}>
+                  {connected
+                    ? "Verbonden"
+                    : status === "reconnect_required"
+                      ? "Opnieuw verbinden"
+                      : status === "permission_missing"
+                        ? "Actie vereist"
+                        : teamOwned
+                          ? "Teamlid"
+                          : "Niet verbonden"}
+                </span>
               </div>
-              <span className={"cal-state is-" + (connected ? "ok" : status === "reconnect_required" || status === "permission_missing" ? "warn" : "off")}>
-                {connected
-                  ? "Verbonden"
-                  : status === "reconnect_required"
-                    ? "Verlopen"
-                    : status === "permission_missing"
-                      ? "Toestemming nodig"
-                      : teamOwned
-                        ? "Teamlid"
-                        : "Niet verbonden"}
-              </span>
             </div>
             {conn.state === "loading" && (
               <div className="cal-skeleton" role="status" aria-label="Agenda's laden">
@@ -715,7 +715,7 @@ export default function CalendarPage() {
                 {!teamOwned && (
                   <button type="button" className="button secondary cal-connect-btn" onClick={() => void connect()} disabled={connecting}>
                     {connecting ? <Loader2 size={14} className="cal-spin" /> : <Plug size={14} />}
-                    {connecting ? "Doorsturen…" : status === "disconnected" || !status ? "Koppel Google Agenda" : "Opnieuw koppelen"}
+                    {connecting ? "Doorsturen…" : status === "disconnected" || !status ? "Koppel Google Agenda" : "Opnieuw verbinden"}
                   </button>
                 )}
               </>
@@ -819,7 +819,7 @@ export default function CalendarPage() {
                   : "Je Google Agenda-koppeling is verlopen of ingetrokken. Je ziet nu alleen je Mavix-planning."}
               </p>
               <button type="button" className="button secondary" onClick={() => void connect()} disabled={connecting}>
-                {connecting ? "Doorsturen…" : "Opnieuw koppelen"}
+                {connecting ? "Doorsturen…" : "Opnieuw verbinden"}
               </button>
             </div>
           ) : connected && eventsError ? (

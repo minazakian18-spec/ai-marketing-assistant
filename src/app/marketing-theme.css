@@ -379,26 +379,37 @@
   isolation: isolate;
 }
 /* A slanted band of Mavix colours behind the product, the only colour field
-   on the page. It drifts slowly; it stands still with reduced motion. */
+   on the page. The gradient layer is twice as wide and slides with a
+   transform, so the drift runs on the compositor without repainting. It
+   stands still with reduced motion. */
 .mkt .mkt-hero2-band {
   position: absolute;
   z-index: -1;
   inset: 0;
+  overflow: hidden;
   clip-path: polygon(47% 0, 100% 0, 100% 60%, 44% 90%);
+}
+.mkt .mkt-hero2-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%;
   background: linear-gradient(120deg, #dfe3ff 0%, #b9a8ff 22%, #7c5cf5 42%, #9d8cff 58%, #8fd3fe 78%, #d4f1ff 100%);
-  background-size: 200% 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mkt .mkt-hero2-band {
-    animation: mkt-band 22s ease-in-out infinite alternate;
+  .mkt .mkt-hero2-band::before {
+    animation: mkt-band 24s ease-in-out infinite alternate;
+    will-change: transform;
   }
 }
 @keyframes mkt-band {
   from {
-    background-position: 0% 50%;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position: 100% 50%;
+    transform: translate3d(-50%, 0, 0);
   }
 }
 .mkt .mkt-hero2-grid {
@@ -698,13 +709,15 @@
   font-weight: 400;
   color: #687385;
 }
+/* Floats over the window's empty navigation column only: its right edge
+   (-56 + 220 = 164px) stays left of the review card, so no text is cut off. */
 .mkt .hp-agent {
   position: absolute;
-  left: -40px;
+  left: -56px;
   bottom: 4px;
   display: grid;
   gap: 8px;
-  width: 244px;
+  width: 220px;
   padding: 12px;
   border-radius: 10px;
   background: #fff;
@@ -892,6 +905,14 @@
 .mkt .mkt-auth-card :is(input, select, textarea) {
   margin: 0;
   border-radius: 6px;
+}
+/* One centred line under "Testen zonder account", like the links below it. */
+.mkt .mkt-auth-card > p.mkt-auth-hint {
+  max-width: none;
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--mkt-muted);
 }
 .mkt .mkt-auth-form .mkt-consent {
   flex-direction: row;

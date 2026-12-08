@@ -286,13 +286,15 @@ export function GoogleIntegrationCard({
     view.kind === "connected"
       ? { cls: "connected", text: "Verbonden" }
       : view.kind === "team"
-        ? { cls: "selection", text: "Teamlid" }
+        ? { cls: "connected", text: "Verbonden" }
         : view.kind === "selection"
-          ? { cls: "selection", text: "Locatie nodig" }
+          ? { cls: "selection", text: "Actie vereist" }
           : view.kind === "api"
             ? { cls: "permission", text: "Wacht op Google" }
             : view.kind === "reconnect"
-              ? { cls: view.reason === "permission" ? "permission" : "reconnect", text: view.reason === "permission" ? "Toestemming nodig" : view.reason === "expired" ? "Verlopen" : "Fout bij koppeling" }
+              ? view.reason === "permission"
+                ? { cls: "permission", text: "Actie vereist" }
+                : { cls: "reconnect", text: "Opnieuw verbinden" }
               : view.kind === "load-error"
                 ? { cls: "error", text: "Niet beschikbaar" }
                 : view.kind === "loading"
@@ -390,7 +392,7 @@ export function GoogleIntegrationCard({
             {disconnectButton}
           </>
         ) : view.kind === "reconnect" ? (
-          connectButton("Opnieuw koppelen")
+          connectButton("Opnieuw verbinden")
         ) : (
           connectButton("Koppelen", false)
         )}
@@ -455,7 +457,7 @@ export function GoogleIntegrationCard({
                   Andere locatie kiezen
                 </button>
               )}
-              {connectButton(view.kind === "team" ? "Eigen account koppelen" : "Opnieuw koppelen", view.kind !== "connected")}
+              {connectButton(view.kind === "team" ? "Eigen account koppelen" : "Opnieuw verbinden", view.kind !== "connected")}
             </footer>
           </div>
         </>

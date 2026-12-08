@@ -102,7 +102,7 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="mkt-auth" aria-hidden="true" />}>
       <ResetForm />
     </Suspense>
   );

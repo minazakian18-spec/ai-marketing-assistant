@@ -22,12 +22,12 @@ export const STATUS_LABEL: Record<Status, string> = {
   connected: "Verbonden",
   checking: "Controleren…",
   limited: "Beperkt",
-  action: "Actie nodig",
-  reconnect: "Opnieuw koppelen",
+  action: "Actie vereist",
+  reconnect: "Opnieuw verbinden",
   waiting: "Wacht op provider",
   not_configured: "Nog niet ingericht",
   coming_soon: "Binnenkort",
-  not_connected: "Niet gekoppeld",
+  not_connected: "Niet verbonden",
 };
 export type HealthFacts = {
   provider: ProviderId;
@@ -119,7 +119,7 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
         ]
       : [];
   const base = { provider: f.provider, label, missing, extras, lastSyncedAt: c?.lastSyncedAt || null };
-  const fix = { label: "Opnieuw koppelen", href: "/account/integraties" };
+  const fix = { label: "Opnieuw verbinden", href: "/account/integraties" };
 
   if (c && c.status === "connected" && !missing.length) {
     if (c.expiresAt && Date.parse(c.expiresAt) < Date.now() + 7 * 86400_000 && f.provider === "instagram")

@@ -657,7 +657,7 @@ html:has(.app-shell) body::before {
 }
 
 /* ---------- Blocks: white with a hairline, no grey fills ---------- */
-.app-shell :is(.panel, .card, .ui-card, .cs-studio, .int-row, .dash-card, .quick-action, .ig-card, .ads-card, .nl-card, .rvl-card, .ga, .int-list, .ag, .ov-card, .adm-stats li, .account-panel) {
+.app-shell :is(.panel, .card, .ui-card, .cs-studio, .dash-card, .quick-action, .ig-card, .ads-card, .nl-card, .rvl-card, .ga, .int-list, .ag, .ov-card, .adm-stats li, .account-panel) {
   background: var(--app-bg);
   background-image: none;
   border: 1px solid var(--app-line);
@@ -790,6 +790,18 @@ html:has(.app-shell) body::before {
    button: Beheren when connected, Koppelen when not). */
 .app-shell .int-row {
   grid-template-columns: 40px minmax(0, 1fr) 130px 112px;
+  border: 0;
+  border-bottom: 1px solid var(--app-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .int-row:last-child {
+  border-bottom: 0;
+}
+.app-shell .int-logo {
+  border-color: var(--app-line);
+  border-radius: 8px;
 }
 .app-shell .int-row > .button,
 .app-shell .int-row > a.button {
@@ -797,6 +809,11 @@ html:has(.app-shell) body::before {
 }
 .app-shell .int-row.int-google > :is(.int-state, .button) {
   margin-top: 8px;
+}
+/* The Google row is top-aligned (it can expand); give its status the
+   button's height so the label sits on the button's centre line. */
+.app-shell .int-row.int-google > .int-state {
+  min-height: 34px;
 }
 .app-shell .int-manage {
   display: flex;
@@ -1141,7 +1158,7 @@ html:has(.app-shell) body::before {
 }
 
 /* ---------- Overlays: the only things with a shadow ---------- */
-.app-shell :is(.account-dropdown, .ui-menu, .lib-menu, .st2-menu-list, .plan-menu, .new-content-menu, .ag-conv-menu, .ib-rewrite-menu, .draft-menu-list) {
+.app-shell :is(.account-dropdown, .ui-menu-list, .lib-menu, .st2-menu-list, .plan-menu, .new-content-menu, .ag-conv-menu, .ib-rewrite-menu, .draft-menu-list) {
   border: 1px solid var(--app-line);
   border-radius: var(--app-r-md);
   background: var(--app-bg);
@@ -1241,6 +1258,11 @@ html:has(.app-shell) body::before {
    leaving a quarter of a laptop screen empty). */
 .app-shell .main-shell .ins {
   max-width: none;
+}
+/* .ins is a grid with its own 28px gap; the shared heading and tab margins
+   doubled it to ~52px between title, tabs and content. */
+.app-shell .main-shell .ins > :is(.ins-head, .ins-tabs) {
+  margin-bottom: 0;
 }
 
 /* Dashboard to-do progress: a solid accent bar, no gradient. */
@@ -1353,9 +1375,11 @@ html:has(.app-shell) body::before {
     border-left: 1px solid var(--app-line);
   }
 }
+/* Phones: still two figures per row, a little tighter, so five figures do
+   not become one long column. */
 @media (max-width: 520px) {
-  .app-shell .main-shell :is(.metric-group, .ov-grid, .channel-kpis, .ads-kpis-live, .ins-kpis, .motion-kpis, .rvs-kpis, .seo-kpis, .ga-stats) {
-    grid-template-columns: minmax(0, 1fr);
+  .app-shell .main-shell :is(.metric-group, .ov-grid, .channel-kpis, .ads-kpis-live, .ins-kpis, .motion-kpis, .rvs-kpis, .seo-kpis, .ga-stats) > * {
+    padding: 10px 14px;
   }
 }
 
@@ -1832,4 +1856,92 @@ html:has(.app-shell) body::before {
 }
 .app-shell .main-shell .bh-panel-icon {
   display: none;
+}
+
+/* ---------- Settings ---------- */
+.app-shell .st-group-label {
+  margin: 0 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--app-subtle);
+}
+.app-shell .st-link {
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.app-shell .st-link:hover {
+  background: var(--app-hover);
+}
+.app-shell .st-link[aria-current="page"] {
+  background: var(--app-accent-soft);
+  box-shadow: none;
+}
+.app-shell .st-link[aria-current="page"] .st-link-text strong {
+  color: var(--app-accent-text);
+}
+.app-shell .st-link-text strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.app-shell .st-link-text small {
+  font-size: 12px;
+  color: var(--app-subtle);
+}
+/* Destructive actions live in their own block with a red hairline. */
+.app-shell .st-danger {
+  border-color: var(--app-danger-line);
+}
+.app-shell .st-danger .section-heading h2 {
+  color: var(--app-danger);
+}
+
+/* ---------- Content Studio: quick-create cards ----------
+   The channel logo is enough; no tinted tile behind it. */
+.app-shell .st2-channel-icon,
+.app-shell .st2-channel-icon[class*="is-"] {
+  justify-self: start;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.app-shell .st2-channel {
+  gap: 6px;
+  padding: 16px;
+}
+.app-shell .st2-channel:hover {
+  border-color: var(--app-line-strong);
+  background: var(--app-bg);
+}
+.app-shell .st2-channel strong {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .st2-channel > span:not(.st2-channel-icon) {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.app-shell .st2-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+
+/* Workspace footers: one quiet sentence with a link. */
+.app-shell .ig-workspace-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top-color: var(--app-line);
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.app-shell .ig-workspace-footer span a {
+  color: var(--app-accent);
 }

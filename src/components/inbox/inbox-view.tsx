@@ -513,7 +513,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
         {`${CHANNEL_NAME[channel]} ${PROBLEM[current.state]}.`}
       </p>
       <Link className="button primary" href="/account/integraties">
-        {current.state === "selection" ? "Keuze maken" : "Opnieuw koppelen"}
+        {current.state === "selection" ? "Keuze maken" : "Opnieuw verbinden"}
       </Link>
     </div>
   ) : debounced ? undefined : (
@@ -540,7 +540,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           {p.channel === "gmail" && p.state === "reconnect"
             ? "Je Gmail-koppeling is verlopen. Bestaande e-mails blijven zichtbaar, nieuwe komen pas binnen na opnieuw koppelen."
             : `${capabilities[p.channel].label} ${PROBLEM[p.state]}.`}
-          <Link href="/account/integraties">{p.channel === "gmail" ? "Opnieuw koppelen" : "Oplossen"}</Link>
+          <Link href="/account/integraties">{p.channel === "gmail" ? "Opnieuw verbinden" : "Oplossen"}</Link>
         </p>
       ))}
       {notice && (

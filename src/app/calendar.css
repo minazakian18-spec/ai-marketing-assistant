@@ -577,6 +577,8 @@
 .cal-account strong { font-size: 13px; font-weight: 600; }
 .cal-account div span { overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; color: var(--app-muted); }
 .cal-state { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 11.5px; font-weight: 600; color: var(--app-muted); }
+/* Status under the name: the sidebar is too narrow for name + status on one line. */
+.cal-account > div > .cal-state { justify-self: start; margin-top: 3px; }
 .cal-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c4c4cc; }
 .cal-state.is-ok { color: #1f6b3d; }
 .cal-state.is-ok::before { background: #2f9e5b; }

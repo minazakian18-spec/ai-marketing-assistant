@@ -134,7 +134,7 @@ export function SearchConsole({ siteId, canManage, report }: { siteId: string; c
           </div>
           {canManage ? (
             <button type="button" className="button primary" onClick={() => void connect()} disabled={busy}>
-              {data.status === "not_connected" ? "Koppelen" : "Opnieuw koppelen"}
+              {data.status === "not_connected" ? "Koppelen" : "Opnieuw verbinden"}
             </button>
           ) : (
             <span className="seo-note">Een eigenaar of beheerder kan dit koppelen.</span>
