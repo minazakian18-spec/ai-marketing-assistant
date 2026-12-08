@@ -160,7 +160,7 @@ export const PLANS: Record<PlanId, Plan> = {
   },
 };
 
-export const YEARLY_DISCOUNT_PERCENT = 20;
+export const YEARLY_DISCOUNT_PERCENT = 10;
 /** Yearly price per month and per year, in cents to avoid rounding errors. */
 export function yearlyPrice(p: Plan) {
   const perMonthCents = Math.round(p.monthlyPrice * 100 * (1 - YEARLY_DISCOUNT_PERCENT / 100));

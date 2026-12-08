@@ -19,9 +19,9 @@ test("prices, yearly prices and credits match the agreed model", () => {
   assert.deepEqual([PLANS.starter.credits, PLANS.growth.credits, PLANS.autopilot.credits], [150, 600, 1500]);
   assert.equal(PLANS.autopilot.name, "Premium", "public name; technical id stays autopilot");
   assert.equal(PLANS.growth.recommended, true);
-  assert.deepEqual(yearlyPrice(PLANS.starter), { perMonth: 23.2, perYear: 278.4 });
-  assert.deepEqual(yearlyPrice(PLANS.growth), { perMonth: 55.2, perYear: 662.4 });
-  assert.deepEqual(yearlyPrice(PLANS.autopilot), { perMonth: 95.2, perYear: 1142.4 });
+  assert.deepEqual(yearlyPrice(PLANS.starter), { perMonth: 26.1, perYear: 313.2 });
+  assert.deepEqual(yearlyPrice(PLANS.growth), { perMonth: 62.1, perYear: 745.2 });
+  assert.deepEqual(yearlyPrice(PLANS.autopilot), { perMonth: 107.1, perYear: 1285.2 });
 });
 
 test("credit prices per action and limits that fit inside each plan's credits", () => {
