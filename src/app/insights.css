@@ -182,3 +182,13 @@
 .ins-progress { height: 8px; border-radius: 999px; background: #eeebf5; overflow: hidden; }
 .ins-progress span { display: block; height: 100%; border-radius: inherit; background: var(--ds-accent, #6d28d9); transition: width 0.3s ease; }
 @media (prefers-reduced-motion: reduce) { .ins-progress span { transition: none; } }
+
+/* Tabs and per-tab pieces. */
+.ins-tabs { margin: 4px 0 16px; overflow-x: auto; }
+.ins-note { margin: 0 0 14px; font-size: .86rem; color: #57534e; }
+.ins-missing .button { margin-top: 8px; }
+.ins-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.ins-kpis > div { padding: 12px 14px; border: 1px solid #e6e1ef; border-radius: 10px; background: #fff; display: grid; gap: 2px; }
+.ins-kpis dt { font-size: .8rem; color: #57534e; }
+.ins-kpis dd { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.ins-kpis small { font-size: .76rem; color: #6b6478; }

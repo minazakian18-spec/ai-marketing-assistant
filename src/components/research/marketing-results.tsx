@@ -25,14 +25,11 @@ function Change({ value, previous }: { value: number | null; previous: number | 
   );
 }
 
-export function MarketingResults() {
-  const { data, save } = useWorkspace();
+/** Measured blocks from /api/insights, loaded once per Insights page. */
+export function useInsightBlocks() {
   const demo = isBrowserDemo();
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
   const [error, setError] = useState("");
-  const [editing, setEditing] = useState<GoalKind | null>(null);
-  const [target, setTarget] = useState("");
-
   useEffect(() => {
     if (demo) {
       setBlocks([{ id: "demo", source: "Testmodus", title: "Marketingresultaten", available: false, reason: "In de testmodus haalt Mavix geen gegevens op bij Google, Instagram of de e-mailprovider. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties" }]);
@@ -46,6 +43,13 @@ export function MarketingResults() {
       })
       .catch((e) => setError((e as Error).message));
   }, [demo]);
+  return { blocks, error };
+}
+
+type Props = { blocks: SourceBlock[] | null; error: string };
+
+export function NextActions({ blocks }: Props) {
+  const { data } = useWorkspace();
 
   const now = new Date();
   const counts = useMemo(() => {
@@ -58,22 +62,7 @@ export function MarketingResults() {
     };
   }, [data]);
   const actions = blocks ? nextActions(blocks, counts) : [];
-  const rating = blocks?.find((b) => b.id === "reviews")?.metrics?.find((m) => m.label === "Gemiddelde score")?.value ?? null;
-  const goals = data.goals || [];
-
-  async function saveGoal(kind: GoalKind) {
-    const def = GOALS.find((g) => g.kind === kind)!;
-    const n = Number(target.replace(",", "."));
-    if (!Number.isFinite(n) || n < def.min || n > def.max) return setError(`Kies een doel tussen ${def.min} en ${def.max}.`);
-    const next: Goal[] = [...goals.filter((g) => g.kind !== kind), { kind, target: n }];
-    if (await save({ ...data, goals: next }, "Doel opgeslagen")) setEditing(null);
-  }
-  async function removeGoal(kind: GoalKind) {
-    await save({ ...data, goals: goals.filter((g) => g.kind !== kind) }, "Doel verwijderd");
-  }
-
   return (
-    <>
       <section className="ins-section" aria-labelledby="ins-next">
         <h2 id="ins-next">Wat nu?</h2>
         <p className="ins-sub">Suggesties van Mavix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
@@ -95,22 +84,30 @@ export function MarketingResults() {
           <p className="ins-sub">{blocks ? "Niets dringends. Goed bezig!" : "Laden…"}</p>
         )}
       </section>
+  );
+}
 
+/** Measured results; `only` limits them to the blocks of one tab. */
+export function ResultBlocks({ blocks, error, only, title = "Marketingresultaten" }: Props & { only?: string[]; title?: string }) {
+  const list = blocks && (only ? blocks.filter((b) => only.includes(b.id)) : blocks);
+  return (
       <section className="ins-section" aria-labelledby="ins-performance">
-        <h2 id="ins-performance">Marketingresultaten</h2>
+        <h2 id="ins-performance">{title}</h2>
         <p className="ins-sub">Alleen gemeten cijfers, met de bron erbij. Waar een koppeling geen gegevens levert, staat waarom.</p>
         {error && !blocks ? (
           <p className="ins-error" role="alert">
             {error}
           </p>
-        ) : !blocks ? (
+        ) : !list ? (
           <div className="ins-skeleton" aria-busy="true" aria-label="Laden">
             <span />
             <span />
           </div>
+        ) : !list.length ? (
+          <p className="ins-sub">Voor dit onderdeel zijn nog geen gemeten gegevens.</p>
         ) : (
           <div className="ins-blocks">
-            {blocks.map((b) => (
+            {list.map((b) => (
               <article key={b.id} className={"ins-block" + (b.available ? "" : " is-empty")}>
                 <header>
                   <h3>{b.title}</h3>
@@ -140,7 +137,31 @@ export function MarketingResults() {
           </div>
         )}
       </section>
+  );
+}
 
+export function Goals({ blocks }: Props) {
+  const { data, save } = useWorkspace();
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState<GoalKind | null>(null);
+  const [target, setTarget] = useState("");
+  const now = new Date();
+  const rating = blocks?.find((b) => b.id === "reviews")?.metrics?.find((m) => m.label === "Gemiddelde score")?.value ?? null;
+  const goals = data.goals || [];
+
+  async function saveGoal(kind: GoalKind) {
+    const def = GOALS.find((g) => g.kind === kind)!;
+    const n = Number(target.replace(",", "."));
+    if (!Number.isFinite(n) || n < def.min || n > def.max) return setError(`Kies een doel tussen ${def.min} en ${def.max}.`);
+    const next: Goal[] = [...goals.filter((g) => g.kind !== kind), { kind, target: n }];
+    if (await save({ ...data, goals: next }, "Doel opgeslagen")) setEditing(null);
+  }
+  async function removeGoal(kind: GoalKind) {
+    await save({ ...data, goals: goals.filter((g) => g.kind !== kind) }, "Doel verwijderd");
+  }
+
+  return (
+    <>
       <section className="ins-section" aria-labelledby="ins-goals">
         <h2 id="ins-goals">Doelen</h2>
         <p className="ins-sub">Kies tot drie doelen. De voortgang komt uit je echte gegevens van deze maand.</p>
@@ -194,7 +215,7 @@ export function MarketingResults() {
             );
           })}
         </ul>
-        {error && blocks && (
+        {error && (
           <p className="ins-error" role="alert">
             {error}
           </p>

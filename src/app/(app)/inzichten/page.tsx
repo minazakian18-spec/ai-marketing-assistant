@@ -1,28 +1,88 @@
 "use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { ResearchSection } from "@/components/research/research-section";
-import { MarketingResults } from "@/components/research/marketing-results";
+import { Goals, NextActions, ResultBlocks, useInsightBlocks } from "@/components/research/marketing-results";
 import { useWorkspace } from "@/components/workspace-provider";
 import { GoogleAnalytics } from "@/components/insights/google-analytics";
+import { AdsInsights, ReviewInsights } from "@/components/insights/channel-tabs";
 import "../../research.css";
 import "../../insights.css";
 
-// Inzichten: what to do next, measured marketing results per source (with
-// comparison periods and the source named), goals, and the business research
-// (observed facts vs. interpretation). No approval queue or automation here:
-// those live on the Dashboard, Calendar and in the channel modules. The full
-// SEO dashboard stays in SEO Intelligence.
-export default function Insights() {
+// Inzichten in tabs: one source per tab, so each page stays readable. Only
+// measured figures are shown; a tab without a connection explains what is
+// missing. The measured blocks load once; Google Analytics, Google Ads and
+// reviews load only when their tab is open.
+const TABS = [
+  ["algemeen", "Algemeen"],
+  ["website", "Website"],
+  ["email", "E-mail"],
+  ["social", "Social media"],
+  ["ads", "Google Ads"],
+  ["reviews", "Reviews"],
+  ["ai", "AI-inzichten"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+function InsightsPage() {
   const { ready } = useWorkspace();
+  const raw = useSearchParams().get("tab");
+  const tab: Tab = (TABS.find(([id]) => id === raw)?.[0] || "algemeen") as Tab;
+  const { blocks, error } = useInsightBlocks();
   if (!ready) return <p role="status">Inzichten laden…</p>;
+  const props = { blocks, error };
   return (
     <div className="ins">
       <header className="ins-head">
         <h1>Inzichten</h1>
         <p>Ontdek hoe je marketing presteert en waar je kunt groeien.</p>
       </header>
-      <GoogleAnalytics />
-      <MarketingResults />
-      <ResearchSection />
+      <nav className="ws-tabs ins-tabs" aria-label="Inzichten onderdelen">
+        {TABS.map(([id, label]) => (
+          <Link key={id} href={"/inzichten?tab=" + id} aria-current={tab === id ? "page" : undefined} scroll={false}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="workspace-tab-enter" key={tab}>
+        {tab === "algemeen" && (
+          <>
+            <NextActions {...props} />
+            <ResultBlocks {...props} title="In het kort" />
+            <Goals {...props} />
+          </>
+        )}
+        {tab === "website" && (
+          <>
+            <GoogleAnalytics />
+            <ResultBlocks {...props} only={["search"]} title="Zoekresultaten in Google" />
+          </>
+        )}
+        {tab === "email" && (
+          <>
+            <ResultBlocks {...props} only={["email"]} title="E-mailcampagnes" />
+            <p className="ins-note">Alleen campagnes die via Mavix zijn verstuurd tellen mee. Gewone Gmail-berichten zijn geen marketingcampagnes en worden hier niet gemeten.</p>
+          </>
+        )}
+        {tab === "social" && <ResultBlocks {...props} only={["instagram", "activity"]} title="Social media" />}
+        {tab === "ads" && <AdsInsights />}
+        {tab === "reviews" && <ReviewInsights />}
+        {tab === "ai" && (
+          <>
+            <p className="ins-note">AI-inzichten zijn een interpretatie door Mavix van je gemeten gegevens en openbare informatie. Controleer ze voordat je er beslissingen op baseert.</p>
+            <ResearchSection />
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+export default function Insights() {
+  return (
+    <Suspense fallback={<p role="status">Inzichten laden…</p>}>
+      <InsightsPage />
+    </Suspense>
   );
 }
