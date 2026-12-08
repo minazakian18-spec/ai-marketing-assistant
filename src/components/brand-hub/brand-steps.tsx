@@ -1,5 +1,6 @@
 "use client";
 import { WebsiteAnalyze } from "./website-analyze";
+import { Mavi } from "@/components/mavi";
 import {
   cloneElement,
   isValidElement,
@@ -184,14 +185,14 @@ function Improve({
     <div className="bh-improve">
       <button
         type="button"
-        className="bh-improve-btn"
+        className="button ai is-small bh-improve-btn"
         onClick={() => void run()}
         disabled={busy || text.trim().length < 10}
       >
         {busy ? (
           <Loader2 size={13} className="bh-spin" aria-hidden="true" />
         ) : (
-          <Sparkles size={13} aria-hidden="true" />
+          <Mavi size={13} />
         )}
         Verbeter met Mavix
       </button>

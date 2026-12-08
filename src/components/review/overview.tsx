@@ -48,24 +48,20 @@ export function ReviewOverview({
         </span>
         <div className="rv-summary-divider" />
         <span className="rv-summary-score">
+          <strong>{pending.length}</strong>
+          <span>Wacht op goedkeuring</span>
+        </span>
+        <div className="rv-summary-divider" />
+        <span className="rv-summary-score">
+          <strong>{needsAttention.length}</strong>
+          <span>Aandacht nodig</span>
+        </span>
+        <div className="rv-summary-divider" />
+        <span className="rv-summary-score">
           <strong>{autoHandled.length}</strong>
-          <span>Automatisch beantwoord</span>
+          <span>Automatisch beantwoord · simulatie</span>
         </span>
       </section>
-      <div className="channel-kpis">
-        {[
-          ["Wacht op goedkeuring", String(pending.length), "Jouw blik maakt het verschil"],
-          ["Aandacht nodig", String(needsAttention.length), "Lage beoordelingen om zelf te bekijken"],
-          ["Automatisch beantwoord", String(autoHandled.length), "Deze week · simulatie"],
-          ["Gemiddelde score", average.toFixed(1) + " / 5", "Over alle voorbeeldreviews"],
-        ].map(([label, value, note]) => (
-          <article className="panel" key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-            <span>{note}</span>
-          </article>
-        ))}
-      </div>
       <section className="channel-mode-section">
         <div className="ig-section-title">
           <h2>Laatste reviews</h2>

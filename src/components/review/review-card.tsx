@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Check, Pencil, RefreshCw, Send, Sparkles } from "lucide-react";
+import { Check, Pencil, Send } from "lucide-react";
+import { Mavi } from "@/components/mavi";
 import type { Review } from "@/lib/review-model";
 import { statusLabel } from "@/lib/review-model";
 import { StarRating, relativeDate } from "./shared";
@@ -52,7 +53,7 @@ export function ReviewCard({
       <p className="rv-review-text">&ldquo;{review.text}&rdquo;</p>
       <div className="rv-ai-block">
         <div className="rv-ai-label">
-          <Sparkles /> AI-conceptreactie
+          <Mavi size={13} /> Voorstel van Mavix
         </div>
         {editing ? (
           <textarea
@@ -67,7 +68,7 @@ export function ReviewCard({
       <div className="rv-card-actions">
         {review.autoHandled && (
           <span className="rv-auto-tag">
-            <Sparkles size={12} /> Automatisch afgehandeld door Mavix
+            <Mavi size={12} /> Automatisch afgehandeld door Mavix
           </span>
         )}
         <div className="rv-card-actions-buttons">
@@ -93,13 +94,13 @@ export function ReviewCard({
             </button>
           )}
           <button
-            className="button secondary"
+            className="button ai"
             onClick={() => {
               onRegenerate();
               setEditing(false);
             }}
           >
-            <RefreshCw size={14} /> Regenereren
+            <Mavi size={14} /> Nieuw voorstel
           </button>
           <button
             className="button secondary"

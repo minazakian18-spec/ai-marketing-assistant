@@ -107,7 +107,7 @@
 .lb-main.is-dragging { outline: 2px dashed #b9a5f0; outline-offset: 6px; border-radius: 10px; }
 .lb-drop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, 0.9); font-size: 14px; font-weight: 600; color: var(--app-accent); pointer-events: none; }
 .lb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.lb-head-title h2 { margin: 0; font-size: 17px; }
+.lb-head-title h2 { margin: 0; font-size: 16px; }
 .lb-head-title p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); }
 .lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .lb-search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 200px; height: 36px; padding: 0 10px; border: 1px solid var(--app-border-strong); border-radius: 8px; background: var(--app-surface); color: var(--app-muted); }

@@ -83,16 +83,16 @@ export function InstagramOverview({
   const cap = usePublishCapability();
   const linked = !!cap && !["not_connected", "not_configured", "demo", "error"].includes(cap.code);
   const insightsNote = linked ? "Instagram is gekoppeld. Voor bereik is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om bereik te zien";
-  const engagementNote = linked ? "Instagram is gekoppeld. Voor engagement is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om engagement te zien";
+  const engagementNote = linked ? "Instagram is gekoppeld. Voor interactiecijfers is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om interactie te zien";
   const active = settings.enabled && settings.mode !== "assist";
   return (
     <div className={styles.overview}>
       <div className={styles.kpis + " motion-kpis"}>
         {[
-          ["Wacht op goedkeuring", String(drafts.length), "Klaar voor jouw blik"],
+          ["Wacht op goedkeuring", String(drafts.length), "Concepten die op jouw akkoord wachten"],
           ["Gepland deze week", String(weekly), missed.length ? missed.length + " gemist, zie hieronder" : "Uit je planning"],
           ["Bereik deze maand", "—", insightsNote],
-          ["Engagement", "—", engagementNote],
+          ["Interactie", "—", engagementNote],
         ].map(([label, value, note]) => (
           <section className="panel" key={label}>
             <span>{label}</span>

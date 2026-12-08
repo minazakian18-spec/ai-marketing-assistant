@@ -30,7 +30,7 @@
   gap: 8px;
 }
 .st2-head-actions .button {
-  height: 40px;
+  height: auto;
 }
 .st2-back {
   display: inline-flex;
@@ -99,7 +99,7 @@
 }
 .st2-channels {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;

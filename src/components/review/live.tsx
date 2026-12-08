@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { RefreshCw, Search, X } from "lucide-react";
+import { Mavi } from "@/components/mavi";
 import { BrandIcon } from "@/components/brand-icon";
 import { API_ACCESS_TEXT } from "@/components/account/google-integration-card";
 import { DEFAULT_QUERY, filterReviews, isDefaultQuery, type BusinessLocation, type GoogleReview, type ReviewQuery, type ReviewsPage } from "@/lib/reviews/google";
@@ -302,8 +303,8 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
           <span className="sr-only">Zoek in reviews</span>
           <input type="search" placeholder="Zoek op tekst of naam" value={query.search} maxLength={100} onChange={(e) => set({ search: e.target.value })} />
         </label>
-        <button type="button" className="button primary" onClick={() => setBulkOpen(true)} disabled={!data || !reviews.some((r) => !r.reply)}>
-          <Sparkles size={15} aria-hidden="true" /> Beantwoord met Mavix
+        <button type="button" className="button ai" onClick={() => setBulkOpen(true)} disabled={!data || !reviews.some((r) => !r.reply)}>
+          <Mavi size={15} /> Beantwoord met Mavix
         </button>
       </div>
       <div className="rvl-filterbar" role="group" aria-label="Filters">

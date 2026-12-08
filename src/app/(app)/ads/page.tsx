@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Mavi } from "@/components/mavi";
 import { ArrowRight, BarChart3, Check, Clock, ExternalLink, LineChart, ListChecks, MousePointerClick, Percent, ShieldCheck, Sparkles, Target, Wallet } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -65,7 +66,7 @@ export default function AdsPage() {
           <p>Je campagnes, uitgaven en resultaten naast je andere marketing, met voorstellen van Mavix die jij goedkeurt.</p>
         </div>
         <Link href="/ads/ideeen" className="button primary ads-ideas-link">
-          <Sparkles size={15} aria-hidden="true" /> Nieuwe advertentie-ideeën
+          <Mavi size={15} /> Nieuwe advertentie-ideeën
         </Link>
       </header>
 

@@ -139,7 +139,7 @@
   padding: 21px 23px 17px;
 }
 .dash-section-head h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.4px;
   display: flex;
@@ -259,7 +259,7 @@
   color: var(--color-text-secondary);
 }
 .advice-header h2 {
-  font-size: 17px;
+  font-size: 16px;
   color: var(--color-text);
 }
 .advice-header small {

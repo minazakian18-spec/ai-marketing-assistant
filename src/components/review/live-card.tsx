@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Trash2 } from "lucide-react";
+import { Mavi } from "@/components/mavi";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { GoogleReview } from "@/lib/reviews/google";
 import { StarRating, relativeDate } from "./shared";
@@ -186,7 +187,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
           />
           <div className="rvl-improve" role="group" aria-label="Verbeter met Mavix">
             <span>
-              <Wand2 size={14} aria-hidden="true" /> Verbeter met Mavix:
+              <Mavi size={14} /> Verbeter met Mavix:
             </span>
             <button type="button" className="rvl-chip" onClick={() => void improve()} disabled={!!busy || draft.trim().length < 3}>
               {busy === "improve" ? <Loader2 size={13} className="int-spin" aria-hidden="true" /> : null} Verbeteren
@@ -209,8 +210,8 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             )}
           </div>
           <div className="rvl-compose-bar">
-            <button type="button" className="button secondary" onClick={() => void suggest()} disabled={!!busy}>
-              {busy === "suggest" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
+            <button type="button" className="button ai" onClick={() => void suggest()} disabled={!!busy}>
+              {busy === "suggest" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <Mavi size={14} />}
               {busy === "suggest" ? "Mavix denkt mee…" : draft.trim() ? "Nieuwe versie van Mavix" : "Voorstel van Mavix"}
             </button>
             <button type="button" className="button secondary" onClick={() => void copy()} disabled={!draft.trim()}>
@@ -234,12 +235,12 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
               <MessageSquareReply size={14} aria-hidden="true" />
               Beantwoorden
             </button>
-            <button type="button" className="button secondary" onClick={() => (open(), void suggest())} disabled={!!busy}>
-              <Sparkles size={14} aria-hidden="true" />
+            <button type="button" className="button ai" onClick={() => (open(), void suggest())} disabled={!!busy}>
+              <Mavi size={14} />
               Voorstel van Mavix
             </button>
-            <button type="button" className="button secondary" onClick={() => open()}>
-              <Wand2 size={14} aria-hidden="true" />
+            <button type="button" className="button ai" onClick={() => open()}>
+              <Mavi size={14} />
               Verbeter met Mavix
             </button>
           </div>

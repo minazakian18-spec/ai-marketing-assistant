@@ -140,7 +140,7 @@ export function ChannelOverview({
           [
             "Wacht op goedkeuring",
             String(items.filter((i) => i.status === "draft").length),
-            "Jouw blik maakt het verschil",
+            "Concepten die op jouw akkoord wachten",
           ],
           [
             email ? "Geplande campagnes" : "Gepland deze week",
@@ -153,11 +153,11 @@ export function ChannelOverview({
             email ? "Uit je contacten" : "Koppel Instagram om bereik te zien",
           ],
           [
-            email ? "Click rate" : "Engagement",
+            email ? "Klikratio" : "Interactie",
             "—",
             email
               ? "Beschikbaar zodra campagnes echt verstuurd worden"
-              : "Koppel Instagram om engagement te zien",
+              : "Koppel Instagram om interactie te zien",
           ],
         ].map(([label, value, note]) => (
           <article className="panel" key={label}>

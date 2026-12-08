@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Trash2, X } from "lucide-react";
 import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { campaignSummary } from "@/lib/campaigns";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -204,7 +204,7 @@ export default function StudioPage() {
           </div>
           {!items.length ? (
             <div className="st2-empty">
-              <Sparkles size={22} aria-hidden="true" />
+              <FileText size={22} aria-hidden="true" />
               <p>Je hebt nog geen content gemaakt. Begin met een idee of kies hierboven een kanaal.</p>
               <Link href="/studio/nieuw" className="button secondary">
                 Nieuwe content maken

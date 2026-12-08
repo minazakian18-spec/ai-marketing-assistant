@@ -186,7 +186,7 @@ function Workspace() {
               contacts={recipients("Alle contacten").length}
             />
             <SettingsGroup
-              title="Email Contacts"
+              title="Contacten"
               description="Voeg contacten toe of importeer ze via Excel voordat je een campagne verstuurt."
               open
             >

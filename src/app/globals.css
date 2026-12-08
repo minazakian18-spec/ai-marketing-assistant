@@ -1679,7 +1679,7 @@ footer > span:first-child {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
+  font-size: 16px;
 }
 .ig-card-head p {
   font-size: 12px;
@@ -1935,7 +1935,7 @@ footer > span:first-child {
   margin-top: 22px;
 }
 .ig-video-options h2 {
-  font-size: 17px;
+  font-size: 16px;
 }
 .ig-video-options > p {
   color: var(--muted);
@@ -2021,7 +2021,7 @@ footer > span:first-child {
   margin-top: 13px;
 }
 .ig-settings-card h2 {
-  font-size: 17px;
+  font-size: 16px;
 }
 .ig-toggle-row {
   display: flex;

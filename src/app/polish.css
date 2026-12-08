@@ -1529,7 +1529,7 @@
 .rvl-auto-card { display: grid; gap: 16px; padding: 20px 22px; border: 1px solid rgba(23, 17, 42, 0.06); box-shadow: var(--shadow-sm); }
 .rvl-auto-head { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 14px; }
 .rvl-auto-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--gradient-soft); color: var(--color-primary); }
-.main-shell .rvl-auto-head h2 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+.main-shell .rvl-auto-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
 .rvl-auto-head p { margin: 4px 0 0; max-width: 56ch; font-size: 13.5px; line-height: 1.55; color: var(--app-text-2); }
 .rvl-auto-state { padding: 4px 10px; border-radius: 999px; background: #f1f0f5; font-size: 12px; font-weight: 600; color: var(--app-muted); white-space: nowrap; }
 .rvl-auto-state.is-on { background: #e7f7ec; color: #14683a; }
