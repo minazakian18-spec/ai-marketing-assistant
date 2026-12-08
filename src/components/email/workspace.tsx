@@ -153,7 +153,7 @@ function Workspace() {
     <div className="instagram-workspace email-workspace">
       <PageHeading
         logos={["gmail"]}
-        title="E-mail"
+        title="E-mailmarketing"
         description="Maak, plan en automatiseer je e-mailcampagnes."
         action={
           <div className="page-heading-actions">

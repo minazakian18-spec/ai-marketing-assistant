@@ -195,7 +195,7 @@ function Workspace() {
     <div className="instagram-workspace">
       <PageHeading
         logos={["instagram", "facebook"]}
-        title="Social"
+        title="Social media"
         description="Maak, plan en automatiseer content voor je social kanalen."
         action={
           <div className="page-heading-actions">

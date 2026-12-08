@@ -179,15 +179,7 @@ function Workspace() {
         {!demo && active === "settings" && <ReplyPreferences settings={settings} onChange={updateSettings} />}
         {!demo && active === "auto-reply" && <ReviewAutoReplyLive settings={settings} onChange={updateSettings} />}
         {demo && tab === "overview" && (
-          <ReviewOverview
-            reviews={reviews}
-            mode={settings.mode}
-            enabled={settings.enabled}
-            onApprove={approve}
-            onPublish={publish}
-            onRegenerate={regenerate}
-            onSaveResponse={saveResponse}
-          />
+          <ReviewOverview reviews={reviews} mode={settings.mode} enabled={settings.enabled} />
         )}
         {demo && tab === "inbox" && (
           <ReviewInbox

@@ -5,22 +5,18 @@ import { usePathname } from "next/navigation";
 import { Menu, PanelLeftClose, UserRound, X } from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
-import { accountLinks } from "@/components/account/account-nav";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AgentProvider } from "@/components/agent/agent-provider";
 import { AgentLauncher } from "@/components/agent/agent-launcher";
 import { AgentPanel } from "@/components/agent/agent-panel";
-import {
-  navigationPath,
-  pageLabel,
-} from "@/lib/navigation";
+import { navigationPath } from "@/lib/navigation";
+import { GlobalSearch } from "@/components/global-search";
 import {
   SidebarNavigation,
   SystemNavigation,
 } from "@/components/sidebar-navigation";
 export function AppShell({ children }: { children: ReactNode }) {
   const path = navigationPath(usePathname());
-  const label = pageLabel(path, accountLinks.map(([href, name]) => [href, name] as const));
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   // Desktop: the sidebar can be folded away (button or Ctrl/Cmd+B); the
@@ -103,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [open, mobile]);
   const { signedOut, resume, data } = useWorkspace();
+  const workspaceName = data.profile.name?.trim() || "";
   const fullName = [data.account.firstName, data.account.lastName]
     .filter(Boolean)
     .join(" ");
@@ -155,8 +152,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <X size={20} />
         </button>
-        <Link href="/dashboard" className="brand">
-          <Brand />
+        <Link href="/dashboard" className="brand sidebar-head" aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}>
+          <img className="mavix-mark" src="/mavix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
+          <span className="sidebar-head-text">
+            <strong>{workspaceName || "Mavix"}</strong>
+            {workspaceName && <small>Mavix</small>}
+          </span>
         </Link>
         <SidebarNavigation onNavigate={() => setOpen(false)} />
         <div className="sidebar-bottom">
@@ -192,9 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {collapsed ? <Menu size={20} /> : <PanelLeftClose size={18} />}
               </button>
             )}
-            <span>
-            {data.profile.name?.trim() || "Mavix"} <span className="slash">/</span> <strong>{label || "Mavix"}</strong>
-            </span>
+            <GlobalSearch />
           </span>
           <div className="topbar-right">
             <AgentLauncher />

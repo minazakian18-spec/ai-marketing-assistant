@@ -1,5 +1,6 @@
 "use client";
 import { AgentSurface } from "@/components/agent/agent-surface";
+import { PageHeading } from "@/components/ui";
 import { Overview } from "@/components/dashboard/overview";
 import { ReviewsSnapshot } from "@/components/dashboard/reviews-snapshot";
 import { DashboardTodos } from "@/components/dashboard/todos";
@@ -48,7 +49,11 @@ export default function Dashboard() {
 
   return (
     <div className="dash">
-      <AgentSurface name={data.account.firstName?.trim()} />
+      <PageHeading
+        title="Dashboard"
+        description={now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase()) + (data.profile.name?.trim() ? " · " + data.profile.name.trim() : "")}
+      />
+      <AgentSurface />
       <Overview posts={data.posts || []} mails={campaigns} campaigns={data.campaigns || []} />
       <div className="dash-columns">
         <DashboardTodos todos={todos} />

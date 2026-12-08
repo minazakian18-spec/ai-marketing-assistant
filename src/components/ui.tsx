@@ -22,9 +22,10 @@ export function Card({
   );
 }
 
+// Section titles carry no icon tile: the title says what the section is.
+// The icon prop is still accepted so existing callers keep compiling.
 export function SectionHeader({
   title,
-  icon,
   count,
   action,
   description,
@@ -39,7 +40,6 @@ export function SectionHeader({
     <header className={"ui-section-header" + (description ? " has-description" : "")}>
       <div className="ui-section-title">
         <h2>
-          {icon && <span className="ui-section-icon">{icon}</span>}
           {title}
           {count !== undefined && <span className="ui-count">{count}</span>}
         </h2>

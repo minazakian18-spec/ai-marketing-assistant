@@ -135,66 +135,34 @@ export default function AdsPage() {
             <p>Zodra Google Ads gekoppeld is.</p>
           </div>
         </div>
-        <ul className="ads-features">
+        <dl className="ads-features-list">
           {PLANNED.map((f) => (
-            <li key={f.title} className="ads-card">
-              <span className="ads-feature-icon" aria-hidden="true">
-                <f.icon size={18} />
-              </span>
-              <strong>{f.title}</strong>
-              <span>{f.text}</span>
-            </li>
+            <div key={f.title}>
+              <dt>{f.title}</dt>
+              <dd>{f.text}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </section>
 
       <section className="ads-card ads-preview" aria-labelledby="ads-future">
         <div className="ads-section-head">
           <div>
-            <h2 id="ads-future">Zo ziet je overzicht eruit</h2>
-            <p>Voorbeeld van de indeling. Dit zijn geen echte cijfers.</p>
+            <h2 id="ads-future">Kerncijfers</h2>
+            <p>Gemeten door Google Ads, met de vorige periode ernaast.</p>
           </div>
-          <span className="ads-sample">Voorbeeldweergave</span>
         </div>
-        <div className="ads-preview-body" aria-hidden="true">
-          <div className="ads-kpis">
+        <div className="ads-preview-body">
+          <div className="ads-kpis metric-group" aria-label="Kerncijfers na koppeling">
             {METRICS.map((m) => (
               <div key={m.label}>
-                <span>
-                  <m.icon size={13} /> {m.label}
-                </span>
+                <span>{m.label}</span>
                 <strong>—</strong>
                 <em>na koppeling</em>
               </div>
             ))}
           </div>
-          <div className="ads-chart">
-            <span className="ads-chart-label">Trend per week</span>
-            <div className="ads-chart-bars">
-              {[38, 52, 46, 60, 55, 70, 64, 76].map((h, i) => (
-                <i key={i} style={{ height: h + "%" }} />
-              ))}
-            </div>
-          </div>
-          <div className="ads-table">
-            <div className="ads-table-row is-head">
-              <span>Campagne</span>
-              <span>Uitgaven</span>
-              <span>Klikken</span>
-              <span>CTR</span>
-              <span>CPC</span>
-              <span>Conversies</span>
-            </div>
-            {[0, 1, 2].map((r) => (
-              <div key={r} className="ads-table-row">
-                {[0, 1, 2, 3, 4, 5].map((c) => (
-                  <span key={c}>
-                    <i />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+          <p className="ads-preview-note">De trend per week en je campagnes per regel verschijnen hier zodra Google Ads gekoppeld is. Mavix toont alleen cijfers die Google Ads zelf meet.</p>
         </div>
       </section>
       </>

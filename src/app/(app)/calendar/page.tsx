@@ -568,7 +568,7 @@ export default function CalendarPage() {
 
   return (
     <div className="cal-page">
-      <h1 className="sr-only">Kalender</h1>
+      <h1 className="sr-only">Contentkalender</h1>
       <div className="cal-shell ui-card" data-panel={panelOpen ? "open" : "closed"}>
         <aside className="cal-sidebar" aria-label="Kalenders">
           <div className="cal-sidebar-top">
