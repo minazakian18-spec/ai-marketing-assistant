@@ -920,3 +920,16 @@ html:has(.app-shell) body::before {
 .app-shell .main-shell .ads-connection > .ads-lead:last-child {
   margin-bottom: 0;
 }
+/* Content Studio status chips follow the same status colours as <Status>. */
+.app-shell .main-shell .st2-status {
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--app-r-xs);
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+}
+.app-shell .main-shell .st2-status.is-draft { background: var(--app-sunken); color: #3c4858; }
+.app-shell .main-shell .st2-status.is-approved { background: var(--app-info-bg); color: var(--app-info); }
+.app-shell .main-shell .st2-status.is-scheduled { background: var(--app-accent-soft); color: var(--app-accent-text); }
+.app-shell .main-shell .st2-status.is-published { background: var(--app-success-bg); color: var(--app-success); }
+.app-shell .main-shell .st2-status.is-failed { background: var(--app-danger-bg); color: var(--app-danger); }
