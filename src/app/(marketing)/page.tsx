@@ -16,6 +16,7 @@ import { FeaturesShowcase } from "@/components/marketing/features-showcase";
 import { HashScroll } from "@/components/marketing/hash-scroll";
 import { pageMetadata, structuredData } from "@/lib/site";
 import "../home-showcase.css";
+import "../marketing-theme.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Mavix — AI-marketingsoftware voor reviews, Instagram en e-mail",

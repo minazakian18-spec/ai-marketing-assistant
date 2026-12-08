@@ -35,12 +35,11 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
         name: "Inzichten",
         text: "Je resultaten met uitleg, plus onderzoek naar je bedrijf en markt. Mavix vertelt wat er gebeurt en wat je eraan kunt doen.",
         mini: (
-          <div className="ft-spark">
-            <svg viewBox="0 0 120 36" aria-hidden="true">
-              <polyline points="0,30 20,26 40,28 60,18 80,20 100,10 120,6" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <small>Reviews en bereik groeien sinds je vaker post.</small>
-          </div>
+          <ol className="ft-explain" aria-hidden="true">
+            <li>Wat er gebeurt</li>
+            <li>Waarom</li>
+            <li>Wat je kunt doen</li>
+          </ol>
         ),
       },
       {
@@ -97,10 +96,10 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
         text: "Al je foto's, AI-beelden en logo's veilig bewaard en snel terug te vinden, zodat je ze opnieuw gebruikt in posts en mails.",
         mini: (
           <div className="ft-lib" aria-hidden="true">
-            <i style={{ background: "linear-gradient(135deg,#fde68a,#f97316)" }} />
-            <i style={{ background: "linear-gradient(135deg,#c4b5fd,#6d28d9)" }} />
-            <i style={{ background: "linear-gradient(135deg,#a7f3d0,#059669)" }} />
-            <i style={{ background: "linear-gradient(135deg,#fbcfe8,#db2777)" }} />
+            <i style={{ background: "#fde7c8" }} />
+            <i style={{ background: "#e6e0fb" }} />
+            <i style={{ background: "#d8efe2" }} />
+            <i style={{ background: "#f5dce6" }} />
           </div>
         ),
       },

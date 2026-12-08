@@ -94,9 +94,9 @@ const MODULES: Module[] = [
     text: "Maak posts met AI-beeld of je eigen foto's, bekijk een voorbeeld zoals op Instagram en plan ze in.",
     preview: (
       <div className="ws-social">
-        <div className="ws-tile" style={{ background: "linear-gradient(135deg,#fde68a,#f97316)" }} />
-        <div className="ws-tile" style={{ background: "linear-gradient(135deg,#c4b5fd,#6d28d9)" }} />
-        <div className="ws-tile" style={{ background: "linear-gradient(135deg,#a7f3d0,#059669)" }} />
+        <div className="ws-tile" style={{ background: "#fde7c8" }} />
+        <div className="ws-tile" style={{ background: "#e6e0fb" }} />
+        <div className="ws-tile" style={{ background: "#d8efe2" }} />
         <p>
           <BrandIcon brand="instagram" size={14} title="Instagram" /> 3 posts gepland voor deze week
         </p>
@@ -171,7 +171,7 @@ const MODULES: Module[] = [
     preview: (
       <div className="ws-insight">
         <div className="ws-bars" aria-hidden="true">
-          {[38, 52, 46, 64, 72, 68, 84].map((h, i) => (
+          {[52, 70, 44, 61, 38, 66, 49].map((h, i) => (
             <i key={i} style={{ height: h + "%" }} />
           ))}
         </div>

@@ -101,7 +101,7 @@ function LoginForm() {
       <div className="mkt-auth-divider">of probeer de demo</div>
       <button
         type="button"
-        className="mkt-btn mkt-btn-primary"
+        className="mkt-btn mkt-btn-secondary"
         style={{ width: "100%" }}
         onClick={startDemo}
       >

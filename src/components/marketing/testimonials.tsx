@@ -22,6 +22,34 @@ const realTestimonials: Testimonial[] = [
 
 export function Testimonials() {
   if (realTestimonials.length === 0) return null;
+  // One verified quote reads best as a single large quote, not as a lone card
+  // in an empty grid.
+  if (realTestimonials.length === 1) {
+    const t = realTestimonials[0];
+    return (
+      <section className="mkt-section mkt-section-tight mkt-quote-section" id="reviews" aria-labelledby="mkt-quote-title">
+        <div className="mkt-container">
+          <Reveal>
+            <figure className="mkt-quote">
+              <h2 id="mkt-quote-title" className="mkt-eyebrow">Een beta-partner aan het woord</h2>
+              <blockquote>
+                <p>{t.quote}</p>
+              </blockquote>
+              <figcaption>
+                <span className="mkt-testimonial-avatar" aria-hidden="true">
+                  {t.name.slice(0, 1)}
+                </span>
+                <span>
+                  <strong>{t.name}</strong>
+                  <span>{t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          </Reveal>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="mkt-section mkt-section-tight" id="reviews">
       <div className="mkt-container">
