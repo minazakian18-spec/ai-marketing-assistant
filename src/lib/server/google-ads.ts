@@ -9,6 +9,8 @@ import { oauthStateMatches } from "../security";
 import { metered } from "./ai-usage";
 import { storedProfile } from "./stored-profile";
 import { adsAdvice } from "./ads-advice";
+import { adsIdeas } from "./ads-ideas";
+import { IDEA_FOCUS, type IdeaFocus } from "../ads-knowledge";
 
 // Google Ads ("Koppel Google Ads" on /ads). A separate, optional consent with
 // the adwords scope, so the verified Google account consent stays as it is.
@@ -198,7 +200,7 @@ export async function googleAdsStatus(workspaceId: string) {
   return { connected: linked, status: linked ? (r!.status as string) : "disconnected", email: linked ? r!.account_email || null : null, customerId: linked ? meta.customerId || null : null };
 }
 
-/** Actions under /api/integrations/google_ads/{status,connect,callback,accounts,select,report,advice,disconnect}. */
+/** Actions under /api/integrations/google_ads/{status,connect,callback,accounts,select,report,advice,ideas,disconnect}. */
 export async function handleGoogleAds(request: Request, action: string) {
   const method = request.method;
   try {
@@ -303,6 +305,23 @@ export async function handleGoogleAds(request: Request, action: string) {
       const profile = await storedProfile(auth.workspaceId);
       const advice = await metered(auth, "ads_analysis", () => adsAdvice(report, profile, new Date().toISOString().slice(0, 10)), request.headers.get("idempotency-key"));
       return NextResponse.json({ advice, period: report.period }, { headers });
+    }
+
+    // "Nieuwe advertentie-ideeën": works without a connected account too
+    // (Brand Hub and knowledge only, clearly labelled). Proposals only.
+    if (action === "ideas" && method === "POST") {
+      const body = (await request.json().catch(() => ({}))) as { focus?: string; values?: Record<string, unknown> };
+      if (!body.focus || !(body.focus in IDEA_FOCUS)) throw new HttpError(400, "Kies wat Mavix moet doen.");
+      const values = Object.fromEntries(
+        Object.entries(body.values || {})
+          .filter(([k, v]) => typeof k === "string" && k.length <= 80 && typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100000)
+          .slice(0, 20),
+      ) as Record<string, number>;
+      const st = await googleAdsStatus(auth.workspaceId);
+      const report = st.status === "connected" && st.customerId ? await adsReport(auth.workspaceId, st.customerId, adsRange()) : null;
+      const profile = await storedProfile(auth.workspaceId);
+      const result = await metered(auth, "ads_analysis", () => adsIdeas(body.focus as IdeaFocus, report, profile, values), request.headers.get("idempotency-key"));
+      return NextResponse.json(result, { headers });
     }
 
     if (action === "disconnect" && method === "POST") {

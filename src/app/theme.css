@@ -114,3 +114,47 @@ html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .topbar {
 .soon ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .soon-note { margin-top: 16px; font-size: .85rem; color: #57534e; }
 .ws-tabs .ws-tab-soon { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f1ecfb; color: #4c1d95; font-size: .7rem; font-weight: 600; }
+
+/* Google Ads: Nieuwe advertentie-ideeën. */
+.ads-ideas-link { margin-left: auto; align-self: center; }
+.adi-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.adi { display: grid; gap: 16px; }
+.adi h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.adi-lead { font-size: .9rem; color: #57534e; margin: 0 0 12px; }
+.adi-focus { display: flex; flex-wrap: wrap; gap: 8px; }
+.adi-values summary { cursor: pointer; font-weight: 600; }
+.adi-value-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.adi-value-row input { height: 38px; padding: 0 10px; border: 1px solid #ddd6e8; border-radius: 8px; font: inherit; }
+.adi-value-row input:first-child { flex: 1; }
+.adi-value-row input:nth-child(2) { width: 110px; }
+.adi-value-actions { display: flex; justify-content: space-between; align-items: center; }
+.adi-basis { padding: 10px 12px; border-radius: 8px; background: #f1ecfb; font-size: .88rem; }
+.adi-basis.is-warn { background: #fff7ed; color: #9a3412; }
+.adi-cards { display: grid; gap: 12px; margin-top: 12px; }
+.adi-card { padding: 18px; border: 1px solid #e6e1ef; border-radius: 12px; background: #fff; display: grid; gap: 10px; }
+.adi-card header { display: flex; gap: 8px; align-items: center; }
+.adi-card h3 { margin: 0; font-size: 1.02rem; }
+.adi-card h4 { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: .88rem; }
+.adi-kind { padding: 2px 8px; border-radius: 999px; background: #f4f1fa; font-size: .75rem; font-weight: 600; text-transform: capitalize; }
+.adi-conf { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.adi-conf.is-hoog { background: #dcfce7; color: #166534; }
+.adi-conf.is-middel { background: #fef3c7; color: #92400e; }
+.adi-conf.is-laag { background: #fee2e2; color: #991b1b; }
+.adi-why, .adi-campaign { display: grid; gap: 8px; margin: 0; }
+.adi-why dt, .adi-campaign dt { font-size: .78rem; font-weight: 600; color: #57534e; }
+.adi-why dd, .adi-campaign dd { margin: 0; font-size: .9rem; }
+.adi-campaign { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 10px; border-radius: 8px; background: #faf8fd; }
+.adi-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .9rem; }
+.adi-list ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.adi-list li { padding: 3px 8px; border: 1px solid #e6e1ef; border-radius: 6px; font-size: .84rem; }
+.adi-sources ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .84rem; }
+.adi-sources small { margin-left: 6px; color: #6b6478; }
+.adi-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.adi-saved > li { padding: 12px 14px; border: 1px solid #e6e1ef; border-radius: 10px; background: #fff; }
+.adi-saved summary { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.adi-saved summary small { margin-left: auto; color: #6b6478; }
+.adi-status { padding: 2px 8px; border-radius: 999px; font-size: .75rem; background: #f4f1fa; }
+.adi-status.is-toegepast { background: #dcfce7; color: #166534; }
+.adi-status.is-afgewezen { background: #f3f4f6; color: #4b5563; }
+.adi-history { font-size: .8rem; color: #6b6478; }
+.adi-saved-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

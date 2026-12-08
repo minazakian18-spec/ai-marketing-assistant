@@ -64,6 +64,9 @@ export default function AdsPage() {
                     <h1>Google Ads</h1>
           <p>Je campagnes, uitgaven en resultaten naast je andere marketing, met voorstellen van Mavix die jij goedkeurt.</p>
         </div>
+        <Link href="/ads/ideeen" className="button primary ads-ideas-link">
+          <Sparkles size={15} aria-hidden="true" /> Nieuwe advertentie-ideeën
+        </Link>
       </header>
 
       {linked && <AdsDashboard />}

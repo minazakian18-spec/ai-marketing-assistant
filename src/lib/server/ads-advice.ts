@@ -156,8 +156,9 @@ const t = (x: Totals) => ({
 });
 const STATUS: Record<string, string> = { ENABLED: "actief", PAUSED: "gepauzeerd", REMOVED: "verwijderd" };
 
-export async function adsAdvice(report: AdsReport, profile: Record<string, unknown>, today: string): Promise<AdsAdvice> {
-  const compact = {
+/** The report with per-row CPC, conversion rate, CPA and ROAS, as the AI sees it. */
+export function compactReport(report: AdsReport) {
+  return {
     currency: report.account.currency,
     period: report.period,
     chosen_period: t(report.current),
@@ -167,6 +168,10 @@ export async function adsAdvice(report: AdsReport, profile: Record<string, unkno
     campaigns: report.campaigns.slice(0, 25).map((c) => ({ name: c.name, status: STATUS[c.status] || c.status, type: c.type, daily_budget: r2(c.dailyBudget), ...t(c) })),
     search_terms: report.searchTerms.slice(0, 25).map((s) => ({ term: s.term, ...t(s) })),
   };
+}
+
+export async function adsAdvice(report: AdsReport, profile: Record<string, unknown>, today: string): Promise<AdsAdvice> {
+  const compact = compactReport(report);
   const raw = await aiJson<AdsAdvice>(
     SYSTEM,
     [

@@ -9,6 +9,7 @@ import {z} from 'zod';
 import {copyValid} from '@/lib/studio';
 import {campaignValid,campaignLinksValid} from '@/lib/campaigns';
 import {goalsValid} from '@/lib/insights';
+import {adsIdeasValid,conversionValuesValid} from '@/lib/ads-knowledge';
 import {carouselValid} from '@/lib/carousel';
 import {workspacePlan} from '@/lib/server/plan';
 // Newsletter signups are merged into the stored contacts when the workspace is
@@ -32,6 +33,9 @@ export async function PUT(request:Request){try{sameOrigin(request);const {db,wor
  if(data.posts.some(p=>(p as {carousel?:unknown}).carousel&&!hadCarousel.has(p.id))){const wpc=await workspacePlan(workspaceId);if(!wpc.plan.entitlements.includes('carousels'))throw new HttpError(402,`Carrousels zitten niet in je ${wpc.plan.name}-abonnement. Maak complete Instagram-carrousels met Mavix Growth.`);}
  // Insights goals: at most one per kind, within sane ranges.
  if(!goalsValid(data.goals))throw new HttpError(400,'Ongeldige doelen.');
+ // Saved Google Ads ideas (Nieuwe advertentie-ideeën).
+ if(!adsIdeasValid((data as {adsIdeas?:unknown}).adsIdeas))throw new HttpError(400,'Ongeldige advertentie-ideeën.');
+ if(!conversionValuesValid((data as {adsConversionValues?:unknown}).adsConversionValues))throw new HttpError(400,'Ongeldige conversiewaarden.');
  // Content Studio campaigns: own small records; items only link to them (campaignId).
  if(data.campaigns!==undefined&&(!Array.isArray(data.campaigns)||data.campaigns.length>500||!data.campaigns.every(campaignValid)))throw new HttpError(400,'Ongeldige campagnes.');
  if(!campaignLinksValid(data as unknown as Parameters<typeof campaignLinksValid>[0]))throw new HttpError(400,'Een concept verwijst naar een campagne die niet bestaat.');

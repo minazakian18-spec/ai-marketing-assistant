@@ -185,4 +185,8 @@ export type Workspace = {
   campaigns?: Campaign[];
   /** Insights goals (src/lib/insights.ts). */
   goals?: Goal[];
+  /** Google Ads ideas saved as drafts, with status history (src/lib/ads-knowledge.ts). */
+  adsIdeas?: import("./ads-knowledge").SavedAdsIdea[];
+  /** Owner-set value per Google Ads conversion action. */
+  adsConversionValues?: Record<string, number>;
 };
