@@ -22,7 +22,6 @@ import {
   ScrollText,
   Search,
   SquarePen,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -32,23 +31,12 @@ import { IconButton } from "@/components/ui";
 import { AgentComposer } from "@/components/agent-composer";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
-import { AGENT_SUGGESTIONS } from "@/lib/agent/capabilities";
 import { Markdown } from "./markdown";
 import { UpgradeNotice, usePlan } from "@/components/plan-gate";
 import { useAgent } from "./agent-provider";
 import { useWorkspace } from "@/components/workspace-provider";
-import { BrandIcon } from "@/components/brand-icon";
 import { MavixOrb } from "./mavix-orb";
 
-// The logo of the channel a suggestion is about; a spark for general advice.
-function SuggestionIcon({ prompt }: { prompt: string }) {
-  const p = prompt.toLowerCase();
-  if (p.includes("instagram")) return <BrandIcon brand="instagram" size={16} />;
-  if (/nieuwsbrief|e-mail|mail/.test(p)) return <BrandIcon brand="gmail" size={16} />;
-  if (/planning|gepland|agenda|kalender/.test(p)) return <BrandIcon brand="google_calendar" size={16} />;
-  if (/review/.test(p)) return <BrandIcon brand="google_reviews" size={16} />;
-  return <Sparkles size={15} aria-hidden="true" />;
-}
 
 // Mavix Agent workspace: conversation sidebar (folders, pinned, recent,
 // older, archive, search) and the conversation itself. Everything is stored
@@ -691,16 +679,6 @@ export function AgentWorkspace() {
                 )}
                 <MavixOrb size={104} />
                 <h2>{firstName ? `Blij je te zien, ${firstName}` : "Waar werken we vandaag aan?"}</h2>
-                <ul className="ag-suggestions" aria-label="Voorbeelden">
-                  {AGENT_SUGGESTIONS.slice(0, 4).map((s) => (
-                    <li key={s.prompt}>
-                      <button type="button" disabled={sending} onClick={() => void send(s.prompt)}>
-                        <SuggestionIcon prompt={s.prompt} />
-                        {s.prompt}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
               </div>
             ) : loadingThread ? (
               <div className="ag-skeleton ag-skeleton-thread" aria-busy="true" aria-label="Gesprek laden">

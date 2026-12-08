@@ -1,4 +1,5 @@
 "use client";
+import { ComingSoon } from "@/components/channel/coming-soon";
 import { postCounts, postTitle } from "@/lib/instagram-publish";
 import { Suspense, useState } from "react";
 import Link from "next/link";
@@ -30,7 +31,6 @@ import { InstagramOverview } from "./overview";
 import { CreateStudio } from "./create";
 import { PostWizard } from "@/components/post-wizard/wizard";
 import "@/app/post-wizard.css";
-import { AutopilotSettings } from "./autopilot";
 import { ApprovalQueue, ScheduledContent } from "./queues";
 import { publishStatusText, usePublishCapability } from "./publish";
 function Workspace() {
@@ -292,46 +292,7 @@ function Workspace() {
           </>
         ) : (
           <>
-            <AutopilotSettings
-              key={settings.mode + settings.enabled}
-              settings={settings}
-              profile={data.profile}
-              onSave={async (s) => await save({ ...data, instagram: s })}
-              onRun={simulate}
-              busy={busy}
-            />
-            {settings.requireApproval ? (
-              <div className="channel-queue-section">
-                <ApprovalQueue
-                  posts={data.posts}
-                  onEdit={(p) => navigate("assist", p)}
-                  onExamples={examples}
-                  onChange={persist}
-                />
-                <ScheduledContent posts={data.posts} onEdit={(p) => navigate("assist", p)} onExamples={examples} />
-              </div>
-            ) : (
-              <>
-                <div className="channel-queue-section">
-                  <ScheduledContent
-                    posts={data.posts}
-                    onEdit={(p) => navigate("assist", p)}
-                    onExamples={examples}
-                  />
-                </div>
-                <SettingsGroup
-                  title="Goedkeuring bij twijfel"
-                  description="Concepten die jouw controle nodig hebben."
-                >
-                  <ApprovalQueue
-                    posts={data.posts}
-                    onEdit={(p) => navigate("assist", p)}
-                    onExamples={examples}
-                    onChange={persist}
-                  />
-                </SettingsGroup>
-              </>
-            )}
+            <ComingSoon kind="social" />
           </>
         )}
       </div>

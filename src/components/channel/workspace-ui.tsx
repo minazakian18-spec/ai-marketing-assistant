@@ -30,6 +30,7 @@ export function WorkspaceNav({
           scroll={false}
         >
           {label}
+          {key === "auto" && <span className="ws-tab-soon">Binnenkort</span>}
         </Link>
       ))}
     </nav>

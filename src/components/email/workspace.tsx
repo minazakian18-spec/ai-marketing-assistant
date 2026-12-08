@@ -1,4 +1,5 @@
 "use client";
+import { ComingSoon } from "@/components/channel/coming-soon";
 import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -33,7 +34,6 @@ import { generateEmail, simulateEmail } from "@/lib/providers/email-mock";
 import { localDateTime } from "@/lib/instagram-model";
 import { ContactsManager } from "@/components/contacts/contacts-manager";
 import { EmailCreate } from "./create";
-import { EmailAutopilot } from "./autopilot";
 import { EmailQueue } from "./queues";
 function Workspace() {
   const { data, ready, save } = useWorkspace();
@@ -287,58 +287,7 @@ function Workspace() {
           </>
         ) : (
           <>
-            <EmailAutopilot
-              key={settings.mode + settings.enabled}
-              settings={settings}
-              profile={data.profile}
-              campaigns={campaigns}
-              onSave={async (s) =>
-                await save({ ...data, email: { settings: s, campaigns } })
-              }
-              onRun={run}
-              busy={busy}
-            />
-            {settings.requireApproval ? (
-              <div className="channel-queue-section">
-                <EmailQueue
-                  campaigns={campaigns}
-                  scheduled={false}
-                  onEdit={(c) => navigate("assist", c)}
-                  onSave={persist}
-                  onExamples={() => {
-                    if (!busy) void examples();
-                  }}
-                />
-              </div>
-            ) : (
-              <>
-                <div className="channel-queue-section">
-                  <EmailQueue
-                    campaigns={campaigns}
-                    scheduled
-                    onEdit={(c) => navigate("assist", c)}
-                    onSave={persist}
-                    onExamples={() => {
-                      if (!busy) void examples();
-                    }}
-                  />
-                </div>
-                <SettingsGroup
-                  title="Goedkeuring bij twijfel"
-                  description="Concepten die jouw controle nodig hebben."
-                >
-                  <EmailQueue
-                    campaigns={campaigns}
-                    scheduled={false}
-                    onEdit={(c) => navigate("assist", c)}
-                    onSave={persist}
-                    onExamples={() => {
-                      if (!busy) void examples();
-                    }}
-                  />
-                </SettingsGroup>
-              </>
-            )}
+            <ComingSoon kind="email" />
           </>
         )}
       </div>

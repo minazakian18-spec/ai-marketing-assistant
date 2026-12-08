@@ -1,14 +1,13 @@
 "use client";
 import { AgentSurface } from "@/components/agent/agent-surface";
 import { Overview } from "@/components/dashboard/overview";
-import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { ReviewsSnapshot } from "@/components/dashboard/reviews-snapshot";
 import { DashboardTodos } from "@/components/dashboard/todos";
 import { UpcomingPlanning, type PlanItem } from "@/components/dashboard/upcoming-planning";
 import { useWorkspace } from "@/components/workspace-provider";
 import { readiness } from "@/lib/instagram-model";
 import { useConnections } from "@/lib/use-connections";
-import { emailDashboardItems, localDashboardItems, recentActivity } from "@/lib/dashboard-data";
+import { emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
 
 export default function Dashboard() {
@@ -35,7 +34,6 @@ export default function Dashboard() {
   const items = [...localDashboardItems(data.posts), ...emailDashboardItems(campaigns)];
   const upcoming = items.filter((i) => i.status === "scheduled" && new Date(i.date) > now);
   const planned: PlanItem[] = upcoming.map((i) => ({ id: i.id, title: i.title, at: i.date, source: i.channel, href: i.href }));
-  const activity = recentActivity(data.posts, campaigns, now);
   const failed = items.filter((i) => i.status === "blocked" || i.status === "failed");
   const review = items.filter((i) => i.status === "review");
 
@@ -57,7 +55,6 @@ export default function Dashboard() {
         <div className="dash-stack">
           {status("google_business") === "connected" && <ReviewsSnapshot />}
           <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />
-          <RecentActivity items={activity} />
         </div>
       </div>
     </div>

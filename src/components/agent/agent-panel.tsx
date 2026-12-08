@@ -5,7 +5,6 @@ import { Maximize2, X } from "lucide-react";
 import { MaviAvatar } from "@/components/mavi";
 import { IconButton } from "@/components/ui";
 import { AgentComposer } from "@/components/agent-composer";
-import { AGENT_SUGGESTIONS } from "@/lib/agent/capabilities";
 import { useAgent } from "./agent-provider";
 
 // Quick-ask slide-over on every app page. It does not keep a separate chat:
@@ -55,15 +54,6 @@ export function AgentPanel() {
         <div className="agent-panel-body">
           <div className="agent-panel-intro">
             <p className="agent-panel-hello">Waar kan ik je mee helpen?</p>
-            <ul className="agent-prompts" aria-label="Voorbeelden">
-              {AGENT_SUGGESTIONS.slice(0, 4).map((s) => (
-                <li key={s.prompt}>
-                  <button type="button" onClick={() => ask(s.prompt)}>
-                    {s.prompt}
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
         <div className="agent-panel-foot">
