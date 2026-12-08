@@ -10,6 +10,7 @@ import {
   normalizeReview,
   normalizeReviewsPage,
   type BusinessLocation,
+  type GoogleReview,
 } from "../reviews/google";
 
 // Google Business Profile: one connection (provider google_business) powers
@@ -473,4 +474,66 @@ export async function putReviewReply(workspaceId: string, id: string, comment: s
 export async function deleteReviewReply(workspaceId: string, id: string) {
   const s = await selected(workspaceId);
   await businessRequest(workspaceId, s.base + reviewPath(id) + "/reply", { method: "DELETE" }, s.c.connection_generation);
+}
+
+// ---------------------------------------------------------------- All reviews (one request)
+
+// The Reviews page used to fetch Google page by page from the browser: up to
+// 20 sequential round trips (browser → Mavix → auth + DB → Google) before the
+// list and the statistics were complete. Now the server walks the pages in one
+// request and keeps the result briefly in memory per workspace and connection,
+// so returning to the page (or switching tabs) is instant. Google stays the
+// source of truth: replies update the cached copy only after Google accepted
+// them, and "Vernieuwen" (force) always reads Google again.
+const ALL_PAGES = 40; // 50 per page: up to 2,000 reviews.
+const ALL_TTL = 5 * 60_000;
+type AllReviews = ReturnType<typeof normalizeReviewsPage> & { complete: boolean; fetchedAt: string };
+const allCache = new Map<string, { at: number; value: AllReviews }>();
+const inflight = new Map<string, Promise<AllReviews>>();
+
+export async function listAllGoogleReviews(workspaceId: string, force = false): Promise<AllReviews> {
+  const s = await selected(workspaceId);
+  const key = workspaceId + "|" + s.c.connection_generation + "|" + s.location;
+  const hit = allCache.get(key);
+  if (!force && hit && Date.now() - hit.at < ALL_TTL) return hit.value;
+  // Two tabs or a double click share one Google walk.
+  const running = inflight.get(key);
+  if (running) return running;
+  const work = (async () => {
+    const started = Date.now();
+    let token = "";
+    let first: ReturnType<typeof normalizeReviewsPage> | null = null;
+    const reviews: GoogleReview[] = [];
+    let pages = 0;
+    for (; pages < ALL_PAGES; pages++) {
+      const page = normalizeReviewsPage(await rawReviewsPage(workspaceId, token, 50, s), s.location, pages === 0);
+      if (!first) first = page;
+      for (const r of page.reviews) if (!reviews.some((x) => x.id === r.id)) reviews.push(r);
+      token = page.nextPageToken || "";
+      if (!token) break;
+    }
+    const value: AllReviews = {
+      reviews,
+      nextPageToken: token || null,
+      averageRating: first?.averageRating ?? null,
+      totalReviewCount: first?.totalReviewCount ?? null,
+      complete: !token,
+      fetchedAt: new Date().toISOString(),
+    };
+    console.info(JSON.stringify({ event: "reviews_all", pages: pages + 1, reviews: reviews.length, ms: Date.now() - started }));
+    allCache.set(key, { at: Date.now(), value });
+    return value;
+  })();
+  inflight.set(key, work);
+  try {
+    return await work;
+  } finally {
+    inflight.delete(key);
+  }
+}
+
+/** Keeps the cached list in step after Google accepted (or removed) a reply. */
+export function updateCachedReview(workspaceId: string, id: string, reply: GoogleReview["reply"]) {
+  for (const [key, entry] of allCache)
+    if (key.startsWith(workspaceId + "|")) entry.value = { ...entry.value, reviews: entry.value.reviews.map((r) => (r.id === id ? { ...r, reply } : r)) };
 }

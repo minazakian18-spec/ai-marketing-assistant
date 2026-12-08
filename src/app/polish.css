@@ -1583,3 +1583,74 @@ html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-render
   html { scroll-behavior: auto; }
   :is(a.card, .channel-mode-cards > a, .quick-action, a.ig-card):hover { transform: none; }
 }
+
+/* Reviews: toolbar, combinable filters, direct actions, statistics, bulk. */
+.rvl-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+.rvl-search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid #ddd6e8; border-radius: 8px; background: #fff; }
+.rvl-search input { flex: 1; border: 0; outline: 0; font: inherit; background: transparent; }
+.rvl-filterbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rvl-select select { height: 36px; padding: 0 28px 0 10px; border: 1px solid #ddd6e8; border-radius: 8px; background: #fff; font: inherit; font-size: .86rem; color: inherit; }
+.rvl-quick { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #ddd6e8; border-radius: 999px; background: #fff; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; color: inherit; }
+.rvl-quick[aria-pressed="true"] { background: #f1ecfb; border-color: #5b21b6; color: #4c1d95; }
+.rvl-quick span { font-weight: 500; color: #6b6478; }
+.rvl-range { display: inline-flex; align-items: center; gap: 6px; }
+.rvl-range input { height: 36px; padding: 0 8px; border: 1px solid #ddd6e8; border-radius: 8px; font: inherit; font-size: .86rem; }
+.rvl-matches { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; font-size: .86rem; color: #57534e; }
+.rvl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rvl-improve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: .84rem; }
+.rvl-improve > span { display: inline-flex; align-items: center; gap: 5px; color: #57534e; }
+.rvl-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid #ddd6e8; border-radius: 999px; background: #fff; font: inherit; font-size: .82rem; cursor: pointer; color: inherit; }
+.rvl-chip:disabled { opacity: .5; cursor: default; }
+.rvl-scope .rvl-link { margin-left: 8px; }
+
+.rvs { display: grid; gap: 14px; }
+.rvs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.rvs-kpi { display: grid; gap: 2px; padding: 14px; border: 1px solid #e6e1ef; border-radius: 10px; background: #fff; }
+.rvs-kpi > span { font-size: .8rem; color: #57534e; }
+.rvs-kpi strong { font-size: 1.5rem; line-height: 1.2; }
+.rvs-kpi small { font-size: .76rem; color: #6b6478; }
+.rvs-kpi.is-warn strong { color: #b45309; }
+.rvs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.rvs-card { padding: 16px; border: 1px solid #e6e1ef; border-radius: 10px; background: #fff; }
+.rvs-card h3 { margin: 0 0 12px; font-size: .95rem; }
+.rvs-dist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; }
+.rvs-dist li { display: grid; grid-template-columns: 36px 1fr 40px; gap: 8px; align-items: center; }
+.rvs-dist li > span:last-child { text-align: right; }
+.rvs-bar { height: 8px; border-radius: 4px; background: #f1edf7; overflow: hidden; }
+.rvs-bar i { display: block; height: 100%; background: #6d28d9; }
+.rvs-compare { margin: 12px 0 0; font-size: .85rem; color: #44403c; }
+.rvs-compare .is-up { color: #15803d; }
+.rvs-compare .is-down { color: #b42318; }
+.rvs-muted { font-size: .84rem; color: #6b6478; }
+
+.rvb { width: min(720px, 94vw); max-height: 88vh; padding: 0; border: 1px solid #e6e1ef; border-radius: 12px; box-shadow: 0 20px 60px rgba(20, 10, 40, .25); }
+.rvb::backdrop { background: rgba(20, 10, 40, .35); }
+.rvb-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #eee9f5; }
+.rvb-head h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 1.05rem; }
+.rvb-body { padding: 16px 20px; display: grid; gap: 14px; }
+.rvb fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rvb legend { font-weight: 600; margin-bottom: 6px; }
+.rvb fieldset label { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+.rvb fieldset label.is-dim { color: #8a8494; }
+.rvb-n { margin-left: auto; color: #6b6478; }
+.rvb-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0; padding: 12px; border-radius: 10px; background: #faf8fd; }
+.rvb-summary dt { font-size: .76rem; color: #6b6478; }
+.rvb-summary dd { margin: 0; font-weight: 600; font-size: .9rem; }
+.rvb-warn { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: .86rem; }
+.rvb-note { margin: 0; font-size: .82rem; color: #57534e; }
+.rvb-agree { display: flex; gap: 8px; font-weight: 600; font-size: .9rem; }
+.rvb-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding-top: 8px; background: #fff; }
+.rvb-progress { display: grid; gap: 6px; }
+.rvb-bar { height: 8px; border-radius: 4px; background: #f1edf7; overflow: hidden; }
+.rvb-bar i { display: block; height: 100%; background: #6d28d9; transition: width .3s; }
+.rvb-progress small { color: #57534e; }
+.rvb-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+.rvb-items li { padding: 10px 12px; border: 1px solid #eee9f5; border-radius: 8px; display: grid; gap: 6px; }
+.rvb-items li.is-failed { border-color: #f3c4c0; }
+.rvb-items li.is-posted { border-color: #bfe3cb; }
+.rvb-item-head { display: flex; gap: 8px; align-items: center; font-size: .88rem; }
+.rvb-state { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; font-size: .8rem; color: #57534e; }
+.rvb-review, .rvb-reply { margin: 0; font-size: .85rem; color: #44403c; }
+.rvb-reply { padding-left: 10px; border-left: 2px solid #ddd6e8; }
+.rvb textarea { width: 100%; padding: 8px; border: 1px solid #ddd6e8; border-radius: 8px; font: inherit; font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { .rvb-bar i { transition: none; } }

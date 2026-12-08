@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { workspace, failure, limited, sameOrigin, audit, HttpError } from "@/lib/server/access";
-import { deleteReviewReply, putReviewReply } from "@/lib/server/google-business";
+import { deleteReviewReply, getGoogleReview, putReviewReply, updateCachedReview } from "@/lib/server/google-business";
 
 type Context = { params: Promise<{ id: string }> };
-const input = z.object({ comment: z.string().trim().min(1).max(4096) }).strict();
+// onlyIfUnanswered (bulk answering): Google is checked first and an existing
+// reply is never overwritten; the review is then reported as skipped.
+const input = z.object({ comment: z.string().trim().min(1).max(4096), onlyIfUnanswered: z.boolean().optional() }).strict();
 const json = { headers: { "Cache-Control": "private, no-store" } };
 
 // Create or update the public owner reply. Only Google's accepted reply is
@@ -14,9 +16,17 @@ export async function PUT(request: Request, { params }: Context) {
     sameOrigin(request);
     const auth = await workspace();
     await limited("reviews-reply:" + auth.workspaceId, 120);
-    const { comment } = input.parse(await request.json());
+    const { comment, onlyIfUnanswered } = input.parse(await request.json());
     const { id } = await params;
+    if (onlyIfUnanswered) {
+      const current = await getGoogleReview(auth.workspaceId, id);
+      if (current.reply) {
+        updateCachedReview(auth.workspaceId, id, current.reply);
+        return NextResponse.json({ skipped: true, reply: current.reply }, json);
+      }
+    }
     const reply = await putReviewReply(auth.workspaceId, id, comment);
+    updateCachedReview(auth.workspaceId, id, reply);
     await audit(auth.workspaceId, auth.user.id, "review_reply_saved");
     return NextResponse.json({ reply }, json);
   } catch (e) {
@@ -32,6 +42,7 @@ export async function DELETE(request: Request, { params }: Context) {
     await limited("reviews-reply:" + auth.workspaceId, 120);
     const { id } = await params;
     await deleteReviewReply(auth.workspaceId, id);
+    updateCachedReview(auth.workspaceId, id, null);
     await audit(auth.workspaceId, auth.user.id, "review_reply_deleted");
     return NextResponse.json({ ok: true }, json);
   } catch (e) {

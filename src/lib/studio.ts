@@ -101,7 +101,7 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
     return {
       id: c.id,
       channel: "email",
-      title: clip(c.subject || c.title, 80) || "E-mail",
+      title: clip(c.title || c.subject, 80) || "E-mail",
       preview: clip(c.preview || c.body),
       status,
       statusLabel,
@@ -151,4 +151,60 @@ export function copyValid(c: unknown): c is MarketingCopy {
     ["draft", "ready"].includes(v.status) &&
     COPY_KINDS.some((k) => k.id === v.kind)
   );
+}
+
+// Draft management for Content Studio ("Verder werken"). Pure helpers on the
+// workspace document; the caller saves through the WorkspaceProvider (server
+// checks the workspace). Only drafts can be removed: approved, scheduled and
+// published content is never touched. Library media is shared and stays.
+export type DraftKey = { channel: StudioItem["channel"]; id: string };
+type DraftData = Pick<Workspace, "posts" | "email"> & { copies?: MarketingCopy[] };
+const key = (k: DraftKey) => k.channel + ":" + k.id;
+
+export function isDraft(data: DraftData, k: DraftKey) {
+  if (k.channel === "instagram") return (data.posts || []).some((p) => p.id === k.id && p.status === "draft");
+  if (k.channel === "email") return (data.email?.campaigns || []).some((c) => c.id === k.id && c.status === "draft");
+  return (data.copies || []).some((c) => c.id === k.id && c.status === "draft");
+}
+
+export function removeDrafts<T extends DraftData>(data: T, keys: DraftKey[]): T {
+  const drop = new Set(keys.filter((k) => isDraft(data, k)).map(key));
+  return {
+    ...data,
+    posts: (data.posts || []).filter((p) => !drop.has("instagram:" + p.id)),
+    ...(data.email ? { email: { ...data.email, campaigns: (data.email.campaigns || []).filter((c) => !drop.has("email:" + c.id)) } } : {}),
+    ...(data.copies ? { copies: data.copies.filter((c) => !drop.has("copy:" + c.id)) } : {}),
+  };
+}
+
+export function renameDraft<T extends DraftData>(data: T, k: DraftKey, name: string, now: string): T {
+  const title = name.trim().slice(0, 120);
+  if (!title) return data;
+  if (k.channel === "instagram") return { ...data, posts: data.posts.map((p) => (p.id === k.id ? { ...p, title, updatedAt: now } : p)) };
+  if (k.channel === "email" && data.email) return { ...data, email: { ...data.email, campaigns: data.email.campaigns.map((c) => (c.id === k.id ? { ...c, title, updatedAt: now } : c)) } };
+  return { ...data, copies: (data.copies || []).map((c) => (c.id === k.id ? { ...c, title, updatedAt: now } : c)) };
+}
+
+/** Copy of any item as a new draft (never scheduled or published). */
+export function duplicateDraft<T extends DraftData>(data: T, k: DraftKey, newId: string, now: string): T {
+  const copyTitle = (t: string) => (t ? t + " (kopie)" : "Kopie");
+  if (k.channel === "instagram") {
+    const p = data.posts.find((x) => x.id === k.id);
+    if (!p) return data;
+    const { instagram: _i, facebook: _f, failureReason: _r, history: _h, ...rest } = p;
+    void [_i, _f, _r, _h];
+    const copy: Post = { ...rest, id: newId, title: copyTitle(postTitle(p)), status: "draft", date: "", createdAt: now, updatedAt: now };
+    return { ...data, posts: [copy, ...data.posts] };
+  }
+  if (k.channel === "email" && data.email) {
+    const c = data.email.campaigns.find((x) => x.id === k.id);
+    if (!c) return data;
+    const { delivery: _d, history: _h, ...rest } = c;
+    void [_d, _h];
+    const copy: EmailCampaign = { ...rest, id: newId, title: copyTitle(c.title || c.subject), status: "draft", date: "", createdAt: now, updatedAt: now };
+    return { ...data, email: { ...data.email, campaigns: [copy, ...data.email.campaigns] } };
+  }
+  const c = (data.copies || []).find((x) => x.id === k.id);
+  if (!c) return data;
+  return { ...data, copies: [{ ...c, id: newId, title: copyTitle(c.title), status: "draft", createdAt: now, updatedAt: now }, ...(data.copies || [])] };
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Loader2, MessageSquareReply, Pencil, Send, Sparkles, Trash2 } from "lucide-react";
+import { Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { GoogleReview } from "@/lib/reviews/google";
 import { StarRating, relativeDate } from "./shared";
@@ -15,12 +15,14 @@ const initials = (name: string) =>
     .toUpperCase() || "G";
 const longDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : "");
 
-async function call<T>(url: string, init: RequestInit): Promise<T> {
+export async function call<T>(url: string, init: RequestInit): Promise<T> {
   // Too many requests: nothing was sent yet, so wait briefly and try again.
-  let r = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
+  // One idempotency key per action, so a retry is never charged twice.
+  const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() };
+  let r = await fetch(url, { ...init, headers });
   for (let i = 0; i < 2 && r.status === 429; i++) {
     await new Promise((ok) => setTimeout(ok, 2500 * (i + 1)));
-    r = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
+    r = await fetch(url, { ...init, headers });
   }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
@@ -32,7 +34,10 @@ async function call<T>(url: string, init: RequestInit): Promise<T> {
 export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onChange: (next: GoogleReview) => void }) {
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState<"" | "post" | "suggest" | "delete">("");
+  const [busy, setBusy] = useState<"" | "post" | "suggest" | "improve" | "delete">("");
+  // The owner's own text before "Verbeter met Mavix", to undo an improvement.
+  const [before, setBefore] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -40,11 +45,39 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
 
   function open(text = "") {
     setDraft(text);
+    setBefore(null);
     setError("");
     setComposing(true);
   }
 
+  async function improve(style?: string) {
+    if (draft.trim().length < 3) return setError("Schrijf eerst je eigen antwoord; Mavix verbetert het daarna.");
+    setBusy("improve");
+    setError("");
+    try {
+      const { text } = await call<{ text: string }>(`/api/reviews/${encodeURIComponent(review.id)}/improve`, { method: "POST", body: JSON.stringify({ draft: draft.trim(), ...(style ? { style } : {}) }) });
+      setBefore((b) => b ?? draft);
+      setDraft(text);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("Kopiëren lukt niet in deze browser. Selecteer de tekst en kopieer hem zelf.");
+    }
+  }
+
   async function suggest() {
+    setComposing(true);
+    setBefore(null);
     setBusy("suggest");
     setError("");
     try {
@@ -151,10 +184,37 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             placeholder="Schrijf een persoonlijk antwoord. Dit wordt openbaar getoond op Google."
             onChange={(e) => setDraft(e.target.value)}
           />
+          <div className="rvl-improve" role="group" aria-label="Verbeter met Mavix">
+            <span>
+              <Wand2 size={14} aria-hidden="true" /> Verbeter met Mavix:
+            </span>
+            <button type="button" className="rvl-chip" onClick={() => void improve()} disabled={!!busy || draft.trim().length < 3}>
+              {busy === "improve" ? <Loader2 size={13} className="int-spin" aria-hidden="true" /> : null} Verbeteren
+            </button>
+            {[
+              ["professioneler", "Professioneler"],
+              ["vriendelijker", "Vriendelijker"],
+              ["korter", "Korter"],
+              ["natuurlijker", "Natuurlijker"],
+              ["formeler", "Formeler"],
+            ].map(([id, label]) => (
+              <button key={id} type="button" className="rvl-chip" onClick={() => void improve(id)} disabled={!!busy || draft.trim().length < 3}>
+                {label}
+              </button>
+            ))}
+            {before !== null && (
+              <button type="button" className="rvl-link" onClick={() => (setDraft(before), setBefore(null))} disabled={!!busy}>
+                <RotateCcw size={13} aria-hidden="true" /> Mijn tekst terug
+              </button>
+            )}
+          </div>
           <div className="rvl-compose-bar">
             <button type="button" className="button secondary" onClick={() => void suggest()} disabled={!!busy}>
               {busy === "suggest" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
-              {busy === "suggest" ? "Mavix denkt mee…" : "Voorstel van Mavix"}
+              {busy === "suggest" ? "Mavix denkt mee…" : draft.trim() ? "Nieuwe versie van Mavix" : "Voorstel van Mavix"}
+            </button>
+            <button type="button" className="button secondary" onClick={() => void copy()} disabled={!draft.trim()}>
+              <Copy size={14} aria-hidden="true" /> {copied ? "Gekopieerd" : "Kopiëren"}
             </button>
             <span className="rvl-count">{draft.length} / 4096</span>
             <button type="button" className="button secondary" onClick={() => setComposing(false)} disabled={busy === "post"}>
@@ -165,14 +225,24 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
               {busy === "post" ? "Plaatsen bij Google…" : review.reply ? "Bijwerken" : "Plaatsen"}
             </button>
           </div>
-          <p className="rvl-note">Een voorstel van Mavix wordt nooit automatisch geplaatst. Jij controleert en plaatst het antwoord.</p>
+          <p className="rvl-note">Voorstellen en verbeteringen van Mavix worden nooit vanzelf geplaatst. Jij controleert en plaatst het antwoord; het is openbaar zichtbaar op Google.</p>
         </div>
       ) : (
         !review.reply && (
-          <button type="button" className="button secondary rvl-answer" onClick={() => open()}>
-            <MessageSquareReply size={14} aria-hidden="true" />
-            Beantwoorden
-          </button>
+          <div className="rvl-actions">
+            <button type="button" className="button secondary" onClick={() => open()}>
+              <MessageSquareReply size={14} aria-hidden="true" />
+              Beantwoorden
+            </button>
+            <button type="button" className="button secondary" onClick={() => (open(), void suggest())} disabled={!!busy}>
+              <Sparkles size={14} aria-hidden="true" />
+              Voorstel van Mavix
+            </button>
+            <button type="button" className="button secondary" onClick={() => open()}>
+              <Wand2 size={14} aria-hidden="true" />
+              Verbeter met Mavix
+            </button>
+          </div>
         )
       )}
       {done && !error && (

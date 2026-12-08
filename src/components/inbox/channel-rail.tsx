@@ -1,9 +1,8 @@
 "use client";
-import { Archive, ArrowDownWideNarrow, ArrowUpWideNarrow, CircleDot, Inbox, UserRound } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpWideNarrow, Inbox } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import type { Channel } from "@/lib/inbox/shared";
 import { CHANNEL_ORDER } from "@/lib/inbox/channel-default";
-import type { StatusFilter } from "./conversation-list";
 
 // Left column of the Inbox: channels (with connection state and unread
 // counts), folders and sort order. On phones it becomes a scrollable strip of
@@ -18,12 +17,6 @@ export const CHANNEL_NAME: Record<Channel, string> = {
   messenger: "Facebook",
   gmail: "Gmail",
 };
-const FOLDERS: [StatusFilter, string, typeof Inbox][] = [
-  ["open", "Open", Inbox],
-  ["unread", "Ongelezen", CircleDot],
-  ["mine", "Toegewezen aan mij", UserRound],
-  ["resolved", "Afgehandeld", Archive],
-];
 
 export function stateLabel(s?: ChannelState["state"]) {
   if (!s || s === "not_connected") return "Niet gekoppeld";
@@ -48,31 +41,42 @@ export function ChannelRail({
   channels,
   unreadByChannel,
   channel,
-  status,
+  all = false,
+  onAll,
   sort,
   onChannel,
-  onStatus,
   onSort,
   showChannels = true,
 }: {
   channels: ChannelState[] | null;
   unreadByChannel: Partial<Record<Channel, number>>;
   channel: Channel | "";
-  status: StatusFilter;
+  all?: boolean;
+  onAll?: () => void;
   sort: SortOrder;
   onChannel: (c: Channel) => void;
-  onStatus: (s: StatusFilter) => void;
   onSort: (s: SortOrder) => void;
   /** Hidden when the Inbox is embedded in one channel (Social or E-mail). */
   showChannels?: boolean;
 }) {
   const state = (c: Channel) => channels?.find((x) => x.channel === c)?.state;
   return (
-    <nav className="ib-rail" aria-label="Kanalen en mappen">
+    <nav className="ib-rail" aria-label="Kanalen">
       {showChannels && (
       <div className="ib-rail-group">
         <h3 className="ib-rail-heading">Kanalen</h3>
         <ul className="ib-rail-list">
+          {onAll && (
+            <li>
+              <button type="button" className="ib-rail-item is-on" aria-current={all ? "true" : undefined} onClick={onAll} title="Alle berichten">
+                <span className="ib-rail-icon">
+                  <Inbox size={17} aria-hidden="true" />
+                </span>
+                <span className="ib-rail-label">Alle berichten</span>
+                <Count n={Object.values(unreadByChannel).reduce((a, b) => a + (b || 0), 0)} label="ongelezen" />
+              </button>
+            </li>
+          )}
           {CHANNEL_ORDER.map((c) => {
             const s = state(c);
             return (
@@ -100,21 +104,6 @@ export function ChannelRail({
         </ul>
       </div>
       )}
-      <div className="ib-rail-group ib-rail-folders">
-        <h3 className="ib-rail-heading">Mappen</h3>
-        <ul className="ib-rail-list">
-          {FOLDERS.map(([f, label, Icon]) => (
-            <li key={f}>
-              <button type="button" className="ib-rail-item" aria-current={status === f ? "true" : undefined} onClick={() => onStatus(f)} title={label}>
-                <span className="ib-rail-icon">
-                  <Icon size={16} aria-hidden="true" />
-                </span>
-                <span className="ib-rail-label">{label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
       <div className="ib-rail-group ib-rail-sort">
         <h3 className="ib-rail-heading">Sorteren</h3>
         <div className="ib-rail-seg" role="group" aria-label="Sorteren">

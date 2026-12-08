@@ -977,7 +977,7 @@ export async function backfillGmail(workspaceId: string) {
 
 export type ListParams = {
   channel?: Channel;
-  filter?: "open" | "unread" | "mine" | "resolved";
+  filter?: "all" | "open" | "unread" | "mine" | "resolved";
   q?: string;
   cursor?: string;
   /** Newest first (default) or oldest first. */
@@ -1025,7 +1025,7 @@ export async function listConversations(
   else if (p.filter === "mine")
     query = query.eq("assigned_user_id", userId).neq("status", "resolved");
   else if (p.filter === "resolved") query = query.eq("status", "resolved");
-  else query = query.neq("status", "resolved");
+  else if (p.filter !== "all") query = query.neq("status", "resolved");
   // Combined OR-conditions (one PostgREST `or` parameter): Gmail account
   // scope for the "all channels" view and the pagination cursor.
   const conditions: string[] = [];

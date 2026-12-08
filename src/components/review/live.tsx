@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { API_ACCESS_TEXT } from "@/components/account/google-integration-card";
-import { REVIEW_FILTERS, type BusinessLocation, loadedStats, matchesFilter, meanRating, monthlyTrend, replyQueue, type GoogleReview, type ReviewFilter, type ReviewsPage } from "@/lib/reviews/google";
-import { StarRating } from "./shared";
+import { DEFAULT_QUERY, filterReviews, isDefaultQuery, type BusinessLocation, type GoogleReview, type ReviewQuery, type ReviewsPage } from "@/lib/reviews/google";
 import { LiveReviewCard } from "./live-card";
+import { ReviewStatsView } from "./review-stats";
+import { BulkReply } from "./bulk-reply";
 
 type Status = {
   status: string;
@@ -16,9 +17,9 @@ type Status = {
   apiMessage?: string | null;
   apiKind?: "disabled" | "quota" | "project" | null;
 };
-type Data = { reviews: GoogleReview[]; next: string | null; average: number | null; total: number | null };
-/** 50 reviews per page; 20 pages = 1000 reviews in one go, the rest via "Meer laden". */
-const MAX_PAGES = 20;
+type AllData = ReviewsPage & { complete: boolean; fetchedAt: string };
+/** Reviews shown at once in the list; the rest with "Meer reviews tonen". */
+const PAGE = 25;
 type Check = { state: string; message?: string; locations?: BusinessLocation[]; location?: { name: string; address: string } };
 
 // A short pause and one retry when Mavix or Google says "too many requests",
@@ -183,42 +184,35 @@ function Gate({ status, onConnected }: { status: Status; onConnected: () => void
 }
 
 // Real Google reviews of the selected location (Google is the source of truth).
+// Overzicht shows statistics only; Reviews shows every review with combinable
+// filters. All reviews come in one request (/api/reviews/all, server cache).
 export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
   // The last list (this browser tab) shows instantly; fresh data replaces it.
   const [status, setStatus] = useState<Status | null>(() => cached<Status>("status"));
   const [statusError, setStatusError] = useState("");
-  const [data, setData] = useState<Data | null>(() => cached<Data>("data"));
+  const [data, setData] = useState<AllData | null>(() => cached<AllData>("all"));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const [query, setQuery] = useState<ReviewQuery>(DEFAULT_QUERY);
+  const [limit, setLimit] = useState(PAGE);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
-  // All reviews are loaded, 50 per page, page after page (up to MAX_PAGES), so
-  // the list and the score cover everything, not just the newest 25.
-  const load = useCallback(async (pageToken?: string) => {
+  const load = useCallback(async (force = false) => {
     setLoading(true);
     setError("");
     try {
-      let token = pageToken;
-      for (let pages = 0; pages < MAX_PAGES; pages++) {
-        const page = await get<ReviewsPage>("/api/reviews?" + new URLSearchParams({ pageSize: "50", ...(token ? { pageToken: token } : {}) }));
-        const first = pages === 0 && !pageToken;
-        setData((prev) =>
-          !first && prev
-            ? { ...prev, reviews: [...prev.reviews, ...page.reviews.filter((r) => !prev.reviews.some((p) => p.id === r.id))], next: page.nextPageToken }
-            : { reviews: page.reviews, next: page.nextPageToken, average: page.averageRating, total: page.totalReviewCount },
-        );
-        token = page.nextPageToken || undefined;
-        if (!token) break;
-      }
+      const d = await get<AllData>("/api/reviews/all" + (force ? "?refresh=1" : ""));
+      setData(d);
+      remember("all", d);
     } catch (e) {
       setError((e as Error).message);
-      if (!pageToken) get<Status>("/api/integrations/google_business/status").then(setStatus, () => {});
+      get<Status>("/api/integrations/google_business/status").then(setStatus, () => {});
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Status and the first page load at the same time (not one after the other).
+  // Status and the reviews load at the same time (not one after the other).
   const refresh = useCallback(() => {
     void load();
     get<Status>("/api/integrations/google_business/status")
@@ -228,24 +222,21 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
       })
       .catch((e) => setStatusError((e as Error).message));
   }, [load]);
-  useEffect(() => {
-    if (data) remember("data", data);
-  }, [data]);
   useEffect(() => refresh(), [refresh]);
 
   const reviews = useMemo(() => data?.reviews || [], [data]);
-  const stats = useMemo(() => loadedStats(reviews), [reviews]);
-  const trend = useMemo(() => monthlyTrend(reviews), [reviews]);
-  const maxCount = Math.max(1, ...trend.map((m) => m.count));
-  const shown = reviews.filter((r) => matchesFilter(r, filter));
-  // The score: the plain average of all reviews once they are all loaded;
-  // until then Google's own figure. Google's API figure can differ from the
-  // number on Google Maps, so it is shown as a footnote when it deviates.
-  const complete = !!data && !data.next;
-  const mean = meanRating(reviews);
-  const score = complete && mean !== null ? mean : (data?.average ?? null);
-  const apiDiffers = complete && mean !== null && data?.average !== null && data?.average !== undefined && Math.abs(data.average - mean) >= 0.2;
-  const update = (next: GoogleReview) => setData((d) => (d ? { ...d, reviews: d.reviews.map((r) => (r.id === next.id ? next : r)) } : d));
+  const shown = useMemo(() => filterReviews(reviews, query), [reviews, query]);
+  const update = useCallback((next: GoogleReview) => {
+    setData((d) => {
+      const out = d ? { ...d, reviews: d.reviews.map((r) => (r.id === next.id ? next : r)) } : d;
+      if (out) remember("all", out);
+      return out;
+    });
+  }, []);
+  const set = (patch: Partial<ReviewQuery>) => {
+    setQuery((q) => ({ ...q, ...patch }));
+    setLimit(PAGE);
+  };
 
   if (statusError)
     return (
@@ -266,106 +257,86 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
   const errorBox = error && (
     <div className={"rvl-banner" + (error === API_ACCESS_TEXT ? " is-warn" : " is-error")} role="alert">
       <p>{error}</p>
-      <button type="button" className="button secondary" onClick={() => void load()} disabled={loading}>
+      <button type="button" className="button secondary" onClick={() => void load(true)} disabled={loading}>
         <RefreshCw size={14} aria-hidden="true" />
         Opnieuw proberen
       </button>
     </div>
   );
-
-  const summary = (
-    <section className="ui-card rvl-summary" aria-label="Samenvatting">
-      <div className="rvl-score">
-        <strong>{score !== null ? score.toLocaleString("nl-NL", { minimumFractionDigits: 1 }) : "—"}</strong>
-        <div>
-          {score ? <StarRating rating={Math.round(score)} /> : null}
-          <span>{complete && mean !== null ? `Gemiddelde van al je ${reviews.length} reviews` : "Gemiddelde volgens Google"}</span>
-          {apiDiffers && <small className="rvl-score-note">Google rekent in zijn API met {data!.average!.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}; het getal op Google Maps kan hiervan afwijken.</small>}
-        </div>
-      </div>
-      <dl>
-        <div>
-          <dt>Reviews op Google</dt>
-          <dd>{data?.total ?? reviews.length ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>Onbeantwoord</dt>
-          <dd>{data ? stats.unanswered : "—"}</dd>
-        </div>
-        <div className={stats.urgent ? "is-urgent" : undefined}>
-          <dt>Negatief en onbeantwoord</dt>
-          <dd>{data ? stats.urgent : "—"}</dd>
-        </div>
-        <div>
-          <dt>Nieuw (30 dagen)</dt>
-          <dd>{data ? stats.lastThirtyDays : "—"}</dd>
-        </div>
-      </dl>
-      {trend.length > 1 && (
-        <div className="rvl-trend" aria-label="Reviews per maand">
-          {trend.map((m) => (
-            <div key={m.month} className="rvl-trend-col">
-              <span className="rvl-trend-bar" style={{ height: Math.max(4, (m.count / maxCount) * 48) + "px" }} aria-hidden="true" />
-              <small>{new Date(m.month + "-01T12:00:00Z").toLocaleDateString("nl-NL", { month: "short" })}</small>
-              <span className="sr-only">
-                {m.count} reviews{m.average !== null ? `, gemiddeld ${m.average}` : ""}
-              </span>
-              <small aria-hidden="true">{m.count ? `${m.count} · ${m.average ?? "—"}★` : "0"}</small>
-            </div>
-          ))}
-        </div>
-      )}
-      <p className="rvl-scope">
-        <BrandIcon brand="google_business" size={13} />
-        {status.location?.name}
-        {data ? (complete ? ` · alle ${stats.loaded} reviews geladen` : ` · ${stats.loaded} van ${data.total ?? "?"} reviews geladen`) : ""}
-        {loading && data ? " · meer laden…" : ""}
-      </p>
-    </section>
+  const scope = (
+    <p className="rvl-scope">
+      <BrandIcon brand="google_business" size={13} />
+      {status.location?.name}
+      {data ? (data.complete ? ` · alle ${reviews.length} reviews` : ` · ${reviews.length} van ${data.totalReviewCount ?? "?"} reviews geladen`) : ""}
+      {data?.fetchedAt ? " · bijgewerkt " + new Date(data.fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : ""}
+      <button type="button" className="rvl-link" onClick={() => void load(true)} disabled={loading}>
+        <RefreshCw size={13} aria-hidden="true" className={loading ? "int-spin" : undefined} /> {loading ? "Bijwerken…" : "Vernieuwen"}
+      </button>
+    </p>
   );
 
-  if (tab === "overview") {
-    // Negative reviews first: they need a personal answer soonest.
-    // Every review that still needs an answer, not just the first few.
-    const waiting = replyQueue(reviews);
+  if (tab === "overview")
     return (
       <>
-        {summary}
         {errorBox}
-        <section className="rvl-section">
-          <div className="rvl-section-head">
-            <h2>Wacht op antwoord{waiting.length ? ` (${waiting.length})` : ""}</h2>
-            <Link className="text-link" href="/reviews?tab=inbox">
-              Alle reviews <ArrowUpRight size={14} />
-            </Link>
+        {!data && loading ? (
+          <div className="rvl-skeleton" role="status" aria-label="Statistieken laden">
+            <span />
+            <span />
           </div>
-          {!data && loading ? (
-            <div className="rvl-skeleton" role="status" aria-label="Reviews laden">
-              <span />
-              <span />
-            </div>
-          ) : waiting.length ? (
-            waiting.map((r) => <LiveReviewCard key={r.id} review={r} onChange={update} />)
-          ) : (
-            <p className="rvl-empty">{reviews.length ? "Alle recente reviews zijn beantwoord. Netjes!" : "Er zijn nog geen reviews voor deze locatie."}</p>
-          )}
-        </section>
+        ) : (
+          <ReviewStatsView reviews={reviews} googleAverage={data?.averageRating ?? null} googleTotal={data?.totalReviewCount ?? null} complete={!!data?.complete} />
+        )}
+        {scope}
       </>
     );
-  }
 
+  const unansweredWithText = reviews.filter((r) => !r.reply && r.comment.trim()).length;
+  const quick = query.reply === "unanswered" && query.text === "with";
   return (
     <>
-      {summary}
       {errorBox}
-      <div className="rvl-filters" role="group" aria-label="Filter reviews">
-        {REVIEW_FILTERS.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
-            {label}
-            {data && <span>{reviews.filter((r) => matchesFilter(r, id)).length}</span>}
-          </button>
-        ))}
+      <div className="rvl-toolbar">
+        <label className="rvl-search">
+          <Search size={15} aria-hidden="true" />
+          <span className="sr-only">Zoek in reviews</span>
+          <input type="search" placeholder="Zoek op tekst of naam" value={query.search} maxLength={100} onChange={(e) => set({ search: e.target.value })} />
+        </label>
+        <button type="button" className="button primary" onClick={() => setBulkOpen(true)} disabled={!data || !reviews.some((r) => !r.reply)}>
+          <Sparkles size={15} aria-hidden="true" /> Beantwoord met Mavix
+        </button>
       </div>
+      <div className="rvl-filterbar" role="group" aria-label="Filters">
+        <button type="button" className="rvl-quick" aria-pressed={quick} onClick={() => set(quick ? { reply: "all", text: "all" } : { reply: "unanswered", text: "with" })}>
+          Onbeantwoord met tekst <span>{unansweredWithText}</span>
+        </button>
+        <Select label="Antwoord" value={query.reply} onChange={(v) => set({ reply: v as ReviewQuery["reply"] })} options={[["all", "Alle reviews"], ["answered", "Beantwoord"], ["unanswered", "Niet beantwoord"]]} />
+        <Select label="Inhoud" value={query.text} onChange={(v) => set({ text: v as ReviewQuery["text"] })} options={[["all", "Alle reviews"], ["with", "Met tekst"], ["without", "Zonder tekst"]]} />
+        <Select label="Sterren" value={String(query.stars)} onChange={(v) => set({ stars: v === "all" ? "all" : (Number(v) as 1) })} options={[["all", "Alle beoordelingen"], ["5", "5 sterren"], ["4", "4 sterren"], ["3", "3 sterren"], ["2", "2 sterren"], ["1", "1 ster"]]} />
+        <Select label="Periode" value={query.period} onChange={(v) => set({ period: v as ReviewQuery["period"] })} options={[["all", "Alle perioden"], ["7", "Afgelopen 7 dagen"], ["30", "Afgelopen 30 dagen"], ["90", "Afgelopen 90 dagen"], ["custom", "Aangepaste periode"]]} />
+        {query.period === "custom" && (
+          <span className="rvl-range">
+            <label>
+              <span className="sr-only">Vanaf</span>
+              <input type="date" value={query.from || ""} onChange={(e) => set({ from: e.target.value })} />
+            </label>
+            –
+            <label>
+              <span className="sr-only">Tot en met</span>
+              <input type="date" value={query.to || ""} onChange={(e) => set({ to: e.target.value })} />
+            </label>
+          </span>
+        )}
+        <Select label="Sorteren" value={query.sort} onChange={(v) => set({ sort: v as ReviewQuery["sort"] })} options={[["newest", "Nieuwste eerst"], ["oldest", "Oudste eerst"], ["highest", "Hoogste beoordeling"], ["lowest", "Laagste beoordeling"]]} />
+      </div>
+      <p className="rvl-matches" role="status">
+        {data ? `${shown.length} ${shown.length === 1 ? "review" : "reviews"}` : ""}
+        {!isDefaultQuery(query) && (
+          <button type="button" className="rvl-link" onClick={() => set({ ...DEFAULT_QUERY })}>
+            <X size={13} aria-hidden="true" /> Alle filters wissen
+          </button>
+        )}
+      </p>
       <section className="rvl-list" aria-busy={loading}>
         {!data && loading ? (
           <div className="rvl-skeleton" role="status" aria-label="Reviews laden">
@@ -374,19 +345,37 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
             <span />
           </div>
         ) : shown.length ? (
-          shown.map((r) => <LiveReviewCard key={r.id} review={r} onChange={update} />)
+          <>
+            {shown.slice(0, limit).map((r) => (
+              <LiveReviewCard key={r.id} review={r} onChange={update} />
+            ))}
+            {shown.length > limit && (
+              <button type="button" className="button secondary rvl-more" onClick={() => setLimit((l) => l + PAGE)}>
+                Meer reviews tonen ({shown.length - limit})
+              </button>
+            )}
+          </>
         ) : (
-          <p className="rvl-empty">
-            {reviews.length ? "Geen reviews met dit filter in de geladen reviews." : "Er zijn nog geen reviews voor deze locatie."}
-            {data?.next ? " Laad meer reviews om verder te zoeken." : ""}
-          </p>
-        )}
-        {data?.next && (
-          <button type="button" className="button secondary rvl-more" onClick={() => void load(data.next!)} disabled={loading}>
-            {loading ? "Laden…" : "Alle overige reviews laden"}
-          </button>
+          <p className="rvl-empty">{reviews.length ? "Geen reviews met deze filters." : "Er zijn nog geen reviews voor deze locatie."}</p>
         )}
       </section>
+      {scope}
+      {bulkOpen && data && <BulkReply reviews={reviews} filtered={shown} location={status.location?.name || ""} filtersActive={!isDefaultQuery(query)} onUpdate={update} onClose={() => setBulkOpen(false)} />}
     </>
+  );
+}
+
+function Select({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  return (
+    <label className="rvl-select">
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

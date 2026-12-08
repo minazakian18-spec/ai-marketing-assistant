@@ -1039,3 +1039,20 @@ a.st2-channel:hover,
 .st2-link { font-size: 12.5px; font-weight: 600; color: var(--color-primary, #6d28d9); cursor: pointer; }
 .st2-link:hover { text-decoration: underline; }
 .st2-link.is-danger { color: #b42318; }
+
+/* Verder werken: selection, context menu, rename. */
+.st2-row { display: flex; align-items: center; gap: 8px; }
+.st2-row > .st2-item { flex: 1; min-width: 0; }
+.st2-check { width: 18px; height: 18px; flex: none; accent-color: #5b21b6; }
+.st2-menu { position: relative; flex: none; }
+.st2-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 180px; padding: 4px; background: #fff; border: 1px solid #e6e1ef; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 10, 40, .12); display: grid; }
+.st2-menu-list a, .st2-menu-list button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: .88rem; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.st2-menu-list a:hover, .st2-menu-list button:hover, .st2-menu-list :focus-visible { background: #f4f1fa; }
+.st2-menu-list .is-danger { color: #b42318; }
+.st2-bulk { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; border: 1px solid #e6e1ef; border-radius: 10px; background: #faf8fd; font-size: .88rem; }
+.st2-bulk .button { margin-left: auto; }
+.st2-bulk .is-danger { color: #b42318; }
+.st2-rename { position: fixed; inset: 0; margin: auto; z-index: 50; width: min(420px, 92vw); padding: 20px; border: 1px solid #e6e1ef; border-radius: 12px; box-shadow: 0 16px 48px rgba(20, 10, 40, .2); }
+.st2-rename h3 { margin: 0 0 12px; font-size: 1rem; }
+.st2-rename input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #d6cce8; border-radius: 8px; font: inherit; }
+.st2-rename-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

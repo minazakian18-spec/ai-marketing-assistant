@@ -48,7 +48,9 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   const [demo, setDemo] = useState(false);
   const [ready, setReady] = useState(false);
   const [channel, setChannel] = useState<Channel | "">(fixed || "");
-  const [status, setStatus] = useState<StatusFilter>("open");
+  // "Alle berichten": every connected channel in one list.
+  const [all, setAll] = useState(false);
+  const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortOrder>("newest");
   const [unreadByChannel, setUnreadByChannel] = useState<Partial<Record<Channel, number>>>({});
   const [query, setQuery] = useState("");
@@ -91,11 +93,11 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   const loadList = useCallback(
     async (more = false, silent = false) => {
       if (demo) return;
-      const key = [channel, status, debounced, sort].join("|");
+      const key = [all ? "all" : channel, status, debounced, sort].join("|");
       if (!silent) setLoading(true);
       try {
         const params = new URLSearchParams({ filter: status, sort });
-        if (channel) params.set("channel", channel);
+        if (channel && !all) params.set("channel", channel);
         if (debounced) params.set("q", debounced);
         if (more && cursor) params.set("cursor", cursor);
         const d = await api<{
@@ -132,7 +134,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
         if (!silent) setLoading(false);
       }
     },
-    [demo, channel, status, debounced, cursor, sort],
+    [demo, channel, all, status, debounced, cursor, sort],
   );
 
   const loadDetail = useCallback(async (id: string, silent = false) => {
@@ -176,7 +178,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
     }
     void loadList(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, demo, channel, status, debounced, sort]);
+  }, [ready, demo, channel, all, status, debounced, sort]);
 
   // Live updates: refresh every 15 s while visible; Gmail is polled about
   // once a minute (Instagram arrives via webhooks).
@@ -233,7 +235,15 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
     }
     setChannel(defaultChannel(channels, demo ? demoUnreadRef.current : unreadByChannel, remembered));
   }, [channel, channels, unreadByChannel, demo]);
+  function chooseAll() {
+    setAll(true);
+    setView("list");
+    setSelected(null);
+    setDetail(null);
+  }
+
   function chooseChannel(c: Channel) {
+    setAll(false);
     setChannel(c);
     setView("list");
     setSelected(null);
@@ -442,11 +452,11 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
     const q = debounced.toLowerCase();
     return demoData
       .map((t) => t.conversation)
-      .filter((c) => !channel || c.channel === channel)
-      .filter((c) => (status === "resolved" ? c.status === "resolved" : status === "unread" ? c.unread > 0 : status === "mine" ? c.assignedUserId === userId : c.status !== "resolved"))
+      .filter((c) => all || !channel || c.channel === channel)
+      .filter((c) => (status === "all" ? true : status === "resolved" ? c.status === "resolved" : status === "unread" ? c.unread > 0 : status === "mine" ? c.assignedUserId === userId : c.status !== "resolved"))
       .filter((c) => !q || (c.contact.name + " " + c.preview + " " + c.subject).toLowerCase().includes(q))
       .sort(sort === "oldest" ? byOldest : byNewest);
-  }, [demoData, channel, status, debounced, userId, sort]);
+  }, [demoData, channel, all, status, debounced, userId, sort]);
   const demoUnread = useMemo(() => {
     const out: Partial<Record<Channel, number>> = {};
     for (const t of demoData) if (t.conversation.unread > 0) out[t.conversation.channel] = (out[t.conversation.channel] || 0) + 1;
@@ -469,7 +479,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   // Empty states of the conversation list: per channel a connect or repair
   // prompt, so every channel can be opened from the rail.
   const current = channel ? channels?.find((c) => c.channel === channel) : undefined;
-  const listEmpty = demo || channel === "" ? undefined : channel === "gmail" ? (
+  const listEmpty = demo || channel === "" || all ? undefined : channel === "gmail" ? (
     // Gmail is not read into the Inbox (restricted Google scope); sending from Mavix still works.
     <div className="ib-list-connect">
       <BrandIcon brand="gmail" size={22} />
@@ -552,23 +562,23 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           channels={channels}
           showChannels={!fixed}
           unreadByChannel={demo ? demoUnread : unreadByChannel}
-          channel={channel}
-          status={status}
+          channel={all ? "" : channel}
+          all={all}
+          onAll={chooseAll}
           sort={sort}
           onChannel={chooseChannel}
-          onStatus={setStatus}
           onSort={setSort}
         />
         <ConversationList
           conversations={list}
-          unread={channel ? (demo ? demoUnread : unreadByChannel)[channel] || 0 : 0}
+          unread={all ? (demo ? Object.values(demoUnread).reduce((a, b) => a + (b || 0), 0) : unreadTotal) : channel ? (demo ? demoUnread : unreadByChannel)[channel] || 0 : 0}
           selectedId={selected}
-          channel={channel}
+          channel={all ? "" : channel}
           status={status}
           sort={sort}
           query={query}
-          loading={loading || !channel}
-          hasMore={!demo && !!channel && !!cursor}
+          loading={loading || (!channel && !all)}
+          hasMore={!demo && (!!channel || all) && !!cursor}
           onStatus={setStatus}
           onSort={setSort}
           onQuery={setQuery}
@@ -576,7 +586,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           onMore={() => void loadList(true)}
           empty={listEmpty}
           extraMore={
-            !demo && gmailConnected && !gmailOlder.done && !debounced && status !== "resolved" && sort === "newest" && channel === "gmail"
+            !demo && gmailConnected && !gmailOlder.done && !debounced && status !== "resolved" && sort === "newest" && channel === "gmail" && !all
               ? { label: "Oudere e-mails laden", busy: gmailOlder.busy, onClick: () => void loadOlderGmail() }
               : null
           }

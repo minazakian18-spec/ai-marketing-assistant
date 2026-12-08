@@ -28,7 +28,7 @@ import {
   voiceOf,
   type BrandStrategy,
 } from "@/lib/brand-strategy";
-import { BrandPreview, type PreviewText } from "./brand-preview";
+import type { PreviewText } from "./brand-preview";
 import { StepGoals, StepIdentity, StepVisual, StepVoice } from "./brand-steps";
 import { LocationShots } from "./location-shots";
 import { WebsiteAnalyze } from "./website-analyze";
@@ -196,17 +196,11 @@ export function BrandHub() {
     }
     setDraft(start);
     const s = strategyOf(start);
-    const pct = completion(start).percent;
-    if (
-      s.finishedAt ||
-      pct >= 80 ||
-      (!start.strategy && start.name && start.description)
-    )
-      setMode("overview");
-    else {
-      setMode("wizard");
-      setStep(restoredStep || Math.min(firstOpenStep(start), LAST));
-    }
+    // Step by step is the main Brand Hub view; Overzicht stays one click away.
+    // Finished profiles open at step 1 (nothing has to be filled in again);
+    // unfinished ones continue where the owner stopped.
+    setMode("wizard");
+    setStep(restoredStep || (s.finishedAt ? 1 : Math.min(firstOpenStep(start), LAST)));
   }, [ready, data.profile, draftKey]);
 
   // Saved elsewhere (segments, products, website import, another save): take
@@ -443,13 +437,6 @@ export function BrandHub() {
         <div className="bh-seg" role="group" aria-label="Weergave">
           <button
             type="button"
-            aria-pressed={mode === "overview"}
-            onClick={() => setMode("overview")}
-          >
-            <LayoutGrid size={14} aria-hidden="true" /> Overzicht
-          </button>
-          <button
-            type="button"
             aria-pressed={mode === "wizard"}
             onClick={() => {
               setMode("wizard");
@@ -457,6 +444,13 @@ export function BrandHub() {
             }}
           >
             <Pencil size={14} aria-hidden="true" /> Stap voor stap
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "overview"}
+            onClick={() => setMode("overview")}
+          >
+            <LayoutGrid size={14} aria-hidden="true" /> Overzicht
           </button>
         </div>
       </div>
@@ -597,12 +591,6 @@ export function BrandHub() {
                       ))}
                     </ul>
                   </div>
-                  {(step === 4 || step === 5) && (
-                    <BrandPreview
-                      profile={draft}
-                      ai={same(previewProfile, draft) ? ai : null}
-                    />
-                  )}
                   {progress.perStep[step - 1].missing.length > 0 && (
                     <div className="bh-why">
                       <h3>Nog in te vullen</h3>
@@ -614,12 +602,7 @@ export function BrandHub() {
                     </div>
                   )}
                 </>
-              ) : (
-                <BrandPreview
-                  profile={draft}
-                  ai={same(previewProfile, draft) ? ai : null}
-                />
-              )}
+              ) : null}
             </aside>
           </div>
         </>
@@ -838,7 +821,6 @@ function Overview({
               })}
             </ul>
           </div>
-          <BrandPreview profile={profile} compact />
         </section>
         <div className="bh-cards">
           {STEPS.map((st) => {

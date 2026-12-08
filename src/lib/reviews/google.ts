@@ -174,3 +174,74 @@ export function monthlyTrend(reviews: GoogleReview[], months = 6, now = new Date
   }
   return out;
 }
+
+// ---------------------------------------------------------------- Combined filters
+
+export type ReviewQuery = {
+  reply: "all" | "answered" | "unanswered";
+  text: "all" | "with" | "without";
+  stars: "all" | 1 | 2 | 3 | 4 | 5;
+  period: "all" | "7" | "30" | "90" | "custom";
+  from?: string; // YYYY-MM-DD (custom)
+  to?: string;
+  sort: "newest" | "oldest" | "highest" | "lowest";
+  search: string;
+};
+export const DEFAULT_QUERY: ReviewQuery = { reply: "all", text: "all", stars: "all", period: "all", sort: "newest", search: "" };
+export const isDefaultQuery = (q: ReviewQuery) => JSON.stringify({ ...q, from: undefined, to: undefined }) === JSON.stringify({ ...DEFAULT_QUERY, from: undefined, to: undefined });
+
+/** All filters combined, over the whole loaded dataset. */
+export function filterReviews(reviews: GoogleReview[], q: ReviewQuery, now = Date.now()): GoogleReview[] {
+  const needle = q.search.trim().toLowerCase();
+  let from = -Infinity;
+  let to = Infinity;
+  if (q.period === "custom") {
+    if (q.from) from = Date.parse(q.from + "T00:00:00");
+    if (q.to) to = Date.parse(q.to + "T23:59:59");
+  } else if (q.period !== "all") from = now - Number(q.period) * 86400000;
+  const out = reviews.filter((r) => {
+    if (q.reply === "answered" && !r.reply) return false;
+    if (q.reply === "unanswered" && r.reply) return false;
+    const hasText = !!r.comment.trim();
+    if (q.text === "with" && !hasText) return false;
+    if (q.text === "without" && hasText) return false;
+    if (q.stars !== "all" && r.rating !== q.stars) return false;
+    const t = Date.parse(r.createTime);
+    if ((from !== -Infinity || to !== Infinity) && (!Number.isFinite(t) || t < from || t > to)) return false;
+    if (needle && !(r.comment + " " + (r.reviewer.anonymous ? "" : r.reviewer.name)).toLowerCase().includes(needle)) return false;
+    return true;
+  });
+  const rating = (r: GoogleReview) => r.rating ?? 0;
+  return out.sort((a, b) =>
+    q.sort === "oldest" ? a.createTime.localeCompare(b.createTime) : q.sort === "highest" ? rating(b) - rating(a) || b.createTime.localeCompare(a.createTime) : q.sort === "lowest" ? rating(a) - rating(b) || b.createTime.localeCompare(a.createTime) : b.createTime.localeCompare(a.createTime),
+  );
+}
+
+/** Reviews that bulk answering never handles by itself (legal threats, health, serious allegations, personal data). */
+const SENSITIVE_REVIEW = /(advocaat|jurist|rechter|rechtszaak|aangifte|politie|claim|schadevergoeding|aansprakelijk|vergiftig|voedselvergiftiging|ziek geworden|allergi|letsel|gewond|ziekenhuis|discrimin|racis|seksu|intimidatie|diefstal|gestolen|oplichting|fraude|inspectie|nvwa|ggd|ongedierte|kakkerla|muizen|ratten|\b06[\s-]?\d{8}\b|@[\w-]+\.\w+)/i;
+export const isSensitiveReview = (r: Pick<GoogleReview, "comment">) => SENSITIVE_REVIEW.test(r.comment);
+
+/** Facts for the Overzicht tab, from the loaded reviews only. */
+export function reviewStats(reviews: GoogleReview[], now = Date.now()) {
+  const answered = reviews.filter((r) => r.reply);
+  const delays = answered.map((r) => Date.parse(r.reply!.updateTime) - Date.parse(r.createTime)).filter((d) => Number.isFinite(d) && d >= 0);
+  // Reply time is measured to the latest edit of the reply (Google keeps no first-reply time).
+  const sortedDelays = [...delays].sort((a, b) => a - b);
+  const median = sortedDelays.length ? sortedDelays[Math.floor(sortedDelays.length / 2)] : null;
+  const dist = [5, 4, 3, 2, 1].map((n) => ({ stars: n, count: reviews.filter((r) => r.rating === n).length }));
+  const period = (days: number, offset = 0) => reviews.filter((r) => { const t = Date.parse(r.createTime); return t >= now - (days + offset) * 86400000 && t < now - offset * 86400000; });
+  const last90 = period(90);
+  const prev90 = period(90, 90);
+  return {
+    total: reviews.length,
+    mean: meanRating(reviews),
+    newThirty: period(30).length,
+    unanswered: reviews.length - answered.length,
+    unansweredWithText: reviews.filter((r) => !r.reply && r.comment.trim()).length,
+    replyRate: reviews.length ? Math.round((answered.length / reviews.length) * 100) : null,
+    medianReplyHours: median === null ? null : Math.round(median / 3600000),
+    distribution: dist,
+    last90: { count: last90.length, mean: meanRating(last90) },
+    prev90: { count: prev90.length, mean: meanRating(prev90) },
+  };
+}

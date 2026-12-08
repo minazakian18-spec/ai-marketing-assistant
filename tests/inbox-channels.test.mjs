@@ -108,7 +108,8 @@ test("all channels without Gmail linked: no Gmail conversations; newest or oldes
 test("invalid channel, folder or sort values are refused", async (t) => {
   const f = setup(t);
   assert.equal((await f.list("channel=telegram")).status, 400);
-  assert.equal((await f.list("filter=all")).status, 400);
+  // "all" is the default view since the folders were removed.
+  assert.equal((await f.list("filter=archived")).status, 400);
   assert.equal((await f.list("sort=random")).status, 400);
 });
 

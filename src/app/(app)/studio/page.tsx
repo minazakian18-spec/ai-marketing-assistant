@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Sparkles, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { campaignSummary } from "@/lib/campaigns";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { Mavi } from "@/components/mavi";
-import { brandGaps, CHANNELS, studioCounts, studioItems, type StudioChannel, type StudioStatus } from "@/lib/studio";
+import { brandGaps, CHANNELS, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type DraftKey, type StudioChannel, type StudioStatus } from "@/lib/studio";
+import { DraftMenu } from "@/components/studio/draft-menu";
 import "../../studio.css";
 
 // Content Studio overview: what it is for, how to start, and what you were
@@ -59,8 +60,9 @@ function when(iso: string) {
 
 export default function StudioPage() {
   const { data, ready, save } = useWorkspace();
-  // An empty Instagram concept (no caption): delete it, or open it to generate again.
-  const [remove, setRemove] = useState<{ id: string; title: string } | null>(null);
+  const [remove, setRemove] = useState<DraftKey[] | null>(null);
+  const [selected, setSelected] = useState<DraftKey[]>([]);
+  const [rename, setRename] = useState<{ key: DraftKey; name: string } | null>(null);
   const [filter, setFilter] = useState<"all" | StudioStatus>("all");
   const intro = !useSyncExternalStore(
     (l) => (introListeners.add(l), () => introListeners.delete(l)),
@@ -211,87 +213,113 @@ export default function StudioPage() {
           ) : !shown.length ? (
             <p className="st2-muted">Niets met deze status.</p>
           ) : (
-            <ul className="st2-items">
-              {shown.map((i) => {
-                const Icon = ICON[i.channel];
-                return (
-                  <li key={i.channel + i.id}>
-                    <Link href={i.href} className="st2-item">
-                      <span className="st2-thumb">
-                        {i.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={i.image} alt="" />
-                        ) : (
-                          <Icon size={16} aria-hidden="true" />
-                        )}
-                      </span>
-                      <span className="st2-item-main">
-                        <strong>{i.title}</strong>
-                        <span>{i.preview || "Nog geen tekst"}</span>
-                        {!i.preview && i.channel === "instagram" && (
-                          <span className="st2-empty-actions">
-                            <span
-                              role="button"
-                              tabIndex={0}
-                              className="st2-link"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                window.location.href = i.href;
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  window.location.href = i.href;
-                                }
-                              }}
-                            >
-                              Opnieuw genereren
-                            </span>
-                            <span
-                              role="button"
-                              tabIndex={0}
-                              className="st2-link is-danger"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setRemove({ id: i.id, title: i.title });
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  setRemove({ id: i.id, title: i.title });
-                                }
-                              }}
-                            >
-                              Verwijderen
-                            </span>
-                          </span>
-                        )}
-                      </span>
-                      <span className="st2-item-meta">
-                        <span className={"st2-status is-" + i.status}>{i.statusLabel}</span>
-                        <small>
-                          {CHANNEL_LABEL[i.channel]} · {i.status === "scheduled" && i.date ? new Date(i.date).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "bewerkt " + when(i.updatedAt).toLowerCase()}
-                        </small>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              {selected.length > 0 && (
+                <div className="st2-bulk" role="region" aria-label="Selectie">
+                  <span>
+                    {selected.length} {selected.length === 1 ? "concept" : "concepten"} geselecteerd
+                  </span>
+                  <button type="button" className="st2-link" onClick={() => setSelected([])}>
+                    Selectie wissen
+                  </button>
+                  <button type="button" className="button secondary is-danger" onClick={() => setRemove(selected)}>
+                    <Trash2 size={15} aria-hidden="true" /> Verwijderen
+                  </button>
+                </div>
+              )}
+              <ul className="st2-items">
+                {shown.map((i) => {
+                  const Icon = ICON[i.channel];
+                  const k: DraftKey = { channel: i.channel, id: i.id };
+                  const draft = isDraft(data, k);
+                  const on = selected.some((s) => s.channel === k.channel && s.id === k.id);
+                  return (
+                    <li key={i.channel + i.id} className="st2-row">
+                      {draft ? (
+                        <input
+                          type="checkbox"
+                          className="st2-check"
+                          aria-label={"Selecteer " + i.title}
+                          checked={on}
+                          onChange={() => setSelected((cur) => (on ? cur.filter((s) => !(s.channel === k.channel && s.id === k.id)) : [...cur, k]))}
+                        />
+                      ) : (
+                        <span className="st2-check" aria-hidden="true" />
+                      )}
+                      <Link href={i.href} className="st2-item">
+                        <span className="st2-thumb">
+                          {i.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={i.image} alt="" />
+                          ) : (
+                            <Icon size={16} aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="st2-item-main">
+                          <strong>{i.title}</strong>
+                          <span>{i.preview || "Nog geen tekst"}</span>
+                        </span>
+                        <span className="st2-item-meta">
+                          <span className={"st2-status is-" + i.status}>{i.statusLabel}</span>
+                          <small>
+                            {CHANNEL_LABEL[i.channel]} · {i.status === "scheduled" && i.date ? new Date(i.date).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "bewerkt " + when(i.updatedAt).toLowerCase()}
+                          </small>
+                        </span>
+                      </Link>
+                      <DraftMenu
+                        href={i.href}
+                        title={i.title}
+                        canDelete={draft}
+                        onRename={() => setRename({ key: k, name: i.title })}
+                        onDuplicate={() => void save(duplicateDraft(data, k, crypto.randomUUID(), new Date().toISOString()), "Kopie gemaakt als concept.")}
+                        onDelete={() => setRemove([k])}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
           <ConfirmDialog
-            open={!!remove}
+            open={!!remove?.length}
             onClose={() => setRemove(null)}
-            title="Leeg concept verwijderen?"
+            title={remove && remove.length > 1 ? remove.length + " concepten verwijderen?" : "Concept verwijderen?"}
             confirmLabel="Verwijderen"
-            onConfirm={() => {
+            danger
+            onConfirm={async () => {
               if (!remove) return;
-              void save({ ...data, posts: data.posts.filter((p) => p.id !== remove.id) }, "Concept verwijderd.");
+              const keys = remove;
               setRemove(null);
+              const ok = await save(removeDrafts(data, keys), keys.length > 1 ? keys.length + " concepten verwijderd." : "Concept verwijderd.");
+              if (ok) setSelected((cur) => cur.filter((s) => !keys.some((k) => k.channel === s.channel && k.id === s.id)));
             }}
           >
-            {`"${remove?.title || "Instagram-post"}" heeft nog geen tekst. Het concept wordt uit Mavix verwijderd; op Instagram verandert niets.`}
+            {remove && remove.length > 1 ? "Weet je zeker dat je deze concepten wilt verwijderen? Dit kan niet ongedaan worden gemaakt." : "Weet je zeker dat je dit concept wilt verwijderen? Dit kan niet ongedaan worden gemaakt."} Foto&apos;s in je Bibliotheek blijven bewaard.
           </ConfirmDialog>
+          <dialog className="st2-rename" open={!!rename} aria-labelledby="st2-rename-title">
+            {rename && (
+              <form
+                method="dialog"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const r = rename;
+                  setRename(null);
+                  await save(renameDraft(data, r.key, r.name, new Date().toISOString()), "Naam gewijzigd.");
+                }}
+              >
+                <h3 id="st2-rename-title">Naam wijzigen</h3>
+                <input value={rename.name} maxLength={120} autoFocus aria-label="Nieuwe naam" onChange={(e) => setRename({ ...rename, name: e.target.value })} />
+                <div className="st2-rename-actions">
+                  <button type="button" className="button secondary" onClick={() => setRename(null)}>
+                    Annuleren
+                  </button>
+                  <button type="submit" className="button primary" disabled={!rename.name.trim()}>
+                    Opslaan
+                  </button>
+                </div>
+              </form>
+            )}
+          </dialog>
           {items.length > 0 && (
             <p className="st2-foot">
               Ingeplande content zie je ook in de <Link href="/calendar">kalender</Link>. Instagram- en e-mailconcepten vind je ook terug bij <Link href="/social?tab=assist">Social</Link> en{" "}

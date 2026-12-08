@@ -7,8 +7,9 @@ import type { Channel, ConversationView } from "@/lib/inbox/shared";
 import { CHANNEL_NAME, type SortOrder } from "./channel-rail";
 import { initials, listTime } from "./format";
 
-export type StatusFilter = "open" | "unread" | "mine" | "resolved";
+export type StatusFilter = "all" | "open" | "unread" | "mine" | "resolved";
 export const STATUS_LABEL: Record<StatusFilter, string> = {
+  all: "Alle gesprekken",
   open: "Open",
   unread: "Ongelezen",
   mine: "Toegewezen aan mij",
@@ -65,13 +66,10 @@ export function ConversationList({
   extraMore?: { label: string; busy: boolean; onClick: () => void } | null;
 }) {
   // The channel is always chosen in the rail; only the folder is a filter here.
-  const filtered = status !== "open";
+  const filtered = status !== "all";
   // Channels and folders live in the channel rail; on phones this menu offers
   // the folders and the sort order.
   const items: MenuItem[] = [
-    { type: "heading", label: "Map" },
-    ...(Object.keys(STATUS_LABEL) as StatusFilter[]).map((s) => ({ label: STATUS_LABEL[s], checked: status === s, onSelect: () => onStatus(s) })),
-    { type: "separator" },
     { type: "heading", label: "Sorteren" },
     { label: "Nieuwste eerst", checked: sort === "newest", onSelect: () => onSort("newest") },
     { label: "Oudste eerst", checked: sort === "oldest", onSelect: () => onSort("oldest") },
@@ -82,7 +80,7 @@ export function ConversationList({
         <div className="ib-list-title">
           <h2>
             {channel && <BrandIcon brand={channel} size={18} />}
-            {channel ? CHANNEL_NAME[channel] : "Inbox"}
+            {channel ? CHANNEL_NAME[channel] : "Alle berichten"}
           </h2>
           {unread > 0 && <span className="ib-count">{unread} ongelezen</span>}
         </div>
@@ -92,11 +90,11 @@ export function ConversationList({
             <span className="sr-only">Zoek in gesprekken</span>
             <input type="search" placeholder="Zoeken" value={query} maxLength={100} onChange={(e) => onQuery(e.target.value)} />
           </label>
-          <Menu label="Map en sortering" className={"ib-filter-menu" + (status !== "open" || sort !== "newest" ? " is-active" : "")} trigger={<ListFilter size={16} />} items={items} />
+          <Menu label="Sortering" className={"ib-filter-menu" + (sort !== "newest" ? " is-active" : "")} trigger={<ListFilter size={16} />} items={items} />
         </div>
         {filtered && (
           <div className="ib-active-filters">
-            <button type="button" onClick={() => onStatus("open")}>
+            <button type="button" onClick={() => onStatus("all")}>
               {STATUS_LABEL[status]}
               <X size={12} aria-label="Statusfilter wissen" />
             </button>
