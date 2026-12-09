@@ -79,10 +79,18 @@ export function CalendarDetailPanel({
             <X size={18} />
           </button>
         </div>
+        {shown.status === "review" && (
+          <p className="cal-panel-notice" role="note">
+            <Sparkles size={14} aria-hidden="true" /> Mavix heeft dit voorbereid. Het wacht op jouw goedkeuring en wordt pas daarna gepland.
+          </p>
+        )}
         <div className="cal-panel-body">
-          {shown.mediaUrl && (
-            <img className="cal-panel-media" src={shown.mediaUrl} alt="" />
-          )}
+          {shown.mediaUrl &&
+            (shown.mediaVideo ? (
+              <video className="cal-panel-media" src={shown.mediaUrl} controls playsInline preload="metadata" />
+            ) : (
+              <img className="cal-panel-media" src={shown.mediaUrl} alt="" />
+            ))}
           <div className="cal-panel-field">
             Platform
             <strong>
@@ -147,11 +155,11 @@ export function CalendarDetailPanel({
                 onChange={(e) => setMoveTime(e.target.value)}
               />
             </label>
-            <button className="button primary">Verplaatsen</button>
+            <button className="button primary">{shown.date ? "Verplaatsen" : "Inplannen"}</button>
           </form>
         )}
         <div className="cal-panel-actions">
-          {shown.status === "review" && (
+          {(shown.status === "review" || shown.status === "draft") && (
             <>
               <button
                 className="button primary"
@@ -159,12 +167,14 @@ export function CalendarDetailPanel({
               >
                 <Check size={15} /> Goedkeuren
               </button>
-              <button
-                className="button secondary"
-                onClick={() => onReject(shown)}
-              >
-                <XCircle size={15} /> Afwijzen
-              </button>
+              {shown.status === "review" && (
+                <button
+                  className="button secondary"
+                  onClick={() => onReject(shown)}
+                >
+                  <XCircle size={15} /> Afwijzen
+                </button>
+              )}
             </>
           )}
           {shown.href && (
@@ -181,7 +191,7 @@ export function CalendarDetailPanel({
             className="button secondary"
             onClick={() => setMoving(!moving)}
           >
-            <CalendarClock size={15} /> Verplaatsen
+            <CalendarClock size={15} /> {shown.date ? "Verplaatsen" : "Inplannen"}
           </button>
           <button
             className="button secondary"

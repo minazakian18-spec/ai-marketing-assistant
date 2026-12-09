@@ -99,6 +99,32 @@ const SENSITIVE = /(klacht|allergi|ziek|vergiftig|braak|letsel|gewond|advocaat|p
 
 export type ReplyRules = { enabled: boolean; autoPublishMinRating: number; manualBelowRating: number };
 
+/** True for complaints and sensitive topics (health, legal, refunds, privacy…). */
+export const sensitiveText = (comment: string) => SENSITIVE.test(comment);
+
+export type RatingDecision = { action: "skip" | "manual" | "draft" | "auto"; reason: string };
+/**
+ * What the review workflow does with one review under per-rating rules:
+ *   skip    already answered
+ *   manual  this rating is switched off (left to the owner, no AI cost)
+ *   draft   Mavix writes a reply and waits for the owner's approval
+ *   auto    Mavix writes and places the reply on Google
+ * Sensitive content (complaints, health, legal…) is never placed
+ * unattended: it becomes a draft even when the rating says "direct".
+ */
+export function ratingDecision(
+  r: { rating: number | null; comment: string; hasReply: boolean },
+  rules: Record<string, { enabled: boolean; mode: "publish" | "approve" }>,
+): RatingDecision {
+  if (r.hasReply) return { action: "skip", reason: "Al beantwoord." };
+  if (r.rating === null || !rules[String(r.rating)]) return { action: "manual", reason: "Geen sterrenscore: altijd persoonlijk beantwoorden." };
+  const rule = rules[String(r.rating)];
+  if (!rule.enabled) return { action: "manual", reason: `Automatisch beantwoorden staat uit voor ${r.rating} ${r.rating === 1 ? "ster" : "sterren"}.` };
+  if (SENSITIVE.test(r.comment)) return { action: "draft", reason: "Gevoelig onderwerp of klacht: voorstel klaargezet ter goedkeuring." };
+  if (rule.mode === "approve") return { action: "draft", reason: `Voorstel klaargezet ter goedkeuring (${r.rating} ${r.rating === 1 ? "ster" : "sterren"}).` };
+  return { action: "auto", reason: "Direct geplaatst volgens jouw instelling." };
+}
+
 /**
  * What Auto Reply may do with one review. Unattended replies are only ever
  * allowed for a high rating without sensitive content and without an existing

@@ -10,6 +10,8 @@ import { ideaMoments } from "@/lib/studio-board";
 const input = z.object({
   count: z.number().int().min(3).max(8).default(6),
   existing: z.array(z.string().trim().max(160)).max(40).default([]),
+  /** E-mail wizard, step 3: subjects for one e-mail of this type (src/lib/email-wizard.ts). */
+  email: z.object({ type: z.string().trim().min(1).max(80), goal: z.string().trim().max(400) }).optional(),
 });
 
 // Content Studio → Ideeën: new ideas from the stored Brand Hub, the season
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
     const m = ideaMoments(new Date(today + "T12:00:00"));
     const moments = { today, season: m.season, occasions: m.occasions.map((o) => ({ name: o.name, date: o.date })) };
-    const ideas = await metered(auth, "content_ideas", () => generateIdeas(profile, moments, body.existing, body.count), request.headers.get("idempotency-key"));
+    const ideas = await metered(auth, "content_ideas", () => generateIdeas(profile, moments, body.existing, body.count, body.email), request.headers.get("idempotency-key"));
     return NextResponse.json({ ideas, moments }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Ongeldige aanvraag voor ideeën."));

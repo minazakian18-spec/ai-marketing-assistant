@@ -17,6 +17,7 @@ const KEYWORDS: Record<string, string> = {
   "/inbox": "berichten gesprekken whatsapp gmail instagram facebook messenger dm",
   "/contacten": "klanten lijst adressen import",
   "/studio": "content maken posts teksten afbeeldingen concepten",
+  "/media": "video voice voice-over stem reel commercial film audio higgsfield elevenlabs",
   "/social": "instagram facebook posts social",
   "/email": "nieuwsbrief mail campagnes mailing",
   "/calendar": "planning agenda kalender inplannen",
@@ -40,7 +41,9 @@ function entries(): Entry[] {
   for (const g of navigationGroups)
     for (const i of g.items) add({ href: i.href, label: i.label, group: g.label || "Algemeen", keywords: KEYWORDS[i.href] });
   add({ href: "/studio/nieuw", label: "Nieuwe content maken", group: "Acties", keywords: "post maken schrijven" });
-  add({ href: "/ads/ideeen", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
+  add({ href: "/ads?tab=ideas", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
+  add({ href: "/media?tab=video", label: "Nieuwe video maken", group: "Acties", keywords: "video reel ai film" });
+  add({ href: "/media?tab=voice", label: "Nieuwe voice-over maken", group: "Acties", keywords: "stem voice-over audio inspreken" });
   for (const g of accountGroups)
     for (const [href, label, hint] of g.links) add({ href, label, hint, group: "Instellingen", keywords: "instellingen account" });
   return list;

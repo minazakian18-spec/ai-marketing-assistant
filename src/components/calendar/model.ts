@@ -1,4 +1,4 @@
-import type { CalendarItem } from "@/lib/calendar-data";
+import type { CalendarItem, CalendarStatus } from "@/lib/calendar-data";
 import { MAVIX_TZ, zonedToUtc, type ClientEvent } from "@/lib/calendar/core";
 
 export type View = "day" | "week" | "month" | "agenda";
@@ -25,6 +25,8 @@ export type Entry = {
   editable: boolean;
   calendarId?: string;
   channel?: "Instagram" | "E-mail";
+  /** Mavix content only: drives the status colour and the status filter. */
+  status?: CalendarStatus;
   google?: ClientEvent;
   item?: CalendarItem;
 };
@@ -104,17 +106,30 @@ export function googleEntries(events: ClientEvent[], calendars: GoogleCalendar[]
   });
 }
 
-// Scan-friendly status colours: planned content in Mavix purple, waiting for
-// approval lighter, failed/blocked red, published history muted.
-const STATUS_COLOR: Record<CalendarItem["status"], string> = {
-  scheduled: "#6d28d9",
-  approved: "#6d28d9",
-  review: "#a78bfa",
-  published: "#8b8b96",
-  failed: "#d92d20",
-  blocked: "#d92d20",
+// One colour per status, so the calendar reads at a glance: concept neutral
+// lavender, waiting for approval amber, approved green, scheduled blue,
+// published teal, failed/blocked red. Same values as the legend
+// (STATUS_LEGEND) and the CSS tokens in calendar.css.
+export const STATUS_COLOR: Record<CalendarStatus, string> = {
+  draft: "#8b80b6",
+  review: "#d97706",
+  approved: "#16a34a",
+  scheduled: "#2563eb",
+  published: "#0f766e",
+  failed: "#dc2626",
+  blocked: "#dc2626",
   rejected: "#8b8b96",
 };
+
+/** The statuses the legend shows (and filters on), in workflow order. */
+export const STATUS_LEGEND: { id: CalendarStatus; label: string; also?: CalendarStatus[] }[] = [
+  { id: "draft", label: "Concept" },
+  { id: "review", label: "Wacht op goedkeuring" },
+  { id: "approved", label: "Goedgekeurd" },
+  { id: "scheduled", label: "Ingepland" },
+  { id: "published", label: "Gepubliceerd" },
+  { id: "failed", label: "Mislukt", also: ["blocked"] },
+];
 
 // Mavix content is scheduled in Amsterdam wall-clock time; convert to instants.
 // Only content with a planned date appears; rejected content is not planned.
@@ -131,6 +146,7 @@ export function mavixEntries(items: CalendarItem[]): Entry[] {
         end: start + 30 * 60000,
         allDay: false,
         color: STATUS_COLOR[i.status],
+        status: i.status,
         // Published or sent content is history: moving it would not change Instagram or the mailbox.
         editable: i.status !== "published",
         channel: i.channel,

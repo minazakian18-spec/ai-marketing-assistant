@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { workspace, failure, limited, sameOrigin, audit, HttpError } from "@/lib/server/access";
 import { deleteReviewReply, getGoogleReview, putReviewReply, updateCachedReview } from "@/lib/server/google-business";
+import { cacheReply } from "@/lib/server/review-cache";
 
 type Context = { params: Promise<{ id: string }> };
 // onlyIfUnanswered (bulk answering): Google is checked first and an existing
@@ -22,11 +23,13 @@ export async function PUT(request: Request, { params }: Context) {
       const current = await getGoogleReview(auth.workspaceId, id);
       if (current.reply) {
         updateCachedReview(auth.workspaceId, id, current.reply);
+        await cacheReply(auth.workspaceId, id, current.reply);
         return NextResponse.json({ skipped: true, reply: current.reply }, json);
       }
     }
     const reply = await putReviewReply(auth.workspaceId, id, comment);
     updateCachedReview(auth.workspaceId, id, reply);
+    await cacheReply(auth.workspaceId, id, reply);
     await audit(auth.workspaceId, auth.user.id, "review_reply_saved");
     return NextResponse.json({ reply }, json);
   } catch (e) {
@@ -43,6 +46,7 @@ export async function DELETE(request: Request, { params }: Context) {
     const { id } = await params;
     await deleteReviewReply(auth.workspaceId, id);
     updateCachedReview(auth.workspaceId, id, null);
+    await cacheReply(auth.workspaceId, id, null);
     await audit(auth.workspaceId, auth.user.id, "review_reply_deleted");
     return NextResponse.json({ ok: true }, json);
   } catch (e) {

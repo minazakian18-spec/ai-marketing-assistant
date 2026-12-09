@@ -125,6 +125,8 @@ async function publishToInstagram(workspaceId: string, post: Post) {
   const g: Graph = { base: host("/" + c.provider_account_id), host, headers: { Authorization: "Bearer " + creds.access_token, "Content-Type": "application/json" } };
   const uploaded: string[] = [];
   const story = post.contentType === "Story";
+  // Video from Video & Voice: Mavix does not publish video (Reels) yet.
+  if (post.videoMode === "Video Studio") throw new HttpError(400, "Mavix plaatst video nog niet zelf. Download de video uit de Bibliotheek en plaats hem zelf; er is niets gepubliceerd.");
   try {
     const urls: string[] = [];
     for (const m of post.media || []) {

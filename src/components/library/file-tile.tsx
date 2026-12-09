@@ -1,5 +1,5 @@
 "use client";
-import { Check, Download, Eye, FileText, FolderInput, MoreHorizontal, Pencil, Play, Sparkles, Trash2 } from "lucide-react";
+import { AudioLines, Check, Download, Eye, FileText, FolderInput, MoreHorizontal, Pencil, Play, Sparkles, Trash2 } from "lucide-react";
 import { Menu } from "@/components/menu";
 import { formatBytes, KIND_LABEL, type LibraryFile } from "@/lib/library/shared";
 
@@ -20,7 +20,7 @@ export function Thumb({ file }: { file: LibraryFile }) {
     );
   return (
     <span className="lb-thumb-icon" aria-hidden="true">
-      {file.kind === "ai" ? <Sparkles size={22} /> : <FileText size={22} />}
+      {file.kind === "ai" ? <Sparkles size={22} /> : file.kind === "audio" ? <AudioLines size={22} /> : <FileText size={22} />}
       <small>{file.mimeType.split("/").pop()?.split(".").pop()?.slice(0, 5).toUpperCase()}</small>
     </span>
   );

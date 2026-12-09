@@ -1,4 +1,5 @@
 import { ruleIdeas } from "./studio-board";
+import { emailTopicIdeas, emailTypeById, type EmailTypeId, type TopicIdea } from "./email-wizard";
 import { isBrowserDemo } from "./demo";
 import type { GenerationRequest } from "./providers/contracts";
 import type { EmailRequest } from "./providers/email-mock";
@@ -116,6 +117,25 @@ export async function generateCopyText(kind: string, prompt: string): Promise<st
   const { text } = await postJson<{ text: string }>("/api/generate/copy", { kind, prompt });
   return text;
 }
+/**
+ * E-mail wizard, step 3: 3–5 topics for one e-mail of the chosen type (Brand
+ * Hub, season, upcoming holidays). AI with a real account (content_ideas,
+ * 1 credit); in test mode, or when AI is unavailable, ideas from fixed rules.
+ */
+export async function generateEmailIdeas(type: EmailTypeId, profile: Parameters<typeof emailTopicIdeas>[1]): Promise<{ ideas: TopicIdea[]; example: boolean; notice?: string }> {
+  const rules = () => emailTopicIdeas(type, profile, new Date());
+  if (isBrowserDemo()) return { ideas: rules(), example: true };
+  const t = emailTypeById(type)!;
+  try {
+    const { ideas } = await postJson<{ ideas: GeneratedIdea[] }>("/api/generate/ideas", { count: 5, email: { type: t.label, goal: t.goal } });
+    const list = ideas.map((i) => ({ title: i.title, note: i.note })).filter((i) => i.title);
+    if (list.length) return { ideas: list.slice(0, 5), example: false };
+  } catch (e) {
+    return { ideas: rules(), example: true, notice: (e instanceof Error ? e.message + " " : "") + "Hieronder staan ideeën op basis van het seizoen en je Brand Hub." };
+  }
+  return { ideas: rules(), example: true };
+}
+
 export type GeneratedIdea = { title: string; note: string; occasion: string; channel: "instagram" | "story" | "facebook" | "email" | "copy" };
 /** New content ideas (Brand Hub, season, holidays). In test mode: ideas from fixed rules, no AI. */
 export async function generateContentIdeas(existing: string[], profile: Parameters<typeof ruleIdeas>[0]): Promise<{ ideas: GeneratedIdea[]; example: boolean }> {

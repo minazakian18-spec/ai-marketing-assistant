@@ -1,10 +1,11 @@
 // Bibliotheek types and rules shared by the API and the browser.
 
-export type LibraryKind = "image" | "video" | "logo" | "ai" | "document" | "other";
+export type LibraryKind = "image" | "video" | "audio" | "logo" | "ai" | "document" | "other";
 
 export const KIND_LABEL: Record<LibraryKind, string> = {
   image: "Afbeelding",
   video: "Video",
+  audio: "Audio",
   logo: "Logo",
   ai: "AI-creatie",
   document: "Document",
@@ -21,6 +22,8 @@ export const LIBRARY_TYPES: Record<string, LibraryKind> = {
   "video/mp4": "video",
   "video/quicktime": "video",
   "video/webm": "video",
+  // Voice-overs from Voice Studio (migration 20261211090000_media_credits.sql adds audio to the bucket).
+  "audio/mpeg": "audio",
   "application/pdf": "document",
   "text/plain": "document",
   "text/csv": "document",

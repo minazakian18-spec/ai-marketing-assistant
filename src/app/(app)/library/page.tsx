@@ -561,6 +561,11 @@ export default function LibraryPage() {
             <div className="lb-viewer-body">
               {viewer.kind === "video" && viewer.url ? (
                 <video src={viewer.url} controls playsInline />
+              ) : viewer.kind === "audio" && viewer.url ? (
+                <div className="lb-viewer-file">
+                  <Thumb file={viewer} />
+                  <audio src={viewer.url} controls preload="metadata" />
+                </div>
               ) : viewer.mimeType.startsWith("image/") && viewer.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={viewer.url} alt={viewer.name} referrerPolicy="no-referrer" />

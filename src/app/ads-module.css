@@ -1,0 +1,453 @@
+/* Google Ads module (components/ads/ads-module.tsx): tabs, overview,
+   campaigns, analysis, history and the empty states before a connection.
+   Uses the app tokens from app-theme.css; no gradients, no shadows on
+   surfaces. */
+
+.app-shell .main-shell .adx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.app-shell .main-shell .adx > * {
+  min-width: 0;
+}
+.app-shell .main-shell .adx .ws-tabs {
+  margin-bottom: 4px;
+}
+.app-shell .main-shell .adx-head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.app-shell .main-shell .adx-head h2 {
+  margin: 0;
+  font-size: var(--app-fs-lg);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .adx-head .ads-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .main-shell .adx-head .ads-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .main-shell .adx-head .ads-range-custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .main-shell .adx-head .ads-range-custom label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .adx-head .button {
+  height: 36px;
+}
+.app-shell .main-shell .adx-sub {
+  margin: 8px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .adx-muted {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+
+/* Panels inside a card: a hairline frame, no shadow */
+.app-shell .main-shell .adx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.app-shell .main-shell .adx-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  min-width: 0;
+}
+.app-shell .main-shell .adx-grid .adx-panel {
+  margin-top: 0;
+}
+.app-shell .main-shell .adx-panel h3 {
+  margin: 0;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .adx-panel > .rvl-link,
+.app-shell .main-shell .adx-panel > .button {
+  justify-self: start;
+}
+.app-shell .main-shell .adx-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* What stands out */
+.app-shell .main-shell .adx-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .adx-facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+  color: var(--app-text);
+}
+.app-shell .main-shell .adx-facts svg {
+  flex: none;
+  margin-top: 2px;
+}
+.app-shell .main-shell .adx-facts .is-warn svg {
+  color: var(--app-warning);
+}
+.app-shell .main-shell .adx-facts .is-good svg {
+  color: var(--app-success);
+}
+.app-shell .main-shell .adx-facts .is-info svg {
+  color: var(--app-accent);
+}
+
+/* Top campaigns with their share of spend */
+.app-shell .main-shell .adx-top {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .adx-top li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 100px 80px 120px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell .main-shell .adx-top li + li {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .adx-top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .adx-top span:not(.adx-status):not(.adx-share) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .adx-share {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--app-sunken);
+  overflow: hidden;
+}
+.app-shell .main-shell .adx-share i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+
+/* Campaign status */
+.app-shell .main-shell .adx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--app-sunken);
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+.app-shell .main-shell .adx-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.app-shell .main-shell .adx-status.is-enabled {
+  background: var(--app-success-bg);
+  color: var(--app-success);
+}
+.app-shell .main-shell .adx-status.is-paused {
+  background: #fff4e5;
+  color: var(--app-warning);
+}
+
+/* Toolbars: segmented filter + sort */
+.app-shell .main-shell .adx-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+}
+.app-shell .main-shell .adx-seg {
+  flex-wrap: wrap;
+}
+.app-shell .main-shell .adx-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-shell .main-shell .adx-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .adx-table td.is-warn {
+  color: var(--app-warning);
+}
+.app-shell .main-shell .adx-table td,
+.app-shell .main-shell .adx-table th[scope="col"]:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* History summary */
+.app-shell .main-shell .adx-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.app-shell .main-shell .adx-summary > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .adx-summary dt {
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .adx-summary dd {
+  margin: 0;
+  font-size: var(--app-fs-lg);
+  font-weight: 600;
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .adx-summary small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+
+/* Empty states (not connected, waiting for Google, errors) */
+.app-shell .main-shell .adx-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  text-align: center;
+}
+.app-shell .main-shell .adx-empty > svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+.app-shell .main-shell .adx-empty.is-error > svg {
+  background: #fff4e5;
+  color: var(--app-warning);
+}
+.app-shell .main-shell .adx-empty :is(h2, h3) {
+  margin: 4px 0 0;
+  font-size: var(--app-fs-md);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .adx-empty p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  line-height: 1.55;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .adx-empty .button {
+  margin-top: 6px;
+}
+.app-shell .main-shell .adx-empty.is-inline {
+  padding: 32px 16px;
+  border: 1px dashed var(--app-line-strong);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .adx-hero {
+  padding: 28px 24px;
+}
+.app-shell .main-shell .adx-again {
+  margin-top: 12px;
+}
+.app-shell .main-shell .adx-connection {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+/* Skeleton */
+.app-shell .main-shell .adx-skel {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .adx-skel-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-shell .main-shell .adx-skel-kpis span {
+  display: grid;
+  gap: 8px;
+}
+.app-shell .main-shell .adx-skel :is(i, b),
+.app-shell .main-shell .adx-skel-chart {
+  display: block;
+  border-radius: 4px;
+  background: #eceff3;
+  animation: rvl-pulse 1.4s ease-in-out infinite;
+}
+.app-shell .main-shell .adx-skel i {
+  width: 50%;
+  height: 10px;
+}
+.app-shell .main-shell .adx-skel b {
+  width: 70%;
+  height: 22px;
+}
+.app-shell .main-shell .adx-skel-chart {
+  height: 180px;
+}
+
+/* Column chart (components/ads/ads-chart.tsx): one series in the accent,
+   recessive hairline grid, text in text tokens. */
+.app-shell .main-shell .adc {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.app-shell .main-shell .adc svg {
+  display: block;
+}
+.app-shell .main-shell .adc-grid {
+  stroke: var(--app-line);
+  stroke-width: 1;
+}
+.app-shell .main-shell .adc-axis {
+  stroke: var(--app-line-strong);
+  stroke-width: 1;
+}
+.app-shell .main-shell .adc-tick {
+  font-size: 11px;
+  fill: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .adc-bar {
+  fill: var(--app-accent);
+}
+.app-shell .main-shell .adc-bar.is-active {
+  fill: var(--app-accent-hover);
+}
+.app-shell .main-shell .adc-hit {
+  fill: transparent;
+  cursor: default;
+  outline: none;
+}
+.app-shell .main-shell .adc-hit:focus-visible {
+  fill: var(--app-accent-soft);
+}
+.app-shell .main-shell .adc-tip {
+  position: absolute;
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  box-shadow: var(--app-shadow-overlay);
+  pointer-events: none;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .adc-tip strong {
+  font-size: var(--app-fs-base);
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .app-shell .main-shell .adx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .main-shell .adx-top li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .app-shell .main-shell .adx-top li > span:not(:nth-of-type(2)) {
+    display: none;
+  }
+  .app-shell .main-shell .adx-summary,
+  .app-shell .main-shell .adx-skel-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .main-shell .adx-skel :is(i, b),
+  .app-shell .main-shell .adx-skel-chart {
+    animation: none;
+  }
+}
+
+/* Change vs the previous period: green when better, red when worse (a
+   broader KPI rule in app-theme.css made both grey). */
+.app-shell .main-shell .adx-kpis.ads-kpis-live > div > em.is-good {
+  color: var(--app-up);
+}
+.app-shell .main-shell .adx-kpis.ads-kpis-live > div > em.is-bad {
+  color: var(--app-down);
+}
+
+.app-shell .main-shell .adx-table td:has(> .adx-status) {
+  text-align: left;
+}
+.app-shell .main-shell .adx-sort span {
+  white-space: nowrap;
+}

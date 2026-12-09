@@ -23,11 +23,15 @@ export type EmailRequest = {
   tone?: string;
   length?: EmailLength;
   cta?: string;
+  /** What the e-mail is for (wizard type, src/lib/email-wizard.ts), in words for the writer. */
+  goal?: string;
+  /** Discount code the owner typed in; used exactly as given. */
+  code?: string;
 };
 export interface EmailTextProvider {
   generate(
     request: EmailRequest,
-  ): Promise<Pick<EmailCampaign, "subject" | "preview" | "body" | "cta">>;
+  ): Promise<Pick<EmailCampaign, "subject" | "preview" | "body" | "cta"> & { subjects?: string[] }>;
 }
 export interface ContactRepository {
   eligibleCount(segment: string): number;
@@ -97,6 +101,7 @@ export const mockEmailText: EmailTextProvider = {
         ? r.profile.description
         : "",
       instruction.offer ? "Bestaande aanbieding: " + instruction.offer + "." : "",
+      r.code?.trim() ? "Gebruik de code " + r.code.trim() + " bij je bestelling." : "",
     ].filter(Boolean);
     const cta = instruction.cta || (r.variant % 2 ? "Lees meer" : "Bekijk de details");
     const closingParagraph =
@@ -108,10 +113,15 @@ export const mockEmailText: EmailTextProvider = {
           "Wil je meer weten? " +
           cta +
           " of neem contact met ons op.\n\n";
+    const short = topic.slice(0, 90);
+    const subjects = [
+      (r.variant % 2 ? "Een update voor jou: " : "Ontdek: ") + short,
+      short.charAt(0).toUpperCase() + short.slice(1),
+      "Speciaal voor jou van " + (r.profile.name || "ons team"),
+    ];
     return {
-      subject:
-        (r.variant % 2 ? "Een update voor jou: " : "Ontdek: ") +
-        topic.slice(0, 95),
+      subjects,
+      subject: subjects[0],
       preview: ("Van " + (r.profile.name || "ons team") + " — " + topic).slice(
         0,
         150,

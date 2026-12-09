@@ -1,0 +1,455 @@
+/* E-mail maken: wizard in five steps (components/email/wizard.tsx). Builds on
+   the post wizard (post-wizard.css: .pw, .pw-card, .pw-field, .pw-next …);
+   only what is specific to e-mail lives here. Dark text on white, Mavix
+   purple only for the active choice and buttons. */
+
+.pw.ew-wide {
+  max-width: 1080px;
+}
+.ew-types {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .ew-types {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Step 2: audience */
+.ew-audience {
+  display: grid;
+  gap: 14px;
+}
+.ew-count {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--pw-accent-soft);
+  color: var(--pw-ink);
+}
+.ew-count svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pw-accent);
+}
+.ew-count p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ew-count strong {
+  font-size: 18px;
+}
+.ew-count small {
+  font-size: 13px;
+  color: var(--pw-muted);
+}
+.ew-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ew-options legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pw-muted);
+}
+@media (min-width: 640px) {
+  .ew-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ew-options legend {
+    grid-column: 1 / -1;
+  }
+}
+.ew-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--pw-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--pw-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.ew-option span {
+  display: grid;
+  gap: 2px;
+}
+.ew-option strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ew-option small {
+  font-size: 13px;
+  color: var(--pw-muted);
+}
+.ew-option em {
+  flex: none;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--pw-muted);
+}
+.ew-option:hover {
+  border-color: #c9d1dc;
+}
+.ew-option[aria-pressed="true"] {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}
+.ew-option[aria-pressed="true"] em {
+  color: var(--pw-accent);
+}
+:is(.ew-option, .ew-inline, .ew-sent-row):focus-visible {
+  outline: 3px solid rgba(109, 40, 217, 0.35);
+  outline-offset: 2px;
+}
+
+/* Notes and hints */
+.ew-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pw-muted);
+}
+.ew-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid #b54708;
+  border-radius: 6px;
+  background: #fffaeb;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5c2f05;
+}
+.ew-note a {
+  color: inherit;
+  font-weight: 600;
+}
+.ew-inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pw-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.ew-inline:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ew-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ecfdf3;
+  font-size: 14px;
+  color: #054f31;
+}
+
+/* Step 3: ideas */
+.ew-ideas-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ew-ideas-bar small {
+  font-size: 13px;
+  color: var(--pw-muted);
+}
+.ew-ideas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ew-ideas .pw-variant span {
+  font-size: 14px;
+  color: var(--pw-muted);
+}
+
+/* Step 4: details */
+.ew-row {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .ew-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ew-details select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--pw-line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: var(--pw-ink);
+}
+.ew-details .pw-field small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--pw-muted);
+}
+.ew-image {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--pw-line);
+  border-radius: 10px;
+}
+.ew-image legend {
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ew-image-current img,
+.ew-noimg {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.ew-noimg {
+  gap: 4px;
+  background: #f6f7f9;
+  font-size: 13px;
+  color: var(--pw-muted);
+}
+.ew-image-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.ew-image-choices:empty {
+  display: none;
+}
+
+/* Step 5: check and send */
+.ew-review {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .ew-review {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: start;
+  }
+  .ew-preview {
+    position: sticky;
+    top: 16px;
+  }
+}
+.ew-edit {
+  display: grid;
+  gap: 14px;
+}
+.ew-edit .pw-field small {
+  font-weight: 400;
+  color: var(--pw-muted);
+}
+.ew-subjects {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ew-subjects legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ew-subjects .pw-variant {
+  font-size: 15px;
+  font-weight: 500;
+}
+.ew-lock {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f6f7f9;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pw-muted);
+}
+.ew-lock svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ew-preview {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f6f5fa;
+}
+.ew-preview-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pw-muted);
+}
+/* A global `footer { display: flex }` would put these lines side by side. */
+.ew-mail-footer {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0 0;
+}
+.ew-mail-footer span {
+  display: block;
+}
+.ew-unsub {
+  color: #5b21b6;
+  text-decoration: underline;
+}
+.ew-send {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pw-line);
+}
+.ew-to {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+}
+.ew-to svg {
+  flex: none;
+  color: var(--pw-accent);
+}
+.ew-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ew-test small {
+  font-size: 13px;
+  color: var(--pw-muted);
+}
+.ew-suggest {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.ew-suggest svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--pw-accent);
+}
+
+/* Overview: sent e-mails with opens and clicks */
+.ew-sent {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.ew-sent-empty {
+  margin: 0;
+  font-size: 14px;
+  color: #425466;
+}
+.ew-sent-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #e3e8ee;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.ew-sent-list li + li {
+  border-top: 1px solid #e3e8ee;
+}
+.ew-sent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  color: #1a1f36;
+  text-decoration: none;
+}
+.ew-sent-row:hover {
+  background: #fafafb;
+}
+.ew-sent-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ew-sent-main strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ew-sent-main small {
+  font-size: 12.5px;
+  color: #425466;
+}
+.ew-sent-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 13px;
+  color: #425466;
+  white-space: nowrap;
+}
+.ew-sent-metric svg {
+  align-self: center;
+  color: #6d28d9;
+}
+.ew-sent-metric b {
+  font-size: 15px;
+  color: #1a1f36;
+}
+.ew-sent-metric.is-muted {
+  grid-column: span 2;
+}
+@media (max-width: 560px) {
+  .ew-sent-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ew-sent-main {
+    grid-column: 1 / -1;
+  }
+}

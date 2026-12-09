@@ -240,12 +240,60 @@ export async function storeImage(ctx: { workspaceId: string; userId: string | nu
   return data.id as string;
 }
 
+/**
+ * A generated video or voice-over (Video and Voice Studio), stored like any
+ * other library file. Returns the library file id.
+ */
+export async function storeGenerated(ctx: { workspaceId: string; userId: string | null }, bytes: Buffer, o: { kind: "video" | "audio"; mime: "video/mp4" | "audio/mpeg"; name: string }) {
+  if (bytes.length > LIBRARY_MAX_BYTES) throw new HttpError(413, "Het bestand is groter dan 50 MB en past niet in de Bibliotheek.");
+  const quota = await quotaFor(ctx.workspaceId);
+  if ((await usage(ctx.workspaceId)) + bytes.length > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar in je Bibliotheek.");
+  const path = `${ctx.workspaceId}/${randomUUID()}.${o.mime === "video/mp4" ? "mp4" : "mp3"}`;
+  const { error: upErr } = await db().storage.from(BUCKET).upload(path, bytes, { contentType: o.mime, upsert: false });
+  if (upErr && /bucket/i.test(upErr.message)) setupCheck(upErr, "storage bucket library");
+  if (upErr) throw new HttpError(502, "Het bestand kon niet worden opgeslagen.");
+  const { data, error } = await db()
+    .from("library_files")
+    .insert({ workspace_id: ctx.workspaceId, album_id: null, name: cleanName(o.name).slice(0, 200) || "AI-media", kind: o.kind, mime_type: o.mime, size_bytes: bytes.length, storage_path: path, created_by: ctx.userId })
+    .select("id")
+    .single();
+  if (error || !data) {
+    await db().storage.from(BUCKET).remove([path]);
+    throw new HttpError(503, "Het bestand kon niet worden opgeslagen.");
+  }
+  return data.id as string;
+}
+
+/** Signed URL to play or show an image, video or audio file of this workspace. */
+export async function previewUrl(workspaceId: string, id: string, seconds = 3600) {
+  if (!UUID.test(id)) throw new HttpError(404, "Bestand niet gevonden.");
+  const { data: f } = await db().from("library_files").select("storage_path,mime_type").eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
+  if (!f || !/^(image|video|audio)\//.test(String(f.mime_type))) throw new HttpError(404, "Bestand niet gevonden.");
+  const { data, error } = await db().storage.from(BUCKET).createSignedUrl(f.storage_path as string, seconds);
+  if (error || !data) throw new HttpError(502, "Het bestand kon niet worden geladen.");
+  return data.signedUrl;
+}
+
+/** Bytes of one file of this workspace, only of the accepted types and size. */
+export async function readLibraryFile(workspaceId: string, id: string, accept: string[], maxBytes: number) {
+  if (!UUID.test(id)) throw new HttpError(404, "Bestand niet gevonden.");
+  const { data: f } = await db().from("library_files").select("name,storage_path,mime_type,size_bytes").eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
+  if (!f) throw new HttpError(404, "Bestand niet gevonden.");
+  if (!accept.includes(String(f.mime_type))) throw new HttpError(415, "Dit bestandstype kan hier niet worden gebruikt.");
+  if (Number(f.size_bytes) > maxBytes) throw new HttpError(413, `Dit bestand is te groot (maximaal ${Math.round(maxBytes / 1048576)} MB).`);
+  const { data, error } = await db().storage.from(BUCKET).download(f.storage_path as string);
+  if (error || !data) throw new HttpError(502, "Het bestand kon niet worden geladen.");
+  const bytes = Buffer.from(await data.arrayBuffer());
+  if (bytes.length > maxBytes) throw new HttpError(413, "Dit bestand is te groot.");
+  return { data: bytes, mime: String(f.mime_type), name: String(f.name) };
+}
+
 /** Signed URL to show an image (no download header), after the workspace check. */
-export async function mediaUrl(workspaceId: string, id: string) {
+export async function mediaUrl(workspaceId: string, id: string, seconds = 3600) {
   if (!UUID.test(id)) throw new HttpError(404, "Bestand niet gevonden.");
   const { data: f } = await db().from("library_files").select("storage_path,mime_type").eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
   if (!f || !String(f.mime_type).startsWith("image/")) throw new HttpError(404, "Bestand niet gevonden.");
-  const { data, error } = await db().storage.from(BUCKET).createSignedUrl(f.storage_path as string, 3600);
+  const { data, error } = await db().storage.from(BUCKET).createSignedUrl(f.storage_path as string, seconds);
   if (error || !data) throw new HttpError(502, "De afbeelding kon niet worden geladen.");
   return data.signedUrl;
 }

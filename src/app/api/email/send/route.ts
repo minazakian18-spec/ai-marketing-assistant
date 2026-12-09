@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { workspace, failure, limited, sameOrigin, audit, HttpError } from "@/lib/server/access";
 import { audience, campaignStats, sendCampaign, sendingCapability, sendTest } from "@/lib/server/email-campaigns";
-import { segments } from "@/lib/contact-data";
+import { audienceValid } from "@/lib/email-send";
 
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     const auth = await workspace();
     const url = new URL(request.url);
     const segment = url.searchParams.get("audience") || "Nieuwsbriefabonnees";
-    if (!(segments as readonly string[]).includes(segment)) throw new HttpError(400, "Onbekende doelgroep.");
+    if (!audienceValid(segment)) throw new HttpError(400, "Onbekende doelgroep.");
     const campaignId = url.searchParams.get("campaignId") || "";
     const capability = sendingCapability();
     const list = await audience(auth.workspaceId, segment).catch(() => null);

@@ -13,6 +13,45 @@ export type Review = {
   autoHandled?: boolean;
 };
 
+/** What Mavix does with a new review of one star rating. */
+export type RatingRule = {
+  /** Off: Mavix leaves reviews with this rating alone. */
+  enabled: boolean;
+  /** "publish": place the reply directly on Google; "approve": prepare it and wait for the owner. */
+  mode: "publish" | "approve";
+};
+export type RatingKey = "1" | "2" | "3" | "4" | "5";
+export type RatingRules = Record<RatingKey, RatingRule>;
+export const RATING_KEYS: RatingKey[] = ["5", "4", "3", "2", "1"];
+
+/**
+ * Per-rating rules, also for settings saved before they existed: ratings from
+ * the old "automatisch vanaf" threshold publish directly, 4 stars under a
+ * 5-star threshold and 1–3 stars wait for approval (the default for 1–3).
+ */
+export function ratingRules(s: Partial<ReviewAutoReplySettings> | undefined | null): RatingRules {
+  const min = Number.isInteger(s?.autoPublishMinRating) && s!.autoPublishMinRating! >= 4 ? s!.autoPublishMinRating! : 4;
+  const fallback = (n: number): RatingRule => ({ enabled: true, mode: n >= min ? "publish" : "approve" });
+  const saved = (s?.ratingRules || {}) as Partial<Record<RatingKey, Partial<RatingRule>>>;
+  const out = {} as RatingRules;
+  for (const k of RATING_KEYS) {
+    const r = saved[k];
+    out[k] = r && typeof r.enabled === "boolean" && (r.mode === "publish" || r.mode === "approve") ? { enabled: r.enabled, mode: r.mode } : fallback(Number(k));
+  }
+  return out;
+}
+
+export function ratingRulesValid(v: unknown): boolean {
+  if (v === undefined) return true;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const o = v as Record<string, unknown>;
+  if (Object.keys(o).some((k) => !RATING_KEYS.includes(k as RatingKey))) return false;
+  return Object.values(o).every((r) => {
+    const x = r as Record<string, unknown>;
+    return !!x && typeof x.enabled === "boolean" && (x.mode === "publish" || x.mode === "approve") && Object.keys(x).length === 2;
+  });
+}
+
 export type ReviewAutoReplySettings = {
   mode: ResponseMode;
   enabled: boolean;
@@ -22,6 +61,8 @@ export type ReviewAutoReplySettings = {
   tone: string;
   signature: string;
   notifyOnLowRating: boolean;
+  /** Per star rating: on/off and publish directly or wait for approval. */
+  ratingRules?: RatingRules;
 };
 
 export const defaultReviewSettings: ReviewAutoReplySettings = {
@@ -75,12 +116,13 @@ export function reviewSettingsError(s: ReviewAutoReplySettings): string {
   if (typeof s.tone !== "string" || typeof s.signature !== "string")
     return "Ongeldige instellingen.";
   if (typeof s.notifyOnLowRating !== "boolean") return "Ongeldige instellingen.";
+  if (!ratingRulesValid(s.ratingRules)) return "Ongeldige instellingen per sterrenaantal.";
   return "";
 }
 
 export const responseModeDescription = (mode: ResponseMode) =>
   mode === "auto"
-    ? "Mavix bedenkt en stelt reacties op. Met 'Vraag per item toestemming' bepaal je of Mavix eerst jouw goedkeuring vraagt of direct publiceert."
+    ? "Mavix stelt reacties op. Per sterrenaantal bepaal je of Mavix eerst jouw goedkeuring vraagt of direct plaatst."
     : "Jij vraagt zelf om een reactievoorstel per review.";
 
 export const statusLabel: Record<ReviewStatus, string> = {

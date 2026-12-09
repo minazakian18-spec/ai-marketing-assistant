@@ -1,0 +1,1154 @@
+/* Video & Voice (src/components/media). Prefix mdx-. Tokens from app-theme.css:
+   hairline surfaces without shadow, 8px radius, 6px controls, no gradients. */
+
+.app-shell .main-shell .mdx {
+  display: grid;
+  gap: var(--app-sp-4);
+}
+.app-shell .main-shell .mdx > * {
+  min-width: 0;
+}
+.app-shell .main-shell .mdx .button.small {
+  min-height: var(--app-h-sm);
+  padding: 0 10px;
+  gap: 6px;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .mdx .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Credit meter (page header) ---------- */
+.app-shell .main-shell .mdx-meter {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-bg);
+}
+.app-shell .main-shell .mdx-meter-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-meter-top strong {
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .mdx-meter-top small {
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-meter-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--app-sunken);
+  overflow: hidden;
+}
+.app-shell .main-shell .mdx-meter-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+.app-shell .main-shell .mdx-meter.is-warn .mdx-meter-bar > span {
+  background: #d97706;
+}
+.app-shell .main-shell .mdx-meter.is-empty .mdx-meter-bar > span {
+  background: var(--app-danger);
+}
+.app-shell .main-shell .mdx-meter-note {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-meter.is-warn .mdx-meter-note {
+  color: var(--app-warning);
+}
+.app-shell .main-shell .mdx-meter.is-empty .mdx-meter-note {
+  color: var(--app-danger);
+}
+
+/* ---------- Notices ---------- */
+.app-shell .main-shell .mdx-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-sunken);
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+  color: var(--app-text);
+}
+.app-shell .main-shell .mdx-notice > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-notice > div {
+  flex: 1;
+}
+.app-shell .main-shell .mdx-notice strong {
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-notice.is-info {
+  background: var(--app-info-bg);
+  border-color: #c9dbfa;
+}
+.app-shell .main-shell .mdx-notice.is-info > svg {
+  color: var(--app-info);
+}
+.app-shell .main-shell .mdx-notice.is-warn {
+  background: var(--app-warning-bg);
+  border-color: #f4d9a8;
+}
+.app-shell .main-shell .mdx-notice.is-warn > svg {
+  color: var(--app-warning);
+}
+.app-shell .main-shell .mdx-notice.is-danger {
+  background: var(--app-danger-bg);
+  border-color: var(--app-danger-line);
+}
+.app-shell .main-shell .mdx-notice.is-danger > svg {
+  color: var(--app-danger);
+}
+
+/* ---------- Layout ---------- */
+.app-shell .main-shell .mdx-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: var(--app-sp-4);
+  align-items: start;
+}
+.app-shell .main-shell .mdx-split > * {
+  min-width: 0;
+}
+.app-shell .main-shell .mdx-panel {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-bg);
+}
+.app-shell .main-shell .mdx-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.app-shell .main-shell .mdx-panel h2,
+.app-shell .main-shell .mdx-side h2 {
+  margin: 0;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-side {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: calc(var(--app-topbar) + 16px);
+}
+.app-shell .main-shell .mdx-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-shell .main-shell .mdx-side-head a {
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .mdx-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Fields ---------- */
+.app-shell .main-shell .mdx-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-shell .main-shell .mdx-field > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-field > legend.mdx-label-row {
+  width: 100%;
+}
+.app-shell .main-shell .mdx-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-label output {
+  font-weight: 500;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .mdx-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-field textarea,
+.app-shell .main-shell .mdx-field input[type="text"],
+.app-shell .main-shell .mdx-field select,
+.app-shell .main-shell .mdx-helper input[type="text"] {
+  width: 100%;
+}
+.app-shell .main-shell .mdx :is(.mdx-field, .mdx-helper, .mdx-admin-form) :is(textarea, select, input) {
+  margin: 0;
+}
+.app-shell .main-shell .mdx-admin-form :is(select, input) {
+  margin: 0;
+}
+.app-shell .main-shell .mdx-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--app-accent);
+}
+.app-shell .main-shell .mdx-hint {
+  margin: 0;
+  font-size: var(--app-fs-xs);
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-hint-box {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-sunken);
+}
+.app-shell .main-shell .mdx-count {
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .mdx-count.is-over {
+  color: var(--app-danger);
+}
+.app-shell .main-shell .mdx-field-error {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-danger);
+}
+
+/* ---------- Choice controls ---------- */
+.app-shell .main-shell .mdx-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-shell .main-shell .mdx-chip {
+  min-height: var(--app-h-sm);
+  padding: 0 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-bg);
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-text);
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-chip:hover {
+  border-color: var(--app-accent-line);
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .mdx-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-mode {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-bg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--app-dur) var(--app-ease), background var(--app-dur) var(--app-ease);
+}
+.app-shell .main-shell .mdx-mode svg {
+  margin-bottom: 6px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-mode strong {
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-mode small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-mode:hover {
+  border-color: var(--app-line-strong);
+}
+.app-shell .main-shell .mdx-mode[aria-checked="true"] {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--app-accent);
+}
+.app-shell .main-shell .mdx-mode[aria-checked="true"] svg {
+  color: var(--app-accent);
+}
+.app-shell .main-shell .mdx-models {
+  display: grid;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-model {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  cursor: pointer;
+  font-weight: 400;
+}
+.app-shell .main-shell .mdx-model input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--app-accent);
+}
+.app-shell .main-shell .mdx-model > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.app-shell .main-shell .mdx-model strong {
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-model small {
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell .main-shell .mdx-model em {
+  font-style: normal;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-model.is-on {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+}
+.app-shell .main-shell .mdx-seg {
+  display: inline-flex;
+  align-self: start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: var(--app-sunken);
+}
+.app-shell .main-shell .mdx-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-height: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-seg button:hover:not(:disabled) {
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-seg button[aria-checked="true"] {
+  background: var(--app-bg);
+  color: var(--app-ink);
+  box-shadow: 0 0 0 1px var(--app-line-strong);
+}
+.app-shell .main-shell .mdx-aspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-shell .main-shell .mdx-aspect > span {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.app-shell .main-shell .mdx-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.app-shell .main-shell .mdx-switch > span[aria-hidden] {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--app-line-strong);
+  transition: background var(--app-dur) var(--app-ease);
+}
+.app-shell .main-shell .mdx-switch > span[aria-hidden]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+  transition: transform var(--app-dur) var(--app-ease);
+}
+.app-shell .main-shell .mdx-switch input:checked + span {
+  background: var(--app-accent);
+}
+.app-shell .main-shell .mdx-switch input:checked + span::after {
+  transform: translateX(14px);
+}
+.app-shell .main-shell .mdx-switch input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .mdx-switch-text {
+  display: grid;
+  gap: 2px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-switch-text small {
+  font-size: var(--app-fs-xs);
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-advanced {
+  display: grid;
+  gap: 14px;
+  padding: 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .mdx-advanced[open] {
+  padding-bottom: 14px;
+}
+.app-shell .main-shell .mdx-advanced > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+
+/* ---------- References (library files) ---------- */
+.app-shell .main-shell .mdx-drop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 0 16px;
+  border: 1px dashed var(--app-line-strong);
+  border-radius: var(--app-r-md);
+  background: var(--app-sunken);
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-text);
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-drop:hover {
+  border-color: var(--app-accent);
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .mdx-drop.is-square {
+  width: 72px;
+  height: 72px;
+  min-height: 0;
+  padding: 0;
+}
+.app-shell .main-shell .mdx-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-ref {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  overflow: hidden;
+  background: var(--app-sunken);
+}
+.app-shell .main-shell .mdx-ref.is-video {
+  width: 128px;
+}
+.app-shell .main-shell .mdx-ref :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-shell .main-shell .mdx-ref button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(26, 31, 54, 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ---------- Script helper ---------- */
+.app-shell .main-shell .mdx-helper {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--app-accent-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-accent-soft);
+}
+.app-shell .main-shell .mdx-helper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-helper small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-helper .button {
+  justify-self: start;
+}
+.app-shell .main-shell .mdx-for {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-sunken);
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell .main-shell .mdx-for > span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Voices ---------- */
+.app-shell .main-shell .mdx-voices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+}
+.app-shell .main-shell .mdx-voice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .mdx-voice.is-on {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+}
+.app-shell .main-shell .mdx-voice-pick {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 4px 10px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-voice-pick strong {
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-voice-pick small {
+  overflow: hidden;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell .main-shell .mdx-voice-pick em {
+  font-style: normal;
+  font-size: var(--app-fs-xs);
+  color: var(--app-success);
+}
+.app-shell .main-shell .mdx-voice-play {
+  flex: none;
+  margin-right: 6px;
+}
+
+/* ---------- Submit ---------- */
+.app-shell .main-shell .mdx-submit,
+.app-shell .main-shell .mdx-panel > footer.mdx-submit {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--app-line);
+  background: none;
+}
+.app-shell .main-shell .mdx-submit .mdx-notice {
+  justify-self: stretch;
+}
+.app-shell .main-shell .mdx-estimate {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell .main-shell .mdx-estimate strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--app-fs-md);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-estimate span {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-estimate.is-muted {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-estimate.is-error {
+  color: var(--app-danger);
+}
+
+/* ---------- Results ---------- */
+.app-shell .main-shell .mdx-job {
+  display: grid;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: var(--app-bg);
+  overflow: hidden;
+}
+.app-shell .main-shell .mdx-job-media {
+  background: var(--app-sunken);
+}
+.app-shell .main-shell .mdx-job-media video {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  background: #0f1222;
+}
+.app-shell .main-shell .mdx-job-media.is-voice,
+.app-shell .main-shell .mdx-job.is-compact .mdx-job-media {
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .mdx-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-audio audio {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.app-shell .main-shell .mdx-job-placeholder {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 140px;
+  padding: 16px;
+  text-align: center;
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-job.is-compact .mdx-job-placeholder {
+  min-height: 64px;
+  grid-auto-flow: column;
+  justify-content: start;
+  text-align: left;
+}
+.app-shell .main-shell .mdx-job-body {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+.app-shell .main-shell .mdx-job-body {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.app-shell .main-shell .mdx-job-head .mdx-pill {
+  flex: 0 0 auto;
+}
+.app-shell .main-shell .mdx-job-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-job-head strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell .main-shell .mdx-job-meta {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .mdx-job-error {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-danger);
+}
+.app-shell .main-shell .mdx-job-msg {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-success);
+}
+.app-shell .main-shell .mdx-job-msg a {
+  color: var(--app-accent-text);
+  font-weight: 500;
+}
+.app-shell .main-shell .mdx-job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-shell .main-shell .mdx-job-actions:empty {
+  display: none;
+}
+.app-shell .main-shell .mdx-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--app-r-xs);
+  background: var(--app-sunken);
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-text);
+}
+.app-shell .main-shell .mdx-pill.is-processing,
+.app-shell .main-shell .mdx-pill.is-queued {
+  background: var(--app-info-bg);
+  color: var(--app-info);
+}
+.app-shell .main-shell .mdx-pill.is-completed {
+  background: var(--app-success-bg);
+  color: var(--app-success);
+}
+.app-shell .main-shell .mdx-pill.is-failed {
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
+}
+.app-shell .main-shell .mdx-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border: 1px dashed var(--app-line-strong);
+  border-radius: var(--app-r-md);
+  text-align: center;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-empty p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Combine ---------- */
+.app-shell .main-shell .mdx-preview {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.app-shell .main-shell .mdx-preview video {
+  width: 100%;
+  max-height: 420px;
+  border-radius: var(--app-r-md);
+  background: #0f1222;
+}
+.app-shell .main-shell .mdx-steps ol {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .mdx-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.app-shell .main-shell .mdx-steps li + li {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .mdx-steps li > div {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .main-shell .mdx-steps strong {
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-steps p {
+  margin: 2px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-step-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--app-accent-soft);
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-accent-text);
+}
+
+/* ---------- History ---------- */
+.app-shell .main-shell .mdx-table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .mdx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .mdx-table th {
+  padding: 8px 12px;
+  background: var(--app-sunken);
+  text-align: left;
+  font-size: var(--app-fs-xs);
+  font-weight: 600;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+.app-shell .main-shell .mdx-table td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--app-line);
+  color: var(--app-text);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.app-shell .main-shell .mdx-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .main-shell .mdx-table td:last-child {
+  text-align: right;
+}
+.app-shell .main-shell .mdx-what {
+  display: grid;
+  max-width: 320px;
+}
+.app-shell .main-shell .mdx-what small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-what strong {
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--app-ink);
+  text-overflow: ellipsis;
+}
+.app-shell .main-shell .mdx-row-detail td {
+  padding: 12px;
+  background: var(--app-sunken);
+  white-space: normal;
+  text-align: left !important;
+}
+.app-shell .main-shell .mdx-row-detail .mdx-job {
+  max-width: 520px;
+}
+
+/* ---------- Loading ---------- */
+.app-shell .main-shell .mdx-skel {
+  display: block;
+  height: 56px;
+  border-radius: var(--app-r-md);
+  background: var(--app-sunken);
+  animation: mdx-pulse 1.4s ease-in-out infinite;
+}
+.app-shell .main-shell .mdx-skel.is-row {
+  height: 40px;
+}
+.app-shell .main-shell .mdx-spin {
+  animation: mdx-spin 0.9s linear infinite;
+}
+@keyframes mdx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mdx-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .main-shell .mdx-spin,
+  .app-shell .main-shell .mdx-skel {
+    animation: none;
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 980px) {
+  .app-shell .main-shell .mdx-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .main-shell .mdx-side {
+    position: static;
+  }
+}
+@media (max-width: 650px) {
+  .app-shell .main-shell .mdx-panel {
+    padding: 16px;
+  }
+  .app-shell .main-shell .mdx-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .main-shell .mdx-mode {
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+  }
+  .app-shell .main-shell .mdx-mode svg {
+    grid-row: span 2;
+    margin: 2px 0 0;
+  }
+  .app-shell .main-shell .mdx-meter {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ---------- Beheer → Video & Voice ---------- */
+.app-shell .main-shell .mdx-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 16px;
+}
+.app-shell .main-shell .mdx-admin > :not(.admin-card-head) {
+  margin-inline: 16px;
+}
+.app-shell .main-shell .mdx-admin .admin-card-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .mdx-keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-keys li.is-on {
+  border-color: #bfe3cb;
+  background: var(--app-success-bg);
+  color: var(--app-success);
+}
+.app-shell .main-shell .mdx-admin-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app-shell .main-shell .mdx-admin-stats li {
+  align-content: start;
+}
+@media (max-width: 760px) {
+  .app-shell .main-shell .mdx-admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-shell .main-shell .mdx-admin-stats li {
+    padding: 12px;
+  }
+  .app-shell .main-shell .mdx-admin-stats strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 340px) {
+  .app-shell .main-shell .mdx-admin-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.app-shell .main-shell .mdx-admin .admin-audit {
+  padding: 0;
+}
+.app-shell .main-shell .mdx-admin .admin-audit li {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.app-shell .main-shell .mdx-admin-stats small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-admin-block {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.app-shell .main-shell .mdx-admin-block h3 {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell details.mdx-admin-block {
+  padding: 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell details.mdx-admin-block[open] {
+  padding-bottom: 14px;
+}
+.app-shell .main-shell details.mdx-admin-block > summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+.app-shell .main-shell .mdx-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+.app-shell .main-shell .mdx-admin-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.app-shell .main-shell .mdx-admin-form label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .mdx-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .mdx-admin-actions small {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-sub {
+  display: block;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mdx-table :is(td, th).is-text {
+  text-align: left;
+}
+.app-shell .main-shell .mdx-table td.is-bad {
+  color: var(--app-danger);
+}
+.app-shell .main-shell .mdx-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--app-fs-xs);
+  color: var(--app-warning);
+  white-space: normal;
+}

@@ -3,7 +3,7 @@ import { AutomationPanel } from "@/components/automation/automation-panel";
 import { PenLine, Layers, Sparkles } from "lucide-react";
 import type { ReviewAutoReplySettings, ResponseMode } from "@/lib/review-model";
 import { responseModeName, responseModeDescription } from "@/lib/review-model";
-import { Toggle } from "@/components/instagram/shared";
+import { RatingRulesEditor } from "./rating-rules";
 
 const modeIcons: Record<ResponseMode, typeof PenLine> = {
   assist: PenLine,
@@ -57,53 +57,7 @@ export function ReviewAutoReply({
         <div className="ig-card-head">
           <h2>Regels voor automatisch reageren</h2>
         </div>
-        <Toggle
-          label="Vraag per item toestemming"
-          description="Aan: elke reactie komt eerst in de inbox ter goedkeuring. Uit: Mavix publiceert direct binnen je regels."
-          checked={settings.requireApproval}
-          onChange={(requireApproval) => onChange({ ...settings, requireApproval })}
-        />
-        <div className="rv-rules-grid">
-          <div className="rv-slider-field">
-            <div>
-              <span>Automatisch publiceren vanaf</span>
-              <strong>{settings.autoPublishMinRating}+ sterren</strong>
-            </div>
-            <input
-              type="range"
-              min={1}
-              max={5}
-              step={1}
-              value={settings.autoPublishMinRating}
-              onChange={(e) =>
-                onChange({
-                  ...settings,
-                  autoPublishMinRating: Number(e.target.value),
-                })
-              }
-              disabled={settings.requireApproval}
-            />
-          </div>
-          <div className="rv-slider-field">
-            <div>
-              <span>Altijd handmatig controleren onder</span>
-              <strong>{settings.manualBelowRating} sterren</strong>
-            </div>
-            <input
-              type="range"
-              min={1}
-              max={5}
-              step={1}
-              value={settings.manualBelowRating}
-              onChange={(e) =>
-                onChange({
-                  ...settings,
-                  manualBelowRating: Number(e.target.value),
-                })
-              }
-            />
-          </div>
-        </div>
+        <RatingRulesEditor settings={settings} onChange={onChange} />
         <label>
           Toon van de reacties
           <textarea

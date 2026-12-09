@@ -80,6 +80,8 @@ export const FEATURE_ACTION: Record<string, AiAction> = {
   content_copy: "marketing_copy",
   contact_analysis: "contact_analysis",
   content_ideas: "content_ideas",
+  // A voice-over script or video prompt for Video & Voice: one marketing text.
+  media_script: "marketing_copy",
 };
 
 export type Entitlement = "agent" | "inbox_ai" | "seo_ai" | "seo_intelligence" | "campaigns" | "research" | "team" | "advice_call" | "extended_insights" | "carousels";

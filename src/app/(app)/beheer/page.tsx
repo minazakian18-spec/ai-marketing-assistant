@@ -5,6 +5,7 @@ import { EmptyState, Badge } from "@/components/ui";
 import { PageLayout } from "@/components/page-layout";
 import { ApplicationsAdmin } from "@/components/admin/applications-admin";
 import { WorkspaceDetail } from "@/components/admin/workspace-detail";
+import { MediaAdmin } from "@/components/admin/media-admin";
 import { PLANS } from "@/lib/plans";
 
 // Mavix administration (public.platform_admins only; the server refuses
@@ -158,6 +159,8 @@ export default function AdminPage() {
           </ul>
         </section>
       )}
+
+      {!error && rows !== null && <MediaAdmin workspaces={rows.map((r) => ({ id: r.id, name: r.name }))} />}
 
       {!error && rows !== null && (
         <details className="ui-card admin-card adm-diag">

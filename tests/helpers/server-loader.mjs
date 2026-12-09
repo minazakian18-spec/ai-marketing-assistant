@@ -100,7 +100,24 @@ export function memoryDb(tables, { uuid = false } = {}) {
         return q;
       },
       is(key, value) {
-        predicates.push((row) => row[key] === value);
+        predicates.push((row) => (value === null ? row[key] === null || row[key] === undefined : row[key] === value));
+        return q;
+      },
+      // PostgREST or-filter, e.g. "lease_until.is.null,lease_until.lt.2026-...".
+      or(expr) {
+        const parts = expr.split(",").map((p) => {
+          const [key, op, ...rest] = p.split(".");
+          const raw = rest.join(".");
+          const value = raw === "null" ? null : raw;
+          if (op === "is") return (row) => (value === null ? row[key] === null || row[key] === undefined : row[key] === value);
+          if (op === "eq") return (row) => String(row[key]) === raw;
+          if (op === "lt") return (row) => row[key] != null && row[key] < value;
+          if (op === "gt") return (row) => row[key] != null && row[key] > value;
+          if (op === "lte") return (row) => row[key] != null && row[key] <= value;
+          if (op === "gte") return (row) => row[key] != null && row[key] >= value;
+          throw new Error("or(): unsupported operator " + op);
+        });
+        predicates.push((row) => parts.some((p) => p(row)));
         return q;
       },
       order(key, opts) {
@@ -155,6 +172,19 @@ export function memoryDb(tables, { uuid = false } = {}) {
         // Bulk insert: one row per element.
         selected = values.map((v) => ({ id: uuid ? crypto.randomUUID() : "id-" + rows.length, connection_generation: "generation-0", metadata: {}, ...v }));
         rows.push(...selected);
+      } else if (operation === "upsert" && Array.isArray(values)) {
+        // Bulk upsert: one row per element, matched on the conflict columns.
+        const keys = options.onConflict.split(",");
+        selected = values.map((v) => {
+          const existing = rows.find((row) => keys.every((key) => row[key] === v[key]));
+          if (existing) {
+            if (!options.ignoreDuplicates) Object.assign(existing, v);
+            return existing;
+          }
+          const row = { ...v };
+          rows.push(row);
+          return row;
+        });
       } else if (operation === "insert" || operation === "upsert") {
         const existing =
           operation === "upsert" &&

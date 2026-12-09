@@ -2,6 +2,9 @@ import type { Profile } from "./types";
 import type { ContentVersion } from "./campaigns";
 import { recipients, segments } from "./contact-data.ts";
 import { localDate, localDateTime } from "./instagram-model.ts";
+import { audienceValid } from "./email-send.ts";
+import { emailWizardValid, type EmailWizardState } from "./email-wizard.ts";
+import { isMediaRef } from "./media-ref.ts";
 export const emailKinds = [
   "Create Campaign",
   "Create Newsletter",
@@ -45,6 +48,10 @@ export type EmailCampaign = {
    * earlier simulation.
    */
   delivery?: { runId: string; sentAt: string; recipients: number };
+  /** Subject line options from the last generation (wizard step 5); at most 3. */
+  subjects?: string[];
+  /** Progress of the "E-mail maken" wizard (src/lib/email-wizard.ts). */
+  wizard?: EmailWizardState;
 };
 export const emailModes = [
   {
@@ -330,10 +337,16 @@ export function emailCampaignValid(c: EmailCampaign) {
     ) &&
     ["manual", "autopilot"].includes(c.source) &&
     Number.isInteger(c.variant) &&
-    segments.includes(c.audience as (typeof segments)[number]) &&
+    audienceValid(c.audience) &&
     (!c.date || !isNaN(Date.parse(c.date))) &&
     (!c.hero ||
-      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(c.hero))
+      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(c.hero) ||
+      isMediaRef(c.hero)) &&
+    (c.subjects === undefined ||
+      (Array.isArray(c.subjects) &&
+        c.subjects.length <= 3 &&
+        c.subjects.every((x) => typeof x === "string" && x.length <= 200))) &&
+    (c.wizard === undefined || emailWizardValid(c.wizard))
   );
 }
 export function campaignError(c: EmailCampaign, schedule = false) {

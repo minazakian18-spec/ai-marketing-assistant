@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, Loader2, PanelLeft, Plug, Plus, RefreshCw, X } from "lucide-react";
+import { InstagramLogo, FacebookLogo, GmailLogo } from "@/components/brand-logos";
+import { Megaphone } from "lucide-react";
+import { UnplannedTray } from "@/components/calendar/unplanned-tray";
 import { PLAN_OPTIONS, planningHref } from "@/lib/calendar/planning";
 import { PlanMenu, PLAN_ICONS } from "@/components/calendar/plan-menu";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -34,6 +37,8 @@ import {
   startOfWeek,
   timeKey,
   visibleRange,
+  STATUS_COLOR,
+  STATUS_LEGEND,
   type Entry,
   type GoogleCalendar,
   type View,
@@ -41,24 +46,22 @@ import {
 import { PageLayout } from "@/components/page-layout";
 import "../../calendar.css";
 
-const CHANNELS = ["all", "Instagram", "Facebook", "E-mail", "Campagnes"] as const;
-type ChannelFilter = (typeof CHANNELS)[number];
-const STATUS_FILTERS: { id: "all" | CalendarStatus; label: string }[] = [
-  { id: "all", label: "Alle statussen" },
-  { id: "review", label: "Wacht op goedkeuring" },
-  { id: "approved", label: "Goedgekeurd" },
-  { id: "scheduled", label: "Ingepland" },
-  { id: "published", label: "Gepubliceerd" },
-  { id: "rejected", label: "Afgewezen" },
-  { id: "blocked", label: "Geblokkeerd" },
-  { id: "failed", label: "Mislukt" },
-];
+const CHANNELS = [
+  { id: "all", label: "Alles", icon: null },
+  { id: "Instagram", label: "Instagram", icon: InstagramLogo },
+  { id: "Facebook", label: "Facebook", icon: FacebookLogo },
+  { id: "E-mail", label: "E-mail", icon: GmailLogo },
+  { id: "Campagnes", label: "Campagnes", icon: Megaphone },
+] as const;
+type ChannelFilter = (typeof CHANNELS)[number]["id"];
 const VIEWS: [View, string][] = [
-  ["day", "Dag"],
-  ["week", "Week"],
   ["month", "Maand"],
-  ["agenda", "Agenda"],
+  ["week", "Week"],
+  ["day", "Dag"],
+  ["agenda", "Lijst"],
 ];
+/** Default publishing time when unplanned content is dropped on a whole day. */
+const DEFAULT_TIME = { Instagram: "18:00", "E-mail": "10:00" } as const;
 const HIDDEN_KEY = "mavix.calendar.hidden.v1";
 
 type Settings = { mirror: boolean; mirrorCalendarId: string };
@@ -135,14 +138,15 @@ function inputFrom(e: ClientEvent, start: number, end: number): EventInput {
 export default function CalendarPage() {
   const { data, ready, save } = useWorkspace();
   const router = useRouter();
-  const [view, setView] = useState<View>("week");
+  const [view, setView] = useState<View>("month");
   const [anchor, setAnchor] = useState(() => new Date());
   const [now, setNow] = useState(() => new Date());
   const [conn, setConn] = useState<Conn>({ state: "loading" });
   const [hidden, setHidden] = useState<string[]>([]);
   const [showMavix, setShowMavix] = useState(true);
   const [channel, setChannel] = useState<ChannelFilter>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | CalendarStatus>("all");
+  // Empty = every status. The legend chips toggle statuses on and off.
+  const [statuses, setStatuses] = useState<CalendarStatus[]>([]);
   const [events, setEvents] = useState<ClientEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [eventsError, setEventsError] = useState("");
@@ -393,8 +397,15 @@ export default function CalendarPage() {
     if (connected && conn.state === "ready" && conn.settings.mirror) void sync();
   };
   async function moveItem(item: CalendarItem, dateKey: string, timeStr: string) {
-    const dateValue = dateKey + "T" + (timeStr || "18:00");
-    const message = "Content verplaatst naar " + fromKey(dateKey).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+    const time = timeStr || DEFAULT_TIME[item.channel];
+    const dateValue = dateKey + "T" + time;
+    // Planned content keeps the existing rule: a scheduled item needs a future moment.
+    if (item.status === "scheduled" && new Date(dateValue) <= new Date()) {
+      setToast("Ingeplande content moet een moment in de toekomst hebben. Kies een latere datum of tijd.");
+      return;
+    }
+    const day = fromKey(dateKey).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+    const message = item.date ? "Content verplaatst naar " + day : "Content ingepland op " + day + " om " + time;
     if (item.source.kind === "post") {
       await save({ ...data, posts: data.posts.map((p) => (p.id === item.source.id ? { ...p, date: dateValue } : p)) }, message);
     } else {
@@ -476,9 +487,28 @@ export default function CalendarPage() {
 
   /* ---------- entries & interactions ---------- */
   const items = ready ? toCalendarItems(data) : [];
-  const filteredItems = items
-    .filter((i) => matchesChannel(i, channel))
-    .filter((i) => statusFilter === "all" || i.status === statusFilter);
+  const channelItems = items.filter((i) => matchesChannel(i, channel));
+  const statusOn = (s: CalendarStatus) => !statuses.length || statuses.includes(s);
+  const filteredItems = channelItems.filter((i) => statusOn(i.status));
+  // Content without a date: reachable in the tray, never given a made-up date.
+  const unplanned = filteredItems
+    .filter((i) => !i.date && i.status !== "rejected" && i.status !== "published")
+    .sort((a, b) => (a.status === "review" ? -1 : 0) - (b.status === "review" ? -1 : 0));
+  // Counts for the visible period (all statuses, current channel).
+  const inPeriod = channelItems.filter((i) => {
+    if (!i.date || i.status === "rejected") return false;
+    const d = fromKey(i.date);
+    return d >= range.start && d < range.end;
+  });
+  const countOf = (s: CalendarStatus, also: CalendarStatus[] = []) => inPeriod.filter((i) => i.status === s || also.includes(i.status)).length;
+  function toggleStatus(s: CalendarStatus, also: CalendarStatus[] = []) {
+    const ids = [s, ...also];
+    setStatuses((cur) => (cur.includes(s) ? cur.filter((x) => !ids.includes(x)) : [...cur, ...ids]));
+  }
+  function planUnplanned(id: string, day: Date, time?: string) {
+    const item = items.find((i) => i.id === id);
+    if (item) void moveItem(item, dayKey(day), time || "");
+  }
   const shownLocal = localEvents.filter((e) => !hidden.includes(e.calendarId) && inRange(e, range.start, range.end)).map(toClientEvent);
   const entries: Entry[] = [
     ...googleEntries([...(connected ? events.filter((e) => visibleIds.includes(e.calendarId)) : []), ...shownLocal], allCalendars),
@@ -567,35 +597,45 @@ export default function CalendarPage() {
   const googleLabel = conn.state === "ready" && conn.email ? "Google Agenda · " + conn.email : "Google Agenda";
   const popoverCalendar = popover ? allCalendars.find((c) => c.id === popover.calendarId) : null;
 
+  const planMenu = (
+    <Menu
+      label="Content plannen"
+      align="end"
+      className="cal-create"
+      trigger={
+        <>
+          <Plus size={16} />
+          Plannen
+          <ChevronDown size={14} />
+        </>
+      }
+      items={PLAN_OPTIONS.flatMap((o, i) => {
+        const Icon = PLAN_ICONS[o.kind];
+        const item = {
+          label: o.label + (o.soon ? " · binnenkort" : ""),
+          icon: <Icon size={15} />,
+          disabled: o.soon,
+          onSelect: () => (o.kind === "event" ? createNow() : router.push(planningHref(o.kind)!)),
+        };
+        return o.group === "marketing" && PLAN_OPTIONS[i - 1]?.group !== "marketing"
+          ? [{ type: "separator" as const }, { type: "heading" as const, label: "Content" }, item]
+          : [item];
+      })}
+    />
+  );
+
   return (
-    <PageLayout title="Contentkalender" subtitle="Al je posts, campagnes en afspraken op één tijdlijn." fill className="cal-page">
+    <PageLayout
+      title="Contentkalender"
+      subtitle="Plan, verplaats en keur al je content op één plek."
+      actions={planMenu}
+      fill
+      className="cal-page"
+    >
       <div className="cal-shell ui-card" data-panel={panelOpen ? "open" : "closed"}>
-        <aside className="cal-sidebar" aria-label="Kalenders">
+        <aside className="cal-sidebar" aria-label="Kalenders en ongeplande content">
           <div className="cal-sidebar-top">
-            <Menu
-              label="Maken"
-              align="start"
-              className="cal-create"
-              trigger={
-                <>
-                  <Plus size={18} />
-                  Maken
-                  <ChevronDown size={14} />
-                </>
-              }
-              items={PLAN_OPTIONS.flatMap((o, i) => {
-                const Icon = PLAN_ICONS[o.kind];
-                const item = {
-                  label: o.label + (o.soon ? " · binnenkort" : ""),
-                  icon: <Icon size={15} />,
-                  disabled: o.soon,
-                  onSelect: () => (o.kind === "event" ? createNow() : router.push(planningHref(o.kind)!)),
-                };
-                return o.group === "marketing" && PLAN_OPTIONS[i - 1]?.group !== "marketing"
-                  ? [{ type: "separator" as const }, { type: "heading" as const, label: "Marketing" }, item]
-                  : [item];
-              })}
-            />
+            <strong>Overzicht</strong>
             <button type="button" className="ui-icon-button cal-sidebar-close" aria-label="Paneel sluiten" onClick={() => setPanelOpen(false)}>
               <X size={16} />
             </button>
@@ -607,6 +647,14 @@ export default function CalendarPage() {
             rangeEnd={range.end}
             onPick={(d) => {
               setAnchor(d);
+              setPanelOpen(false);
+            }}
+          />
+
+          <UnplannedTray
+            items={unplanned}
+            onOpen={(i) => {
+              setSelected(i);
               setPanelOpen(false);
             }}
           />
@@ -641,28 +689,6 @@ export default function CalendarPage() {
                 </li>
               ))}
             </ul>
-            {showMavix && (
-              <details className="cal-disclosure">
-                <summary>Contentfilters</summary>
-                <div className="cal-filters" role="group" aria-label="Filter op kanaal">
-                  {CHANNELS.map((c) => (
-                    <button key={c} type="button" className="cal-pill" aria-pressed={channel === c} onClick={() => setChannel(c)}>
-                      {c === "all" ? "Alles" : c}
-                    </button>
-                  ))}
-                </div>
-                <label className="cal-select">
-                  <span className="sr-only">Filter op status</span>
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | CalendarStatus)}>
-                    {STATUS_FILTERS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </details>
-            )}
           </section>
 
           <section className="cal-group">
@@ -810,6 +836,45 @@ export default function CalendarPage() {
             </div>
           </div>
 
+          <div className="cal-filterbar">
+            <div className="cal-filters" role="group" aria-label="Filter op kanaal">
+              {CHANNELS.map((c) => {
+                const Icon = c.icon;
+                return (
+                  <button key={c.id} type="button" className="cal-pill" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)}>
+                    {Icon && <Icon size={13} aria-hidden="true" />}
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="cal-legend" role="group" aria-label="Filter op status">
+              {STATUS_LEGEND.map((st) => {
+                const on = statuses.includes(st.id);
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    className={"cal-legend-chip" + (on ? " is-on" : "") + (statuses.length && !on ? " is-dim" : "")}
+                    aria-pressed={on}
+                    style={{ ["--chip" as string]: STATUS_COLOR[st.id] }}
+                    onClick={() => toggleStatus(st.id, st.also)}
+                    title={on ? "Filter uitzetten" : "Alleen " + st.label.toLowerCase() + " tonen"}
+                  >
+                    <span className="cal-status-dot" aria-hidden="true" />
+                    {st.label}
+                    <span className="cal-count">{countOf(st.id, st.also)}</span>
+                  </button>
+                );
+              })}
+              {statuses.length > 0 && (
+                <button type="button" className="text-link cal-legend-reset" onClick={() => setStatuses([])}>
+                  Alle statussen
+                </button>
+              )}
+            </div>
+          </div>
+
           {needsReconnect ? (
             <div className="cal-banner is-warn" role="alert">
               <BrandIcon brand="google_calendar" size={16} />
@@ -848,11 +913,20 @@ export default function CalendarPage() {
                   setAnchor(day);
                   setView("day");
                 }}
+                onDropUnplanned={(id, day) => planUnplanned(id, day)}
               />
             ) : view === "agenda" ? (
               <AgendaList start={range.start} days={30} entries={entries} now={now} onSelect={select} />
             ) : (
-              <TimeGrid days={weekDays} entries={entries} now={now} onSelect={select} onCreate={create} onMove={move} />
+              <TimeGrid
+                days={weekDays}
+                entries={entries}
+                now={now}
+                onSelect={select}
+                onCreate={create}
+                onMove={move}
+                onDropUnplanned={(id, start) => planUnplanned(id, start, timeKey(start))}
+              />
             )}
           </div>
           <p className="cal-foot">

@@ -13,6 +13,7 @@ import {
   ChartNoAxesCombined,
   Palette,
   Images,
+  Clapperboard,
   Plug,
   Settings,
 } from "lucide-react";
@@ -41,6 +42,7 @@ export const navigationGroups: NavGroup[] = [
     label: "Marketing",
     items: [
       { href: "/studio", label: "Content Studio", icon: PenLine },
+      { href: "/media", label: "Video & Voice", icon: Clapperboard },
       { href: "/social", label: "Social media", icon: Share2 },
       { href: "/email", label: "E-mailmarketing", icon: Mail },
       { href: "/calendar", label: "Contentkalender", icon: CalendarDays },

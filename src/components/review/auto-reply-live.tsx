@@ -5,12 +5,12 @@ import { CheckCircle2, Circle, Loader2, ShieldCheck, Sparkles, Zap } from "lucid
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { ReviewAutoReplySettings } from "@/lib/review-model";
 import type { WorkflowStatus } from "@/lib/automation";
+import { RatingRulesEditor, directSummary } from "./rating-rules";
 
-// Automatic replies on real Google reviews. One switch, explained plainly:
-// positive reviews (from the chosen number of stars) get a reply in the
-// owner's tone; 1-3 stars, complaints and sensitive topics always wait for
-// the owner. The switch is the server-side permission (automation_permissions,
-// confirmed here); the rules are the review settings in the workspace.
+// Automatic replies on real Google reviews. One switch (the server-side
+// permission in automation_permissions, confirmed here) plus rules per star
+// rating in the review settings: on/off and "direct plaatsen" or "eerst ter
+// goedkeuring" (default for 1–3 stars). Sensitive reviews always wait.
 
 type Run = { at: string; status: "ok" | "failed" | "skipped"; detail?: string };
 const WORKFLOW = "review_auto_reply";
@@ -21,7 +21,6 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState("");
 
   async function load() {
     const r = await fetch("/api/automation", { cache: "no-store" });
@@ -45,11 +44,6 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
     setStatus((d.workflows as WorkflowStatus[]).find((w) => w.id === WORKFLOW) || null);
   }
 
-  async function setMin(autoPublishMinRating: number) {
-    setSaved("");
-    await onChange({ ...settings, autoPublishMinRating, enabled: true, mode: "auto" });
-    setSaved("Opgeslagen.");
-  }
 
   const on = !!status?.configured;
   const running = status?.state === "running";
@@ -65,29 +59,19 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
           </span>
           <div>
             <h2 id="rvl-auto-title">Reviews automatisch beantwoorden</h2>
-            <p>Mavix beantwoordt nieuwe positieve reviews vanzelf, in jouw toon, zonder dat je hoeft te klikken. Klachten en lage scores blijven altijd bij jou.</p>
+            <p>Mavix beantwoordt nieuwe reviews in jouw toon. Per sterrenaantal kies je of het antwoord direct op Google komt of eerst bij jou ter goedkeuring klaarstaat.</p>
           </div>
           <span className={"rvl-auto-state" + (running ? " is-on" : on ? " is-waiting" : "")}>{!status ? "Laden…" : running ? "Actief" : on ? "Wacht op koppeling" : "Uit"}</span>
         </div>
 
         <div className="rvl-auto-rules">
-          <fieldset>
-            <legend>Automatisch antwoorden vanaf</legend>
-            <div className="rvl-auto-stars" role="radiogroup" aria-label="Minimale score voor een automatisch antwoord">
-              {[4, 5].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={settings.autoPublishMinRating === n} onClick={() => void setMin(n)}>
-                  {n === 4 ? "4 en 5 sterren" : "Alleen 5 sterren"}
-                </button>
-              ))}
-            </div>
-            {saved && <small role="status">{saved}</small>}
-          </fieldset>
+          <RatingRulesEditor settings={settings} onChange={onChange} />
           <ul className="rvl-auto-guard" aria-label="Wat Mavix nooit zelf doet">
             <li>
-              <ShieldCheck size={14} aria-hidden="true" /> 1 tot 3 sterren: altijd jij.
+              <ShieldCheck size={14} aria-hidden="true" /> Voorstellen ter goedkeuring zie je bij Reviews en in &quot;Beantwoord met Mavix&quot;.
             </li>
             <li>
-              <ShieldCheck size={14} aria-hidden="true" /> Klachten, allergieën, gezondheid, geld terug en andere gevoelige onderwerpen: altijd jij.
+              <ShieldCheck size={14} aria-hidden="true" /> Klachten, allergieën, gezondheid, geld terug en andere gevoelige onderwerpen: altijd eerst ter goedkeuring.
             </li>
             <li>
               <ShieldCheck size={14} aria-hidden="true" /> Reviews die al een antwoord hebben worden overgeslagen.
@@ -130,8 +114,18 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title={on ? "Automatisch beantwoorden uitzetten?" : "Reviews automatisch laten beantwoorden?"} confirmLabel={on ? "Uitzetten" : "Aanzetten"} onConfirm={() => void toggle()}>
         {on
           ? "Mavix plaatst daarna geen antwoorden meer uit zichzelf. Je kunt reviews nog steeds zelf beantwoorden, met of zonder voorstel van Mavix."
-          : `Mavix plaatst vanaf nu zelf een antwoord op nieuwe reviews met ${settings.autoPublishMinRating === 5 ? "5 sterren" : "4 of 5 sterren"} zonder gevoelige inhoud. Die antwoorden staan direct op Google. Lagere scores en klachten blijven voor jou. Je kunt dit altijd weer uitzetten.`}
+          : confirmText(settings)}
       </ConfirmDialog>
     </section>
   );
+}
+
+function confirmText(settings: ReviewAutoReplySettings) {
+  const { direct, approve } = directSummary(settings);
+  const parts = [
+    direct ? `Op nieuwe reviews met ${direct} plaatst Mavix zelf een antwoord; die staan direct op Google.` : "Mavix plaatst niets direct op Google.",
+    approve ? `Voor ${approve} zet Mavix een voorstel klaar dat jij goedkeurt.` : "",
+    "Gevoelige reviews wachten altijd op jou. Elk antwoord kost 1 credit. Je kunt dit altijd weer uitzetten.",
+  ];
+  return parts.filter(Boolean).join(" ");
 }

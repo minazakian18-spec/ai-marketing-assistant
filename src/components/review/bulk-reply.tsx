@@ -1,83 +1,109 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCheck, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
 import { isSensitiveReview, type GoogleReview } from "@/lib/reviews/google";
-import { call } from "./live-card";
+import { ConfirmDialog } from "@/components/account/confirm-dialog";
+import { useReviewApi } from "./review-api";
 import { StarRating } from "./shared";
 
-// "Beantwoord met Mavix": answer many reviews at once. Every reply is written
-// separately for its own review (one AI call per review, metered as
-// review_reply). Two ways:
-//   review   Mavix writes all replies; the owner checks and places them.
-//   publish  after an explicit confirmation Mavix writes and places them.
-// Safety: existing replies are never overwritten (the server checks Google
-// first), sensitive reviews are left for the owner, at most MAX per run,
-// two at a time, stop on budget exhaustion, cancel stops pending work.
-// The run lives in this browser tab: closing the tab stops what is pending.
+// "Beantwoord met Mavix": a side panel to answer many unanswered reviews.
+// 1. Choose which reviews. 2. Mavix writes a reply per review (one AI call per
+// review, metered as review_reply; replies Mavix already prepared for
+// approval are reused for free). 3. Per review: adjust, approve (placed on
+// Google) or skip; or "Alles goedkeuren" after one confirmation.
+// Safety: Google is checked first and an existing reply is never overwritten;
+// sensitive reviews (complaints, health, legal…) are never part of "Alles
+// goedkeuren" and need their own click; at most MAX per round; two AI calls at
+// a time; running out of credits stops the round. The round lives in this
+// browser tab: closing the panel stops what is pending.
 
 type Scope = "all" | "text" | "filtered";
-type Mode = "review" | "publish";
-type ItemState = "pending" | "writing" | "written" | "posting" | "posted" | "skipped" | "failed" | "cancelled";
-type Item = { review: GoogleReview; state: ItemState; text: string; note: string };
+type ItemState = "queued" | "writing" | "ready" | "posting" | "posted" | "skipped" | "failed";
+type Item = { review: GoogleReview; state: ItemState; text: string; note: string; sensitive: boolean };
 const MAX = 100;
 const CONCURRENCY = 2;
 
-export function BulkReply({ reviews, filtered, location, filtersActive, onUpdate, onClose }: { reviews: GoogleReview[]; filtered: GoogleReview[]; location: string; filtersActive: boolean; onUpdate: (r: GoogleReview) => void; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function BulkReply({
+  reviews,
+  filtered,
+  location,
+  filtersActive,
+  onUpdate,
+  onClose,
+}: {
+  reviews: GoogleReview[];
+  filtered: GoogleReview[];
+  location: string;
+  filtersActive: boolean;
+  onUpdate: (r: GoogleReview) => void;
+  onClose: () => void;
+}) {
+  const api = useReviewApi();
+  const panel = useRef<HTMLElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<Element | null>(null);
   const [scope, setScope] = useState<Scope>("text");
-  const [mode, setMode] = useState<Mode>("review");
-  const [agree, setAgree] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
-  const [running, setRunning] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const [posting, setPosting] = useState(false);
   const [stopReason, setStopReason] = useState("");
+  const [confirmAll, setConfirmAll] = useState(false);
   const cancelled = useRef(false);
+  const busy = writing || posting;
 
+  // Focus into the panel, back to the button on close; Escape closes.
   useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal();
+    returnFocus.current = document.activeElement;
+    closeBtn.current?.focus();
+    const body = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = body;
+      (returnFocus.current as HTMLElement | null)?.focus?.();
+    };
   }, []);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !posting && !confirmAll) close();
+      if (e.key !== "Tab" || !panel.current) return;
+      // Keep keyboard focus inside the panel.
+      const f = Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href]"));
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) {
+        e.preventDefault();
+        f[f.length - 1].focus();
+      } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+        e.preventDefault();
+        f[0].focus();
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  });
 
   const pools = useMemo(() => {
     const open = (list: GoogleReview[]) => list.filter((r) => !r.reply);
-    return { all: open(reviews), text: open(reviews).filter((r) => r.comment.trim()), filtered: open(filtered) };
+    return { all: open(reviews), text: open(reviews).filter((r) => r.comment.trim() || r.draft), filtered: open(filtered) };
   }, [reviews, filtered]);
-  const pool = pools[scope];
-  const sensitive = pool.filter(isSensitiveReview);
-  const eligible = pool.filter((r) => !isSensitiveReview(r)).slice(0, MAX);
-  const overMax = pool.length - sensitive.length > MAX;
+  const pool = pools[scope].slice(0, MAX);
+  const prepared = pool.filter((r) => r.draft).length;
+  const toWrite = pool.length - prepared;
+  const sensitiveCount = pool.filter(isSensitiveReview).length;
 
   const patch = (id: string, p: Partial<Item>) => setItems((list) => list && list.map((i) => (i.review.id === id ? { ...i, ...p } : i)));
 
-  async function place(item: Item, text: string) {
-    patch(item.review.id, { state: "posting", note: "" });
-    const d = await call<{ reply: GoogleReview["reply"]; skipped?: boolean }>(`/api/reviews/${encodeURIComponent(item.review.id)}/reply`, {
-      method: "PUT",
-      body: JSON.stringify({ comment: text.trim(), onlyIfUnanswered: true }),
-    });
-    onUpdate({ ...item.review, reply: d.reply });
-    if (d.skipped) patch(item.review.id, { state: "skipped", note: "Had intussen al een antwoord op Google; niet overschreven." });
-    else patch(item.review.id, { state: "posted", text, note: "" });
-  }
-
-  async function runAll(list: Item[], publish: boolean) {
+  async function write(list: Item[]) {
     cancelled.current = false;
     setStopReason("");
-    setRunning(true);
-    const queue = [...list];
+    setWriting(true);
+    const queue = list.filter((i) => i.state === "queued" || i.state === "failed");
     const worker = async () => {
       for (let item = queue.shift(); item; item = queue.shift()) {
-        if (cancelled.current) {
-          patch(item.review.id, { state: "cancelled" });
-          continue;
-        }
+        if (cancelled.current) break;
+        patch(item.review.id, { state: "writing", note: "" });
         try {
-          patch(item.review.id, { state: "writing", note: "" });
-          const { text } = await call<{ text: string }>(`/api/reviews/${encodeURIComponent(item.review.id)}/suggest`, { method: "POST", body: "{}" });
-          if (!publish || cancelled.current) {
-            patch(item.review.id, { state: cancelled.current ? "cancelled" : "written", text });
-            continue;
-          }
-          await place(item, text);
+          const text = await api.suggest(item.review.id);
+          patch(item.review.id, { state: cancelled.current ? "queued" : "ready", text });
         } catch (e) {
           const msg = (e as Error).message;
           patch(item.review.id, { state: "failed", note: msg });
@@ -90,199 +116,249 @@ export function BulkReply({ reviews, filtered, location, filtersActive, onUpdate
       }
     };
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-    setRunning(false);
+    setWriting(false);
   }
 
   function start() {
-    const list: Item[] = eligible.map((review) => ({ review, state: "pending", text: "", note: "" }));
+    const list: Item[] = pool.map((review) => ({
+      review,
+      state: review.draft ? "ready" : "queued",
+      text: review.draft?.comment || "",
+      note: "",
+      sensitive: isSensitiveReview(review),
+    }));
     setItems(list);
-    void runAll(list, mode === "publish");
+    void write(list);
   }
 
-  async function placeWritten() {
-    if (!items) return;
-    cancelled.current = false;
-    setRunning(true);
-    for (const item of items.filter((i) => i.state === "written" && i.text.trim())) {
-      if (cancelled.current) break;
+  async function approve(item: Item) {
+    if (!item.text.trim()) return patch(item.review.id, { note: "Schrijf eerst een antwoord." });
+    patch(item.review.id, { state: "posting", note: "" });
+    try {
+      const d = await api.reply(item.review.id, item.text.trim(), true);
+      onUpdate({ ...item.review, reply: d.reply, draft: null });
+      patch(item.review.id, d.skipped ? { state: "skipped", note: "Had intussen al een antwoord op Google; niet overschreven." } : { state: "posted" });
+    } catch (e) {
+      patch(item.review.id, { state: "ready", note: (e as Error).message });
+    }
+  }
+
+  async function skip(item: Item) {
+    patch(item.review.id, { state: "skipped", note: "" });
+    // A prepared draft is removed, so it does not come back in the list.
+    if (item.review.draft) {
       try {
-        await place(item, item.text);
-      } catch (e) {
-        patch(item.review.id, { state: "failed", note: (e as Error).message });
+        await api.skipDraft(item.review.id);
+        onUpdate({ ...item.review, draft: null });
+      } catch {
+        /* The draft simply stays for later. */
       }
     }
-    setRunning(false);
   }
 
-  const retryFailed = () => items && void runAll(items.filter((i) => i.state === "failed" || i.state === "cancelled"), mode === "publish");
-  const count = (s: ItemState[]) => items?.filter((i) => s.includes(i.state)).length || 0;
-  const done = count(mode === "publish" ? ["posted"] : ["written", "posted"]);
-  const close = () => {
+  async function approveAll() {
+    setConfirmAll(false);
+    if (!items) return;
+    setPosting(true);
+    for (const item of items.filter((i) => i.state === "ready" && !i.sensitive && i.text.trim())) {
+      if (cancelled.current) break;
+      await approve(item);
+    }
+    setPosting(false);
+  }
+
+  function close() {
     cancelled.current = true;
-    dialog.current?.close();
     onClose();
-  };
+  }
+
+  const count = (s: ItemState[]) => items?.filter((i) => s.includes(i.state)).length || 0;
+  const handled = count(["posted", "skipped"]);
+  const total = items?.length || 0;
+  const readyAll = items?.filter((i) => i.state === "ready" && !i.sensitive && i.text.trim()).length || 0;
+  const writtenCount = total - count(["queued", "writing"]);
 
   return (
-    <dialog ref={dialog} className="rvb" aria-labelledby="rvb-title" onCancel={(e) => (e.preventDefault(), running ? null : close())}>
-      <header className="rvb-head">
-        <h2 id="rvb-title">
-          <Sparkles size={18} aria-hidden="true" /> Beantwoord met Mavix
-        </h2>
-        <button type="button" className="ui-icon-button" aria-label="Sluiten" onClick={close} disabled={running}>
-          <X size={16} />
-        </button>
-      </header>
-
-      {!items ? (
-        <div className="rvb-body">
-          <fieldset>
-            <legend>Welke reviews?</legend>
-            {(
-              [
-                ["all", "Alle onbeantwoorde reviews", pools.all.length],
-                ["text", "Alleen onbeantwoorde reviews met tekst", pools.text.length],
-                ["filtered", "Alle onbeantwoorde reviews binnen de huidige filters", pools.filtered.length],
-              ] as [Scope, string, number][]
-            ).map(([id, label, n]) => (
-              <label key={id} className={id === "filtered" && !filtersActive ? "is-dim" : undefined}>
-                <input type="radio" name="rvb-scope" checked={scope === id} onChange={() => setScope(id)} />
-                {label} <span className="rvb-n">{n}</span>
-              </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>Hoe?</legend>
-            <label>
-              <input type="radio" name="rvb-mode" checked={mode === "review"} onChange={() => setMode("review")} />
-              <span>
-                <strong>Eerst bekijken</strong> Mavix schrijft alle antwoorden; jij controleert en plaatst ze.
-              </span>
-            </label>
-            <label>
-              <input type="radio" name="rvb-mode" checked={mode === "publish"} onChange={() => setMode("publish")} />
-              <span>
-                <strong>Direct plaatsen</strong> Mavix schrijft en plaatst alle antwoorden in één keer op Google.
-              </span>
-            </label>
-          </fieldset>
-          <dl className="rvb-summary">
-            <div>
-              <dt>Wordt beantwoord</dt>
-              <dd>{eligible.length} reviews</dd>
-            </div>
-            <div>
-              <dt>Locatie</dt>
-              <dd>{location || "—"}</dd>
-            </div>
-            <div>
-              <dt>Filters</dt>
-              <dd>{scope === "filtered" ? (filtersActive ? "Huidige filters" : "Geen filters actief") : scope === "text" ? "Onbeantwoord, met tekst" : "Alle onbeantwoorde"}</dd>
-            </div>
-            <div>
-              <dt>AI-gebruik</dt>
-              <dd>{eligible.length} AI-reviewantwoorden (1 credit per review)</dd>
-            </div>
-          </dl>
-          {sensitive.length > 0 && (
-            <p className="rvb-warn">
-              <AlertTriangle size={15} aria-hidden="true" /> {sensitive.length} {sensitive.length === 1 ? "review gaat" : "reviews gaan"} over een gevoelig onderwerp (bijv. juridisch, gezondheid of persoonlijke gegevens). Die slaat Mavix over; beantwoord ze zelf.
-            </p>
-          )}
-          {overMax && <p className="rvb-warn">Per keer beantwoordt Mavix maximaal {MAX} reviews. Start daarna een nieuwe ronde voor de rest.</p>}
-          <p className="rvb-note">Bestaande antwoorden worden nooit overschreven. Elk antwoord wordt apart geschreven voor die ene review.</p>
-          {mode === "publish" && (
-            <label className="rvb-agree">
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-              Ik begrijp dat {eligible.length} antwoorden direct en openbaar op Google worden geplaatst.
-            </label>
-          )}
-          <footer className="rvb-foot">
-            <button type="button" className="button secondary" onClick={close}>
-              Annuleren
-            </button>
-            <button type="button" className="button primary" onClick={start} disabled={!eligible.length || (mode === "publish" && !agree)}>
-              {mode === "publish" ? <Send size={15} aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
-              {mode === "publish" ? `${eligible.length} antwoorden plaatsen` : `${eligible.length} antwoorden schrijven`}
-            </button>
-          </footer>
-        </div>
-      ) : (
-        <div className="rvb-body">
-          <div className="rvb-progress" role="status" aria-live="polite">
-            <strong>
-              {done} van {items.length} reviews {mode === "publish" ? "beantwoord" : "voorbereid"}
-            </strong>
-            <span className="rvb-bar" aria-hidden="true">
-              <i style={{ width: (count(["posted", "written", "skipped", "failed", "cancelled"]) / items.length) * 100 + "%" }} />
-            </span>
-            <small>
-              {count(["posted"])} geplaatst · {count(["written"])} klaar om te plaatsen · {count(["skipped"])} overgeslagen · {count(["failed"])} mislukt · {count(["pending", "writing", "posting"])} bezig of in de wachtrij
-              {count(["cancelled"]) ? ` · ${count(["cancelled"])} gestopt` : ""}
-            </small>
+    <>
+      <div className="rvb-scrim" onClick={() => !posting && close()} aria-hidden="true" />
+      <aside ref={panel} className="rvb" role="dialog" aria-modal="true" aria-labelledby="rvb-title">
+        <header className="rvb-head">
+          <div>
+            <h2 id="rvb-title">
+              <Sparkles size={18} aria-hidden="true" /> Beantwoord met Mavix
+            </h2>
+            <p>{location ? location + " · " : ""}Google-reviews zonder antwoord</p>
           </div>
-          {stopReason && (
-            <p className="rvb-warn" role="alert">
-              <AlertTriangle size={15} aria-hidden="true" /> Gestopt: {stopReason}
-            </p>
-          )}
-          <ul className="rvb-items">
-            {items.map((i) => (
-              <li key={i.review.id} className={"is-" + i.state}>
-                <div className="rvb-item-head">
-                  <strong>{i.review.reviewer.name}</strong>
-                  {i.review.rating ? <StarRating rating={i.review.rating} /> : null}
-                  <span className="rvb-state">
-                    {i.state === "writing" || i.state === "posting" ? <Loader2 size={13} className="int-spin" aria-hidden="true" /> : i.state === "posted" ? <CheckCircle2 size={13} aria-hidden="true" /> : null}
-                    {STATE_LABEL[i.state]}
-                  </span>
-                </div>
-                {i.review.comment && <p className="rvb-review">{i.review.comment.length > 180 ? i.review.comment.slice(0, 180) + "…" : i.review.comment}</p>}
-                {i.state === "written" ? (
-                  <textarea rows={3} maxLength={4096} value={i.text} aria-label={"Antwoord aan " + i.review.reviewer.name} onChange={(e) => patch(i.review.id, { text: e.target.value })} disabled={running} />
-                ) : i.text && i.state === "posted" ? (
-                  <p className="rvb-reply">{i.text}</p>
-                ) : null}
-                {i.note && <p className={i.state === "failed" ? "rvl-error" : "rvb-note"}>{i.note}</p>}
-              </li>
-            ))}
-          </ul>
-          <footer className="rvb-foot">
-            {running ? (
-              <button type="button" className="button secondary" onClick={() => (cancelled.current = true)}>
-                Stoppen
+          <button ref={closeBtn} type="button" className="ui-icon-button" aria-label="Sluiten" onClick={close} disabled={posting}>
+            <X size={16} />
+          </button>
+        </header>
+
+        {!items ? (
+          <div className="rvb-body">
+            <fieldset className="rvb-scopes">
+              <legend>Welke reviews?</legend>
+              {(
+                [
+                  ["text", "Onbeantwoorde reviews met tekst", pools.text.length],
+                  ["all", "Alle onbeantwoorde reviews", pools.all.length],
+                  ["filtered", "Onbeantwoord binnen de huidige filters", pools.filtered.length],
+                ] as [Scope, string, number][]
+              ).map(([id, label, n]) => (
+                <label key={id} className={"rvb-scope" + (scope === id ? " is-on" : "") + (id === "filtered" && !filtersActive ? " is-dim" : "")}>
+                  <input type="radio" name="rvb-scope" checked={scope === id} onChange={() => setScope(id)} />
+                  <span>{label}</span>
+                  <span className="rvb-n">{n}</span>
+                </label>
+              ))}
+            </fieldset>
+            <ol className="rvb-steps">
+              <li>Mavix schrijft per review een persoonlijk antwoord.</li>
+              <li>Jij leest mee, past aan waar nodig en keurt goed of slaat over.</li>
+              <li>Goedgekeurde antwoorden komen direct en openbaar op Google.</li>
+            </ol>
+            <dl className="rvb-summary">
+              <div>
+                <dt>Reviews</dt>
+                <dd>{pool.length}</dd>
+              </div>
+              <div>
+                <dt>AI-gebruik</dt>
+                <dd>
+                  {toWrite} {toWrite === 1 ? "credit" : "credits"}
+                  {prepared ? <small> · {prepared} voorstel{prepared === 1 ? "" : "len"} al klaar</small> : null}
+                </dd>
+              </div>
+            </dl>
+            {sensitiveCount > 0 && (
+              <p className="rvb-warn">
+                <AlertTriangle size={15} aria-hidden="true" /> {sensitiveCount} {sensitiveCount === 1 ? "review gaat" : "reviews gaan"} over een gevoelig onderwerp. Die keur je apart goed; ze vallen buiten &quot;Alles goedkeuren&quot;.
+              </p>
+            )}
+            {pools[scope].length > MAX && <p className="rvb-warn">Per ronde maximaal {MAX} reviews. Start daarna een nieuwe ronde voor de rest.</p>}
+            <p className="rvb-note">Bestaande antwoorden worden nooit overschreven. Er wordt niets geplaatst zonder jouw goedkeuring.</p>
+          </div>
+        ) : (
+          <div className="rvb-body">
+            <div className="rvb-progress" role="status" aria-live="polite">
+              <div className="rvb-progress-top">
+                <strong>
+                  {handled} van {total} afgehandeld
+                </strong>
+                <span>{writing ? `Mavix schrijft… ${writtenCount} van ${total}` : `${count(["posted"])} geplaatst · ${count(["skipped"])} overgeslagen`}</span>
+              </div>
+              <span className="rvb-bar" aria-hidden="true">
+                <i className="is-written" style={{ width: (writtenCount / Math.max(1, total)) * 100 + "%" }} />
+                <i style={{ width: (handled / Math.max(1, total)) * 100 + "%" }} />
+              </span>
+            </div>
+            {stopReason && (
+              <p className="rvb-warn" role="alert">
+                <AlertTriangle size={15} aria-hidden="true" /> Gestopt: {stopReason}
+              </p>
+            )}
+            <ul className="rvb-items">
+              {items.map((i) => (
+                <li key={i.review.id} className={"rvb-item is-" + i.state}>
+                  <div className="rvb-item-head">
+                    <strong>{i.review.reviewer.name}</strong>
+                    {i.review.rating ? <StarRating rating={i.review.rating} /> : null}
+                    <span className="rvb-state">
+                      {(i.state === "writing" || i.state === "posting") && <Loader2 size={13} className="int-spin" aria-hidden="true" />}
+                      {i.state === "posted" && <Check size={13} aria-hidden="true" />}
+                      {STATE_LABEL[i.state]}
+                    </span>
+                  </div>
+                  {i.review.comment ? <p className="rvb-review">{i.review.comment}</p> : <p className="rvb-review is-empty">Alleen sterren, geen tekst.</p>}
+                  {i.sensitive && i.state !== "posted" && i.state !== "skipped" && (
+                    <p className="rvb-flag">
+                      <AlertTriangle size={13} aria-hidden="true" /> Gevoelig onderwerp: lees dit antwoord extra goed na.
+                    </p>
+                  )}
+                  {i.state === "writing" || i.state === "queued" ? (
+                    <div className="rvb-skeleton" aria-hidden="true">
+                      <span />
+                      <span />
+                    </div>
+                  ) : i.state === "ready" || i.state === "posting" || (i.state === "failed" && i.text) ? (
+                    <textarea
+                      rows={4}
+                      maxLength={4096}
+                      value={i.text}
+                      aria-label={"Antwoord aan " + i.review.reviewer.name}
+                      onChange={(e) => patch(i.review.id, { text: e.target.value })}
+                      disabled={i.state === "posting"}
+                    />
+                  ) : i.state === "posted" ? (
+                    <p className="rvb-reply">{i.text}</p>
+                  ) : null}
+                  {i.note && <p className={i.state === "failed" || i.state === "ready" ? "rvl-error" : "rvb-note"}>{i.note}</p>}
+                  {(i.state === "ready" || i.state === "failed") && (
+                    <div className="rvb-item-actions">
+                      {i.state === "failed" && !i.text ? (
+                        <button type="button" className="button secondary" onClick={() => void write([i])} disabled={writing}>
+                          <RotateCcw size={14} aria-hidden="true" /> Opnieuw schrijven
+                        </button>
+                      ) : (
+                        <button type="button" className="button primary" onClick={() => void approve(i)} disabled={posting || !i.text.trim()}>
+                          <Check size={14} aria-hidden="true" /> Goedkeuren
+                        </button>
+                      )}
+                      <button type="button" className="button secondary" onClick={() => void skip(i)} disabled={posting}>
+                        Overslaan
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <footer className="rvb-foot">
+          {!items ? (
+            <>
+              <button type="button" className="button secondary" onClick={close}>
+                Annuleren
               </button>
-            ) : (
-              <>
-                {count(["failed", "cancelled"]) > 0 && (
-                  <button type="button" className="button secondary" onClick={retryFailed}>
-                    Mislukte opnieuw proberen ({count(["failed", "cancelled"])})
-                  </button>
-                )}
-                <button type="button" className="button secondary" onClick={close}>
+              <button type="button" className="button primary" onClick={start} disabled={!pool.length}>
+                <Sparkles size={15} aria-hidden="true" /> {pool.length ? `${pool.length} ${pool.length === 1 ? "antwoord" : "antwoorden"} voorbereiden` : "Geen reviews zonder antwoord"}
+              </button>
+            </>
+          ) : (
+            <>
+              {writing ? (
+                <button type="button" className="button secondary" onClick={() => (cancelled.current = true)}>
+                  Stoppen met schrijven
+                </button>
+              ) : (
+                <button type="button" className="button secondary" onClick={close} disabled={posting}>
                   Sluiten
                 </button>
-                {count(["written"]) > 0 && (
-                  <button type="button" className="button primary" onClick={() => void placeWritten()}>
-                    <Send size={15} aria-hidden="true" /> {count(["written"])} antwoorden plaatsen op Google
-                  </button>
-                )}
-              </>
-            )}
-          </footer>
-        </div>
-      )}
-    </dialog>
+              )}
+              <button type="button" className="button primary" onClick={() => setConfirmAll(true)} disabled={!readyAll || posting}>
+                {posting ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <CheckCheck size={15} aria-hidden="true" />}
+                {posting ? "Plaatsen bij Google…" : `Alles goedkeuren${readyAll ? ` (${readyAll})` : ""}`}
+              </button>
+            </>
+          )}
+        </footer>
+      </aside>
+      <ConfirmDialog open={confirmAll} onClose={() => setConfirmAll(false)} title={`${readyAll} antwoorden plaatsen?`} confirmLabel="Plaatsen op Google" onConfirm={() => void approveAll()}>
+        <p>
+          De {readyAll} klaarstaande antwoorden worden direct en openbaar op Google geplaatst. Reviews over een gevoelig onderwerp worden niet meegenomen; die keur je apart goed.
+        </p>
+      </ConfirmDialog>
+    </>
   );
 }
 
 const STATE_LABEL: Record<ItemState, string> = {
-  pending: "In de wachtrij",
+  queued: "In de wachtrij",
   writing: "Mavix schrijft…",
-  written: "Klaar om te plaatsen",
+  ready: "Klaar om goed te keuren",
   posting: "Plaatsen bij Google…",
   posted: "Geplaatst op Google",
   skipped: "Overgeslagen",
   failed: "Mislukt",
-  cancelled: "Gestopt",
 };

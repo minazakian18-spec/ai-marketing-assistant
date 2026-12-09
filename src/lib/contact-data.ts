@@ -148,6 +148,7 @@ export function recipients(audience: string): typeof liveContacts {
         (segment === "Recente kopers" && c.group === "Klant") ||
         (segment === "Nieuwsbriefabonnees" &&
           c.group === "Nieuwsbrieflezers") ||
+        (segment.startsWith("tag:") && (c.tags || []).includes(segment.slice(4))) ||
         c.group === segment),
   );
 }

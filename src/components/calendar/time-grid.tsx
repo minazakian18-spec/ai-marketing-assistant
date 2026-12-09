@@ -9,7 +9,10 @@ import {
   startOfDay,
   type Entry,
 } from "./model";
+import { Sparkles } from "lucide-react";
 import { EntryIcon } from "./entry-icon";
+import { EntryChip } from "./entry-chip";
+import { DRAG_UNPLANNED } from "./month-grid";
 import { statusMeta } from "@/lib/calendar-data";
 
 const HOUR = 48;
@@ -32,6 +35,7 @@ export function TimeGrid({
   onSelect,
   onCreate,
   onMove,
+  onDropUnplanned,
 }: {
   days: Date[];
   entries: Entry[];
@@ -39,7 +43,14 @@ export function TimeGrid({
   onSelect: (e: Entry) => void;
   onCreate: (start: Date, end: Date, allDay: boolean) => void;
   onMove: (e: Entry, start: number, end: number) => void;
+  /** Unplanned content dropped from the tray onto a time slot. */
+  onDropUnplanned?: (itemId: string, start: Date) => void;
 }) {
+  const [dropAt, setDropAt] = useState<{ day: string; minutes: number } | null>(null);
+  const slotMinutes = (e: React.DragEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>, step: number) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return Math.max(0, Math.min(1440 - step, Math.floor(((e.clientY - rect.top) / HOUR) * (60 / step)) * step));
+  };
   const body = useRef<HTMLDivElement>(null);
   const cols = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -86,8 +97,7 @@ export function TimeGrid({
 
   function createAt(day: Date, e: React.MouseEvent<HTMLDivElement>) {
     if (e.target !== e.currentTarget) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const minutes = Math.floor(((e.clientY - rect.top) / HOUR) * 2) * 30;
+    const minutes = slotMinutes(e, 30);
     const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
     onCreate(start, new Date(start.getTime() + 3600000), false);
   }
@@ -117,16 +127,7 @@ export function TimeGrid({
             }}
           >
             {allDayByDay[i].map((x) => (
-              <button
-                key={x.key}
-                type="button"
-                className="cal-chip"
-                style={{ ["--chip" as string]: x.color }}
-                onClick={() => onSelect(x)}
-              >
-                <EntryIcon entry={x} />
-                <span>{x.title}</span>
-              </button>
+              <EntryChip key={x.key} entry={x} onClick={() => onSelect(x)} />
             ))}
           </div>
         ))}
@@ -149,6 +150,22 @@ export function TimeGrid({
                 key={dayKey(day)}
                 className={"tg-col" + (isToday ? " is-today" : "")}
                 onClick={(e) => createAt(day, e)}
+                onDragOver={(e) => {
+                  if (!onDropUnplanned || !e.dataTransfer.types.includes(DRAG_UNPLANNED)) return;
+                  e.preventDefault();
+                  const minutes = slotMinutes(e, 30);
+                  if (dropAt?.day !== dayKey(day) || dropAt.minutes !== minutes) setDropAt({ day: dayKey(day), minutes });
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropAt(null);
+                }}
+                onDrop={(e) => {
+                  const id = e.dataTransfer.getData(DRAG_UNPLANNED);
+                  setDropAt(null);
+                  if (!id || !onDropUnplanned) return;
+                  e.preventDefault();
+                  onDropUnplanned(id, new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, slotMinutes(e, 30)));
+                }}
                 aria-label={day.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" })}
               >
                 {layoutDay(timed).map(({ entry, col, cols: n }) => {
@@ -169,6 +186,7 @@ export function TimeGrid({
                       key={entry.key}
                       type="button"
                       className={"tg-event" + (entry.kind === "mavix" ? " is-mavix" : "") + (active ? " is-dragging" : "") + (entry.editable ? "" : " is-readonly")}
+                      data-status={entry.status}
                       style={{
                         top,
                         height,
@@ -193,7 +211,8 @@ export function TimeGrid({
                     >
                       <span className="tg-event-title">
                         <EntryIcon entry={entry} />
-                        {entry.title}
+                        <span className="tg-event-name">{entry.title}</span>
+                        {entry.item?.automated && <Sparkles size={11} className="cal-chip-ai" aria-hidden="true" />}
                       </span>
                       <span className="tg-event-time">
                         {formatTime(entry.start)} – {formatTime(entry.end)}
@@ -208,6 +227,11 @@ export function TimeGrid({
                     </button>
                   );
                 })}
+                {dropAt?.day === dayKey(day) && (
+                  <div className="tg-drop" style={{ top: (dropAt.minutes / 60) * HOUR, height: HOUR / 2 }} aria-hidden="true">
+                    {String(Math.floor(dropAt.minutes / 60)).padStart(2, "0")}:{String(dropAt.minutes % 60).padStart(2, "0")}
+                  </div>
+                )}
                 {isToday && (
                   <div
                     className="tg-now"

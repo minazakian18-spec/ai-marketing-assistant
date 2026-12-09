@@ -44,6 +44,8 @@ export async function POST(request: Request) {
                 tone: req.tone,
                 length: req.length,
                 cta: req.cta,
+                goal: typeof req.goal === "string" ? req.goal.slice(0, 400) : undefined,
+                code: typeof req.code === "string" ? req.code.slice(0, 40) : undefined,
                 useDescription: !!req.useWebsite,
                 variant: req.variant,
               },

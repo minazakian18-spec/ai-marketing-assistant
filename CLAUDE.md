@@ -27,4 +27,4 @@ npm run typecheck
 ```
 
 ## Volgende opdracht
-De gevraagde volledige Contentkalender-verfijning staat nog open. Zie docs/CONTENTKALENDER.md. Er is hiervoor nog geen nieuwe implementatie opgeslagen; begin bij de bestaande kalender en hergebruik de Instagram- en e-mailworkflows.
+De Contentkalender is op 10 december 2026 herbouwd (maand/week/dag, slepen, filters); zie docs/OVERDRACHT.md. Loop docs/CONTENTKALENDER.md na op punten die nog ontbreken. Lees in de overdracht ook de open punten van 10 december (twee niet-toegepaste migraties, Video & Voice).

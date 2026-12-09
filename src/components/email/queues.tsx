@@ -4,7 +4,8 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { GmailLogo as Mail } from "@/components/brand-logos";
 import { campaignError, type EmailCampaign } from "@/lib/email-model";
-import { recipients } from "@/lib/contact-data";
+import { allContacts } from "@/lib/contact-data";
+import { audienceCounts, audienceLabel } from "@/lib/email-wizard";
 import { EmailStatus } from "./shared";
 export function EmailQueue({
   campaigns,
@@ -124,7 +125,7 @@ export function EmailQueue({
               <div className="ig-scheduled-copy">
                 <h3>{c.title}</h3>
                 <small>
-                  {c.audience} ·{" "}
+                  {audienceLabel(c.audience)} ·{" "}
                   {c.source === "autopilot" ? "Mavix AI" : "Handmatig"}
                 </small>
               </div>
@@ -163,8 +164,11 @@ export function EmailQueue({
                 <h3>{c.title}</h3>
                 <p className="email-queue-subject">{c.subject}</p>
                 <p className="field-note">
-                  {c.audience} · {recipients(c.audience).length} ontvangers
+                  {audienceLabel(c.audience)} · {audienceCounts(c.audience, allContacts()).optIn} met opt-in
                 </p>
+                {c.wizard && !c.body.trim() && (
+                  <p className="field-note">Nog niet af · stap {c.wizard.step} van 5</p>
+                )}
                 <p className="ig-caption-excerpt">{c.preview}</p>
                 <p className="field-note">
                   <CalendarDays size={13} />{" "}
@@ -192,9 +196,9 @@ export function EmailQueue({
                     className="button secondary"
                     onClick={() => onEdit(c)}
                   >
-                    Bewerken
+                    {c.wizard && !c.body.trim() ? "Verder gaan" : "Bewerken"}
                   </button>
-                  {["draft", "blocked"].includes(c.status) && (
+                  {["draft", "blocked"].includes(c.status) && c.body.trim() && (
                     <button
                       className="button primary"
                       onClick={() => approve(c)}
@@ -209,7 +213,7 @@ export function EmailQueue({
         </div>
       )}
       <p className="field-note ig-bottom-note">
-        Planning en statussen zijn lokaal. Er worden geen e-mails verzonden.
+        Mavix verstuurt alleen na jouw bevestiging (of als je automatisch versturen hebt aangezet), en alleen naar contacten met opt-in.
       </p>
     </section>
   );

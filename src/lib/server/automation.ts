@@ -9,7 +9,9 @@ import { sendCampaign, sendingCapability } from "./email-campaigns";
 import { listGoogleReviews, putReviewReply } from "./google-business";
 import { generateReviewReply } from "./ai";
 import { metered } from "./ai-usage";
-import { WORKFLOWS, amsterdamToUtc, dueItems, replyDecision, workflowStatus, type ReplyRules, type WorkflowId } from "../automation";
+import { WORKFLOWS, amsterdamToUtc, dueItems, ratingDecision, workflowStatus, type ReplyRules, type WorkflowId } from "../automation";
+import { ratingRules, type RatingRules, type ReviewAutoReplySettings } from "../review-model";
+import { cacheReady, saveDraft } from "./review-cache";
 import type { Post } from "../types";
 import type { EmailCampaign } from "../email-model";
 
@@ -107,20 +109,30 @@ async function record(workspaceId: string, workflow: string, status: "ok" | "fai
 }
 
 /** The review rules the owner set (preferences); the permission row is the switch. */
-export function reviewRules(ws: { review?: unknown }): ReplyRules & { tone?: string; signature?: string } {
+export function reviewRules(ws: { review?: unknown }): ReplyRules & { tone?: string; signature?: string; perRating: RatingRules } {
   const s = ((ws.review as { settings?: Record<string, unknown> })?.settings || {}) as Record<string, unknown>;
   const n = (v: unknown, d: number) => (Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5 ? (v as number) : d);
-  return { enabled: true, autoPublishMinRating: n(s.autoPublishMinRating, 4), manualBelowRating: n(s.manualBelowRating, 3), tone: typeof s.tone === "string" ? s.tone : undefined, signature: typeof s.signature === "string" ? s.signature : undefined };
+  return {
+    enabled: true,
+    autoPublishMinRating: n(s.autoPublishMinRating, 4),
+    manualBelowRating: n(s.manualBelowRating, 3),
+    tone: typeof s.tone === "string" ? s.tone : undefined,
+    signature: typeof s.signature === "string" ? s.signature : undefined,
+    perRating: ratingRules(s as Partial<ReviewAutoReplySettings>),
+  };
 }
 
 /**
  * Auto Reply on Google reviews for one workspace that explicitly permitted it.
  * Google is the source of truth: only reviews without a reply are considered,
- * and replyDecision (../automation.ts) decides per review. Positive reviews
- * without sensitive content get an AI reply, written in the owner's tone and
- * posted through the Business Profile API; everything else stays with the
- * owner and is recorded once as "skipped". AI costs are metered on the
- * account of the person who gave the permission.
+ * and ratingDecision (../automation.ts) decides per review from the owner's
+ * per-rating rules (1–5 stars: off, "direct plaatsen" or "eerst ter
+ * goedkeuring"). Direct: an AI reply in the owner's tone is posted through
+ * the Business Profile API. Approval: the reply is saved as a draft on the
+ * cached review and waits for the owner (Reviews and "Beantwoord met
+ * Mavix"). Sensitive reviews are never posted unattended. Every decision is
+ * recorded once. AI costs are metered on the account of the person who gave
+ * the permission.
  */
 export async function autoReplyReviews(o: { workspaceId: string; userId: string | null }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
   const workflow = "review_auto_reply";
@@ -141,8 +153,11 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
   let replied = 0;
   for (const r of page.reviews) {
     if (r.reply || seen.has(r.id)) continue;
-    const decision = replyDecision({ rating: r.rating, comment: r.comment, hasReply: !!r.reply }, rules);
-    if (decision.action !== "auto") {
+    let decision = ratingDecision({ rating: r.rating, comment: r.comment, hasReply: !!r.reply }, rules.perRating);
+    // Drafts live in the review cache; without it (migration not applied yet)
+    // the review stays with the owner and no AI credit is spent.
+    if (decision.action === "draft" && !(await cacheReady())) decision = { action: "manual", reason: "Ter goedkeuring: beantwoord deze review zelf bij Reviews." };
+    if (decision.action === "skip" || decision.action === "manual") {
       // Recorded once, so the owner sees why Mavix left it; never again on later runs.
       await record(o.workspaceId, workflow, "skipped", r.id, decision.reason);
       done++;
@@ -155,9 +170,15 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
       );
       const clean = text.trim().slice(0, 4096);
       if (!clean) throw new HttpError(502, "Mavix kon geen antwoord schrijven.");
-      await putReviewReply(o.workspaceId, r.id, clean);
-      await record(o.workspaceId, workflow, "ok", r.id, `Automatisch beantwoord (${r.rating} sterren).`);
-      console.info(JSON.stringify({ event: "review_auto_replied", rating: r.rating }));
+      if (decision.action === "draft") {
+        await saveDraft(o.workspaceId, r, clean);
+        await record(o.workspaceId, workflow, "skipped", r.id, decision.reason);
+        console.info(JSON.stringify({ event: "review_reply_drafted", rating: r.rating }));
+      } else {
+        await putReviewReply(o.workspaceId, r.id, clean);
+        await record(o.workspaceId, workflow, "ok", r.id, `Automatisch beantwoord (${r.rating} sterren).`);
+        console.info(JSON.stringify({ event: "review_auto_replied", rating: r.rating }));
+      }
       replied++;
     } catch (e) {
       await record(o.workspaceId, workflow, "failed", r.id, e instanceof HttpError ? e.message : "Antwoorden is niet gelukt.");

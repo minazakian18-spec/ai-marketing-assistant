@@ -46,7 +46,7 @@ export function ReviewStatsView({ reviews, googleAverage, googleTotal, complete 
           <small>{s.unansweredWithText} met tekst</small>
         </div>
         <div className="rvs-kpi">
-          <span>Beantwoordingspercentage</span>
+          <span>Percentage beantwoord</span>
           <strong>{s.replyRate !== null ? s.replyRate + "%" : "—"}</strong>
         </div>
         <div className="rvs-kpi">

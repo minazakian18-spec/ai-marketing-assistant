@@ -430,6 +430,11 @@ async function selected(workspaceId: string) {
     throw new HttpError(409, "Kies eerst je bedrijfslocatie.");
   return { c, account: m.account, location: m.location, base: REVIEWS_API + m.account + "/" + m.location };
 }
+/** The selected location and connection generation (database only, no Google call). */
+export async function selectedLocation(workspaceId: string) {
+  const s = await selected(workspaceId);
+  return { location: s.location, generation: s.c.connection_generation };
+}
 const reviewPath = (id: string) => {
   if (!REVIEW_ID.test(id)) throw new HttpError(400, "Ongeldige review.");
   return "/reviews/" + encodeURIComponent(id);

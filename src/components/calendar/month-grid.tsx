@@ -1,10 +1,14 @@
 "use client";
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { addDaysLocal, dayKey, formatTime, fromKey, onDay, sortEntries, startOfWeek, type Entry } from "./model";
-import { EntryIcon } from "./entry-icon";
+import { EntryChip } from "./entry-chip";
 
 const MAX = 3;
 const WEEKDAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+/** Drag payloads: an entry already on the calendar, or unplanned content from the tray. */
+export const DRAG_ENTRY = "text/mavix-entry";
+export const DRAG_UNPLANNED = "text/mavix-unplanned";
 
 export function MonthGrid({
   anchor,
@@ -14,6 +18,7 @@ export function MonthGrid({
   onCreate,
   onMoveDay,
   onShowDay,
+  onDropUnplanned,
 }: {
   anchor: Date;
   entries: Entry[];
@@ -22,6 +27,7 @@ export function MonthGrid({
   onCreate: (day: Date) => void;
   onMoveDay: (e: Entry, day: Date) => void;
   onShowDay: (day: Date) => void;
+  onDropUnplanned?: (itemId: string, day: Date) => void;
 }) {
   const [over, setOver] = useState<string | null>(null);
   const start = startOfWeek(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
@@ -43,56 +49,53 @@ export function MonthGrid({
           const key = dayKey(day);
           const list = onDay(entries, day).sort(sortEntries);
           const outside = day.getMonth() !== anchor.getMonth();
+          const label = day.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
           return (
             <div
               key={key}
               role="gridcell"
-              className={
-                "mg-cell" +
-                (outside ? " is-outside" : "") +
-                (key === today ? " is-today" : "") +
-                (over === key ? " is-over" : "")
-              }
+              aria-label={label + (list.length ? `, ${list.length} ${list.length === 1 ? "item" : "items"}` : "")}
+              className={"mg-cell" + (outside ? " is-outside" : "") + (key === today ? " is-today" : "") + (over === key ? " is-over" : "")}
               onClick={(e) => {
                 if (e.target === e.currentTarget) onCreate(day);
               }}
               onDragOver={(e) => {
                 e.preventDefault();
-                setOver(key);
+                e.dataTransfer.dropEffect = "move";
+                if (over !== key) setOver(key);
               }}
-              onDragLeave={() => setOver((o) => (o === key ? null : o))}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((o) => (o === key ? null : o));
+              }}
               onDrop={(e) => {
                 e.preventDefault();
                 setOver(null);
-                const entry = byKey.get(e.dataTransfer.getData("text/mavix-entry"));
+                const unplanned = e.dataTransfer.getData(DRAG_UNPLANNED);
+                if (unplanned) return onDropUnplanned?.(unplanned, fromKey(key));
+                const entry = byKey.get(e.dataTransfer.getData(DRAG_ENTRY));
                 if (entry) onMoveDay(entry, fromKey(key));
               }}
             >
-              <button
-                type="button"
-                className="mg-date"
-                onClick={() => onShowDay(day)}
-                aria-label={day.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }) + ", dagweergave openen"}
-              >
-                {day.getDate()}
-              </button>
+              <div className="mg-cell-head">
+                <button type="button" className="mg-date" onClick={() => onShowDay(day)} aria-label={label + ", dagweergave openen"}>
+                  {day.getDate()}
+                </button>
+                <button type="button" className="mg-add" onClick={() => onCreate(day)} aria-label={"Plannen op " + label}>
+                  <Plus size={13} aria-hidden="true" />
+                </button>
+              </div>
               {list.slice(0, MAX).map((x) => (
-                <button
+                <EntryChip
                   key={x.key}
-                  type="button"
+                  entry={x}
+                  time={x.allDay ? undefined : formatTime(x.start)}
                   draggable={x.editable}
                   onDragStart={(e) => {
-                    e.dataTransfer.setData("text/mavix-entry", x.key);
+                    e.dataTransfer.setData(DRAG_ENTRY, x.key);
                     e.dataTransfer.effectAllowed = "move";
                   }}
-                  className={"cal-chip" + (x.allDay ? " is-allday" : "") + (x.kind === "mavix" ? " is-mavix" : "")}
-                  style={{ ["--chip" as string]: x.color }}
                   onClick={() => onSelect(x)}
-                >
-                  <EntryIcon entry={x} />
-                  {!x.allDay && <time>{formatTime(x.start)}</time>}
-                  <span>{x.title}</span>
-                </button>
+                />
               ))}
               {list.length > MAX && (
                 <button type="button" className="mg-more" onClick={() => onShowDay(day)}>

@@ -1,17 +1,21 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LayoutDashboard, Inbox, Sparkles, Settings, Plug } from "lucide-react";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
+  ratingRules,
   regenerateResponse,
   reviewSettingsError,
+  type RatingKey,
   type Review,
 } from "@/lib/review-model";
+import { sensitiveText } from "@/lib/automation";
+import type { GoogleReview } from "@/lib/reviews/google";
+import { ReviewApiProvider, type ReviewApi } from "./review-api";
 import { ReviewOverview } from "./overview";
-import { ReviewInbox } from "./inbox";
 import { ReviewAutoReply } from "./auto-reply";
 import { ReviewSettings } from "./settings";
 import { LiveReviews } from "./live";
@@ -61,6 +65,40 @@ function Workspace() {
   // Real workspaces show real Google reviews only; sample reviews and the
   // Auto Reply simulation are test-mode only.
   const [demo, setDemo] = useState<boolean | null>(null);
+  // Test mode uses the same review list as real accounts, with the sample
+  // reviews and a local "API" (no Google). latest: the newest data, so
+  // several quick saves (bulk approve) never overwrite each other.
+  const latest = useRef(data);
+  latest.current = data;
+  const demoReviews = useMemo(() => reviews.map(toGoogleReview), [reviews]);
+  const demoApi = useMemo<ReviewApi>(() => {
+    const patchReview = async (id: string, patch: Partial<Review>) => {
+      const d = latest.current;
+      const next = { ...d, review: { ...d.review, reviews: d.review.reviews.map((r) => (r.id === id ? { ...r, ...patch } : r)) } };
+      latest.current = next;
+      await save(next);
+    };
+    const find = (id: string) => latest.current.review.reviews.find((r) => r.id === id);
+    return {
+      suggest: async (id) => {
+        await new Promise((ok) => setTimeout(ok, 450));
+        const r = find(id);
+        if (!r) throw new Error("Deze review bestaat niet meer.");
+        return regenerateResponse(r, latest.current.review.settings);
+      },
+      improve: async () => {
+        throw new Error("In de testmodus verbetert Mavix je eigen tekst niet. Met een echt account wel.");
+      },
+      reply: async (id, comment, onlyIfUnanswered) => {
+        const r = find(id);
+        if (onlyIfUnanswered && r?.status === "published") return { skipped: true, reply: { comment: r.aiResponse, updateTime: r.date } };
+        await patchReview(id, { aiResponse: comment, status: "published" });
+        return { reply: { comment, updateTime: new Date().toISOString() } };
+      },
+      removeReply: async (id) => patchReview(id, { status: "new", aiResponse: "" }),
+      skipDraft: async (id) => patchReview(id, { status: "new", aiResponse: "" }),
+    };
+  }, [save]);
   useEffect(() => setDemo(isBrowserDemo()), []);
   const raw = search.get("tab");
   const tab: ReviewTab = (
@@ -114,10 +152,9 @@ function Workspace() {
         .map((p) => p[0])
         .join("")
         .toUpperCase();
-      const autoHandled =
-        settings.mode === "auto" &&
-        !settings.requireApproval &&
-        pick.rating >= settings.autoPublishMinRating;
+      // Same rules as real accounts: per rating on/off and direct or approval.
+      const rule = ratingRules(settings)[String(pick.rating) as RatingKey];
+      const autoHandled = settings.mode === "auto" && rule.enabled && rule.mode === "publish" && !sensitiveText(pick.text);
       const shell: Review = {
         ...pick,
         id,
@@ -186,13 +223,9 @@ function Workspace() {
           <ReviewOverview reviews={reviews} mode={settings.mode} enabled={settings.enabled} />
         )}
         {demo && tab === "inbox" && (
-          <ReviewInbox
-            reviews={reviews}
-            onApprove={approve}
-            onPublish={publish}
-            onRegenerate={regenerate}
-            onSaveResponse={saveResponse}
-          />
+          <ReviewApiProvider api={demoApi}>
+            <LiveReviews tab="inbox" demo={{ reviews: demoReviews, location: data.profile.name || "Testbedrijf" }} />
+          </ReviewApiProvider>
         )}
         {demo && tab === "auto-reply" && (
           <ReviewAutoReply
@@ -221,4 +254,21 @@ export function ReviewWorkspace() {
       <Workspace />
     </Suspense>
   );
+}
+
+/** A sample review in the shape of a Google review (test mode). */
+function toGoogleReview(r: Review): GoogleReview {
+  const prepared = (r.status === "drafted" || r.status === "approved") && r.aiResponse.trim();
+  return {
+    id: r.id,
+    provider: "google",
+    location: "demo",
+    reviewer: { name: r.reviewer, photoUrl: null, anonymous: false },
+    rating: r.rating,
+    comment: r.text,
+    createTime: r.date,
+    updateTime: r.date,
+    reply: r.status === "published" ? { comment: r.aiResponse, updateTime: r.date } : null,
+    draft: prepared ? { comment: r.aiResponse, createdAt: r.date } : null,
+  };
 }

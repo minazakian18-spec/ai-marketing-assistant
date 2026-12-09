@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Trash2 } from "lucide-react";
+import { Check, Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Sparkles, Trash2, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { GoogleReview } from "@/lib/reviews/google";
 import { StarRating, relativeDate } from "./shared";
+import { useReviewApi } from "./review-api";
+export { call } from "./live-card-call";
 
 const initials = (name: string) =>
   name
@@ -16,26 +18,14 @@ const initials = (name: string) =>
     .toUpperCase() || "G";
 const longDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : "");
 
-export async function call<T>(url: string, init: RequestInit): Promise<T> {
-  // Too many requests: nothing was sent yet, so wait briefly and try again.
-  // One idempotency key per action, so a retry is never charged twice.
-  const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() };
-  let r = await fetch(url, { ...init, headers });
-  for (let i = 0; i < 2 && r.status === 429; i++) {
-    await new Promise((ok) => setTimeout(ok, 2500 * (i + 1)));
-    r = await fetch(url, { ...init, headers });
-  }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
-  return d as T;
-}
 
 // One real Google review. Replies go to Google first; the card only shows a
 // reply after Google accepted it (Google stays the source of truth).
 export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onChange: (next: GoogleReview) => void }) {
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState<"" | "post" | "suggest" | "improve" | "delete">("");
+  const api = useReviewApi();
+  const [busy, setBusy] = useState<"" | "post" | "suggest" | "improve" | "delete" | "approve" | "skip">("");
   // The owner's own text before "Verbeter met Mavix", to undo an improvement.
   const [before, setBefore] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -56,7 +46,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     setBusy("improve");
     setError("");
     try {
-      const { text } = await call<{ text: string }>(`/api/reviews/${encodeURIComponent(review.id)}/improve`, { method: "POST", body: JSON.stringify({ draft: draft.trim(), ...(style ? { style } : {}) }) });
+      const text = await api.improve(review.id, draft.trim(), style);
       setBefore((b) => b ?? draft);
       setDraft(text);
     } catch (e) {
@@ -82,7 +72,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     setBusy("suggest");
     setError("");
     try {
-      const { text } = await call<{ text: string }>(`/api/reviews/${encodeURIComponent(review.id)}/suggest`, { method: "POST", body: "{}" });
+      const text = await api.suggest(review.id);
       setDraft(text);
     } catch (e) {
       setError((e as Error).message);
@@ -97,11 +87,8 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     setError("");
     setDone("");
     try {
-      const { reply } = await call<{ reply: GoogleReview["reply"] }>(`/api/reviews/${encodeURIComponent(review.id)}/reply`, {
-        method: "PUT",
-        body: JSON.stringify({ comment: draft.trim() }),
-      });
-      onChange({ ...review, reply });
+      const { reply } = await api.reply(review.id, draft.trim());
+      onChange({ ...review, reply, draft: null });
       setComposing(false);
       setDone("Antwoord geplaatst op Google.");
     } catch (e) {
@@ -116,9 +103,38 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     setBusy("delete");
     setError("");
     try {
-      await call(`/api/reviews/${encodeURIComponent(review.id)}/reply`, { method: "DELETE" });
+      await api.removeReply(review.id);
       onChange({ ...review, reply: null });
       setDone("Antwoord verwijderd bij Google.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  // A reply Mavix prepared under "eerst ter goedkeuring".
+  async function approveDraft() {
+    if (!review.draft) return;
+    setBusy("approve");
+    setError("");
+    setDone("");
+    try {
+      const { reply, skipped } = await api.reply(review.id, review.draft.comment, true);
+      onChange({ ...review, reply, draft: null });
+      setDone(skipped ? "Er stond intussen al een antwoord op Google; dat is niet overschreven." : "Antwoord geplaatst op Google.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  }
+  async function skipDraft() {
+    setBusy("skip");
+    setError("");
+    try {
+      await api.skipDraft(review.id);
+      onChange({ ...review, draft: null });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -147,7 +163,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             {edited && <span>· bewerkt</span>}
           </span>
         </div>
-        <span className={"rvl-status " + (review.reply ? "is-answered" : "is-open")}>{review.reply ? "Beantwoord" : "Onbeantwoord"}</span>
+        <span className={"rvl-status " + (review.reply ? "is-answered" : review.draft ? "is-draft" : "is-open")}>{review.reply ? "Beantwoord" : review.draft ? "Voorstel klaar" : "Onbeantwoord"}</span>
       </header>
 
       <p className={"rvl-text" + (review.comment ? "" : " is-empty")}>{review.comment || "Geen tekst, alleen een sterrenbeoordeling."}</p>
@@ -168,6 +184,29 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             </div>
           </div>
           <p>{review.reply.comment}</p>
+        </div>
+      )}
+
+      {!review.reply && review.draft && !composing && (
+        <div className="rvl-draft">
+          <div className="rvl-reply-head">
+            <span>
+              <Sparkles size={13} aria-hidden="true" /> Voorstel van Mavix · wacht op jouw goedkeuring
+            </span>
+          </div>
+          <p>{review.draft.comment}</p>
+          <div className="rvl-actions">
+            <button type="button" className="button primary" onClick={() => void approveDraft()} disabled={!!busy}>
+              {busy === "approve" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+              {busy === "approve" ? "Plaatsen bij Google…" : "Goedkeuren en plaatsen"}
+            </button>
+            <button type="button" className="button secondary" onClick={() => open(review.draft!.comment)} disabled={!!busy}>
+              <Pencil size={14} aria-hidden="true" /> Aanpassen
+            </button>
+            <button type="button" className="button secondary" onClick={() => void skipDraft()} disabled={!!busy}>
+              {busy === "skip" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <X size={14} aria-hidden="true" />} Overslaan
+            </button>
+          </div>
         </div>
       )}
 
@@ -229,7 +268,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
           <p className="rvl-note">Voorstellen en verbeteringen van Mavix worden nooit vanzelf geplaatst. Jij controleert en plaatst het antwoord; het is openbaar zichtbaar op Google.</p>
         </div>
       ) : (
-        !review.reply && (
+        !review.reply && !review.draft && (
           <div className="rvl-actions">
             <button type="button" className="button secondary" onClick={() => open()}>
               <MessageSquareReply size={14} aria-hidden="true" />

@@ -5,8 +5,10 @@ import fs from "node:fs";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
 // Auto Reply on real Google reviews (src/lib/server/automation.ts):
-// only with the explicit permission, only positive reviews without sensitive
-// content, never twice, every decision recorded. Google and OpenAI are mocked.
+// only with the explicit permission; per star rating on/off and "direct
+// plaatsen" or "eerst ter goedkeuring" (default for 1–3 stars); sensitive
+// reviews are never posted unattended; never twice; every decision recorded.
+// Google and OpenAI are mocked.
 
 const origin = "https://mavix.webbo-solutions.nl";
 const MANAGE = "https://www.googleapis.com/auth/business.manage";
@@ -23,7 +25,7 @@ const review = (id, stars, comment, replied = false) => ({
   ...(replied ? { reviewReply: { comment: "Dank!", updateTime: "2026-11-02T00:00:00Z" } } : {}),
 });
 
-function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected = true } = {}) {
+function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected = true, ratingRules } = {}) {
   process.env.OAUTH_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
   process.env.CRON_SECRET = "cron-fixture-secret";
   const oldKey = process.env.OPENAI_API_KEY;
@@ -32,7 +34,7 @@ function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected
   const tables = {
     workspace_members: [{ user_id: "u1", workspace_id: "w1", role: "OWNER", created_at: "1" }],
     workspaces: [{ id: "w1", deleted_at: null, access_status: "approved" }],
-    business_profiles: [{ workspace_id: "w1", version: 1, data: { profile: { name: "Trattoria Gouda" }, posts: [], review: { settings: { mode: "auto", enabled: true, requireApproval: false, autoPublishMinRating: minRating, manualBelowRating: 3, tone: "Warm en kort", signature: "Team Trattoria", notifyOnLowRating: true }, reviews: [] } } }],
+    business_profiles: [{ workspace_id: "w1", version: 1, data: { profile: { name: "Trattoria Gouda" }, posts: [], review: { settings: { mode: "auto", enabled: true, requireApproval: false, autoPublishMinRating: minRating, manualBelowRating: 3, tone: "Warm en kort", signature: "Team Trattoria", notifyOnLowRating: true, ...(ratingRules ? { ratingRules } : {}) }, reviews: [] } } }],
     integration_connections: [],
     automation_permissions: permitted ? [{ workspace_id: "w1", workflow: "review_auto_reply", enabled: true, updated_by: updatedBy }] : [],
     automation_runs: [],
@@ -88,33 +90,47 @@ function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected
   return { tables, load, ai, google, auto: load("src/lib/server/automation.ts") };
 }
 
-test("auto reply: positive reviews get one AI reply on Google; low scores, sensitive content and answered reviews stay with the owner", async (t) => {
+test("auto reply: 4-5 stars are placed on Google; 1-3 stars and sensitive reviews get a draft for approval; answered reviews are left alone", async (t) => {
   const f = setup(t);
   await f.auto.runScheduled();
+  assert.equal(f.ai.length, 3, "at most 3 AI replies or drafts per run");
+  await f.auto.runScheduled();
   assert.deepEqual(f.google.posted.map((p) => p.id).sort(), ["r1", "r5"], "4 and 5 stars without sensitive content");
-  assert.equal(f.ai.length, 2, "one AI call per reply");
+  assert.equal(f.ai.length, 4, "one AI call per reply or draft");
   assert.match(f.google.posted[0].comment, /Dank je wel/);
   const runs = f.tables.automation_runs.filter((r) => r.workflow === "review_auto_reply");
   const by = (id) => runs.find((r) => r.item_id === id);
   assert.equal(by("r1").status, "ok");
   assert.equal(by("r5").status, "ok");
-  assert.deepEqual([by("r2").status, by("r2").detail], ["skipped", "Lage score: altijd persoonlijk beantwoorden."]);
+  assert.deepEqual([by("r2").status, by("r2").detail], ["skipped", "Voorstel klaargezet ter goedkeuring (2 sterren)."]);
   assert.match(by("r4").detail, /Gevoelig onderwerp/);
   assert.equal(by("r3"), undefined, "an answered review is not even recorded");
-  assert.equal(f.tables.ai_usage.filter((u) => u.status === "succeeded").length, 2, "AI costs are metered on the owner's account");
+  const drafts = Object.fromEntries((f.tables.google_reviews || []).filter((r) => r.draft_comment).map((r) => [r.review_id, r.draft_comment]));
+  assert.deepEqual(Object.keys(drafts).sort(), ["r2", "r4"], "drafts wait in the review cache, nothing is posted");
+  assert.ok(!f.google.posted.some((p) => p.id === "r4"), "a sensitive 5-star review is never posted unattended");
+  assert.equal(f.tables.ai_usage.filter((u) => u.status === "succeeded").length, 4, "AI costs are metered on the owner's account");
   assert.ok(f.tables.ai_usage.every((u) => u.user_id === "u1"));
   // Second run: nothing new. No second reply, no second AI call, no duplicate skip records.
   await f.auto.runScheduled();
   assert.equal(f.google.posted.length, 2);
-  assert.equal(f.ai.length, 2);
+  assert.equal(f.ai.length, 4);
   assert.equal(runs.length, f.tables.automation_runs.filter((r) => r.workflow === "review_auto_reply").length);
 });
 
-test("auto reply: threshold 5 leaves a 4-star review to the owner; without permission nothing happens at all", async (t) => {
+test("auto reply: old threshold 5 = 4 stars for approval; own rules per rating; without permission nothing happens at all", async (t) => {
   const f = setup(t, { minRating: 5 });
   await f.auto.runScheduled();
+  await f.auto.runScheduled();
   assert.deepEqual(f.google.posted.map((p) => p.id), ["r1"]);
-  assert.match(f.tables.automation_runs.find((r) => r.item_id === "r5").detail, /Onder jouw drempel/);
+  assert.match(f.tables.automation_runs.find((r) => r.item_id === "r5").detail, /ter goedkeuring \(4 sterren\)/);
+  const off = { enabled: false, mode: "approve" };
+  const e = setup(t, { ratingRules: { 5: { enabled: true, mode: "approve" }, 4: { enabled: true, mode: "publish" }, 3: off, 2: off, 1: off } });
+  await e.auto.runScheduled();
+  await e.auto.runScheduled();
+  assert.deepEqual(e.google.posted.map((p) => p.id), ["r5"], "only the rating set to direct is placed");
+  assert.match(e.tables.automation_runs.find((r) => r.item_id === "r2").detail, /staat uit voor 2 sterren/);
+  assert.equal(e.ai.length, 3, "no AI call for a rating that is switched off");
+  assert.deepEqual(e.tables.google_reviews.filter((r) => r.draft_comment).map((r) => r.review_id).sort(), ["r1", "r4"]);
   const g = setup(t, { permitted: false });
   await g.auto.runScheduled();
   assert.equal(g.google.posted.length, 0);
@@ -148,5 +164,8 @@ test("the Reviews page offers the automatic tab to real workspaces, with a confi
   const live = fs.readFileSync("src/components/review/auto-reply-live.tsx", "utf8");
   assert.match(live, /ConfirmDialog/);
   assert.match(live, /confirm: true/);
-  assert.match(live, /1 tot 3 sterren: altijd jij/);
+  assert.match(live, /RatingRulesEditor/);
+  const rules = fs.readFileSync("src/components/review/rating-rules.tsx", "utf8");
+  assert.match(rules, /Eerst ter goedkeuring/);
+  assert.match(rules, /Direct plaatsen/);
 });

@@ -1,10 +1,12 @@
 import { postTitle } from "./instagram-publish.ts";
+import { awaitingApproval } from "./studio-board.ts";
 import { postPlatforms, platformsLabel, type SocialPlatform } from "./social-platforms.ts";
 import type { Post, Workspace } from "./types";
 import type { EmailCampaign } from "./email-model";
 
 export type CalendarChannel = "Instagram" | "E-mail";
 export type CalendarStatus =
+  | "draft"
   | "review"
   | "approved"
   | "scheduled"
@@ -24,6 +26,8 @@ export type CalendarItem = {
   date: string;
   time: string;
   mediaUrl: string;
+  /** The media is a video from Video & Voice (shown with a player, not as an image). */
+  mediaVideo?: boolean;
   caption: string;
   createdBy: "user" | "mavix-ai";
   automated: boolean;
@@ -52,17 +56,26 @@ function splitLocal(date: string): { date: string; time: string } {
   return { date: d || "", time: (t || "").slice(0, 5) };
 }
 
-function postToItem(p: Post): CalendarItem {
+/**
+ * A draft is "review" (wacht op goedkeuring) when Mavix prepared it (autopilot
+ * or a Mavix Agent campaign) and "draft" (concept) when it is the owner's own
+ * unfinished work — the same rule as Content Studio.
+ */
+const draftStatus = (r: { status: string; source?: string; campaignId?: string }, agent: Set<string>): CalendarStatus =>
+  awaitingApproval(r, !!r.campaignId && agent.has(r.campaignId)) ? "review" : "draft";
+
+function postToItem(p: Post, agent: Set<string>): CalendarItem {
   const { date, time } = splitLocal(p.date);
   return {
     id: "post-" + p.id,
     title: postTitle(p),
     channel: "Instagram",
     contentType: p.contentType || "Post",
-    status: p.status === "draft" ? "review" : p.status,
+    status: p.status === "draft" ? draftStatus(p, agent) : p.status,
     date,
     time,
     mediaUrl: p.media?.[0] || "",
+    ...(p.videoMode === "Video Studio" ? { mediaVideo: true } : {}),
     caption: p.caption,
     createdBy: p.source === "autopilot" ? "mavix-ai" : "user",
     automated: p.source === "autopilot",
@@ -74,31 +87,33 @@ function postToItem(p: Post): CalendarItem {
   };
 }
 
-function emailToItem(c: EmailCampaign): CalendarItem {
+function emailToItem(c: EmailCampaign, agent: Set<string>): CalendarItem {
   const { date, time } = splitLocal(c.date);
   return {
     id: "email-" + c.id,
     title: c.title,
     channel: "E-mail",
     contentType: c.kind.replace("Create ", ""),
-    status: c.status === "draft" ? "review" : c.status === "sent" ? "published" : c.status,
+    status: c.status === "draft" ? draftStatus(c, agent) : c.status === "sent" ? "published" : c.status,
     date,
     time,
     mediaUrl: c.hero || "",
     caption: c.subject,
     createdBy: c.source === "autopilot" ? "mavix-ai" : "user",
     automated: c.source === "autopilot",
-    href: "/email?tab=create&campaign=" + encodeURIComponent(c.id),
+    href: "/email?tab=assist&campaign=" + encodeURIComponent(c.id),
     variant: c.variant,
     source: { kind: "email", id: c.id },
     simulated: c.status === "sent" && !c.delivery,
   };
 }
 
-export function toCalendarItems(data: Workspace): CalendarItem[] {
+export function toCalendarItems(data: Pick<Workspace, "posts" | "email"> & { campaigns?: { id: string; source?: string }[] }): CalendarItem[] {
+  // Drafts Mavix Agent prepared in a campaign also wait for the owner's approval.
+  const agent = new Set((data.campaigns || []).filter((c) => c.source === "agent").map((c) => c.id));
   return [
-    ...data.posts.map(postToItem),
-    ...(data.email?.campaigns || []).map(emailToItem),
+    ...(data.posts || []).map((p) => postToItem(p, agent)),
+    ...(data.email?.campaigns || []).map((c) => emailToItem(c, agent)),
   ];
 }
 
@@ -110,6 +125,8 @@ export function statusMeta(status: CalendarStatus, simulated = false): {
     case "published":
       // Only content Instagram or the e-mail provider confirmed counts as published.
       return simulated ? { label: "Gepubliceerd (simulatie)", className: "cal-published" } : { label: "Gepubliceerd", className: "cal-published" };
+    case "draft":
+      return { label: "Concept", className: "cal-draft" };
     case "review":
       return { label: "Wacht op jouw goedkeuring", className: "cal-review" };
     case "approved":

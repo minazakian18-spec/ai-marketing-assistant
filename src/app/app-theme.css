@@ -1407,6 +1407,10 @@ html:has(.app-shell) body::before {
 .app-shell .main-shell .rvs-kpi.is-warn > strong {
   color: var(--app-warning);
 }
+/* A long Dutch word must not run out of a half-width tile on a phone. */
+.app-shell .main-shell :is(.metric-group, .ov-grid, .channel-kpis, .ads-kpis-live, .ins-kpis, .motion-kpis, .rvs-kpis, .seo-kpis, .ga-stats) > * > :first-child {
+  overflow-wrap: anywhere;
+}
 @media (min-width: 1100px) {
   .app-shell .main-shell :is(.metric-group, .ov-grid, .channel-kpis, .ads-kpis-live, .ins-kpis, .motion-kpis, .rvs-kpis, .seo-kpis, .ga-stats) {
     grid-template-columns: none;
@@ -2313,5 +2317,647 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
 @media (max-width: 760px) {
   .app-shell .main-shell .dash-channels {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Reviews (december 2026): search field, prepared replies, rules per star,
+   "Beantwoord met Mavix" side panel and loading skeletons
+   ========================================================================== */
+
+/* Search: the label is the field (one frame, 36px like every control); the
+   input inside has no frame of its own, so the icon sits centred in it. */
+.app-shell .main-shell .rvl-toolbar {
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .rvl-toolbar .rvl-search {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+  cursor: text;
+}
+.app-shell .main-shell .rvl-toolbar .rvl-search:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .rvl-search-icon {
+  flex: none;
+  display: block;
+  color: var(--app-subtle);
+}
+.app-shell .main-shell main .rvl-toolbar .rvl-search input.rvl-search-input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  line-height: 34px;
+}
+.app-shell .main-shell main .rvl-toolbar .rvl-search input.rvl-search-input[type="search"]:focus-visible {
+  border: 0;
+  box-shadow: none;
+}
+.app-shell .main-shell .rvl-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+.app-shell .main-shell .rvl-search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-r-xs);
+  background: transparent;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .rvl-search-clear:hover {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .rvl-toolbar > .button {
+  height: 36px;
+}
+/* Filter row: chips and selects share one 36px line (the select's label was
+   a block with its own line height and sat 5px higher). */
+.app-shell .main-shell .rvl-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .rvl-filterbar .rvl-select {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  line-height: 1;
+}
+.app-shell .main-shell main .rvl-filterbar .rvl-select select {
+  height: 36px;
+  margin: 0;
+}
+.app-shell .main-shell .rvl-filterbar .rvl-quick {
+  height: 36px;
+  margin: 0;
+}
+
+/* Status and prepared replies */
+.app-shell .main-shell .rvl-status.is-draft {
+  background: #fff4e5;
+  color: var(--app-warning);
+}
+.app-shell .main-shell .rvl-draft {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f3dcb8;
+  border-left: 2px solid #d97706;
+  border-radius: var(--app-r-sm);
+  background: #fffbf4;
+}
+.app-shell .main-shell .rvl-draft .rvl-reply-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-warning);
+}
+.app-shell .main-shell .rvl-draft p {
+  margin: 0;
+  color: var(--app-text);
+  white-space: pre-line;
+}
+.app-shell .main-shell .rvl-draft .rvl-actions {
+  margin: 0;
+}
+.app-shell .main-shell .rvl-syncing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .rvl-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+/* Rules per star rating */
+.app-shell .main-shell .rvr {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.app-shell .main-shell .rvr legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .rvr-help,
+.app-shell .main-shell .rvr-note {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .rvr-table {
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  overflow: hidden;
+}
+.app-shell .main-shell .rvr-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 110px minmax(0, 2fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+}
+.app-shell .main-shell .rvr-row + .rvr-row {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .rvr-head {
+  min-height: 36px;
+  background: var(--app-sunken);
+  font-size: var(--app-fs-xs);
+  font-weight: 600;
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.app-shell .main-shell .rvr-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #d5dbe1;
+}
+.app-shell .main-shell .rvr-stars svg.is-on {
+  color: #f59e0b;
+  fill: #f59e0b;
+}
+.app-shell .main-shell .rvr-stars-text {
+  margin-left: 8px;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-text);
+}
+.app-shell .main-shell .rvr-row.is-off .rvr-stars-text {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .rvr-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.app-shell .main-shell .rvr-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.app-shell .main-shell .rvr-switch > span {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--app-line-strong);
+  transition: background 0.15s;
+}
+.app-shell .main-shell .rvr-switch > span::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+  transition: transform 0.15s;
+}
+.app-shell .main-shell .rvr-switch input:checked + span {
+  background: var(--app-accent);
+}
+.app-shell .main-shell .rvr-switch input:checked + span::after {
+  transform: translateX(14px);
+}
+.app-shell .main-shell .rvr-switch input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .rvr-switch em {
+  font-style: normal;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+  min-width: 22px;
+}
+.app-shell .main-shell .rvr-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: var(--app-sunken);
+}
+.app-shell .main-shell .rvr-seg button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--app-r-xs);
+  background: transparent;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .rvr-seg button[aria-checked="true"] {
+  background: #fff;
+  color: var(--app-ink);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+.app-shell .main-shell .rvr-seg button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.app-shell .main-shell .rvr-warn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--app-warning);
+  font-size: var(--app-fs-xs);
+}
+.app-shell .main-shell .rvr-saved {
+  color: var(--app-success);
+}
+@media (max-width: 720px) {
+  .app-shell .main-shell .rvr-row {
+    grid-template-columns: 1fr auto;
+  }
+  .app-shell .main-shell .rvr-row > :last-child {
+    grid-column: 1 / -1;
+  }
+  .app-shell .main-shell .rvr-head {
+    display: none;
+  }
+}
+
+/* "Beantwoord met Mavix": a side panel on the right (was a dialog that
+   Tailwind's margin reset pushed into the top-left corner). */
+.rvb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(26, 31, 54, 0.4);
+  animation: rvb-fade 0.15s ease-out;
+}
+.app-shell aside.rvb {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 91;
+  display: flex;
+  flex-direction: column;
+  width: min(580px, 100vw);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--app-line);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: -12px 0 40px rgba(26, 31, 54, 0.16);
+  animation: rvb-in 0.2s ease-out;
+}
+.app-shell aside.rvb .rvb-head {
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell aside.rvb .rvb-head h2 {
+  font-size: var(--app-fs-lg);
+  color: var(--app-ink);
+}
+.app-shell aside.rvb .rvb-head h2 svg {
+  color: var(--app-accent);
+}
+.app-shell aside.rvb .rvb-head p {
+  margin: 4px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell aside.rvb .rvb-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding: 18px 20px;
+  gap: 16px;
+}
+.app-shell aside.rvb .rvb-foot {
+  flex: none;
+  position: static;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid var(--app-line);
+  background: #fff;
+}
+.app-shell aside.rvb .rvb-scopes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-shell aside.rvb .rvb-scopes legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell aside.rvb .rvb-scope {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  font-size: var(--app-fs-base);
+  font-weight: 500;
+  cursor: pointer;
+}
+.app-shell aside.rvb .rvb-scope.is-on {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+}
+.app-shell aside.rvb .rvb-scope.is-dim {
+  color: var(--app-muted);
+}
+.app-shell aside.rvb .rvb-scope input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--app-accent);
+}
+.app-shell aside.rvb .rvb-scope > span:not(.rvb-n) {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell aside.rvb .rvb-n {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+}
+.app-shell aside.rvb .rvb-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell aside.rvb .rvb-summary {
+  background: var(--app-sunken);
+  border-radius: var(--app-r-md);
+}
+.app-shell aside.rvb .rvb-summary small {
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.app-shell aside.rvb .rvb-progress {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  margin: -18px -20px 0;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--app-line);
+  background: #fff;
+}
+.app-shell aside.rvb .rvb-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell aside.rvb .rvb-progress-top strong {
+  font-size: var(--app-fs-base);
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell aside.rvb .rvb-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--app-sunken);
+}
+.app-shell aside.rvb .rvb-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--app-accent);
+}
+.app-shell aside.rvb .rvb-bar i.is-written {
+  background: var(--app-accent-line);
+}
+.app-shell aside.rvb .rvb-items {
+  max-height: none;
+  overflow: visible;
+  gap: 10px;
+}
+.app-shell aside.rvb .rvb-item {
+  padding: 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  gap: 8px;
+}
+.app-shell aside.rvb .rvb-item.is-posted {
+  border-color: #bfe3cb;
+  background: #f7fcf9;
+}
+.app-shell aside.rvb .rvb-item.is-skipped {
+  opacity: 0.6;
+}
+.app-shell aside.rvb .rvb-item.is-failed {
+  border-color: #f3c4c0;
+}
+.app-shell aside.rvb .rvb-item.is-posted .rvb-state {
+  color: var(--app-success);
+}
+.app-shell aside.rvb .rvb-review {
+  color: var(--app-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app-shell aside.rvb .rvb-review.is-empty {
+  color: var(--app-muted);
+  font-style: italic;
+}
+.app-shell aside.rvb .rvb-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-warning);
+}
+.app-shell aside.rvb .rvb-item-actions {
+  display: flex;
+  gap: 8px;
+}
+.app-shell aside.rvb .rvb-skeleton {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-sunken);
+}
+.app-shell aside.rvb .rvb-skeleton span,
+.app-shell .main-shell .rvl-skel :is(i, b, em),
+.app-shell .main-shell .rvl-skel-avatar {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: #eceff3;
+  animation: rvl-pulse 1.4s ease-in-out infinite;
+}
+.app-shell aside.rvb .rvb-skeleton span:last-child {
+  width: 60%;
+}
+
+/* Skeletons in the shape of the real content */
+.app-shell .main-shell .rvl-skel {
+  display: grid;
+  gap: 12px;
+}
+.app-shell .main-shell .rvl-skel-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.app-shell .main-shell .rvl-skel-tile {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .rvl-skel-tile i {
+  width: 50%;
+}
+.app-shell .main-shell .rvl-skel-tile b {
+  width: 35%;
+  height: 22px;
+}
+.app-shell .main-shell .rvl-skel-bar {
+  display: flex;
+  gap: 8px;
+}
+.app-shell .main-shell .rvl-skel-bar i {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--app-r-sm);
+}
+.app-shell .main-shell .rvl-skel-bar b {
+  width: 160px;
+  height: 36px;
+  border-radius: var(--app-r-sm);
+}
+.app-shell .main-shell .rvl-skel-card {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .rvl-skel-card > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.app-shell .main-shell .rvl-skel-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.app-shell .main-shell .rvl-skel-card i {
+  width: 30%;
+  height: 12px;
+}
+.app-shell .main-shell .rvl-skel-card b {
+  width: 20%;
+}
+.app-shell .main-shell .rvl-skel-card em.is-short {
+  width: 70%;
+}
+@keyframes rvl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes rvb-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes rvb-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 640px) {
+  .app-shell aside.rvb .rvb-foot {
+    flex-direction: column-reverse;
+  }
+  .app-shell aside.rvb .rvb-foot .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell aside.rvb,
+  .rvb-scrim,
+  .app-shell aside.rvb .rvb-skeleton span,
+  .app-shell .main-shell .rvl-skel :is(i, b, em),
+  .app-shell .main-shell .rvl-skel-avatar {
+    animation: none;
+  }
+  .app-shell .main-shell .rvr-switch > span,
+  .app-shell .main-shell .rvr-switch > span::after {
+    transition: none;
   }
 }

@@ -41,7 +41,7 @@ export function ReviewOverview({ reviews, mode, enabled }: { reviews: Review[]; 
           <small>{openWithText} met tekst</small>
         </div>
         <div className="rvs-kpi">
-          <span>Beantwoordingspercentage</span>
+          <span>Percentage beantwoord</span>
           <strong>{Math.round((answered / count) * 100)}%</strong>
         </div>
         <div className="rvs-kpi">

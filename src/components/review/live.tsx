@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw, Search, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
 import { BrandIcon } from "@/components/brand-icon";
@@ -18,7 +18,9 @@ type Status = {
   apiMessage?: string | null;
   apiKind?: "disabled" | "quota" | "project" | null;
 };
-type AllData = ReviewsPage & { complete: boolean; fetchedAt: string };
+type AllData = ReviewsPage & { complete: boolean; fetchedAt: string; syncing?: boolean; source?: "cache" };
+/** Test mode: the same screens with local sample reviews (no Google). */
+export type DemoReviews = { reviews: GoogleReview[]; location: string };
 /** Reviews shown at once in the list; the rest with "Meer reviews tonen". */
 const PAGE = 25;
 type Check = { state: string; message?: string; locations?: BusinessLocation[]; location?: { name: string; address: string } };
@@ -187,11 +189,21 @@ function Gate({ status, onConnected }: { status: Status; onConnected: () => void
 // Real Google reviews of the selected location (Google is the source of truth).
 // Overzicht shows statistics only; Reviews shows every review with combinable
 // filters. All reviews come in one request (/api/reviews/all, server cache).
-export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
+export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: DemoReviews }) {
   // The last list (this browser tab) shows instantly; fresh data replaces it.
-  const [status, setStatus] = useState<Status | null>(() => cached<Status>("status"));
+  const [liveStatus, setStatus] = useState<Status | null>(() => (demo ? null : cached<Status>("status")));
   const [statusError, setStatusError] = useState("");
-  const [data, setData] = useState<AllData | null>(() => cached<AllData>("all"));
+  const [liveData, setData] = useState<AllData | null>(() => (demo ? null : cached<AllData>("all")));
+  const [draftsOnly, setDraftsOnly] = useState(false);
+  const polls = useRef(0);
+  const demoReviews = demo?.reviews;
+  const demoLocation = demo?.location;
+  const status = useMemo<Status | null>(() => (demoLocation !== undefined ? { status: "connected", connected: true, accountEmail: null, location: { name: demoLocation, address: "" } } : liveStatus), [demoLocation, liveStatus]);
+  const data = useMemo<AllData | null>(
+    () => (demoReviews ? { reviews: demoReviews, nextPageToken: null, averageRating: null, totalReviewCount: demoReviews.length, complete: true, fetchedAt: new Date().toISOString() } : liveData),
+    [demoReviews, liveData],
+  );
+  const isDemo = !!demo;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState<ReviewQuery>(DEFAULT_QUERY);
@@ -199,22 +211,25 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const load = useCallback(async (force = false) => {
+    if (isDemo) return;
     setLoading(true);
     setError("");
     try {
       const d = await get<AllData>("/api/reviews/all" + (force ? "?refresh=1" : ""));
       setData(d);
       remember("all", d);
+      if (force) polls.current = 0;
     } catch (e) {
       setError((e as Error).message);
       get<Status>("/api/integrations/google_business/status").then(setStatus, () => {});
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isDemo]);
 
   // Status and the reviews load at the same time (not one after the other).
   const refresh = useCallback(() => {
+    if (isDemo) return;
     void load();
     get<Status>("/api/integrations/google_business/status")
       .then((s) => {
@@ -222,11 +237,33 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
         remember("status", s);
       })
       .catch((e) => setStatusError((e as Error).message));
-  }, [load]);
+  }, [load, isDemo]);
   useEffect(() => refresh(), [refresh]);
+  // The server refreshes its copy in the background after answering; ask again
+  // a few times (5 s apart) until the copy is fresh.
+  useEffect(() => {
+    if (!liveData?.syncing || isDemo || polls.current >= 6) return;
+    const t = window.setTimeout(() => {
+      polls.current++;
+      void load();
+    }, 5000);
+    return () => window.clearTimeout(t);
+  }, [liveData, isDemo, load]);
 
   const reviews = useMemo(() => data?.reviews || [], [data]);
-  const shown = useMemo(() => filterReviews(reviews, query), [reviews, query]);
+  const shown = useMemo(() => filterReviews(reviews, query).filter((r) => !draftsOnly || (!r.reply && r.draft)), [reviews, query, draftsOnly]);
+  const draftCount = reviews.filter((r) => !r.reply && r.draft).length;
+  // Lazy list: the next 25 reviews render when the end of the list comes into view.
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setLimit((l) => l + PAGE);
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown.length, limit]);
   const update = useCallback((next: GoogleReview) => {
     setData((d) => {
       const out = d ? { ...d, reviews: d.reviews.map((r) => (r.id === next.id ? next : r)) } : d;
@@ -245,14 +282,7 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
         {statusError}
       </p>
     );
-  if (!status)
-    return (
-      <div className="rvl-skeleton" role="status" aria-label="Reviews laden">
-        <span />
-        <span />
-        <span />
-      </div>
-    );
+  if (!status) return <ReviewsSkeleton tab={tab} />;
   if (!status.connected) return <Gate status={status} onConnected={refresh} />;
 
   const errorBox = error && (
@@ -269,10 +299,17 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
       <BrandIcon brand="google_business" size={13} />
       {status.location?.name}
       {data ? (data.complete ? ` · alle ${reviews.length} reviews` : ` · ${reviews.length} van ${data.totalReviewCount ?? "?"} reviews geladen`) : ""}
-      {data?.fetchedAt ? " · bijgewerkt " + new Date(data.fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : ""}
-      <button type="button" className="rvl-link" onClick={() => void load(true)} disabled={loading}>
-        <RefreshCw size={13} aria-hidden="true" className={loading ? "int-spin" : undefined} /> {loading ? "Bijwerken…" : "Vernieuwen"}
-      </button>
+      {!demo && data?.fetchedAt && Date.parse(data.fetchedAt) > 0 ? " · bijgewerkt " + new Date(data.fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : ""}
+      {!demo && data?.syncing && (
+        <span className="rvl-syncing">
+          <RefreshCw size={12} aria-hidden="true" className="int-spin" /> Nieuwe reviews ophalen…
+        </span>
+      )}
+      {!demo && (
+        <button type="button" className="rvl-link" onClick={() => void load(true)} disabled={loading}>
+          <RefreshCw size={13} aria-hidden="true" className={loading ? "int-spin" : undefined} /> {loading ? "Bijwerken…" : "Vernieuwen"}
+        </button>
+      )}
     </p>
   );
 
@@ -280,11 +317,8 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
     return (
       <>
         {errorBox}
-        {!data && loading ? (
-          <div className="rvl-skeleton" role="status" aria-label="Statistieken laden">
-            <span />
-            <span />
-          </div>
+        {!data ? (
+          <ReviewsSkeleton tab="overview" />
         ) : (
           <ReviewStatsView reviews={reviews} googleAverage={data?.averageRating ?? null} googleTotal={data?.totalReviewCount ?? null} complete={!!data?.complete} />
         )}
@@ -299,9 +333,14 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
       {errorBox}
       <div className="rvl-toolbar">
         <label className="rvl-search">
-          <Search size={15} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" className="rvl-search-icon" />
           <span className="sr-only">Zoek in reviews</span>
-          <input type="search" placeholder="Zoek op tekst of naam" value={query.search} maxLength={100} onChange={(e) => set({ search: e.target.value })} />
+          <input type="search" className="rvl-search-input" placeholder="Zoek op tekst of naam" value={query.search} maxLength={100} onChange={(e) => set({ search: e.target.value })} />
+          {query.search && (
+            <button type="button" className="rvl-search-clear" aria-label="Zoekopdracht wissen" onClick={() => set({ search: "" })}>
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
         </label>
         <button type="button" className="button ai" onClick={() => setBulkOpen(true)} disabled={!data || !reviews.some((r) => !r.reply)}>
           <Mavi size={15} /> Beantwoord met Mavix
@@ -311,8 +350,13 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
         <button type="button" className="rvl-quick" aria-pressed={quick} onClick={() => set(quick ? { reply: "all", text: "all" } : { reply: "unanswered", text: "with" })}>
           Onbeantwoord met tekst <span>{unansweredWithText}</span>
         </button>
-        <Select label="Antwoord" value={query.reply} onChange={(v) => set({ reply: v as ReviewQuery["reply"] })} options={[["all", "Alle reviews"], ["answered", "Beantwoord"], ["unanswered", "Niet beantwoord"]]} />
-        <Select label="Inhoud" value={query.text} onChange={(v) => set({ text: v as ReviewQuery["text"] })} options={[["all", "Alle reviews"], ["with", "Met tekst"], ["without", "Zonder tekst"]]} />
+        {draftCount > 0 && (
+          <button type="button" className="rvl-quick" aria-pressed={draftsOnly} onClick={() => (setDraftsOnly(!draftsOnly), setLimit(PAGE))}>
+            Voorstel klaar <span>{draftCount}</span>
+          </button>
+        )}
+        <Select label="Antwoord" value={query.reply} onChange={(v) => set({ reply: v as ReviewQuery["reply"] })} options={[["all", "Beantwoord of niet"], ["answered", "Beantwoord"], ["unanswered", "Niet beantwoord"]]} />
+        <Select label="Inhoud" value={query.text} onChange={(v) => set({ text: v as ReviewQuery["text"] })} options={[["all", "Met of zonder tekst"], ["with", "Met tekst"], ["without", "Zonder tekst"]]} />
         <Select label="Sterren" value={String(query.stars)} onChange={(v) => set({ stars: v === "all" ? "all" : (Number(v) as 1) })} options={[["all", "Alle beoordelingen"], ["5", "5 sterren"], ["4", "4 sterren"], ["3", "3 sterren"], ["2", "2 sterren"], ["1", "1 ster"]]} />
         <Select label="Periode" value={query.period} onChange={(v) => set({ period: v as ReviewQuery["period"] })} options={[["all", "Alle perioden"], ["7", "Afgelopen 7 dagen"], ["30", "Afgelopen 30 dagen"], ["90", "Afgelopen 90 dagen"], ["custom", "Aangepaste periode"]]} />
         {query.period === "custom" && (
@@ -332,28 +376,26 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
       </div>
       <p className="rvl-matches" role="status">
         {data ? `${shown.length} ${shown.length === 1 ? "review" : "reviews"}` : ""}
-        {!isDefaultQuery(query) && (
-          <button type="button" className="rvl-link" onClick={() => set({ ...DEFAULT_QUERY })}>
+        {(!isDefaultQuery(query) || draftsOnly) && (
+          <button type="button" className="rvl-link" onClick={() => (set({ ...DEFAULT_QUERY }), setDraftsOnly(false))}>
             <X size={13} aria-hidden="true" /> Alle filters wissen
           </button>
         )}
       </p>
       <section className="rvl-list" aria-busy={loading}>
-        {!data && loading ? (
-          <div className="rvl-skeleton" role="status" aria-label="Reviews laden">
-            <span />
-            <span />
-            <span />
-          </div>
+        {!data ? (
+          <ReviewsSkeleton tab="inbox" />
         ) : shown.length ? (
           <>
             {shown.slice(0, limit).map((r) => (
               <LiveReviewCard key={r.id} review={r} onChange={update} />
             ))}
             {shown.length > limit && (
-              <button type="button" className="button secondary rvl-more" onClick={() => setLimit((l) => l + PAGE)}>
-                Meer reviews tonen ({shown.length - limit})
-              </button>
+              <div ref={sentinel} className="rvl-more-wrap">
+                <button type="button" className="button secondary rvl-more" onClick={() => setLimit((l) => l + PAGE)}>
+                  Meer reviews tonen ({shown.length - limit})
+                </button>
+              </div>
             )}
           </>
         ) : (
@@ -361,7 +403,7 @@ export function LiveReviews({ tab }: { tab: "overview" | "inbox" }) {
         )}
       </section>
       {scope}
-      {bulkOpen && data && <BulkReply reviews={reviews} filtered={shown} location={status.location?.name || ""} filtersActive={!isDefaultQuery(query)} onUpdate={update} onClose={() => setBulkOpen(false)} />}
+      {bulkOpen && data && <BulkReply reviews={reviews} filtered={shown} location={status.location?.name || ""} filtersActive={!isDefaultQuery(query) || draftsOnly} onUpdate={update} onClose={() => setBulkOpen(false)} />}
     </>
   );
 }
@@ -378,5 +420,42 @@ function Select({ label, value, options, onChange }: { label: string; value: str
         ))}
       </select>
     </label>
+  );
+}
+
+/** Placeholder in the shape of the real content while reviews load. */
+export function ReviewsSkeleton({ tab }: { tab: "overview" | "inbox" }) {
+  return (
+    <div className={"rvl-skel is-" + tab} role="status" aria-label={tab === "overview" ? "Statistieken laden" : "Reviews laden"}>
+      {tab === "overview" ? (
+        <div className="rvl-skel-stats">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="rvl-skel-tile">
+              <i />
+              <b />
+            </span>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="rvl-skel-bar">
+            <i />
+            <b />
+          </div>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rvl-skel-card">
+              <span className="rvl-skel-avatar" />
+              <div>
+                <i />
+                <b />
+                <em />
+                <em className="is-short" />
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+      <span className="sr-only">Laden…</span>
+    </div>
   );
 }

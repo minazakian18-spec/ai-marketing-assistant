@@ -44,7 +44,8 @@ export type AiFeature =
   | "carousel_plan"
   | "ads_analysis"
   | "contact_analysis"
-  | "content_ideas";
+  | "content_ideas"
+  | "media_script";
 
 // Output cap per feature (tokens); short drafts never need the model maximum.
 // Output cap per feature (tokens, including reasoning tokens). Deliberately
@@ -83,6 +84,8 @@ export const OUTPUT_LIMIT: Record<AiFeature, number> = {
   contact_analysis: 1800,
   // Content Studio ideas: up to 8 short ideas with a note each.
   content_ideas: 1100,
+  // Video & Voice: a voice-over script (max 2 minutes spoken) or a video prompt.
+  media_script: 700,
 };
 // Image model (OpenAI Images API). gpt-image-2.5-flare: text input 5 USD,
 // image input 8 USD, image output 30 USD per 1M tokens (OpenAI model page,

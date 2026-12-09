@@ -12,7 +12,8 @@ import { mediaRef } from "@/lib/media-ref";
 // working after the link expires and nothing is duplicated in storage.
 type LibraryFile = { id: string; name: string; kind: string; mimeType: string; url?: string };
 
-export function LibraryPicker({ open, max, onClose, onPick }: { open: boolean; max: number; onClose: () => void; onPick: (images: string[]) => void }) {
+// accept="video": MP4 videos instead of images (Video Studio motion transfer).
+export function LibraryPicker({ open, max, onClose, onPick, accept = "image" }: { open: boolean; max: number; onClose: () => void; onPick: (images: string[]) => void; accept?: "image" | "video" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [files, setFiles] = useState<LibraryFile[] | null>(null);
   const [error, setError] = useState("");
@@ -36,13 +37,13 @@ export function LibraryPicker({ open, max, onClose, onPick }: { open: boolean; m
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.error || "De Bibliotheek kon niet worden geladen.");
-        setFiles(((body.files || []) as LibraryFile[]).filter((f) => /^image\/(png|jpeg|webp)$/.test(f.mimeType) && f.url));
+        setFiles(((body.files || []) as LibraryFile[]).filter((f) => (accept === "video" ? f.mimeType === "video/mp4" : /^image\/(png|jpeg|webp)$/.test(f.mimeType)) && f.url));
       })
       .catch((e) => {
         setFiles([]);
         setError(e.message);
       });
-  }, [open]);
+  }, [open, accept]);
 
   async function confirm() {
     const picked = (files || []).filter((f) => chosen.includes(f.id));
@@ -93,8 +94,12 @@ export function LibraryPicker({ open, max, onClose, onPick }: { open: boolean; m
                   disabled={!on && chosen.length >= max}
                   onClick={() => setChosen(on ? chosen.filter((x) => x !== f.id) : [...chosen, f.id])}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.url} alt={f.name} loading="lazy" />
+                  {accept === "video" ? (
+                    <video src={f.url + "#t=0.5"} preload="metadata" muted playsInline aria-label={f.name} />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={f.url} alt={f.name} loading="lazy" />
+                  )}
                   {on && (
                     <span className="lp-check" aria-hidden="true">
                       <Check size={13} />
@@ -110,13 +115,15 @@ export function LibraryPicker({ open, max, onClose, onPick }: { open: boolean; m
           <div className="cs-empty lp-empty">
             <ImageOff size={28} aria-hidden="true" />
             <p>
-              Er staan nog geen afbeeldingen in je Bibliotheek. <Link href="/library">Upload ze in de Bibliotheek</Link> of voeg hier direct een foto toe.
+              {accept === "video" ? "Er staan nog geen MP4-video's in je Bibliotheek. " : "Er staan nog geen afbeeldingen in je Bibliotheek. "}
+              <Link href="/library">Upload ze in de Bibliotheek</Link>
+              {accept === "video" ? "." : " of voeg hier direct een foto toe."}
             </p>
           </div>
         )
       )}
       <footer className="lp-foot">
-        <small>{chosen.length ? `${chosen.length} van max. ${max} gekozen` : `Kies maximaal ${max} afbeeldingen`}</small>
+        <small>{chosen.length ? `${chosen.length} van max. ${max} gekozen` : `Kies maximaal ${max} ${accept === "video" ? (max === 1 ? "video" : "video's") : "afbeeldingen"}`}</small>
         <button type="button" className="button secondary" onClick={onClose}>
           Annuleren
         </button>

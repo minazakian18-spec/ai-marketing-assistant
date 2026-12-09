@@ -2,7 +2,7 @@ import type { EmailCampaign } from "./email-model";
 
 // Pure helpers for real e-mail campaign sends (server and tests).
 
-export type AudienceContact = { email: string; group?: string; status?: string; newsletter?: { status?: string } };
+export type AudienceContact = { email: string; group?: string; tags?: string[]; status?: string; newsletter?: { status?: string } };
 export type Consented = { subscriberId: string; email: string; name: string };
 
 const norm = (e: string) => e.trim().toLowerCase();
@@ -17,11 +17,34 @@ const SEGMENT_GROUP: Record<string, string> = { "Nieuwe klanten": "Nieuw", "VIP 
 /** Several audiences are stored as "Nieuwe klanten + VIP klanten". */
 export const splitAudience = (segment: string) => segment.split(" + ").map((x) => x.trim()).filter(Boolean);
 
-export function campaignRecipients(segment: string, consented: Consented[], contacts: AudienceContact[]) {
+/** A tag from Contacten as audience part: "tag:Lunchklant". */
+export const TAG_PREFIX = "tag:";
+/** Every recipient is a newsletter subscriber, so these mean "everyone with consent". */
+export const EVERYONE = new Set(["Alle contacten", "Nieuwsbriefabonnees"]);
+
+/**
+ * Who an audience means, as a test on a contact; null = everyone with
+ * consent. Parts: a standard segment (mapped to its contact group), an own
+ * segment (the contact group itself) or a tag ("tag:…").
+ */
+export function audienceFilter(segment: string): ((c: Pick<AudienceContact, "group" | "tags">) => boolean) | null {
   const parts = splitAudience(segment);
+  if (!parts.length || parts.some((p) => EVERYONE.has(p))) return null;
+  return (c) => parts.some((p) => (p.startsWith(TAG_PREFIX) ? (c.tags || []).includes(p.slice(TAG_PREFIX.length)) : c.group === SEGMENT_GROUP[p] || c.group === p));
+}
+
+/** A stored audience: one to ten parts of a reasonable length, no control characters. */
+export function audienceValid(segment: unknown) {
+  if (typeof segment !== "string" || segment.length > 600 || /[\u0000-\u001f]/.test(segment)) return false;
+  const parts = splitAudience(segment);
+  return parts.length >= 1 && parts.length <= 10 && parts.every((p) => p.length <= 64 && p !== TAG_PREFIX);
+}
+
+export function campaignRecipients(segment: string, consented: Consented[], contacts: AudienceContact[]) {
+  const filter = audienceFilter(segment);
   // "Alle contacten" (or no specific group) means everyone with consent.
-  const everyone = !parts.length || parts.some((p) => !SEGMENT_GROUP[p]);
-  const matches = (c: AudienceContact) => parts.some((p) => c.group === SEGMENT_GROUP[p] || c.group === p);
+  const everyone = !filter;
+  const matches = (c: AudienceContact) => !filter || filter(c);
   const inGroup = everyone ? null : new Set(contacts.filter(matches).map((c) => norm(c.email)));
   const seen = new Set<string>();
   const recipients = consented.filter((s) => {
@@ -40,6 +63,9 @@ const safeUrl = (u: string) => (/^https:\/\/[^\s"'<>]+$/i.test(u) ? u : "");
 
 /** The campaign as a responsive HTML e-mail plus a plain-text version. */
 export function renderCampaignEmail(c: Pick<EmailCampaign, "subject" | "preview" | "body" | "cta" | "ctaUrl" | "hero">, o: { business: string; address: string; unsubscribeUrl: string; firstName?: string; test?: boolean }) {
+  // Every campaign e-mail carries a working unsubscribe link (required by law
+  // and by mail providers). Without one there is no e-mail.
+  if (!/^https?:\/\/\S+$/i.test(o.unsubscribeUrl)) throw new Error("Een campagnemail heeft altijd een afmeldlink nodig.");
   const body = c.body.replace(/\[voornaam\]/gi, o.firstName || "").replace(/\{\{\s*voornaam\s*\}\}/gi, o.firstName || "");
   const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const cta = c.cta.trim() && safeUrl(c.ctaUrl) ? { label: c.cta.trim(), href: safeUrl(c.ctaUrl) } : null;

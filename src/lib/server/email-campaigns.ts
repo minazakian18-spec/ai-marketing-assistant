@@ -7,6 +7,8 @@ import { emailHash, unsubscribeToken } from "./newsletter";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { normalizeEmail } from "../newsletter";
 import { campaignRecipients, renderCampaignEmail, type AudienceContact } from "../email-send";
+import { mediaIdOf } from "../media-ref";
+import { mediaUrl } from "./library";
 import type { EmailCampaign } from "../email-model";
 
 // E-mail campaigns through the marketing e-mail provider (Resend HTTP API).
@@ -86,13 +88,26 @@ async function loadCampaign(workspaceId: string, campaignId: string) {
   return { c, profile };
 }
 
+/**
+ * The header image as a public https address for the e-mail. A Bibliotheek
+ * image gets a signed link that stays valid for 60 days (e-mails are often
+ * opened later). Data URLs and other addresses are left out: mail programs
+ * block them.
+ */
+const IMAGE_LINK_SECONDS = 60 * 24 * 3600;
+export async function emailImageUrl(workspaceId: string, hero: string) {
+  const id = mediaIdOf(hero || "");
+  if (id) return mediaUrl(workspaceId, id, IMAGE_LINK_SECONDS).catch(() => "");
+  return /^https:\/\//i.test(hero || "") ? hero : "";
+}
+
 /** One test e-mail to the signed-in user's own address. Never to customers. */
 export async function sendTest(o: { workspaceId: string; userId: string; email: string }, campaignId: string) {
   const cap = sendingCapability();
   if (!cap.testReady) throw new HttpError(409, cap.message);
   if (!o.email) throw new HttpError(400, "Je account heeft geen e-mailadres.");
   const { c, profile } = await loadCampaign(o.workspaceId, campaignId);
-  const mail = renderCampaignEmail(c, { business: profile.name || "", address: [profile.address, profile.postalCode, profile.city].filter(Boolean).join(", "), unsubscribeUrl: appUrl() + "/nieuwsbrief/afmelden?token=test", test: true });
+  const mail = renderCampaignEmail({ ...c, hero: await emailImageUrl(o.workspaceId, c.hero) }, { business: profile.name || "", address: [profile.address, profile.postalCode, profile.city].filter(Boolean).join(", "), unsubscribeUrl: appUrl() + "/nieuwsbrief/afmelden?token=test", test: true });
   const key = "test:" + o.workspaceId + ":" + campaignId + ":" + Math.floor(Date.now() / 60000);
   await resend("/emails", { from: process.env.EMAIL_MARKETING_FROM, to: [o.email], subject: "[Test] " + mail.subject, html: mail.html, text: mail.text }, key);
   await db().from("email_campaign_runs").insert({ workspace_id: o.workspaceId, campaign_id: campaignId, kind: "test", status: "sent", recipients: 1, sent: 1, created_by: o.userId, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
@@ -155,6 +170,7 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
   console.info(JSON.stringify({ event: "email_campaign_started", trigger: o.trigger, recipients: list.recipients.length }));
 
   const address = [profile.address, profile.postalCode, profile.city].filter(Boolean).join(", ");
+  const content = { ...c, hero: await emailImageUrl(o.workspaceId, c.hero) };
   let sent = 0,
     failed = 0;
   for (let i = 0; i < list.recipients.length; i += BATCH) {
@@ -163,7 +179,7 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
     await db().from("email_deliveries").insert(rows);
     const messages = chunk.map((r) => {
       const unsub = appUrl() + "/api/newsletter/unsubscribe?token=" + encodeURIComponent(unsubscribeToken(r.subscriberId));
-      const mail = renderCampaignEmail(c, { business: profile.name || "", address, unsubscribeUrl: appUrl() + "/nieuwsbrief/afmelden?token=" + encodeURIComponent(unsubscribeToken(r.subscriberId)), firstName: r.name.split(" ")[0] });
+      const mail = renderCampaignEmail(content, { business: profile.name || "", address, unsubscribeUrl: appUrl() + "/nieuwsbrief/afmelden?token=" + encodeURIComponent(unsubscribeToken(r.subscriberId)), firstName: r.name.split(" ")[0] });
       return {
         from: process.env.EMAIL_MARKETING_FROM,
         to: [r.email],
@@ -219,6 +235,36 @@ export async function campaignStats(workspaceId: string, campaignId: string) {
     runs: runs || [],
     stats: { recipients: send.recipients, sent: send.sent, delivered: count("delivered"), bounced: count("bounced"), complained: count("complained"), failed: count("failed"), opened: rows.filter((r) => r.opened_at).length, clicked: rows.filter((r) => r.clicked_at).length },
   };
+}
+
+/**
+ * Opens and clicks per sent campaign (newest 30 sends), for the overview.
+ * Counted from provider events on the deliveries; never estimated.
+ */
+export async function sentCampaignStats(workspaceId: string) {
+  const { data: runs, error } = await db()
+    .from("email_campaign_runs")
+    .select("id,campaign_id,status,recipients,sent,created_at")
+    .eq("workspace_id", workspaceId)
+    .eq("kind", "send")
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) throw new HttpError(503, "De verzendcijfers konden niet worden geladen.");
+  const count = async (runId: string, column: "opened_at" | "clicked_at") => {
+    const { count: n } = await db().from("email_deliveries").select("id", { count: "exact", head: true }).eq("run_id", runId).not(column, "is", null);
+    return n || 0;
+  };
+  return Promise.all(
+    (runs || []).map(async (r) => ({
+      campaignId: String(r.campaign_id),
+      sentAt: String(r.created_at),
+      status: String(r.status),
+      recipients: Number(r.recipients) || 0,
+      sent: Number(r.sent) || 0,
+      opened: await count(String(r.id), "opened_at"),
+      clicked: await count(String(r.id), "clicked_at"),
+    })),
+  );
 }
 
 // ---------- Provider webhooks (Svix signatures, as Resend sends them) ----------

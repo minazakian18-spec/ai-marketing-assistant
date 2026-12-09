@@ -33,14 +33,19 @@ import {
 import { generateEmail, simulateEmail } from "@/lib/providers/email-mock";
 import { localDateTime } from "@/lib/instagram-model";
 import { ContactsManager } from "@/components/contacts/contacts-manager";
-import { EmailCreate } from "./create";
+import { EmailWizard } from "./wizard";
 import { EmailQueue } from "./queues";
+import { SentEmails } from "./sent-stats";
+import "@/app/post-wizard.css";
+import "@/app/email-wizard.css";
 function Workspace() {
   const { data, ready, save } = useWorkspace();
   const router = useRouter();
   const search = useSearchParams();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  // Bumped by "Nieuwe e-mail maken" so the wizard starts empty again.
+  const [round, setRound] = useState(0);
   const settings = data.email?.settings || defaultEmail;
   const campaigns = data.email?.campaigns || [];
   const initial = campaigns.find((c) => c.id === search.get("campaign"));
@@ -189,6 +194,7 @@ function Workspace() {
               items={items}
               contacts={recipients("Alle contacten").length}
             />
+            <SentEmails campaigns={campaigns} />
             <SettingsGroup
               title="Contacten"
               description="Voeg contacten toe of importeer ze via Excel voordat je een campagne verstuurt."
@@ -261,18 +267,21 @@ function Workspace() {
                 maken.
               </p>
             )}
-            <EmailCreate
-              key={initial?.id || "new"}
+            <EmailWizard
+              key={(initial?.id || "new") + ":" + round}
               initial={initial}
               initialDate={planning.dateTime || undefined}
               initialAudience={search.get("audience") || undefined}
               fromCalendar={planning.fromCalendar}
               returnDate={planning.returnDate}
-              initialPreview={search.get("view") === "preview"}
               initialBrief={search.get("brief")?.slice(0, 1500) || ""}
-              start={search.get("start") === "ai" ? "ai" : search.get("start") === "manual" ? "manual" : undefined}
-              profile={data.profile}
+              manualStart={search.get("start") === "manual"}
               onSave={persist}
+              onRestart={() => {
+                router.replace("/email?tab=assist", { scroll: false });
+                setRound((r) => r + 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
             />
             <SettingsGroup
               title="Wacht op goedkeuring"

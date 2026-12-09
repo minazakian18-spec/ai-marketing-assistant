@@ -549,6 +549,10 @@ export type EmailBrief = {
   tone?: string;
   length?: string;
   cta?: string;
+  /** What the e-mail is for (wizard type), e.g. an invitation or a win-back e-mail. */
+  goal?: string;
+  /** Discount code typed by the owner; used exactly as given, never invented. */
+  code?: string;
   useDescription: boolean;
   variant: number;
 };
@@ -567,10 +571,12 @@ export async function generateEmailText(brief: EmailBrief, profile: Record<strin
               "<brief>\n" +
               data({
                 email_type: brief.kind,
+                email_goal: brief.goal?.slice(0, 400) || undefined,
                 instruction: brief.instruction.slice(0, 1500),
                 audience: brief.audience,
                 product: brief.product || undefined,
                 offer: brief.offer || undefined,
+                discount_code: brief.code?.slice(0, 40) || undefined,
                 tone: brief.tone || undefined,
                 length: brief.length || undefined,
                 call_to_action: brief.cta || undefined,
@@ -581,7 +587,7 @@ export async function generateEmailText(brief: EmailBrief, profile: Record<strin
           },
           {
             type: "text",
-            text: "Write a marketing e-mail in exactly this format:\nSUBJECT: <subject, max 80 characters>\nPREVIEW: <preview text, max 140 characters>\nCTA: <button text, max 30 characters>\nBODY:\n<the e-mail body in plain text with a greeting, short paragraphs and a sign-off with the business name>",
+            text: "Write a marketing e-mail in exactly this format:\nSUBJECT: <subject, max 80 characters>\nSUBJECT_2: <a clearly different subject, max 80 characters>\nSUBJECT_3: <a third different subject, max 80 characters>\nPREVIEW: <preview text, max 140 characters>\nCTA: <button text, max 30 characters>\nBODY:\n<the e-mail body in plain text with a greeting, short paragraphs and a sign-off with the business name. If a discount_code is given, mention it exactly once, unchanged. Do not add an unsubscribe line: Mavix adds one below every e-mail.>",
           },
         ],
       },
@@ -591,7 +597,9 @@ export async function generateEmailText(brief: EmailBrief, profile: Record<strin
   const field = (name: string) => (text.match(new RegExp("^" + name + ":\\s*(.+)$", "m"))?.[1] || "").trim();
   const body = (text.split(/^BODY:\s*$/m)[1] || "").trim();
   if (!body) throw new HttpError(502, "Mavix gaf geen bruikbare e-mail terug. Probeer het opnieuw.");
-  return { subject: field("SUBJECT").slice(0, 120), preview: field("PREVIEW").slice(0, 150), cta: field("CTA").slice(0, 40), body: body.slice(0, 10000) };
+  const subject = field("SUBJECT").slice(0, 120);
+  const subjects = [subject, field("SUBJECT_2"), field("SUBJECT_3")].map((x) => x.slice(0, 120)).filter((x, i, all) => x && all.indexOf(x) === i);
+  return { subject, subjects, preview: field("PREVIEW").slice(0, 150), cta: field("CTA").slice(0, 40), body: body.slice(0, 10000) };
 }
 
 export const CONTENT_EDITS = {
@@ -673,6 +681,30 @@ export async function generateMarketingCopy(kind: string, instruction: string, p
           { type: "text", text: "<business_context>\n" + data(businessContext(profile)) + "\n</business_context>" },
           { type: "text", text: "<brief>\n" + data({ text_type: kind, instruction: instruction.slice(0, 1500) }) + "\n</brief>" },
           { type: "text", text: (COPY_TASK[kind] || COPY_TASK.overig) + " Plain text with simple Markdown only (## headings, - bullets). Output only the text." },
+        ],
+      },
+    ],
+    "low",
+  );
+}
+
+// ---------- Scripts for Video & Voice ----------
+// About 2.5 spoken words per second; the video prompt describes one shot.
+export async function generateMediaScript(kind: "voiceover" | "video", brief: string, seconds: number, language: "nl" | "en", profile: Record<string, unknown>) {
+  const words = Math.max(8, Math.round(seconds * 2.4));
+  const task =
+    kind === "voiceover"
+      ? `Write a voice-over script of at most ${words} words (about ${seconds} seconds spoken) in ${language === "en" ? "English" : "Dutch"}. Natural spoken sentences, no stage directions, no emojis, no hashtags, no headings. End with a short call to action when it fits.`
+      : `Write one prompt for an AI video model in English (the models understand English best): describe a single shot of about ${seconds} seconds — subject, action, setting, light, camera movement and mood — in 40 to 70 words. No on-screen text, no logos, no real people's names, no brand names other than the business itself.`;
+  return run(
+    SYSTEM_CONTENT,
+    [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "<business_context>\n" + data(businessContext(profile)) + "\n</business_context>" },
+          { type: "text", text: "<brief>\n" + data({ instruction: brief.slice(0, 1000) }) + "\n</brief>" },
+          { type: "text", text: task + " Use only facts from the business context; never invent prices or claims. Output only the text." },
         ],
       },
     ],
@@ -869,7 +901,14 @@ const IDEAS_SCHEMA = {
 
 export type ContentIdea = { title: string; note: string; occasion: string; channel: "instagram" | "story" | "facebook" | "email" | "copy" };
 
-export async function generateIdeas(profile: Record<string, unknown>, moments: { today: string; season: string; occasions: { name: string; date: string }[] }, existing: string[], count: number): Promise<ContentIdea[]> {
+/**
+ * `email` narrows the ideas to subjects for one e-mail (wizard "E-mail maken",
+ * step 3): every idea is then an e-mail topic of that type, channel "email".
+ */
+export async function generateIdeas(profile: Record<string, unknown>, moments: { today: string; season: string; occasions: { name: string; date: string }[] }, existing: string[], count: number, email?: { type: string; goal: string }): Promise<ContentIdea[]> {
+  const focus = email
+    ? [{ type: "text" as const, text: "<email_focus>\n" + data({ email_type: email.type.slice(0, 80), purpose: email.goal.slice(0, 400), instruction: "Every idea is a subject for ONE e-mail of this type. channel is always email. title: the topic in at most 10 words, as the owner would type it. note: one sentence on what to tell and why it fits now." }) + "\n</email_focus>" }]
+    : [];
   const raw = await aiJson<{ ideas: ContentIdea[] }>(
     SYSTEM_IDEAS,
     [
@@ -878,6 +917,7 @@ export async function generateIdeas(profile: Record<string, unknown>, moments: {
         content: [
           { type: "text", text: "<business_context>\n" + data(businessContext(profile)) + "\n</business_context>" },
           { type: "text", text: "<moments>\n" + data(moments) + "\n</moments>" },
+          ...focus,
           { type: "text", text: "<existing_ideas>\n" + data(existing.slice(0, 40)) + "\n</existing_ideas>\n<count>" + count + "</count>" },
         ],
       },
@@ -890,7 +930,7 @@ export async function generateIdeas(profile: Record<string, unknown>, moments: {
       title: cut(i?.title, 120),
       note: cut(i?.note, 600),
       occasion: allowed.has(cut(i?.occasion, 60)) ? cut(i?.occasion, 60) : "",
-      channel: (["instagram", "story", "facebook", "email", "copy"] as const).find((c) => c === i?.channel) || "instagram",
+      channel: email ? ("email" as const) : (["instagram", "story", "facebook", "email", "copy"] as const).find((c) => c === i?.channel) || "instagram",
     }))
     .filter((i) => i.title)
     .slice(0, count);
