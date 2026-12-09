@@ -61,10 +61,11 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     return q;
   }, []);
 
-  // Keyboard shortcut: Ctrl/⌘ + K toggles the panel (not on /agent itself).
+  // Keyboard shortcut: Ctrl/⌘ + J toggles the panel (not on /agent itself).
+  // Ctrl/⌘ + K is the page search in the top bar.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && pathname !== "/agent") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j" && !e.shiftKey && !e.altKey && pathname !== "/agent") {
         e.preventDefault();
         setPanelOpen((o) => !o);
       }

@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, X } from "lucide-react";
-import { PageHeading, IconButton } from "@/components/ui";
+import { IconButton } from "@/components/ui";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { GoogleAccountCard } from "@/components/account/google-account-card";
+import { FacebookPageCard } from "@/components/account/facebook-page-card";
 import { isBrowserDemo } from "@/lib/demo";
 
 type Connection = {
@@ -33,6 +34,7 @@ type Integration = {
 // One list, in the order people need them.
 const INTEGRATIONS: Integration[] = [
   { id: "instagram", brand: "instagram", name: "Instagram", description: "Instagram-berichten (DM's) in de Inbox. Vereist een professioneel account.", group: "recommended", provider: "instagram" },
+  { id: "facebook", brand: "facebook", name: "Facebook-pagina", description: "Posts op je Facebook-pagina.", group: "recommended", provider: "facebook" },
   { id: "google", brand: "google_business", name: "Google-account", description: "Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen, met één koppeling.", group: "recommended", provider: "google" },
   { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mavix.", group: "recommended", href: "/ads" },
   { id: "google_analytics", brand: "google_business", name: "Google Analytics", description: "Websitebezoekers en waar ze vandaan komen.", group: "productivity", href: "/inzichten" },
@@ -52,6 +54,7 @@ const SCOPE_LABEL: Record<string, string> = {
   pages_read_engagement: "Gegevens van je Facebook-pagina lezen",
   business_management: "Pagina's in je Meta Business Portfolio vinden",
   pages_show_list: "Je Facebook-pagina's bekijken",
+  pages_manage_posts: "Posts op je Facebook-pagina plaatsen",
   pages_manage_metadata: "Berichtmeldingen voor je pagina instellen",
 };
 const NOTICES: Record<string, string> = {
@@ -73,6 +76,16 @@ const NOTICES: Record<string, string> = {
   "error=state": "Deze koppelpoging is verlopen, al gebruikt of hoort niet bij jouw sessie. Klik opnieuw op Koppelen en rond de toestemming binnen 10 minuten af.",
   "error=session": "Je was niet meer ingelogd bij Mavix toen Meta je terugstuurde. Log in en klik opnieuw op Koppelen.",
   "error=meta": "Meta heeft de koppeling afgebroken. Controleer of je de juiste Facebook-pagina en het Instagram-account hebt geselecteerd en probeer het opnieuw. Blijft dit gebeuren, neem dan contact op met de beheerder.",
+  "connected=facebook": "Je Facebook-pagina is gekoppeld. Je kunt nu per post kiezen voor Instagram, Facebook of allebei.",
+  "select=facebook": "Kies hieronder welke Facebook-pagina Mavix gebruikt.",
+  "pending=facebook": "Wacht op goedkeuring van Meta. Meta heeft Mavix nog geen toestemming gegeven om op Facebook-pagina's te plaatsen. Er is niets misgegaan; zodra Meta akkoord geeft, koppel je hier je pagina.",
+  "error=no_pages&provider=facebook": "Er is geen Facebook-pagina gevonden waarop je mag publiceren. Je hebt de rol Beheerder of Redacteur van de pagina nodig.",
+  "error=facebook_taken&provider=facebook": "Deze Facebook-pagina is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel hem daar eerst.",
+  "error=setup&provider=facebook": "De Facebook-koppeling wordt nog ingericht in Mavix. Probeer het later opnieuw.",
+  "error=denied&provider=facebook": "Je hebt geen toestemming gegeven. Er is geen Facebook-pagina gekoppeld.",
+  "error=state&provider=facebook": "Deze koppelpoging is verlopen of hoort niet bij jouw sessie. Klik opnieuw op Koppelen bij Facebook-pagina.",
+  "error=failed&provider=facebook": "Facebook koppelen is niet gelukt. Probeer het later opnieuw.",
+  "error=meta&provider=facebook": "Meta heeft de koppeling met je Facebook-pagina afgebroken. Probeer het opnieuw.",
   "connected=google": "Google is gekoppeld. Elke dienst toont hieronder of hij werkt.",
   "connected=google_business": "Google Bedrijfsprofiel is gekoppeld. Je reviews staan nu onder Reviews.",
   "select=google_business": "Google-account gekoppeld. Kies hieronder je bedrijfslocatie.",
@@ -138,6 +151,7 @@ export default function IntegrationsPage() {
   const [manage, setManage] = useState<Integration | null>(null);
   // After OAuth with several locations: open the Google Bedrijfsprofiel picker.
   const [gbpPicker, setGbpPicker] = useState(false);
+  const [fbPicker, setFbPicker] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locations, setLocations] = useState<{ id: string; account: string; name: string }[] | null>(null);
@@ -157,12 +171,15 @@ export default function IntegrationsPage() {
     const isDemo = isBrowserDemo();
     setDemo(isDemo);
     const q = new URLSearchParams(window.location.search);
-    const key = [...q.entries()].map(([k, v]) => k + "=" + v).find((k) => NOTICES[k]);
+    const pairs = [...q.entries()].map(([k, v]) => k + "=" + v);
+    const fbKey = q.get("provider") === "facebook" ? pairs.map((k) => k + "&provider=facebook").find((k) => NOTICES[k]) : undefined;
+    const key = fbKey || pairs.find((k) => NOTICES[k]);
     // Which Meta permissions were not granted (names only, from our own callback).
     const missing = (q.get("missing") || "").split(",").filter((s) => /^[a-z_]{3,60}$/.test(s));
     if (key) setNoticeError(key.startsWith("error="));
     if (key) setNotice(NOTICES[key] + (key === "error=permission" && missing.length ? " Ontbrekende Meta-toestemming: " + missing.join(", ") + "." : "") + (key === "connected=instagram" ? (q.get("messaging") === "off" ? " Let op: berichten in de Inbox zijn nog niet ingeschakeld. Daarvoor is extra Meta-toestemming nodig; bij Instagram zie je welke. Je account blijft gewoon gekoppeld." : " Nieuwe berichten verschijnen in de Inbox.") : ""));
     if (q.get("select") === "google_business") setGbpPicker(true);
+    if (q.get("select") === "facebook") setFbPicker(true);
     if (q.toString()) window.history.replaceState(null, "", "/account/integraties");
     if (isDemo) {
       setLoaded(true);
@@ -244,7 +261,6 @@ export default function IntegrationsPage() {
 
   return (
     <div className="int">
-      <PageHeading title="Integraties" description="Koppel je kanalen en tools. Je geeft per dienst zelf toestemming." />
       {notice && (
         <p role={noticeError ? "alert" : "status"} className={noticeError ? "int-notice int-error" : "int-notice"}>
           {notice}
@@ -262,6 +278,7 @@ export default function IntegrationsPage() {
       <ul className="int-list int-one ui-card">
         {INTEGRATIONS.map((item) => {
           if (item.id === "google") return <GoogleAccountCard key="google" onNotice={setNotice} />;
+          if (item.id === "facebook") return <FacebookPageCard key="facebook" onNotice={(t) => (setNoticeError(false), setNotice(t))} openPicker={fbPicker} />;
           const c = conn(item);
           const pageLinked = item.href ? linkedPages[item.id] : null;
           const state: State | null = item.href ? (pageLinked == null ? null : pageLinked ? "connected" : "disconnected") : loaded ? stateOf(item, c) : item.planned ? "planned" : "disconnected";

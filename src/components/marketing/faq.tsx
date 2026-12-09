@@ -73,12 +73,14 @@ export const generalFaq: FaqItem[] = [
   },
 ];
 
-export function Faq({ items = generalFaq, heading = "Veelgestelde vragen" }: { items?: FaqItem[]; heading?: string }) {
+// layout "split" (homepage): heading on the left, questions on the right.
+export function Faq({ items = generalFaq, heading = "Veelgestelde vragen", layout = "stacked" }: { items?: FaqItem[]; heading?: string; layout?: "stacked" | "split" }) {
+  const split = layout === "split";
   return (
     <section className="mkt-section" id="faq">
-      <div className="mkt-container fq">
+      <div className={"mkt-container fq" + (split ? " fq-split" : "")}>
         <Reveal className="fq-head">
-          <span className="mkt-eyebrow">Vragen</span>
+          {!split && <span className="mkt-eyebrow">Vragen</span>}
           <h2 className="mkt-h2">{heading}</h2>
           <p>
             Staat je vraag er niet bij? <Link href="/demo">Plan een demo</Link> en stel hem persoonlijk.

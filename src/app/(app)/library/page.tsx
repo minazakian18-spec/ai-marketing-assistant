@@ -23,7 +23,8 @@ import {
   NotebookPen,
   Clock,
 } from "lucide-react";
-import { PageHeading, IconButton, EmptyState } from "@/components/ui";
+import { IconButton, EmptyState } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { Menu } from "@/components/menu";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { FileTile, Thumb } from "@/components/library/file-tile";
@@ -264,12 +265,11 @@ export default function LibraryPage() {
   );
 
   return (
-    <div className="lb">
-      <PageHeading
-       
-        title="Bibliotheek"
-        description="Al je afbeeldingen, video's, logo's en creaties op één plek."
-        action={
+    <PageLayout
+      title="Bibliotheek"
+      subtitle="Al je afbeeldingen, video's, logo's en creaties op één plek."
+      className="lb"
+      actions={
           canEdit && (
             <>
               <input
@@ -292,7 +292,7 @@ export default function LibraryPage() {
             </>
           )
         }
-      />
+    >
 
       {demo ? (
         <section className="ui-card">
@@ -677,6 +677,6 @@ export default function LibraryPage() {
       >
         <p>Het album “{albumDelete?.name}” wordt verwijderd. De bestanden zelf blijven bewaard.</p>
       </ConfirmDialog>
-    </div>
+    </PageLayout>
   );
 }

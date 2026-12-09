@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import Link from "next/link";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, BadgeCheck, CalendarClock, Download, FileText, Globe, Loader2, Plus, RefreshCw, Search, ShieldQuestion, Trash2, X } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { CATEGORY_LABEL, CATEGORY_WEIGHT, CHECKS } from "@/lib/seo/checks";
 import type { Category, ScanReport } from "@/lib/seo/types";
 import { analysisCompleteness } from "@/lib/seo/completeness";
@@ -292,18 +292,16 @@ export function SeoDashboard() {
 
   if (demo)
     return (
-      <div className="seo">
-        <Header />
+      <SeoLayout>
         <section className="ui-card seo-hero">
           <h2>SEO-analyse werkt met een echt account</h2>
           <p>In de testmodus voert Mavix geen analyses uit en verstuurt het geen websiteadressen. Log in met je account om je website echt te laten analyseren.</p>
         </section>
-      </div>
+      </SeoLayout>
     );
 
   return (
-    <div className="seo">
-      <Header />
+    <SeoLayout>
       {notice && (
         <p className="seo-notice" role="status">
           {notice}
@@ -644,7 +642,7 @@ export function SeoDashboard() {
           </section>
         </>
       )}
-    </div>
+    </SeoLayout>
   );
 }
 
@@ -679,8 +677,12 @@ function TopActions({ report, tasks, onOpen }: { report: ScanReport; tasks: Task
   );
 }
 
-function Header() {
-  return <PageHeading title="SEO Intelligence" description="Ontdek hoe goed je website vindbaar is en wat je kunt verbeteren." />;
+function SeoLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <PageLayout title="SEO Intelligence" subtitle="Ontdek hoe goed je website vindbaar is en wat je kunt verbeteren." className="seo">
+      {children}
+    </PageLayout>
+  );
 }
 
 function HowCalculated({ report }: { report: ScanReport }) {

@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Check, Copy, ExternalLink, FileText, History, ImageIcon, Loader2, RefreshCw, Sparkles } from "lucide-react";
-import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { useSearchParams } from "next/navigation";
+import { Check, Copy, ExternalLink, History, Loader2, RefreshCw } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
-import { Mavi } from "@/components/mavi";
-import { generateCampaignDraft, type CampaignDraft } from "@/lib/api-client";
-import { addCampaign, buildCampaignRecords, campaignItems, campaignSummary, withVersion, type CampaignChannel, type ContentVersion } from "@/lib/campaigns";
+import { generateCampaignDraft } from "@/lib/api-client";
+import { campaignItems, campaignSummary, withVersion, type CampaignChannel, type ContentVersion } from "@/lib/campaigns";
+import { postKind } from "@/lib/studio-board";
 import type { Post, Workspace } from "@/lib/types";
 import type { EmailCampaign } from "@/lib/email-model";
 import type { MarketingCopy } from "@/lib/studio";
+import { CampaignBuilder, CAMPAIGN_PARTS } from "@/components/studio/campaign-builder";
+import { EmailPreview, FacebookPreview, InstagramPreview } from "@/components/studio/previews";
+import { PageLayout } from "@/components/page-layout";
 import "../../../studio.css";
 
 // Multi-channel campaigns in Content Studio: one goal -> coherent drafts for
@@ -18,11 +20,7 @@ import "../../../studio.css";
 // own them (linked by campaignId). Approving happens here; scheduling and
 // sending stay in Social / E-mail, where their checks already live.
 
-const CHANNEL: Record<CampaignChannel, { label: string; icon: typeof Instagram }> = {
-  instagram: { label: "Instagram-post", icon: Instagram },
-  email: { label: "E-mail", icon: Mail },
-  copy: { label: "Marketingtekst", icon: FileText },
-};
+const CHANNEL = CAMPAIGN_PARTS;
 const STATUS_LABEL: Record<string, string> = {
   draft: "Concept",
   approved: "Goedgekeurd",
@@ -36,261 +34,15 @@ const STATUS_LABEL: Record<string, string> = {
 };
 const fmtDate = (d: string) => (d ? new Date(d).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 
-function Count({ value, soft, hard }: { value: string; soft?: number; hard?: number }) {
-  const n = value.length;
-  const over = (hard && n > hard) || (soft && n > soft);
-  return <small className={"cp-count" + (over ? " is-over" : "")}>{n}{hard ? ` / ${hard}` : soft ? ` (richtlijn max. ${soft})` : ""} tekens</small>;
-}
-
-// ---------------------------------------------------------------- previews
-
-function InstagramPreview({ name, caption, hashtags, brief }: { name: string; caption: string; hashtags: string; brief?: string }) {
-  return (
-    <div className="cp-ig" aria-label="Voorbeeld Instagram-post">
-      <div className="cp-ig-head">
-        <span className="cp-ig-avatar" aria-hidden="true">{(name || "M").charAt(0)}</span>
-        <strong>{name || "jouwbedrijf"}</strong>
-      </div>
-      <div className="cp-ig-media">
-        <ImageIcon size={22} aria-hidden="true" />
-        <p>{brief ? "Fotobriefing: " + brief : "Kies een foto uit je Bibliotheek bij het inplannen."}</p>
-      </div>
-      <p className="cp-ig-caption">
-        <strong>{name || "jouwbedrijf"}</strong> {caption}
-        {hashtags && <span className="cp-ig-tags"> {hashtags}</span>}
-      </p>
-    </div>
-  );
-}
-function EmailPreview({ sender, subject, preview, body, cta }: { sender: string; subject: string; preview: string; body: string; cta: string }) {
-  return (
-    <div className="cp-mail" aria-label="Voorbeeld e-mail">
-      <div className="cp-mail-env">
-        <strong>{sender || "Jouw bedrijf"}</strong>
-        <span>
-          <b>{subject || "Onderwerp"}</b> — {preview}
-        </span>
-      </div>
-      <div className="cp-mail-body">{body}</div>
-      {cta && <span className="cp-mail-cta">{cta}</span>}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- new campaign
-
-function NewCampaign() {
-  const { data, save, ready } = useWorkspace();
-  const router = useRouter();
-  const [goal, setGoal] = useState("");
-  const [channels, setChannels] = useState<CampaignChannel[]>(["instagram", "email"]);
-  const [draft, setDraft] = useState<CampaignDraft | null>(null);
-  const [example, setExample] = useState(false);
-  const [busy, setBusy] = useState<"" | "all" | CampaignChannel | "save">("");
-  const [error, setError] = useState("");
-  const name = data.profile.name || "";
-
-  async function generate(only?: CampaignChannel) {
-    if (goal.trim().length < 5) return setError("Beschrijf je doel in minstens een paar woorden.");
-    setError("");
-    setBusy(only || "all");
-    try {
-      const r = await generateCampaignDraft(goal.trim(), only ? [only] : channels, name);
-      setExample(r.example);
-      // Regenerating one item replaces only that item.
-      setDraft((d) => (only && d ? { ...d, [only]: r.draft[only], schedule: [...d.schedule.filter((s) => s.channel !== only), ...r.draft.schedule] } : r.draft));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "De campagne kon niet worden gemaakt. Probeer het opnieuw.");
-    } finally {
-      setBusy("");
-    }
-  }
-  async function keep() {
-    if (!draft) return;
-    setBusy("save");
-    setError("");
-    const records = buildCampaignRecords({ ...draft, goal: goal.trim() }, { source: "studio", profile: data.profile });
-    const ok = await save(addCampaign(data, records) as Workspace, "Campagne opgeslagen als concepten");
-    setBusy("");
-    if (ok) router.push("/studio/campagne?id=" + records.campaign.id);
-    else setError("Opslaan is niet gelukt. Er is niets bewaard; probeer het opnieuw.");
-  }
-  const set = <K extends "instagram" | "email" | "copy">(k: K, patch: Partial<NonNullable<CampaignDraft[K]>>) => setDraft((d) => (d && d[k] ? { ...d, [k]: { ...d[k]!, ...patch } } : d));
-
-  if (!ready) return <p role="status">Content Studio laden…</p>;
-  return (
-    <div className="st2 cp">
-      <Link href="/studio" className="st2-back">
-        <ArrowLeft size={15} /> Content Studio
-      </Link>
-      <header className="st2-head">
-        <div>
-          <h1>Campagne maken</h1>
-          <p>Eén doel, samenhangende concepten voor meerdere kanalen. Je controleert alles voordat er iets wordt ingepland.</p>
-        </div>
-      </header>
-
-      <section className="st2-panel cp-brief">
-        <label className="cp-label" htmlFor="cp-goal">
-          Wat wil je promoten?
-        </label>
-        <textarea id="cp-goal" rows={3} maxLength={1000} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Bijv. Promoot ons nieuwe weekendmenu bij klanten uit de buurt." />
-        <fieldset className="cp-channels">
-          <legend>Kanalen</legend>
-          {(Object.keys(CHANNEL) as CampaignChannel[]).map((c) => {
-            const Icon = CHANNEL[c].icon;
-            return (
-              <label key={c} className={channels.includes(c) ? "is-on" : ""}>
-                <input type="checkbox" checked={channels.includes(c)} onChange={(e) => setChannels((cs) => (e.target.checked ? [...cs, c] : cs.filter((x) => x !== c)))} />
-                <Icon size={15} aria-hidden="true" /> {CHANNEL[c].label}
-              </label>
-            );
-          })}
-        </fieldset>
-        <div className="cp-actions">
-          <button type="button" className="button primary" onClick={() => void generate()} disabled={!!busy || !channels.length}>
-            {busy === "all" ? <Loader2 size={15} className="seo-spin" /> : <Sparkles size={15} />} {draft ? "Opnieuw maken" : "Campagne maken"}
-          </button>
-          <small className="cp-muted">Mavix gebruikt je Brand Hub en verzint geen prijzen, kortingen of openingstijden.</small>
-        </div>
-        {error && (
-          <p className="cp-error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
-
-      {draft && (
-        <>
-          {example && <p className="cp-note">Testmodus: dit is een voorbeeld zonder AI, met plekken die je zelf invult.</p>}
-          {draft.missing_facts.length > 0 && (
-            <div className="cp-warn" role="status">
-              <AlertTriangle size={16} aria-hidden="true" />
-              <div>
-                <strong>Vul dit zelf aan</strong>
-                <ul>
-                  {draft.missing_facts.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
-          <div className="cp-items">
-            {draft.instagram && (
-              <article className="st2-panel cp-item">
-                <ItemHead channel="instagram" busy={busy === "instagram"} onRegenerate={() => void generate("instagram")} suggested={draft.schedule.find((s) => s.channel === "instagram")} />
-                <div className="cp-two">
-                  <div className="cp-fields">
-                    <label>
-                      Caption <Count value={draft.instagram.caption} hard={2200} />
-                      <textarea rows={8} value={draft.instagram.caption} onChange={(e) => set("instagram", { caption: e.target.value })} />
-                    </label>
-                    <label>
-                      Hashtags <small className="cp-count">{draft.instagram.hashtags.split(/\s+/).filter((h) => h.startsWith("#")).length} hashtags (max. 30)</small>
-                      <input value={draft.instagram.hashtags} onChange={(e) => set("instagram", { hashtags: e.target.value })} />
-                    </label>
-                    <label>
-                      Fotobriefing <small className="cp-count">Mavix maakt geen afbeeldingen; dit beschrijft welke foto past.</small>
-                      <textarea rows={2} value={draft.instagram.visual_brief} onChange={(e) => set("instagram", { visual_brief: e.target.value })} />
-                    </label>
-                  </div>
-                  <InstagramPreview name={name} caption={draft.instagram.caption} hashtags={draft.instagram.hashtags} brief={draft.instagram.visual_brief} />
-                </div>
-              </article>
-            )}
-            {draft.email && (
-              <article className="st2-panel cp-item">
-                <ItemHead channel="email" busy={busy === "email"} onRegenerate={() => void generate("email")} suggested={draft.schedule.find((s) => s.channel === "email")} />
-                <div className="cp-two">
-                  <div className="cp-fields">
-                    <label>
-                      Onderwerp <Count value={draft.email.subject} soft={60} />
-                      <input value={draft.email.subject} onChange={(e) => set("email", { subject: e.target.value })} />
-                    </label>
-                    <label>
-                      Voorbeeldtekst <Count value={draft.email.preview} soft={90} />
-                      <input value={draft.email.preview} onChange={(e) => set("email", { preview: e.target.value })} />
-                    </label>
-                    <label>
-                      Inhoud
-                      <textarea rows={8} value={draft.email.body} onChange={(e) => set("email", { body: e.target.value })} />
-                    </label>
-                    <label>
-                      Knoptekst
-                      <input value={draft.email.cta} maxLength={60} onChange={(e) => set("email", { cta: e.target.value })} />
-                    </label>
-                  </div>
-                  <EmailPreview sender={name} subject={draft.email.subject} preview={draft.email.preview} body={draft.email.body} cta={draft.email.cta} />
-                </div>
-              </article>
-            )}
-            {draft.copy && (
-              <article className="st2-panel cp-item">
-                <ItemHead channel="copy" busy={busy === "copy"} onRegenerate={() => void generate("copy")} />
-                <div className="cp-fields">
-                  <label>
-                    Titel
-                    <input value={draft.copy.title} onChange={(e) => set("copy", { title: e.target.value })} />
-                  </label>
-                  <label>
-                    Tekst <Count value={draft.copy.body} />
-                    <textarea rows={6} value={draft.copy.body} onChange={(e) => set("copy", { body: e.target.value })} />
-                  </label>
-                </div>
-              </article>
-            )}
-          </div>
-          {draft.ctas.length > 0 && (
-            <section className="st2-panel">
-              <h2 className="st2-section-title">Ideeën voor je call-to-action</h2>
-              <ul className="cp-chips">
-                {draft.ctas.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <div className="cp-save">
-            <button type="button" className="button primary" onClick={() => void keep()} disabled={!!busy}>
-              {busy === "save" ? <Loader2 size={15} className="seo-spin" /> : <Check size={15} />} Opslaan als concepten
-            </button>
-            <small className="cp-muted">Je concepten verschijnen ook bij Social, E-mail en in de kalender. Er wordt niets gepubliceerd of verstuurd.</small>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function ItemHead({ channel, busy, onRegenerate, suggested }: { channel: CampaignChannel; busy: boolean; onRegenerate: () => void; suggested?: { day_offset: number; time: string } }) {
-  const Icon = CHANNEL[channel].icon;
-  return (
-    <header className="cp-item-head">
-      <span className={"st2-channel-icon is-" + channel}>
-        <Icon size={16} aria-hidden="true" />
-      </span>
-      <div>
-        <h2>{CHANNEL[channel].label}</h2>
-        {suggested && (
-          <small>
-            Voorgesteld: {suggested.day_offset === 0 ? "vandaag" : `over ${suggested.day_offset} ${suggested.day_offset === 1 ? "dag" : "dagen"}`} om {suggested.time}
-          </small>
-        )}
-      </div>
-      <button type="button" className="button secondary" onClick={onRegenerate} disabled={busy}>
-        {busy ? <Loader2 size={14} className="seo-spin" /> : <RefreshCw size={14} />} Opnieuw maken
-      </button>
-    </header>
-  );
-}
-
 // ---------------------------------------------------------------- campaign view
 
 type Item =
   | { kind: "instagram"; record: Post }
   | { kind: "email"; record: EmailCampaign }
   | { kind: "copy"; record: MarketingCopy };
+
+/** Which campaign part an item is: Facebook posts are post records published to Facebook only. */
+const partOf = (i: Item): CampaignChannel => (i.kind === "instagram" && postKind(i.record) === "facebook" ? "facebook" : i.kind);
 
 function CampaignView({ id }: { id: string }) {
   const { data, save, ready } = useWorkspace();
@@ -304,15 +56,17 @@ function CampaignView({ id }: { id: string }) {
     const r = campaignItems(data, campaign.id);
     return [...r.posts.map((record) => ({ kind: "instagram" as const, record })), ...r.emails.map((record) => ({ kind: "email" as const, record })), ...r.copies.map((record) => ({ kind: "copy" as const, record }))];
   }, [data, campaign]);
-  if (!ready) return <p role="status">Campagne laden…</p>;
+  if (!ready)
+    return (
+      <PageLayout title="Campagne" back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
+        <p role="status">Campagne laden…</p>
+      </PageLayout>
+    );
   if (!campaign)
     return (
-      <div className="st2 cp">
-        <Link href="/studio" className="st2-back">
-          <ArrowLeft size={15} /> Content Studio
-        </Link>
+      <PageLayout title="Campagne niet gevonden" back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
         <p>Deze campagne bestaat niet (meer).</p>
-      </div>
+      </PageLayout>
     );
   const sum = campaignSummary(data, campaign);
 
@@ -342,9 +96,12 @@ function CampaignView({ id }: { id: string }) {
     setBusy(item.record.id);
     setError("");
     try {
-      const { draft } = await generateCampaignDraft(campaign!.goal, [item.kind], data.profile.name || "");
+      const part = partOf(item);
+      const { draft } = await generateCampaignDraft(campaign!.goal, [part], data.profile.name || "");
       const change =
-        item.kind === "instagram" && draft.instagram
+        part === "facebook" && draft.facebook
+          ? { caption: draft.facebook.caption, status: "draft" }
+          : item.kind === "instagram" && draft.instagram
           ? { caption: draft.instagram.caption, hashtags: draft.instagram.hashtags, status: "draft" }
           : item.kind === "email" && draft.email
             ? { subject: draft.email.subject, preview: draft.email.preview, body: draft.email.body, cta: draft.email.cta, status: "draft" }
@@ -376,16 +133,7 @@ function CampaignView({ id }: { id: string }) {
   const href = (i: Item) => (i.kind === "instagram" ? "/social?tab=assist&post=" + i.record.id : i.kind === "email" ? "/email?tab=assist&campaign=" + i.record.id : "/studio/tekst?id=" + i.record.id);
 
   return (
-    <div className="st2 cp">
-      <Link href="/studio" className="st2-back">
-        <ArrowLeft size={15} /> Content Studio
-      </Link>
-      <header className="st2-head">
-        <div>
-          <h1>{campaign.title}</h1>
-          <p>{campaign.goal}</p>
-        </div>
-      </header>
+    <PageLayout title={campaign.title} subtitle={campaign.goal} back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
       <p className="cp-summary">
         {sum.total} {sum.total === 1 ? "onderdeel" : "onderdelen"} · {sum.drafts} concept · {sum.approved} goedgekeurd · {sum.scheduled} ingepland
         {campaign.source === "agent" && " · gemaakt met Mavix Agent"}
@@ -404,7 +152,8 @@ function CampaignView({ id }: { id: string }) {
       )}
       <div className="cp-items">
         {items.map((i) => {
-          const Icon = CHANNEL[i.kind].icon;
+          const part = partOf(i);
+          const Icon = CHANNEL[part].icon;
           const status = i.record.status as string;
           const editable = status === "draft" || status === "approved" || status === "ready";
           const versions = i.record.history || [];
@@ -412,11 +161,11 @@ function CampaignView({ id }: { id: string }) {
           return (
             <article key={i.record.id} className="st2-panel cp-item">
               <header className="cp-item-head">
-                <span className={"st2-channel-icon is-" + i.kind}>
+                <span className={"st2-channel-icon is-" + part}>
                   <Icon size={16} aria-hidden="true" />
                 </span>
                 <div>
-                  <h2>{CHANNEL[i.kind].label}</h2>
+                  <h2>{CHANNEL[part].label}</h2>
                   <small>
                     <span className={"st2-status is-" + (status === "sent" ? "published" : status === "ready" ? "approved" : status)}>{STATUS_LABEL[status] || status}</span>
                     {"date" in i.record && i.record.date ? ` · ${status === "scheduled" ? "gepland" : "voorgesteld"}: ${fmtDate(i.record.date)}` : ""}
@@ -429,7 +178,11 @@ function CampaignView({ id }: { id: string }) {
               {i.kind === "instagram" ? (
                 <div className="cp-two">
                   {isEditing ? <textarea rows={8} value={text[i.record.id] ?? i.record.caption} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Caption" /> : <p className="cp-text">{i.record.caption}</p>}
-                  <InstagramPreview name={data.profile.name} caption={text[i.record.id] ?? i.record.caption} hashtags={i.record.hashtags} brief={i.record.visualBrief} />
+                  {part === "facebook" ? (
+                    <FacebookPreview name={data.profile.name} text={text[i.record.id] ?? i.record.caption} brief={i.record.visualBrief} />
+                  ) : (
+                    <InstagramPreview name={data.profile.name} caption={text[i.record.id] ?? i.record.caption} hashtags={i.record.hashtags} brief={i.record.visualBrief} />
+                  )}
                 </div>
               ) : i.kind === "email" ? (
                 <div className="cp-two">
@@ -523,13 +276,19 @@ function CampaignView({ id }: { id: string }) {
         Goedgekeurde en ingeplande onderdelen staan ook in de <Link href="/calendar">kalender</Link>. Inplannen doe je bij Social of E-mail, waar Mavix controleert of alles klaar is.
         Publiceren en versturen zijn in Mavix nog gesimuleerd.
       </p>
-    </div>
+    </PageLayout>
   );
 }
 
 function CampaignPage() {
-  const id = useSearchParams().get("id");
-  return id ? <CampaignView id={id} /> : <NewCampaign />;
+  const search = useSearchParams();
+  const id = search.get("id");
+  if (id) return <CampaignView id={id} />;
+  return (
+    <PageLayout title="Campagne maken" subtitle="Eén onderwerp, alles in één keer: Instagram, Facebook, e-mail en extra teksten. Jij controleert alles." back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2">
+      <CampaignBuilder initialGoal={search.get("doel")?.slice(0, 700) || ""} />
+    </PageLayout>
+  );
 }
 
 export default function Page() {

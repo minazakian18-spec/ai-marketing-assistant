@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Building2, MailPlus, UserCheck } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 
 type Space = { workspace_id: string; role: string; workspaces: { name: string } };
 const ROLE: Record<string, string> = { OWNER: "Eigenaar", ADMIN: "Beheerder", MEMBER: "Lid" };
@@ -43,7 +43,7 @@ export default function TeamPage() {
   }
   return (
     <>
-      <PageHeading title="Team" description="Wissel van werkruimte of nodig een collega uit." />
+      <SubpageHeader title="Team" subtitle="Wissel van werkruimte of nodig een collega uit." />
       {invite && (
         <section className="panel account-panel">
           <div className="section-heading">

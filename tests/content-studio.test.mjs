@@ -29,7 +29,7 @@ test("overview uses the same records as the calendar: posts, campaigns and copie
   assert.deepEqual([byId.c1.status, byId.c1.statusLabel], ["approved", "Klaar"]);
   assert.equal(byId.p2.preview, "Vet concept", "markdown markers are not shown in previews");
   assert.equal(byId.c1.preview, "Over ons Wij bakken pizza");
-  assert.deepEqual(studioCounts(items), { draft: 1, approved: 1, scheduled: 1, published: 1, failed: 0 });
+  assert.deepEqual(studioCounts(items), { draft: 1, review: 0, approved: 1, scheduled: 1, published: 1, failed: 0 });
 });
 
 test("only implemented channels are offered; no Reel option (Mavix makes no video)", () => {

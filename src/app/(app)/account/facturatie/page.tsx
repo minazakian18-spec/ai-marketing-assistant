@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, CreditCard, Gauge, Receipt } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 import { isBrowserDemo } from "@/lib/demo";
 import { BILLING_LABEL, type BillingState } from "@/lib/billing-state";
 import { PLAN_IDS, PLANS, euro, yearlyPrice, type PlanId } from "@/lib/plans";
@@ -53,7 +53,7 @@ export default function BillingPage() {
   const returned = params.get("betaling");
   return (
     <>
-      <PageHeading title="Abonnement en facturatie" description={state === "beta" ? "Mavix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
+      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" ? "Mavix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
       {returned === "bezig" && <p className="int-notice" role="status">Bedankt. Zodra Stripe de betaling bevestigt, zie je je abonnement hier. Dat kan een paar minuten duren.</p>}
       {returned === "geannuleerd" && <p className="int-notice" role="status">Je hebt het afrekenen afgebroken. Er is niets in rekening gebracht.</p>}
       <section className="panel account-panel">

@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronDown, FileText, PenLine, Smartphone, Wand2 } from "lu
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { COPY_KINDS, CREATE_OPTIONS, type CopyKind, type CreateOption } from "@/lib/studio";
 import "../../../studio.css";
+import { PageLayout } from "@/components/page-layout";
 
 // "Nieuwe content maken": two short steps, then the real editor of that
 // channel (Instagram, e-mail or marketing copy) takes over. The brief is
@@ -26,7 +27,8 @@ function NewContent() {
   const search = useSearchParams();
   const preset = CREATE_OPTIONS.find((c) => c.id === search.get("kanaal"))?.id ?? null;
   const [channel, setChannel] = useState<CreateOption | null>(preset);
-  const [brief, setBrief] = useState("");
+  // An idea from the ideas board arrives as ?brief=…; the owner can still change it.
+  const [brief, setBrief] = useState(() => (search.get("brief") || "").slice(0, 1200));
   const [more, setMore] = useState(false);
   const [goal, setGoal] = useState("");
   const [cta, setCta] = useState("");
@@ -45,16 +47,12 @@ function NewContent() {
   }
 
   return (
-    <div className="st2 st2-new">
-      <Link href="/studio" className="st2-back">
-        <ArrowLeft size={15} aria-hidden="true" /> Content Studio
-      </Link>
-      <header className="st2-head">
-        <div>
-          <h1>Nieuwe content maken</h1>
-          <p>Kies een kanaal en beschrijf je idee. Mavix maakt er een concept van dat je daarna aanpast.</p>
-        </div>
-      </header>
+    <PageLayout
+      title="Nieuwe content maken"
+      subtitle="Kies een kanaal en beschrijf je idee. Mavix maakt er een concept van."
+      back={{ href: "/studio", label: "Content Studio" }}
+      className="st2 st2-new"
+    >
 
       <section className="st2-step" aria-labelledby="step-1">
         <h2 id="step-1">
@@ -159,7 +157,7 @@ function NewContent() {
           </form>
         </section>
       )}
-    </div>
+    </PageLayout>
   );
 }
 

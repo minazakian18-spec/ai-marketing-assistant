@@ -34,7 +34,9 @@ import type { Post, Profile } from "@/lib/types";
 import { defaultInstagram, type ContentType } from "@/lib/instagram-model";
 import { generateInstagramContent, editContentText, generateImage, CONTENT_EDIT_LABELS, type ContentEditAction } from "@/lib/api-client";
 import { readImages } from "@/lib/local-images";
-import { InstagramPublishPanel, PublishButton, usePublishCapability } from "./publish";
+import { BrandIcon } from "@/components/brand-icon";
+import { FACEBOOK_TEXT_LIMIT, facebookText, postPlatforms, socialProblems, type SocialPlatform } from "@/lib/social-platforms";
+import { FacebookPublishBar, InstagramPublishPanel, PublishButton, usePublishCapability } from "./publish";
 import { AUTO_IMAGE_TYPES, generateWithImage, linkedImage, regenerateImage } from "@/lib/post-image";
 import { isBrowserDemo } from "@/lib/demo";
 import { mediaRef } from "@/lib/media-ref";
@@ -94,7 +96,7 @@ export function CreateStudio({
   focusPreview = false,
   initialBrief = "",
   start,
-  onPersist,
+  onPersist: persistPost,
 }: {
   profile: Profile;
   editPost?: Post;
@@ -133,6 +135,11 @@ export function CreateStudio({
   const [cta, setCta] = useState("");
   const [website, setWebsite] = useState(false);
   const [post, setPost] = useState<Post | null>(editPost || null);
+  // Instagram, Facebook or both, and an optional own text for Facebook (longer, links allowed).
+  const [platforms, setPlatforms] = useState<SocialPlatform[]>(() => (editPost ? postPlatforms(editPost) : platform === "facebook" ? ["facebook"] : ["instagram"]));
+  const [fbText, setFbText] = useState(editPost?.facebookCaption || "");
+  // Every save carries the platform choice and the Facebook text.
+  const onPersist = useCallback((p: Post) => persistPost({ ...p, platforms, facebookCaption: fbText.trim() ? fbText.slice(0, FACEBOOK_TEXT_LIMIT) : undefined }), [persistPost, platforms, fbText]);
   const [caption, setCaption] = useState(editPost?.caption || "");
   const [hashtags, setHashtags] = useState(editPost?.hashtags || "");
   const [message, setMessage] = useState("");
@@ -181,7 +188,7 @@ export function CreateStudio({
         .split("\n")
         .map((p) => p.trim())
         .filter(Boolean);
-  const dirty = !!post && (caption !== post.caption || hashtags !== post.hashtags || date !== (post.date || "") || photos.join("|") !== (post.media || []).join("|"));
+  const dirty = !!post && (caption !== post.caption || hashtags !== post.hashtags || date !== (post.date || "") || photos.join("|") !== (post.media || []).join("|") || postPlatforms(post).join() !== platforms.join() || (post.facebookCaption || "") !== (fbText.trim() ? fbText : ""));
 
   // Persist the current editor state. Status only turns "saved" after the
   // server confirmed it (onPersist resolves true).
@@ -214,7 +221,7 @@ export function CreateStudio({
       if (saveState !== "saving") void persist();
     }, AUTOSAVE_MS);
     return () => window.clearTimeout(timer.current);
-  }, [dirty, busy, caption, hashtags, date, photos, persist, saveState]);
+  }, [dirty, busy, caption, hashtags, date, photos, platforms, fbText, persist, saveState]);
   const shownStatus: SaveStatus = dirty && status !== "saving" ? "dirty" : status;
   // Warn before leaving with unsaved edits.
   useEffect(() => {
@@ -531,7 +538,10 @@ export function CreateStudio({
   const captionTotal = instagramCaption({ caption, hashtags }).length;
   const tags = hashtagCount(caption + " " + hashtags);
   const publishable = ["Post", "Image", "Carousel", "Story"].includes(post?.contentType || type);
-  const checks = [...(publishable ? publishProblems({ caption, hashtags, media: photos, contentType: post?.contentType || type }) : []), ...(date && post?.status !== "published" ? scheduleProblems(date) : [])];
+  const checks = [...(publishable ? socialProblems({ caption, hashtags, media: photos, contentType: post?.contentType || type, platforms, facebookCaption: fbText }) : []), ...(date && post?.status !== "published" ? scheduleProblems(date) : [])];
+  const onInstagram = platforms.includes("instagram");
+  const onFacebook = platforms.includes("facebook");
+  const fbShown = facebookText({ caption, hashtags, facebookCaption: fbText });
 
   const video = VIDEO.includes(post?.contentType || type);
   const ideas = (post?.contentType || type) === "Content Ideas";
@@ -738,7 +748,7 @@ export function CreateStudio({
       <div className="cs-studio">
         <div className="cs-toolbar">
           <div className="cs-toolbar-title">
-            <h2>{type === "Story" ? (post ? "Story-concept" : "Nieuwe story") : platform === "facebook" || editPost?.platforms?.join() === "facebook" ? (post ? "Facebook-concept" : "Nieuwe Facebook-post") : post ? "Instagram-concept" : "Nieuwe Instagram-post"}</h2>
+            <h2>{type === "Story" ? (post ? "Story-concept" : "Nieuwe story") : platforms.length === 2 ? (post ? "Concept voor Instagram en Facebook" : "Nieuwe post") : platforms[0] === "facebook" ? (post ? "Facebook-concept" : "Nieuwe Facebook-post") : post ? "Instagram-concept" : "Nieuwe Instagram-post"}</h2>
             <SaveIndicator status={shownStatus} />
           </div>
           {post && (
@@ -762,7 +772,7 @@ export function CreateStudio({
                 </button>
                 {/* Approved or scheduled: publish now (with confirmation), when Instagram allows it. */}
                 {post.status === "approved" || post.status === "scheduled" ? (
-                  <PublishButton post={{ ...post, caption, hashtags, media: photos }} capability={publishCap} />
+                  <PublishButton post={{ ...post, caption, hashtags, media: photos, platforms, facebookCaption: fbText.trim() ? fbText : undefined }} capability={publishCap} choose={false} />
                 ) : (
                   <button type="button" className="button primary" onClick={() => void approve()} disabled={status === "saving"}>
                     {date ? <CalendarClock size={15} /> : <Check size={15} />}
@@ -775,7 +785,8 @@ export function CreateStudio({
         </div>
 
         {/* Live publishing status for this workspace and the one next step. */}
-        <InstagramPublishPanel capability={publishCap} />
+        {onInstagram && <InstagramPublishPanel capability={publishCap} />}
+        <FacebookPublishBar />
 
         {!post && !generating ? (
           <div className="cs-start">
@@ -935,11 +946,34 @@ export function CreateStudio({
                       </button>
                     )}
                   </div>
+                  {!ideas && (
+                    <div className="cs-platforms" role="radiogroup" aria-label="Plaatsen op">
+                      <span>Plaatsen op</span>
+                      {(
+                        [
+                          ["instagram", "Instagram", ["instagram"]],
+                          ["facebook", "Facebook", ["facebook"]],
+                          ["both", "Allebei", ["instagram", "facebook"]],
+                        ] as const
+                      ).map(([id, label, list]) => (
+                        <button key={id} type="button" role="radio" aria-checked={platforms.join() === list.join()} disabled={!!busy || post?.status === "published"} onClick={() => setPlatforms([...list])}>
+                          {list.map((b) => (
+                            <BrandIcon key={b} brand={b} size={15} />
+                          ))}
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <label className="cs-label" htmlFor="ig-caption">
-                    {ideas ? "Ideeën" : "Caption"}
-                    <small className={captionTotal > CAPTION_LIMIT ? "cs-over" : undefined}>
-                      {captionTotal} / {CAPTION_LIMIT} incl. hashtags · {tags} / {HASHTAG_LIMIT} hashtags
-                    </small>
+                    {ideas ? "Ideeën" : onInstagram ? (onFacebook ? "Tekst voor Instagram" : "Caption") : "Tekst voor Facebook"}
+                    {onInstagram ? (
+                      <small className={captionTotal > CAPTION_LIMIT ? "cs-over" : undefined}>
+                        {captionTotal} / {CAPTION_LIMIT} incl. hashtags · {tags} / {HASHTAG_LIMIT} hashtags
+                      </small>
+                    ) : (
+                      <small>{captionTotal} tekens incl. hashtags</small>
+                    )}
                   </label>
                   <textarea id="ig-caption" className="cs-caption" rows={10} maxLength={4000} value={caption} onChange={(e) => setCaption(e.target.value)} />
                   {alternatives.length > 0 && (
@@ -976,6 +1010,35 @@ export function CreateStudio({
                       <textarea id="ig-hashtags" rows={2} maxLength={1000} value={hashtags} onChange={(e) => setHashtags(e.target.value)} />
                     </>
                   )}
+                  {!ideas && onFacebook && (
+                    <div className="cs-fb-text">
+                      <div className="cs-label-row">
+                        <label className="cs-label" htmlFor="fb-text">
+                          <BrandIcon brand="facebook" size={14} /> {onInstagram ? "Tekst voor Facebook" : "Langere tekst voor Facebook"}
+                          <small>
+                            {fbShown.length.toLocaleString("nl-NL")} / {FACEBOOK_TEXT_LIMIT.toLocaleString("nl-NL")} tekens
+                          </small>
+                        </label>
+                        {fbText.trim() ? (
+                          <button type="button" className="cs-chip cs-chip-small" onClick={() => setFbText("")}>
+                            {onInstagram ? "Zelfde als Instagram" : "Tekst hierboven gebruiken"}
+                          </button>
+                        ) : (
+                          <button type="button" className="cs-chip cs-chip-small" disabled={!caption.trim()} onClick={() => setFbText(instagramCaption({ caption, hashtags }))}>
+                            Apart aanpassen
+                          </button>
+                        )}
+                      </div>
+                      {fbText.trim() ? (
+                        <textarea id="fb-text" rows={7} maxLength={FACEBOOK_TEXT_LIMIT} value={fbText} onChange={(e) => setFbText(e.target.value)} aria-describedby="fb-text-hint" />
+                      ) : (
+                        <p className="cs-fb-same" id="fb-text">
+                          {onInstagram ? "Facebook gebruikt dezelfde tekst en hashtags als Instagram." : "Facebook gebruikt de tekst en hashtags hierboven."} Kies <em>Apart aanpassen</em> voor een langere tekst of een link.
+                        </p>
+                      )}
+                      <small id="fb-text-hint" className="cs-hint">Op Facebook mag je tekst langer zijn en een link bevatten (bijvoorbeeld naar je menukaart of webshop); links zijn daar klikbaar.</small>
+                    </div>
+                  )}
                   <label className="cs-label" htmlFor="ig-date">
                     {fromCalendar ? "Publicatiemoment" : "Inplannen (optioneel)"}
                   </label>
@@ -998,8 +1061,8 @@ export function CreateStudio({
             </section>
 
             <aside className="cs-preview" aria-label="Voorbeeld">
-              <p className="cs-preview-label">Voorbeeld op Instagram</p>
-              <div className={"ig-phone" + (type === "Story" ? " is-story" : "")}>
+              {onInstagram && <p className="cs-preview-label">Voorbeeld op Instagram</p>}
+              <div className={"ig-phone" + (type === "Story" ? " is-story" : "")} hidden={!onInstagram}>
                 <header>
                   <span className="ig-phone-avatar" aria-hidden="true">
                     {profile.logo ? (
@@ -1068,6 +1131,39 @@ export function CreateStudio({
                 </div>
                 </>)}
               </div>
+
+              {onFacebook && (
+                <>
+                  <p className="cs-preview-label">Voorbeeld op Facebook</p>
+                  <div className="fb-card" aria-label="Voorbeeld Facebook-post">
+                    <header>
+                      <span className="fb-card-avatar" aria-hidden="true">
+                        {profile.logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={profile.logo} alt="" />
+                        ) : (
+                          (profile.name || "M").slice(0, 1)
+                        )}
+                      </span>
+                      <span>
+                        <strong>{profile.name || "Jouw bedrijf"}</strong>
+                        <small>{date ? new Date(date).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Nu"} · Openbaar</small>
+                      </span>
+                    </header>
+                    {fbShown ? <p className="fb-card-text">{linkify(fbShown)}</p> : <p className="fb-card-text ig-phone-muted">Je tekst verschijnt hier.</p>}
+                    {photos[0] && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="fb-card-photo" src={photos[0]} alt="" />
+                    )}
+                    {photos.length > 1 && <small className="fb-card-more">+ {photos.length - 1} {photos.length === 2 ? "foto" : "foto's"}</small>}
+                    <footer aria-hidden="true">
+                      <span>Vind ik leuk</span>
+                      <span>Reageren</span>
+                      <span>Delen</span>
+                    </footer>
+                  </div>
+                </>
+              )}
 
               {/* Image actions: everything about the picture lives next to the picture. */}
               {post && !ideas && (
@@ -1216,4 +1312,9 @@ function WeekPlanEditor({ plan, busy, onSave, onClose }: { plan: Record<string, 
       </div>
     </div>
   );
+}
+
+/** Links in the Facebook preview look like links (text only; nothing is fetched). */
+function linkify(text: string) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => (/^https?:\/\//.test(part) ? <span key={i} className="fb-card-link">{part}</span> : part));
 }

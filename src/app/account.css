@@ -108,10 +108,6 @@
   background: var(--color-bg-soft-purple);
   color: var(--primary);
 }
-.account-settings {
-  max-width: 1100px;
-  margin: auto;
-}
 .account-settings .page-heading {
   margin-bottom: 25px;
 }
@@ -1408,3 +1404,10 @@ details.int-section summary {
 .int-google-services small { color: var(--color-text-muted); }
 .int-google-state { font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 @media (max-width: 640px) { .int-google-services li { grid-template-columns: auto 1fr; } .int-google-state { grid-column: 2; } }
+
+/* Facebook-pagina: waiting for Meta's App Review is a neutral state, not an error. */
+.int-state.is-waiting { color: #2b4f8f; }
+.int-state.is-waiting::before { border: 0; background: #5b8ad8; }
+.int-waiting { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; padding: 9px 11px; border: 1px solid #c9d8f5; border-radius: 10px; background: #f4f8ff; color: #1f2f4d; font-size: 13px; line-height: 1.45; }
+.int-waiting svg { flex: none; margin-top: 2px; color: #2b4f8f; }
+.int-facebook .int-section { margin-top: 10px; }

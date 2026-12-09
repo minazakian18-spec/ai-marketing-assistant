@@ -21,7 +21,7 @@ import {
   Sparkles,
   Plus,
 } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
   defaultEmail,
@@ -148,26 +148,30 @@ function Workspace() {
       setBusy(false);
     }
   }
-  if (!ready) return <p role="status">E-mail laden…</p>;
+  if (!ready)
+    return (
+      <PageLayout title="E-mailmarketing" subtitle="Maak, plan en automatiseer je e-mailcampagnes.">
+        <p role="status">E-mail laden…</p>
+      </PageLayout>
+    );
   return (
-    <div className="instagram-workspace email-workspace">
-      <PageHeading
-        logos={["gmail"]}
-        title="E-mailmarketing"
-        description="Maak, plan en automatiseer je e-mailcampagnes."
-        action={
-          <div className="page-heading-actions">
-            <Link className="button secondary" href="/account/integraties">
-              <Plug size={15} />
-              Integraties
-            </Link>
-            <Link className="button primary" href="/email?tab=assist">
-              <Plus size={15} />
-              Nieuwe e-mail
-            </Link>
-          </div>
-        }
-      />
+    <PageLayout
+      title="E-mailmarketing"
+      subtitle="Maak, plan en automatiseer je e-mailcampagnes."
+      className="instagram-workspace email-workspace"
+      actions={
+        <>
+          <Link className="button secondary" href="/account/integraties">
+            <Plug size={15} />
+            Integraties
+          </Link>
+          <Link className="button primary" href="/email?tab=assist">
+            <Plus size={15} />
+            Nieuwe e-mail
+          </Link>
+        </>
+      }
+    >
 
       <WorkspaceNav root="/email" channel="E-mail" view={tab} />
       <p role="status" className="ig-feedback ig-top-feedback">
@@ -293,11 +297,11 @@ function Workspace() {
       </div>
       <div className="ig-workspace-footer">
         <span>
-          Mails volgen de toon en huisstijl uit je <Link href="/brand-hub">Brand Hub</Link>.
+          Mails volgen de toon uit je <Link href="/brand-hub">Brand Hub</Link>.
         </span>
         <Link href="/contacten">Contacten bekijken</Link>
       </div>
-    </div>
+    </PageLayout>
   );
 }
 export function EmailWorkspace() {

@@ -1,243 +1,200 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Plus,
-  FileSpreadsheet,
-  Search,
-  MoreHorizontal,
-  Pencil,
-  Tags,
-  Trash2,
-  Mail,
-  Users,
-  ShieldCheck,
-  FileInput,
-  FolderInput,
-  Layers,
-} from "lucide-react";
-import { normalizeOrigin, originOf, OTHER_SOURCE, sourceFolders, sourceLabel, sourceTone } from "@/lib/contact-sources";
-import { usePresence } from "@/components/use-presence";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FolderInput, Mail, MoreHorizontal, Pencil, Plus, Search, ShieldCheck, Sparkles, Tag, Trash2, Users, X } from "lucide-react";
+import { Menu } from "@/components/menu";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { ContactFormDialog } from "./contact-form-dialog";
-import { ImportWizard } from "./import-wizard";
-import { NewsletterForms } from "./newsletter-forms";
+import { ImportWizard, type ImportSummary } from "./import-wizard";
 import { ConsentDialog } from "./consent-dialog";
-import { isNewsletterContact, NEWSLETTER_GROUP } from "@/lib/newsletter";
+import { AnalysisDialog } from "./analysis-dialog";
+import { SourcesPanel } from "./sources-panel";
+import { CtDialog } from "./ct-dialog";
+import { normalizeOrigin, originOf, OTHER_SOURCE, sourceFolders, sourceLabel } from "@/lib/contact-sources";
+import { NEWSLETTER_GROUP } from "@/lib/newsletter";
 import { contactName, distinctGroups, segmentForGroup } from "@/lib/contact-data";
-import { CONSENT_LABEL, SMART_SEGMENTS, consentOf } from "@/lib/contact-segments";
+import { CONSENT_LABEL, consentOf, type Consent } from "@/lib/contact-segments";
+import { addTag, cleanTag, contactsCsv, distinctTags, lastActivity, sortContacts, type SortKey } from "@/lib/contact-analysis";
 import { parseContactFile, type ParsedSheet } from "@/lib/contact-import";
+import { isBrowserDemo } from "@/lib/demo";
 import type { Contact } from "@/lib/types";
 
-function ContactRowMenu({
-  contact,
-  onEdit,
-  onGroup,
-  onDelete,
-  onConsent,
-}: {
-  contact: Contact;
-  onEdit: () => void;
-  onGroup: () => void;
-  onDelete: () => void;
-  onConsent?: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const present = usePresence(open);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    function outside(e: PointerEvent) {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    }
-    function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
-  return (
-    <div className="lib-menu-wrap" ref={root}>
-      <button
-        type="button"
-        className="lib-menu-trigger"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={"Acties voor " + contactName(contact)}
-        onClick={() => setOpen(!open)}
-      >
-        <MoreHorizontal size={17} />
-      </button>
-      {present && (
-        <div
-          className="lib-menu"
-          role="menu"
-          data-state={open ? "open" : "closed"}
-          inert={!open}
-        >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onEdit();
-            }}
-          >
-            <Pencil size={15} /> Bewerken
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onGroup();
-            }}
-          >
-            <Tags size={15} /> Voeg toe aan groep
-          </button>
-          {onConsent && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                onConsent();
-              }}
-            >
-              <ShieldCheck size={15} /> Toestemming bekijken
-            </button>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            className="lib-menu-danger"
-            onClick={() => {
-              setOpen(false);
-              onDelete();
-            }}
-          >
-            <Trash2 size={15} /> Verwijderen
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+// Contacten: one table for every contact (search, filters, sorting, bulk
+// actions, pages), manual entry, Excel/CSV import with mapping and merge, an
+// analysis (segments, tags, duplicates) and linked sources that sync on their
+// own. Consent (AVG): a contact only receives marketing e-mail with provable
+// opt-in; see contact-segments.ts and the campaign sender.
 
-type Filter = "all" | "recent" | string;
-const STATUS_CLASS: Record<Contact["status"], string> = { Ingeschreven: "is-in", "Niet bevestigd": "is-pending", Uitgeschreven: "is-out" };
-const NEWSLETTER_FILTER = "__newsletter";
-const PAGE_ROWS = 100;
+const PAGE_SIZES = [25, 50, 100];
+const CONSENT_TEXT: Record<Consent, string> = { proven: "Ja", stated: "Niet aantoonbaar", pending: "In afwachting", none: "Afgemeld" };
+const CONSENT_TONE: Record<Consent, string> = { proven: "is-ok", stated: "is-off", pending: "is-warn", none: "is-off" };
+const date = (iso: string) => {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" }) : "—";
+};
+const relative = (iso: string) => {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "—";
+  const d = Math.floor((Date.now() - t) / 86400000);
+  return d <= 0 ? "Vandaag" : d === 1 ? "Gisteren" : d < 30 ? `${d} dagen geleden` : date(iso);
+};
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+type ConsentFilter = "all" | Consent;
+type Column = { key: SortKey; label: string };
+const COLUMNS: Column[] = [
+  { key: "name", label: "Naam" },
+  { key: "email", label: "E-mail" },
+  { key: "phone", label: "Telefoon" },
+  { key: "group", label: "Segment en tags" },
+  { key: "source", label: "Bron" },
+];
 
 export function ContactsManager() {
   const { data, save } = useWorkspace();
   const router = useRouter();
   const contacts = data.contacts;
+  const [demo, setDemo] = useState(false);
+  useEffect(() => setDemo(isBrowserDemo()), []);
+  const [tab, setTab] = useState<"contacts" | "sources">("contacts");
   const [search, setSearch] = useState("");
-  // Rows drawn at once. Search, filters and "select all" still cover every
-  // contact; only drawing is limited (1,000 rows took 344 ms per click).
-  // Tied to the current search and filters: a new search starts at 100 again.
-  const [paging, setPaging] = useState({ key: "", rows: PAGE_ROWS });
-  const [filter, setFilter] = useState<Filter>("all");
-  const [source, setSource] = useState<string>("all");
-  const [sourcePromptOpen, setSourcePromptOpen] = useState(false);
-  const [sourceDraft, setSourceDraft] = useState("");
+  const [source, setSource] = useState("all");
+  const [segment, setSegment] = useState("all");
+  const [consent, setConsent] = useState<ConsentFilter>("all");
+  const [only, setOnly] = useState<Set<string> | null>(null);
+  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "createdAt", dir: "desc" });
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(25);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [message, setMessage] = useState("");
   const [formOpen, setFormOpen] = useState(false);
-  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [editing, setEditing] = useState<Contact | null>(null);
   const [importSheet, setImportSheet] = useState<ParsedSheet | null>(null);
   const [importFileName, setImportFileName] = useState("");
   const [importOpen, setImportOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Contact | "bulk" | null>(
-    null,
-  );
-  const [groupPromptFor, setGroupPromptFor] = useState<
-    "bulk" | Contact | null
-  >(null);
-  const [groupDraft, setGroupDraft] = useState("");
-  const [message, setMessage] = useState("");
-  const [formsOpen, setFormsOpen] = useState(false);
+  const [summary, setSummary] = useState<ImportSummary | null>(null);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
   const [consentFor, setConsentFor] = useState<Contact | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Contact | "bulk" | null>(null);
+  const [prompt, setPrompt] = useState<{ kind: "tag" | "segment" | "source"; target: "bulk" | Contact } | null>(null);
+  const [draft, setDraft] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const folders = useMemo(() => sourceFolders(contacts).filter((f) => f.count), [contacts]);
+  const folderIds = useMemo(() => sourceFolders(contacts).map((f) => f.id).filter((id) => id !== OTHER_SOURCE), [contacts]);
   const groups = useMemo(() => distinctGroups(contacts).filter((g) => g !== NEWSLETTER_GROUP), [contacts]);
-  const newsletterCount = useMemo(() => contacts.filter(isNewsletterContact).length, [contacts]);
-  const folders = useMemo(() => sourceFolders(contacts), [contacts]);
-  const folderIds = folders.map((f) => f.id).filter((id) => id !== OTHER_SOURCE);
-  // New contacts and imports start in the folder that is open.
-  const defaultOrigin = source !== "all" && source !== OTHER_SOURCE ? source : undefined;
+  const allGroups = useMemo(() => distinctGroups(contacts), [contacts]);
+  const tags = useMemo(() => distinctTags(contacts), [contacts]);
+  const sourceName = (c: Contact) => sourceLabel(originOf(c));
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return contacts.filter((c) => {
+    const list = contacts.filter((c) => {
+      if (only && !only.has(c.id)) return false;
       if (source !== "all" && originOf(c) !== source) return false;
-      if (filter === "recent") {
-        const days = (Date.now() - new Date(c.createdAt).getTime()) / 86400000;
-        if (days > 30) return false;
-      } else if (filter === NEWSLETTER_FILTER) {
-        if (!isNewsletterContact(c)) return false;
-      } else if (filter.startsWith("smart:")) {
-        if (!SMART_SEGMENTS.find((s) => s.id === filter)?.test(c)) return false;
-      } else if (filter !== "all" && c.group !== filter) return false;
+      if (segment !== "all") {
+        if (segment.startsWith("tag:")) {
+          if (!(c.tags || []).includes(segment.slice(4))) return false;
+        } else if (segment === "none" ? !!c.group : c.group !== segment) return false;
+      }
+      if (consent !== "all" && consentOf(c) !== consent) return false;
       if (!term) return true;
-      return (
-        contactName(c).toLowerCase().includes(term) ||
-        c.email.toLowerCase().includes(term) ||
-        (c.company || "").toLowerCase().includes(term)
-      );
+      return [contactName(c), c.email, c.phone || "", c.company || "", c.group || "", ...(c.tags || [])].some((v) => v.toLowerCase().includes(term));
     });
-  }, [contacts, search, filter, source]);
+    return sortContacts(list, sort.key, sort.dir, (c) => sourceLabel(originOf(c)));
+  }, [contacts, search, source, segment, consent, only, sort]);
 
-  const viewKey = [search, filter, source].join("|");
-  const shown = paging.key === viewKey ? paging.rows : PAGE_ROWS;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, pages - 1);
+  const rows = filtered.slice(current * pageSize, current * pageSize + pageSize);
+  const filtersOn = !!search || source !== "all" || segment !== "all" || consent !== "all" || !!only;
+  // A new filter starts at page 1.
+  useEffect(() => setPage(0), [search, source, segment, consent, only, pageSize]);
 
-  async function persistContacts(next: Contact[], msg: string) {
-    if (await save({ ...data, contacts: next })) setMessage(msg);
+  async function persist(next: Contact[], msg: string) {
+    const ok = await save({ ...data, contacts: next });
+    if (ok) setMessage(msg);
+    return !!ok;
   }
-  function upsertContact(contact: Contact) {
+  function upsert(contact: Contact) {
     const exists = contacts.some((c) => c.id === contact.id);
-    persistContacts(
-      exists
-        ? contacts.map((c) => (c.id === contact.id ? contact : c))
-        : [contact, ...contacts],
-      exists ? "Contact bijgewerkt." : "Contact toegevoegd.",
-    );
+    void persist(exists ? contacts.map((c) => (c.id === contact.id ? contact : c)) : [contact, ...contacts], exists ? "Contact bijgewerkt." : "Contact toegevoegd.");
     setFormOpen(false);
-    setEditingContact(null);
+    setEditing(null);
   }
   async function handleFile(file: File | undefined) {
     if (!file) return;
     setMessage("");
     try {
       const sheet = await parseContactFile(file);
-      if (!sheet.headers.length) {
-        setMessage("Kon geen kolommen vinden in dit bestand.");
-        return;
-      }
+      if (!sheet.headers.length) return setMessage("Kon geen kolommen vinden in dit bestand. Zet de kolomnamen in de eerste rij.");
       setImportSheet(sheet);
       setImportFileName(file.name);
       setImportOpen(true);
     } catch {
-      setMessage(
-        "Dit bestand kon niet worden gelezen. Gebruik een .xlsx-, .xls- of .csv-bestand.",
-      );
+      setMessage("Dit bestand kon niet worden gelezen. Gebruik een .xlsx-, .xls- of .csv-bestand.");
     } finally {
       if (fileInput.current) fileInput.current.value = "";
     }
   }
-  function handleImport(imported: Contact[], updated: Contact[] = []) {
+  async function handleImport(imported: Contact[], updated: Contact[], s: ImportSummary) {
     const byId = new Map(updated.map((c) => [c.id, c]));
-    persistContacts(
-      [...imported, ...contacts.map((c) => byId.get(c.id) || c)],
-      `${imported.length} ${imported.length === 1 ? "contact" : "contacten"} geïmporteerd` + (updated.length ? `, ${updated.length} bestaande aangevuld.` : "."),
-    );
+    const ok = await persist([...imported, ...contacts.map((c) => byId.get(c.id) || c)], `${plural(imported.length, "contact", "contacten")} geïmporteerd.`);
     setImportSheet(null);
+    if (ok) setSummary(s);
   }
-  function toggleSelect(id: string) {
+  const targetIds = (t: "bulk" | Contact) => (t === "bulk" ? selected : new Set([t.id]));
+  function applyPrompt() {
+    if (!prompt) return;
+    const ids = targetIds(prompt.target);
+    const value = prompt.kind === "tag" ? cleanTag(draft) : prompt.kind === "source" ? normalizeOrigin(draft) : draft.trim().slice(0, 60);
+    if (!value) return;
+    const next = contacts.map((c) => (!ids.has(c.id) ? c : prompt.kind === "tag" ? addTag(c, value) : prompt.kind === "source" ? { ...c, origin: value } : { ...c, group: value }));
+    const what = prompt.kind === "tag" ? `Tag '${value}' toegevoegd aan` : prompt.kind === "source" ? `Bron '${sourceLabel(value)}' gezet voor` : `Segment '${value}' gezet voor`;
+    void persist(next, `${what} ${plural(ids.size, "contact", "contacten")}.`);
+    setPrompt(null);
+    setDraft("");
+    if (prompt.target === "bulk") setSelected(new Set());
+  }
+  function removeTag(c: Contact, tag: string) {
+    void persist(
+      contacts.map((x) => (x.id === c.id ? { ...x, tags: (x.tags || []).filter((t) => t !== tag) } : x)),
+      `Tag '${tag}' verwijderd bij ${contactName(c)}.`,
+    );
+  }
+  function confirmDelete() {
+    if (deleteTarget === "bulk") {
+      void persist(contacts.filter((c) => !selected.has(c.id)), `${plural(selected.size, "contact", "contacten")} verwijderd.`);
+      setSelected(new Set());
+    } else if (deleteTarget) void persist(contacts.filter((c) => c.id !== deleteTarget.id), "Contact verwijderd.");
+    setDeleteTarget(null);
+  }
+  function exportCsv(list: Contact[]) {
+    const blob = new Blob([contactsCsv(list, sourceName)], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `mavix-contacten-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setMessage(`${plural(list.length, "contact", "contacten")} geëxporteerd.`);
+  }
+  function useInCampaign() {
+    const chosen = contacts.filter((c) => selected.has(c.id));
+    const g = new Set(chosen.map((c) => c.group || ""));
+    if (g.size > 1) return setMessage("Je selectie bevat meerdere segmenten. Filter eerst op één segment, of kies de doelgroep zelf bij E-mailmarketing.");
+    router.push("/email?tab=assist&audience=" + encodeURIComponent(segmentForGroup(chosen[0]?.group)));
+  }
+  const allOnPage = rows.length > 0 && rows.every((c) => selected.has(c.id));
+  function togglePage() {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allOnPage) rows.forEach((c) => next.delete(c.id));
+      else rows.forEach((c) => next.add(c.id));
+      return next;
+    });
+  }
+  function toggle(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -245,409 +202,394 @@ export function ContactsManager() {
       return next;
     });
   }
-  function toggleSelectAll() {
-    setSelected((prev) =>
-      prev.size === filtered.length && filtered.length > 0
-        ? new Set()
-        : new Set(filtered.map((c) => c.id)),
-    );
+  function clearFilters() {
+    setSearch("");
+    setSource("all");
+    setSegment("all");
+    setConsent("all");
+    setOnly(null);
   }
-  function applyGroup(target: "bulk" | Contact) {
-    const name = groupDraft.trim();
-    if (!name) return;
-    const ids = target === "bulk" ? selected : new Set([target.id]);
-    persistContacts(
-      contacts.map((c) => (ids.has(c.id) ? { ...c, group: name } : c)),
-      ids.size +
-        " contact" +
-        (ids.size === 1 ? "" : "en") +
-        " toegevoegd aan '" +
-        name +
-        "'.",
-    );
-    setGroupPromptFor(null);
-    setGroupDraft("");
-    if (target === "bulk") setSelected(new Set());
-  }
-  function applySource() {
-    const origin = normalizeOrigin(sourceDraft);
-    if (!origin) return;
-    persistContacts(
-      contacts.map((c) => (selected.has(c.id) ? { ...c, origin } : c)),
-      selected.size + " contact" + (selected.size === 1 ? "" : "en") + " verplaatst naar '" + sourceLabel(origin) + "'.",
-    );
-    setSourcePromptOpen(false);
-    setSourceDraft("");
-    setSelected(new Set());
-  }
-  function confirmDelete() {
-    if (deleteTarget === "bulk") {
-      persistContacts(
-        contacts.filter((c) => !selected.has(c.id)),
-        selected.size + " contacten verwijderd.",
-      );
-      setSelected(new Set());
-    } else if (deleteTarget) {
-      persistContacts(
-        contacts.filter((c) => c.id !== deleteTarget.id),
-        "Contact verwijderd.",
-      );
-    }
-    setDeleteTarget(null);
-  }
-  const openAddForm = () => {
-    setEditingContact(null);
+  const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "createdAt" || key === "activity" ? "desc" : "asc" }));
+  const header = (key: SortKey, label: string) => (
+    <th key={key} scope="col" aria-sort={sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
+      <button type="button" className="ct-sort" onClick={() => sortBy(key)}>
+        {label}
+        {sort.key === key && (sort.dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" />)}
+      </button>
+    </th>
+  );
+  const openAdd = () => {
+    setEditing(null);
     setFormOpen(true);
   };
+  const ask = (kind: "tag" | "segment" | "source", target: "bulk" | Contact) => {
+    setDraft(kind === "segment" && target !== "bulk" ? target.group || "" : "");
+    setPrompt({ kind, target });
+  };
+
   return (
-    <div className="contacts-manager">
-      <div className="contacts-top-row">
-        <span className="contacts-count">
-          {contacts.length} contact{contacts.length === 1 ? "" : "en"}
-        </span>
-        <div className="contacts-header-actions">
-          <button type="button" className="button secondary" onClick={() => setFormsOpen(true)}>
-            <FileInput size={16} />
-            Aanmeldformulieren
+    <div className="ct">
+      <div className="ct-bar">
+        <div className="ct-tabs" role="tablist" aria-label="Contacten">
+          <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
+            Contacten <span className="ct-tab-count">{contacts.length}</span>
           </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            hidden
-            onChange={(e) => void handleFile(e.target.files?.[0])}
-          />
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => fileInput.current?.click()}
-          >
-            <FileSpreadsheet size={16} />
-            Excel importeren
+          <button type="button" role="tab" aria-selected={tab === "sources"} onClick={() => setTab("sources")}>
+            Bronnen
           </button>
-          <button type="button" className="button primary" onClick={openAddForm}>
-            <Plus size={16} />
-            Contact toevoegen
+        </div>
+        <div className="ct-actions">
+          <input ref={fileInput} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => void handleFile(e.target.files?.[0])} />
+          {contacts.length > 0 && (
+            <button type="button" className="button secondary" onClick={() => setAnalysisOpen(true)}>
+              <Sparkles size={15} aria-hidden="true" /> Analyseer contacten
+            </button>
+          )}
+          <button type="button" className="button secondary" onClick={() => fileInput.current?.click()}>
+            <FileSpreadsheet size={15} aria-hidden="true" /> Importeren
+          </button>
+          <button type="button" className="button primary" onClick={openAdd}>
+            <Plus size={15} aria-hidden="true" /> Contact toevoegen
           </button>
         </div>
       </div>
-      <p role="status" className="ig-feedback ig-top-feedback">
+
+      <p role="status" className="ct-message" hidden={!message}>
         {message}
-      </p>
-      {contacts.length === 0 ? (
-        <div className="panel ig-empty contacts-empty">
-          <Users size={28} />
-          <h2>Bouw je publiek op</h2>
-          <p>
-            Voeg e-mailadressen van klanten handmatig toe, importeer ze via
-            Excel, of zet een aanmeldformulier op je website: nieuwe
-            nieuwsbriefabonnees verschijnen dan vanzelf hier.
-          </p>
-          <div className="contacts-header-actions">
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => fileInput.current?.click()}
-            >
-              <FileSpreadsheet size={16} />
-              Excel importeren
-            </button>
-            <button type="button" className="button primary" onClick={openAddForm}>
-              <Plus size={16} />
-              Contact toevoegen
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="contacts-layout">
-        <nav className="contacts-sources" aria-label="Bronnen">
-          <p className="contacts-sources-title">Bronnen</p>
-          <button
-            type="button"
-            className="contacts-source"
-            aria-pressed={source === "all"}
-            onClick={() => setSource("all")}
-          >
-            <span className="contacts-source-icon is-all" aria-hidden="true">
-              <Layers size={14} />
-            </span>
-            <span className="contacts-source-name">Alle contacten</span>
-            <span className="contacts-source-count">{contacts.length}</span>
+        {message && (
+          <button type="button" aria-label="Melding sluiten" onClick={() => setMessage("")}>
+            <X size={14} />
           </button>
-          {folders.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={"contacts-source" + (f.count ? "" : " is-empty")}
-              aria-pressed={source === f.id}
-              onClick={() => setSource(f.id)}
-            >
-              <span className={"contacts-source-icon tone-" + f.tone} aria-hidden="true">
-                {f.label.charAt(0).toUpperCase()}
-              </span>
-              <span className="contacts-source-name">{f.label}</span>
-              <span className="contacts-source-count">{f.count}</span>
+        )}
+      </p>
+
+      {tab === "sources" ? (
+        <SourcesPanel demo={demo} business={data.profile.name} onMessage={setMessage} onSynced={() => window.dispatchEvent(new Event("mavix:workspace-reload"))} />
+      ) : contacts.length === 0 ? (
+        <section className="ct-card ct-empty is-large">
+          <span className="ct-empty-icon" aria-hidden="true">
+            <Users size={20} />
+          </span>
+          <strong>Nog geen contacten</strong>
+          <p>Voeg klanten toe, importeer een Excel- of CSV-bestand, of koppel een bron die automatisch bijwerkt.</p>
+          <div className="ct-empty-actions">
+            <button type="button" className="button secondary" onClick={() => fileInput.current?.click()}>
+              <FileSpreadsheet size={15} aria-hidden="true" /> Importeren
             </button>
-          ))}
-          <p className="contacts-sources-note">
-            Een nieuwe bron maak je door bij een contact of import een eigen naam in te vullen.
-          </p>
-        </nav>
-        <section className="panel contacts-main">
-          <header className="contacts-main-head">
-            <div>
-              <h2>{source === "all" ? "Alle contacten" : sourceLabel(source)}</h2>
-              <p>
-                {filtered.length} van {source === "all" ? contacts.length : folders.find((f) => f.id === source)?.count || 0} zichtbaar
-              </p>
-            </div>
-          </header>
-          <div className="contacts-toolbar">
-            <div className="contacts-search">
-              <Search size={15} />
-              <input
-                aria-label="Zoek contacten"
-                placeholder="Zoek contacten..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <div
-              className="contacts-filters"
-              role="group"
-              aria-label="Filter contacten"
-            >
-              <button
-                type="button"
-                className="lib-filter-pill"
-                aria-pressed={filter === "all"}
-                onClick={() => setFilter("all")}
-              >
-                Alle contacten
-              </button>
-              <button
-                type="button"
-                className="lib-filter-pill"
-                aria-pressed={filter === "recent"}
-                onClick={() => setFilter("recent")}
-              >
-                Recent
-              </button>
-              {newsletterCount > 0 && (
-                <button
-                  type="button"
-                  className="lib-filter-pill"
-                  aria-pressed={filter === NEWSLETTER_FILTER}
-                  onClick={() => setFilter(NEWSLETTER_FILTER)}
-                >
-                  Nieuwsbriefabonnees ({newsletterCount})
-                </button>
-              )}
-              {SMART_SEGMENTS.map((s) => {
-                const n = contacts.filter(s.test).length;
-                return n ? (
-                  <button key={s.id} type="button" className="lib-filter-pill is-smart" aria-pressed={filter === s.id} onClick={() => setFilter(s.id)}>
-                    {s.label} ({n})
-                  </button>
-                ) : null;
-              })}
-              {groups.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  className="lib-filter-pill"
-                  aria-pressed={filter === g}
-                  onClick={() => setFilter(g)}
-                >
-                  {g}
-                </button>
-              ))}
-            </div>
+            <button type="button" className="button secondary" onClick={() => setTab("sources")}>
+              Bron koppelen
+            </button>
+            <button type="button" className="button primary" onClick={openAdd}>
+              <Plus size={15} aria-hidden="true" /> Contact toevoegen
+            </button>
           </div>
-          {selected.size > 0 && (
-            <div className="contacts-bulk-bar">
-              <span>{selected.size} geselecteerd</span>
-              <div className="contacts-bulk-actions">
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => {
-                    setGroupDraft("");
-                    setGroupPromptFor("bulk");
-                  }}
-                >
-                  <Tags size={14} /> Voeg toe aan groep
+        </section>
+      ) : (
+        <section className="ct-card ct-table-card">
+          {selected.size > 0 ? (
+            <div className="ct-toolbar is-bulk" role="region" aria-label="Bulkacties">
+              <span className="ct-selected">
+                {plural(selected.size, "contact", "contacten")} geselecteerd
+                {selected.size < filtered.length && (
+                  <button type="button" className="ct-link" onClick={() => setSelected(new Set(filtered.map((c) => c.id)))}>
+                    Selecteer alle {filtered.length}
+                  </button>
+                )}
+              </span>
+              <div className="ct-bulk-actions">
+                <button type="button" className="button secondary" onClick={() => ask("tag", "bulk")}>
+                  <Tag size={14} aria-hidden="true" /> Tag toevoegen
                 </button>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => {
-                    setSourceDraft("");
-                    setSourcePromptOpen(true);
-                  }}
-                >
-                  <FolderInput size={14} /> Bron wijzigen
+                <button type="button" className="button secondary" onClick={() => ask("segment", "bulk")}>
+                  <Users size={14} aria-hidden="true" /> Segment
                 </button>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => {
-                    const chosen = contacts.filter((c) => selected.has(c.id));
-                    const groups = new Set(chosen.map((c) => c.group || ""));
-                    if (groups.size > 1) {
-                      setMessage(
-                        "Je selectie bevat meerdere groepen. Filter eerst op één groep, of kies zelf de juiste doelgroep bij 'Doelgroep kiezen' in E-mail.",
-                      );
-                      return;
-                    }
-                    const segment = segmentForGroup(chosen[0]?.group);
-                    router.push(
-                      "/email?tab=assist&audience=" +
-                        encodeURIComponent(segment),
-                    );
-                  }}
-                >
-                  <Mail size={14} /> Gebruik in campagne
+                <button type="button" className="button secondary" onClick={() => exportCsv(contacts.filter((c) => selected.has(c.id)))}>
+                  <Download size={14} aria-hidden="true" /> Exporteren
                 </button>
-                <button
-                  type="button"
-                  className="button danger-outline"
-                  onClick={() => setDeleteTarget("bulk")}
-                >
-                  <Trash2 size={14} /> Verwijderen
+                <Menu
+                  label="Meer bulkacties"
+                  className="ct-row-menu"
+                  trigger={<MoreHorizontal size={16} />}
+                  items={[
+                    { label: "Bron wijzigen", icon: <FolderInput size={15} />, onSelect: () => ask("source", "bulk") },
+                    { label: "Gebruik in campagne", icon: <Mail size={15} />, onSelect: useInCampaign },
+                    { type: "separator" },
+                    { label: "Verwijderen", icon: <Trash2 size={15} />, danger: true, onSelect: () => setDeleteTarget("bulk") },
+                  ]}
+                />
+                <button type="button" className="ct-icon-btn" aria-label="Selectie opheffen" title="Selectie opheffen" onClick={() => setSelected(new Set())}>
+                  <X size={16} />
                 </button>
               </div>
             </div>
+          ) : (
+            <div className="ct-toolbar">
+              <label className="ct-search">
+                <Search size={15} aria-hidden="true" />
+                <span className="sr-only">Zoek contacten</span>
+                <input type="search" placeholder="Zoek op naam, e-mail, telefoon of tag" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <label className="ct-select">
+                <span className="sr-only">Bron</span>
+                <select value={source} onChange={(e) => setSource(e.target.value)}>
+                  <option value="all">Alle bronnen</option>
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label} ({f.count})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ct-select">
+                <span className="sr-only">Segment of tag</span>
+                <select value={segment} onChange={(e) => setSegment(e.target.value)}>
+                  <option value="all">Alle segmenten en tags</option>
+                  {allGroups.length > 0 && (
+                    <optgroup label="Segmenten">
+                      {allGroups.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                      <option value="none">Zonder segment</option>
+                    </optgroup>
+                  )}
+                  {tags.length > 0 && (
+                    <optgroup label="Tags">
+                      {tags.map((t) => (
+                        <option key={t} value={"tag:" + t}>
+                          {t}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              </label>
+              <label className="ct-select">
+                <span className="sr-only">Marketingtoestemming</span>
+                <select value={consent} onChange={(e) => setConsent(e.target.value as ConsentFilter)}>
+                  <option value="all">Alle toestemmingen</option>
+                  <option value="proven">Toestemming: ja</option>
+                  <option value="pending">In afwachting</option>
+                  <option value="stated">Niet aantoonbaar</option>
+                  <option value="none">Afgemeld</option>
+                </select>
+              </label>
+              {filtersOn && (
+                <button type="button" className="ct-link" onClick={clearFilters}>
+                  {only ? "Toon alle contacten" : "Filters wissen"}
+                </button>
+              )}
+              <button type="button" className="button secondary ct-export" onClick={() => exportCsv(filtered)} disabled={!filtered.length}>
+                <Download size={14} aria-hidden="true" /> Exporteren
+              </button>
+            </div>
           )}
-          <div className="invoice-scroll">
-            <table className="invoice-table contacts-table">
-              <caption className="sr-only">Contacten</caption>
+
+          <div className="ct-scroll">
+            <table className="ct-table">
+              <caption className="sr-only">Contacten, gesorteerd op {sort.key}</caption>
               <thead>
                 <tr>
-                  <th scope="col">
-                    <input
-                      type="checkbox"
-                      aria-label="Selecteer alle contacten"
-                      checked={
-                        selected.size > 0 && selected.size === filtered.length
-                      }
-                      onChange={toggleSelectAll}
-                    />
+                  <th scope="col" className="ct-check-col">
+                    <input type="checkbox" aria-label="Selecteer alle contacten op deze pagina" checked={allOnPage} onChange={togglePage} />
                   </th>
-                  <th scope="col">Naam</th>
-                  <th scope="col">E-mail</th>
-                  <th scope="col">Bron</th>
-                  <th scope="col">Bedrijf</th>
-                  <th scope="col">Tag / groep</th>
-                  <th scope="col">Nieuwsbrief</th>
-                  <th scope="col">Datum toegevoegd</th>
-                  <th scope="col">
+                  {COLUMNS.map((c) => header(c.key, c.label))}
+                  <th scope="col">Toestemming</th>
+                  {header("createdAt", "Toegevoegd")}
+                  {header("activity", "Laatste activiteit")}
+                  <th scope="col" className="ct-menu-col">
                     <span className="sr-only">Acties</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.slice(0, shown).map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={"Selecteer " + contactName(c)}
-                        checked={selected.has(c.id)}
-                        onChange={() => toggleSelect(c.id)}
-                      />
-                    </td>
-                    <td className="contacts-name-cell">
-                      <strong>{contactName(c)}</strong>
-                      {c.phone && <span>{c.phone}</span>}
-                    </td>
-                    <td>{c.email}</td>
-                    <td>
-                      <span className={"contacts-source-badge tone-" + sourceTone(originOf(c))}>{sourceLabel(originOf(c))}</span>
-                    </td>
-                    <td>{c.company || "—"}</td>
-                    <td>
-                      {c.group ? (
-                        <span className="contacts-group-chip">{c.group}</span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="contacts-status-cell">
-                      <span className={"contacts-status " + STATUS_CLASS[c.status]} title={CONSENT_LABEL[consentOf(c)]}>{c.status}</span>
-                      {consentOf(c) === "stated" && <small>niet aantoonbaar · geen campagnes</small>}
-                      {c.newsletter && (
-                        <small>
-                          via formulier
-                          {c.newsletter.subscribedAt &&
-                            " · " +
-                              new Date(c.newsletter.subscribedAt).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })}
-                        </small>
-                      )}
-                    </td>
-                    <td>
-                      {new Date(c.createdAt).toLocaleDateString("nl-NL", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </td>
-                    <td>
-                      <ContactRowMenu
-                        contact={c}
-                        onEdit={() => {
-                          setEditingContact(c);
-                          setFormOpen(true);
-                        }}
-                        onGroup={() => {
-                          setGroupDraft(c.group || "");
-                          setGroupPromptFor(c);
-                        }}
-                        onDelete={() => setDeleteTarget(c)}
-                        onConsent={c.newsletter ? () => setConsentFor(c) : undefined}
-                      />
-                    </td>
-                  </tr>
-                ))}
-                {!filtered.length && (
-                  <tr>
-                    <td colSpan={9} className="field-note">
-                      Geen contacten gevonden voor dit filter.
-                    </td>
-                  </tr>
-                )}
+                {rows.map((c) => {
+                  const k = consentOf(c);
+                  return (
+                    <tr key={c.id} aria-selected={selected.has(c.id)}>
+                      <td className="ct-check-col">
+                        <input type="checkbox" aria-label={"Selecteer " + contactName(c)} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+                      </td>
+                      <td className="ct-name">
+                        <button
+                          type="button"
+                          className="ct-name-btn"
+                          onClick={() => {
+                            setEditing(c);
+                            setFormOpen(true);
+                          }}
+                        >
+                          {contactName(c)}
+                        </button>
+                        {c.company && <small>{c.company}</small>}
+                      </td>
+                      <td className="ct-email">{c.email}</td>
+                      <td className="ct-nowrap">{c.phone || <span className="ct-none">—</span>}</td>
+                      <td>
+                        <span className="ct-tags">
+                          {c.group && <span className="ct-segment">{c.group}</span>}
+                          {(c.tags || []).slice(0, 3).map((t) => (
+                            <span key={t} className="ct-tag">
+                              {t}
+                              <button type="button" aria-label={`Tag ${t} verwijderen`} onClick={() => removeTag(c, t)}>
+                                <X size={10} />
+                              </button>
+                            </span>
+                          ))}
+                          {(c.tags || []).length > 3 && <span className="ct-more">+{(c.tags || []).length - 3}</span>}
+                          {!c.group && !(c.tags || []).length && <span className="ct-none">—</span>}
+                        </span>
+                      </td>
+                      <td className="ct-nowrap">{sourceName(c)}</td>
+                      <td>
+                        <span className={"ct-pill " + CONSENT_TONE[k]} title={CONSENT_LABEL[k]}>
+                          {CONSENT_TEXT[k]}
+                        </span>
+                      </td>
+                      <td className="ct-nowrap ct-muted">{date(c.createdAt)}</td>
+                      <td className="ct-nowrap ct-muted">{relative(lastActivity(c))}</td>
+                      <td className="ct-menu-col">
+                        <Menu
+                          label={"Acties voor " + contactName(c)}
+                          className="ct-row-menu"
+                          trigger={<MoreHorizontal size={16} />}
+                          items={[
+                            { label: "Bewerken", icon: <Pencil size={15} />, onSelect: () => (setEditing(c), setFormOpen(true)) },
+                            { label: "Tag toevoegen", icon: <Tag size={15} />, onSelect: () => ask("tag", c) },
+                            { label: "Segment kiezen", icon: <Users size={15} />, onSelect: () => ask("segment", c) },
+                            ...(c.newsletter ? [{ label: "Toestemming bekijken", icon: <ShieldCheck size={15} />, onSelect: () => setConsentFor(c) }] : []),
+                            { type: "separator" as const },
+                            { label: "Verwijderen", icon: <Trash2 size={15} />, danger: true, onSelect: () => setDeleteTarget(c) },
+                          ]}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
+            {!filtered.length && (
+              <div className="ct-empty">
+                <strong>Geen contacten gevonden</strong>
+                <p>Pas je zoekterm of filters aan.</p>
+                <button type="button" className="button secondary" onClick={clearFilters}>
+                  Filters wissen
+                </button>
+              </div>
+            )}
           </div>
-          {filtered.length > shown && (
-            <div className="contacts-more">
-              <span>
-                {shown} van {filtered.length} getoond
+
+          {filtered.length > 0 && (
+            <footer className="ct-pager">
+              <span className="ct-muted">
+                {current * pageSize + 1}–{Math.min(filtered.length, (current + 1) * pageSize)} van {filtered.length}
+                {filtered.length !== contacts.length && ` (van ${contacts.length} totaal)`}
               </span>
-              <button type="button" className="button secondary" onClick={() => setPaging({ key: viewKey, rows: shown + PAGE_ROWS })}>
-                Meer tonen
-              </button>
-            </div>
+              <div className="ct-pager-controls">
+                <label className="ct-select is-small">
+                  <span>Per pagina</span>
+                  <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+                    {PAGE_SIZES.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span className="ct-muted">
+                  Pagina {current + 1} van {pages}
+                </span>
+                <button type="button" className="ct-icon-btn" aria-label="Vorige pagina" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                  <ChevronLeft size={16} />
+                </button>
+                <button type="button" className="ct-icon-btn" aria-label="Volgende pagina" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </footer>
           )}
         </section>
-        </div>
       )}
+
       <ContactFormDialog
         open={formOpen}
-        contact={editingContact}
+        contact={editing}
         groups={groups}
         sources={folderIds}
-        defaultOrigin={defaultOrigin}
-        existingEmails={contacts
-          .filter((c) => c.id !== editingContact?.id)
-          .map((c) => c.email.toLowerCase())}
+        defaultOrigin={source !== "all" && source !== OTHER_SOURCE ? source : undefined}
+        existingEmails={contacts.filter((c) => c.id !== editing?.id).map((c) => c.email.toLowerCase())}
         onClose={() => {
           setFormOpen(false);
-          setEditingContact(null);
+          setEditing(null);
         }}
-        onSave={upsertContact}
+        onSave={upsert}
       />
-      {formsOpen && <NewsletterForms business={data.profile.name} canEdit onClose={() => setFormsOpen(false)} />}
+      <ImportWizard
+        open={importOpen}
+        sheet={importSheet}
+        fileName={importFileName}
+        existingContacts={contacts}
+        sources={folderIds}
+        onClose={() => setImportOpen(false)}
+        onImport={handleImport}
+      />
+      <CtDialog
+        open={!!summary}
+        onClose={() => setSummary(null)}
+        title="Import voltooid"
+        description={summary?.fileName}
+        footer={
+          <button type="button" className="button primary" onClick={() => setSummary(null)}>
+            Klaar
+          </button>
+        }
+      >
+        {summary && (
+          <>
+            <div className="ct-summary">
+              <div>
+                <strong>{summary.added}</strong>
+                <span>toegevoegd</span>
+              </div>
+              <div>
+                <strong>{summary.updated}</strong>
+                <span>bijgewerkt</span>
+              </div>
+              <div>
+                <strong>{summary.skipped}</strong>
+                <span>overgeslagen</span>
+              </div>
+            </div>
+            {summary.reasons.length > 0 && (
+              <ul className="ct-reasons">
+                {summary.reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            )}
+            {summary.consent ? (
+              <p className="ct-muted">Je gaf aan dat deze mensen toestemming gaven. Ze staan als &ldquo;Ingeschreven&rdquo;, maar campagnes via Mavix gaan alleen naar aantoonbare aanmeldingen via een formulier.</p>
+            ) : (
+              <p className="ct-muted">Nieuwe contacten staan op &ldquo;Niet bevestigd&rdquo; en ontvangen geen marketingmails tot ze zelf toestemming geven.</p>
+            )}
+          </>
+        )}
+      </CtDialog>
+      <AnalysisDialog
+        open={analysisOpen}
+        contacts={contacts}
+        demo={demo}
+        sourceName={sourceName}
+        onClose={() => setAnalysisOpen(false)}
+        onApply={persist}
+        onShowIncomplete={(ids) => {
+          setAnalysisOpen(false);
+          clearFilters();
+          setOnly(new Set(ids));
+          setMessage(`${plural(ids.length, "onvolledig contact", "onvolledige contacten")} getoond.`);
+        }}
+      />
       {consentFor && (
         <ConsentDialog
           contact={consentFor}
@@ -656,85 +598,41 @@ export function ContactsManager() {
           onErased={() => {
             const gone = consentFor;
             setConsentFor(null);
-            void persistContacts(
-              contacts.filter((c) => c.id !== gone.id),
-              "De gegevens van " + gone.email + " zijn gewist.",
-            );
+            void persist(contacts.filter((c) => c.id !== gone.id), "De gegevens van " + gone.email + " zijn gewist.");
           }}
         />
       )}
-      <ImportWizard
-        open={importOpen}
-        sheet={importSheet}
-        fileName={importFileName}
-        existingContacts={contacts}
-        sources={folderIds}
-        defaultOrigin={defaultOrigin}
-        onClose={() => setImportOpen(false)}
-        onImport={handleImport}
-      />
       <ConfirmDialog
-        open={groupPromptFor !== null}
-        onClose={() => setGroupPromptFor(null)}
-        title="Voeg toe aan groep"
+        open={prompt !== null}
+        onClose={() => setPrompt(null)}
+        title={prompt?.kind === "tag" ? "Tag toevoegen" : prompt?.kind === "source" ? "Bron wijzigen" : "Segment kiezen"}
         confirmLabel="Toepassen"
-        onConfirm={() => groupPromptFor && applyGroup(groupPromptFor)}
+        onConfirm={applyPrompt}
       >
         <label>
-          Groepsnaam
+          {prompt?.kind === "tag" ? "Tag" : prompt?.kind === "source" ? "Bron" : "Segment"}
           <input
-            list="contacts-group-list"
-            value={groupDraft}
-            maxLength={60}
-            placeholder="Bijv. Klanten, Leads, VIP klanten"
-            onChange={(e) => setGroupDraft(e.target.value)}
+            list="ct-prompt-list"
+            value={draft}
+            maxLength={prompt?.kind === "tag" ? 40 : 60}
+            autoFocus
+            placeholder={prompt?.kind === "tag" ? "Bijv. Lunchklant, Evenement 2026" : prompt?.kind === "source" ? "Bijv. Thuisbezorgd of Website" : "Bijv. Vaste klanten, Nieuw, Inactief"}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && applyPrompt()}
           />
-          <datalist id="contacts-group-list">
-            {groups.map((g) => (
-              <option key={g} value={g} />
+          <datalist id="ct-prompt-list">
+            {(prompt?.kind === "tag" ? tags : prompt?.kind === "source" ? folderIds.map(sourceLabel) : [...new Set(["Vaste klanten", "Nieuw", "Inactief", "Klant", ...groups])]).map((v) => (
+              <option key={v} value={v} />
             ))}
           </datalist>
         </label>
+        {prompt?.kind === "segment" && <p className="field-note">Segmenten kies je bij E-mailmarketing als doelgroep. De standaardsegmenten Vaste klanten, Nieuw, Inactief en Klant herkent Mavix automatisch.</p>}
       </ConfirmDialog>
-      <ConfirmDialog
-        open={sourcePromptOpen}
-        onClose={() => setSourcePromptOpen(false)}
-        title="Bron wijzigen"
-        confirmLabel="Verplaatsen"
-        onConfirm={applySource}
-      >
-        <label>
-          Bron
-          <input
-            list="contacts-source-list"
-            value={sourceDraft}
-            maxLength={60}
-            placeholder="Bijv. Thuisbezorgd, Sitedish of Uber Eats"
-            onChange={(e) => setSourceDraft(e.target.value)}
-          />
-          <datalist id="contacts-source-list">
-            {folderIds.map((id) => (
-              <option key={id} value={sourceLabel(id)} />
-            ))}
-          </datalist>
-        </label>
-      </ConfirmDialog>
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        onClose={() => setDeleteTarget(null)}
-        title="Contact verwijderen?"
-        confirmLabel="Verwijderen"
-        danger
-        onConfirm={confirmDelete}
-      >
+      <ConfirmDialog open={deleteTarget !== null} onClose={() => setDeleteTarget(null)} title="Contact verwijderen?" confirmLabel="Verwijderen" danger onConfirm={confirmDelete}>
         <p>
           {deleteTarget === "bulk"
-            ? "Weet je zeker dat je " +
-              selected.size +
-              " contacten wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
-            : "Weet je zeker dat je “" +
-              (deleteTarget ? contactName(deleteTarget) : "") +
-              "” wilt verwijderen? Dit kan niet ongedaan worden gemaakt."}
+            ? `Weet je zeker dat je ${plural(selected.size, "contact", "contacten")} wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`
+            : `Weet je zeker dat je “${deleteTarget ? contactName(deleteTarget) : ""}” wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`}
         </p>
       </ConfirmDialog>
     </div>

@@ -15,6 +15,8 @@ import type { Contact } from "@/lib/types";
 import { normalizeOrigin, sourceLabel } from "@/lib/contact-sources";
 import { mergeInto } from "@/lib/contact-segments";
 
+export type ImportSummary = { fileName: string; added: number; updated: number; skipped: number; reasons: string[]; consent: boolean };
+
 export function ImportWizard({
   open,
   sheet,
@@ -32,7 +34,7 @@ export function ImportWizard({
   sources: string[];
   defaultOrigin?: string;
   onClose: () => void;
-  onImport: (contacts: Contact[], updated: Contact[]) => void;
+  onImport: (contacts: Contact[], updated: Contact[], summary: ImportSummary) => void;
 }) {
   const [step, setStep] = useState<"map" | "preview">("map");
   const [mapping, setMapping] = useState<Record<string, MavixField | "">>({});
@@ -46,7 +48,7 @@ export function ImportWizard({
       setStep("map");
       setMappingError("");
       setConsented(false);
-      setMerge(false);
+      setMerge(true);
       setOrigin(defaultOrigin ? sourceLabel(defaultOrigin) : "");
     }
   }, [open, sheet, defaultOrigin]);
@@ -86,9 +88,16 @@ export function ImportWizard({
           setStep("preview");
         } else {
           const chosen = normalizeOrigin(origin);
+          const updated = merge ? merges.map((m) => m.contact) : [];
+          const skippedDup = duplicate - updated.length;
+          const reasons = [
+            invalid ? `${invalid} ${invalid === 1 ? "rij" : "rijen"} zonder geldig e-mailadres` : "",
+            skippedDup > 0 ? `${skippedDup} dubbel (in het bestand of al bekend) zonder nieuwe gegevens` : "",
+          ].filter(Boolean);
           onImport(
             toImportedContacts(preview, consented).map((c) => (chosen ? { ...c, origin: chosen } : c)),
-            merge ? merges.map((m) => m.contact) : [],
+            updated,
+            { fileName, added: valid, updated: updated.length, skipped: invalid + Math.max(0, skippedDup), reasons, consent: consented },
           );
           onClose();
         }
@@ -147,7 +156,7 @@ export function ImportWizard({
             </div>
             <div className="import-stat duplicate">
               <strong>{duplicate}</strong>
-              <span>Duplicaten</span>
+              <span>Dubbel</span>
             </div>
           </div>
           <p className="field-note">
@@ -158,7 +167,7 @@ export function ImportWizard({
             <label className="contacts-consent-check">
               <input type="checkbox" checked={merge} onChange={(e) => setMerge(e.target.checked)} />
               <span>
-                Vul lege gegevens aan bij {merges.length} bestaande {merges.length === 1 ? "contact" : "contacten"} (bijvoorbeeld{" "}
+                Samenvoegen: vul lege gegevens aan bij {merges.length} bestaande {merges.length === 1 ? "contact" : "contacten"} (bijvoorbeeld{" "}
                 {merges[0].contact.email}: {merges[0].changed.map((k) => mavixFieldLabel[k as MavixField] || k).join(", ").toLowerCase()}). Ingevulde gegevens en
                 toestemming blijven zoals ze zijn.
               </span>

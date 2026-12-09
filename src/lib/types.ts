@@ -84,6 +84,8 @@ export type Post = {
   /** Where the post goes when it is published (default: Instagram only). */
   platforms?: ("instagram" | "facebook")[];
   facebook?: { postId: string; permalink?: string; publishedAt: string };
+  /** Own text for Facebook (may be longer and contain links); empty = the Instagram caption with hashtags. */
+  facebookCaption?: string;
   /**
    * Instagram carousel (contentType "Carousel"): the slides in order with
    * their editable text layers and the plan they came from. `media` mirrors
@@ -128,9 +130,16 @@ export type Contact = {
   company?: string;
   group?: string;
   status: ContactStatus;
-  source: "manual" | "import" | "sample" | "newsletter";
+  /** How the record entered Mavix; "sync" = a linked source (Google Sheet, website form). */
+  source: "manual" | "import" | "sample" | "newsletter" | "sync";
   /** Business source folder, e.g. "thuisbezorgd" or a custom label (src/lib/contact-sources.ts). */
   origin?: string;
+  /** Linked source (contact_sources.id) that added or last updated this contact. */
+  sourceId?: string;
+  /** Free tags in addition to the segment (group); at most 20. */
+  tags?: string[];
+  /** Last known interaction (form submission, sync update, newsletter action). */
+  lastActivityAt?: string;
   createdAt: string;
   /** Set when the contact is (or was) a newsletter subscriber (src/lib/newsletter.ts). */
   newsletter?: ContactNewsletter;
@@ -181,6 +190,9 @@ export type Workspace = {
   calendar?: { events: LocalCalendarEvent[] };
   // Marketing copy made in Content Studio (src/lib/studio.ts).
   copies?: MarketingCopy[];
+  /** Content Studio ideas board and notes (src/lib/studio-board.ts). */
+  ideas?: import("./studio-board").Idea[];
+  notes?: import("./studio-board").Note[];
   // Multi-channel campaigns; their items stay in posts / email / copies (src/lib/campaigns.ts).
   campaigns?: Campaign[];
   /** Insights goals (src/lib/insights.ts). */

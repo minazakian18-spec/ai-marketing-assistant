@@ -499,7 +499,7 @@ export function Thread({
                 {!noteMode && (
                   <button type="button" className="ib-ai-btn" onClick={() => void suggest()} disabled={suggesting || blocked} aria-busy={suggesting}>
                     <Mavi size={16} state={suggesting ? "thinking" : "idle"} tone="brand" live={suggesting} />
-                    {suggesting ? "Mavix AI schrijft…" : "Antwoord met Mavix AI"}
+                    {suggesting ? "Mavix schrijft…" : "Antwoord voorstellen met AI"}
                   </button>
                 )}
                 {!noteMode && (

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Send } from "lucide-react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
-import { publishProblems, publishStatusText, reallyPublished } from "@/lib/instagram-publish";
+import { publishStatusText } from "@/lib/instagram-publish";
+import { platformsLabel, postPlatforms, socialProblems, type SocialPlatform } from "@/lib/social-platforms";
 import type { Post } from "@/lib/types";
 
 // Real Instagram publishing (POST /api/social/publish). The button is only
@@ -14,18 +15,26 @@ import type { Post } from "@/lib/types";
 
 export type Capability = { ready: boolean; code: string; message: string; account?: string };
 const DEMO: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mavix niet naar Instagram." };
+const DEMO_FB: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mavix niet naar Facebook." };
+const FAILED: Capability = { ready: false, code: "error", message: "De publicatiestatus kon niet worden geladen." };
 
-let cached: Promise<Capability> | null = null;
-export function usePublishCapability() {
-  const [cap, setCap] = useState<Capability | null>(null);
+type Both = { instagram: Capability; facebook: Capability };
+let cached: Promise<Both> | null = null;
+/** Whether this workspace can publish to Instagram and to Facebook (one request, shared). */
+export function usePublishCapabilities(): Both | null {
+  const [cap, setCap] = useState<Both | null>(null);
   useEffect(() => {
     if (isBrowserDemo()) {
-      setCap(DEMO);
+      setCap({ instagram: DEMO, facebook: DEMO_FB });
       return;
     }
     cached ??= fetch("/api/social/publish", { cache: "no-store" })
-      .then(async (r) => (r.ok ? ((await r.json()).capability as Capability) : { ready: false, code: "error", message: "De publicatiestatus kon niet worden geladen." }))
-      .catch(() => ({ ready: false, code: "error", message: "De publicatiestatus kon niet worden geladen." }));
+      .then(async (r) => {
+        if (!r.ok) return { instagram: FAILED, facebook: FAILED };
+        const d = await r.json();
+        return { instagram: (d.capability as Capability) || FAILED, facebook: (d.facebook as Capability) || FAILED };
+      })
+      .catch(() => ({ instagram: FAILED, facebook: FAILED }));
     let live = true;
     void cached.then((c) => live && setCap(c));
     return () => {
@@ -33,6 +42,9 @@ export function usePublishCapability() {
     };
   }, []);
   return cap;
+}
+export function usePublishCapability() {
+  return usePublishCapabilities()?.instagram ?? null;
 }
 
 // Short, honest status for the Social header (replaces a fixed "not connected" text).
@@ -114,43 +126,69 @@ export function InstagramPublishPanel({ capability }: { capability: Capability |
   );
 }
 
-/** Status line for a post: real publication, simulation, or ready/blocked. */
+/** Facebook next to Instagram: ready, waiting for Meta, or the one next step. */
+export function FacebookPublishBar() {
+  const fb = usePublishCapabilities()?.facebook;
+  if (!fb || fb.code === "demo") return null;
+  const waiting = fb.code === "awaiting_meta";
+  return (
+    <div className={"ig-pubbar" + (fb.ready ? " is-ready" : waiting ? " is-waiting" : " is-blocked")}>
+      <BrandIcon brand="facebook" size={14} />
+      <span>{fb.ready ? <><strong>Publiceren naar {fb.account || "je Facebook-pagina"} staat klaar.</strong> Kies per post Instagram, Facebook of allebei.</> : waiting ? <><strong>Facebook: wacht op goedkeuring van Meta.</strong> Je kunt Facebook-posts al maken en inplannen; publiceren kan zodra Meta de toestemming heeft gegeven.</> : fb.message}</span>
+      {!fb.ready && !waiting && ["not_connected", "reconnect"].includes(fb.code) && (
+        <Link className="button secondary" href="/account/integraties#facebook">
+          {fb.code === "not_connected" ? "Facebook koppelen" : "Opnieuw verbinden"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** Status line for a post: real publication per platform, or the earlier simulation. */
 export function PublishStatus({ post }: { post: Post }) {
-  if (reallyPublished(post))
+  const live = [
+    post.status === "published" && post.instagram?.mediaId ? { label: "Instagram", href: post.instagram.permalink } : null,
+    post.facebook?.postId ? { label: "Facebook", href: post.facebook.permalink } : null,
+  ].filter((x): x is { label: string; href: string | undefined } => !!x);
+  if (live.length)
     return (
       <span className="ig-pub is-live">
-        Gepubliceerd op Instagram
-        {post.instagram?.permalink && (
-          <a href={post.instagram.permalink} target="_blank" rel="noreferrer">
-            Bekijk <ExternalLink size={12} aria-hidden="true" />
-          </a>
-        )}
+        Gepubliceerd op {live.map((l, i) => (
+          <span key={l.label}>
+            {i > 0 && " en "}
+            {l.label}
+            {l.href && (
+              <a href={l.href} target="_blank" rel="noreferrer" aria-label={"Bekijk op " + l.label}>
+                {" "}
+                Bekijk <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            )}
+          </span>
+        ))}
       </span>
     );
-  if (post.facebook?.postId)
-    return (
-      <span className="ig-pub is-live">
-        Gepubliceerd op Facebook
-        <a href={post.facebook.permalink} target="_blank" rel="noreferrer">
-          Bekijk <ExternalLink size={12} aria-hidden="true" />
-        </a>
-      </span>
-    );
-  if (post.status === "published") return <span className="ig-pub is-sim">Gepubliceerd (simulatie, niet op Instagram)</span>;
+  if (post.status === "published") return <span className="ig-pub is-sim">Gepubliceerd (simulatie, niet echt geplaatst)</span>;
   return null;
 }
 
-export function PublishButton({ post, capability }: { post: Post; capability: Capability | null }) {
+/** `choose` = show the Instagram/Facebook/Allebei choice; the editor has its own and passes false. */
+export function PublishButton({ post, capability, choose = true }: { post: Post; capability: Capability | null; choose?: boolean }) {
+  const caps = usePublishCapabilities();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [where, setWhere] = useState<"instagram" | "facebook" | "both">(post.platforms?.length === 2 ? "both" : post.platforms?.[0] === "facebook" ? "facebook" : "instagram");
-  const platforms: ("instagram" | "facebook")[] = where === "both" ? ["instagram", "facebook"] : [where];
-  const whereLabel = where === "both" ? "Instagram en Facebook" : where === "facebook" ? "Facebook" : "Instagram";
+  const own = postPlatforms(post);
+  const [where, setWhere] = useState<"instagram" | "facebook" | "both">(own.length === 2 ? "both" : own[0]);
+  const platforms: SocialPlatform[] = !choose ? own : where === "both" ? ["instagram", "facebook"] : [where];
+  const whereLabel = platformsLabel(platforms);
   if (post.status !== "approved" && post.status !== "scheduled") return null;
-  const problems = publishProblems(post);
-  const blocked = !capability?.ready || problems.length > 0;
-  const reason = !capability ? "Publicatiestatus laden…" : !capability.ready ? capability.message : problems[0];
+  const problems = socialProblems({ ...post, platforms });
+  const ig = capability ?? caps?.instagram ?? null;
+  const fb = caps?.facebook ?? null;
+  const notReady = [platforms.includes("instagram") ? ig : null, platforms.includes("facebook") ? fb : null].find((c) => c && !c.ready);
+  const loading = (platforms.includes("instagram") && !ig) || (platforms.includes("facebook") && !fb);
+  const blocked = loading || !!notReady || problems.length > 0;
+  const reason = loading ? "Publicatiestatus laden…" : notReady ? notReady.message : problems[0];
 
   async function publish() {
     setOpen(false);
@@ -165,7 +203,7 @@ export function PublishButton({ post, capability }: { post: Post; capability: Ca
 
   return (
     <div className="ig-publish">
-      <div className="ig-where" role="radiogroup" aria-label="Waar plaatsen?">
+      {choose && <div className="ig-where" role="radiogroup" aria-label="Waar plaatsen?">
         <span>Plaatsen op</span>
         {([
           ["instagram", "Instagram", ["instagram"]],
@@ -179,10 +217,10 @@ export function PublishButton({ post, capability }: { post: Post; capability: Ca
             {label}
           </button>
         ))}
-      </div>
+      </div>}
       <button type="button" className="button primary" disabled={blocked || busy} onClick={() => setOpen(true)} aria-describedby={blocked ? "pub-" + post.id : undefined}>
         <Send size={14} aria-hidden="true" />
-        {busy ? "Publiceren…" : "Nu publiceren"}
+        {busy ? "Publiceren…" : choose ? "Nu publiceren" : "Nu publiceren op " + whereLabel}
       </button>
       {blocked && reason && (
         <small id={"pub-" + post.id} className="field-note">
@@ -195,7 +233,7 @@ export function PublishButton({ post, capability }: { post: Post; capability: Ca
         </small>
       )}
       <ConfirmDialog open={open} onClose={() => setOpen(false)} title={"Nu publiceren op " + whereLabel + "?"} confirmLabel="Publiceren" onConfirm={() => void publish()}>
-        {`Deze post wordt direct op ${where === "instagram" ? capability?.account || "je Instagram-account" : where === "facebook" ? "je Facebook-pagina" : (capability?.account || "Instagram") + " en je Facebook-pagina"} geplaatst, met ${(post.media || []).length === 1 ? "1 foto" : (post.media || []).length + " foto's"}. Verwijderen of aanpassen doe je daarna in ${whereLabel} zelf.`}
+        {`Deze post wordt direct op ${where === "instagram" ? ig?.account || "je Instagram-account" : where === "facebook" ? fb?.account || "je Facebook-pagina" : (ig?.account || "Instagram") + " en " + (fb?.account || "je Facebook-pagina")} geplaatst, met ${(post.media || []).length === 1 ? "1 foto" : (post.media || []).length + " foto's"}. Verwijderen of aanpassen doe je daarna in ${whereLabel} zelf.`}
       </ConfirmDialog>
     </div>
   );

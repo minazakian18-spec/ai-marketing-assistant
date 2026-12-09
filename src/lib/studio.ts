@@ -1,7 +1,9 @@
 import type { Post, Workspace } from "./types";
 import type { EmailCampaign } from "./email-model";
 import type { ContentVersion } from "./campaigns";
+import type { Campaign } from "./campaigns";
 import { postTitle, scheduleState } from "./instagram-publish.ts";
+import { awaitingApproval, postKind, type ContentKind, type ContentStatus } from "./studio-board.ts";
 
 // Content Studio: one overview over the content records the rest of Mavix
 // already uses. Instagram posts (workspace.posts) and e-mail campaigns
@@ -32,11 +34,15 @@ export const COPY_KINDS: { id: CopyKind; label: string; hint: string }[] = [
   { id: "overig", label: "Andere tekst", hint: "Alles wat je zelf beschrijft" },
 ];
 
+/** The name of the "copy" type everywhere in Content Studio (was "Marketingtekst"). */
+export const COPY_LABEL = "Extra teksten (advertentie, flyer, producttekst)";
+export const COPY_HELP = "Teksten voor je website, een advertentie, een flyer of een productomschrijving.";
+
 export type StudioChannel = "instagram" | "reel" | "email" | "copy";
 export const CHANNELS: { id: StudioChannel; label: string; description: string; available: boolean; note?: string }[] = [
   { id: "instagram", label: "Instagram-post", description: "Caption, hashtags en een foto uit je Bibliotheek.", available: true },
   { id: "email", label: "E-mail of nieuwsbrief", description: "Onderwerp, voorbeeldtekst en de inhoud van je mail.", available: true },
-  { id: "copy", label: "Marketingtekst", description: "Voor je website, een advertentie, flyer of productomschrijving.", available: true },
+  { id: "copy", label: COPY_LABEL, description: COPY_HELP, available: true },
 ];
 
 /**
@@ -49,13 +55,16 @@ export const CREATE_OPTIONS: { id: CreateOption; channel: StudioChannel; label: 
   { id: "story", channel: "instagram", label: "Instagram-story", description: "Verticaal beeld (9:16) met korte tekst, ook voor je Facebook-story.", query: "type=Story" },
   { id: "facebook", channel: "instagram", label: "Facebook-post", description: "Tekst en foto voor je Facebook-pagina.", query: "type=Post&platform=facebook" },
   { id: "email", channel: "email", label: "E-mail of nieuwsbrief", description: "Onderwerp, voorbeeldtekst en de inhoud van je mail." },
-  { id: "copy", channel: "copy", label: "Marketingtekst", description: "Voor je website, een advertentie, flyer of productomschrijving." },
+  { id: "copy", channel: "copy", label: COPY_LABEL, description: COPY_HELP },
 ];
 
-export type StudioStatus ="draft" | "approved" | "scheduled" | "published" | "failed" | "other";
+export type StudioStatus = ContentStatus;
 export type StudioItem = {
   id: string;
   channel: Exclude<StudioChannel, "reel">;
+  /** Instagram post, story, Facebook post, e-mail or extra text. */
+  kind: ContentKind;
+  campaignId?: string;
   title: string;
   preview: string;
   status: StudioStatus;
@@ -92,13 +101,18 @@ const clip = (s: string, n = 140) =>
     .trim()
     .slice(0, n);
 
-export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?: MarketingCopy[] }): StudioItem[] {
+export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?: MarketingCopy[]; campaigns?: Campaign[] }): StudioItem[] {
+  // Drafts Mavix Agent prepared in a campaign also wait for the owner's approval.
+  const agent = new Set((data.campaigns || []).filter((c) => c.source === "agent").map((c) => c.id));
+  const review = (r: { status: string; source?: string; campaignId?: string }) => awaitingApproval(r, !!r.campaignId && agent.has(r.campaignId));
   const posts: StudioItem[] = (data.posts || []).map((p) => {
     const missed = scheduleState(p) === "missed";
-    const [status, statusLabel] = missed ? (["failed", "Gemist"] as [StudioStatus, string]) : POST_STATUS[p.status] || ["other", p.status];
+    const [status, statusLabel] = missed ? (["failed", "Gemist"] as [StudioStatus, string]) : review(p) ? (["review", "Wacht op goedkeuring"] as [StudioStatus, string]) : POST_STATUS[p.status] || ["other", p.status];
     return {
       id: p.id,
       channel: "instagram",
+      kind: postKind(p),
+      campaignId: p.campaignId,
       title: postTitle(p),
       preview: clip(p.caption),
       status,
@@ -110,10 +124,12 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
     };
   });
   const mails: StudioItem[] = (data.email?.campaigns || []).map((c) => {
-    const [status, statusLabel] = EMAIL_STATUS[c.status] || ["other", c.status];
+    const [status, statusLabel] = review(c) ? (["review", "Wacht op goedkeuring"] as [StudioStatus, string]) : EMAIL_STATUS[c.status] || ["other", c.status];
     return {
       id: c.id,
       channel: "email",
+      kind: "email",
+      campaignId: c.campaignId,
       title: clip(c.title || c.subject, 80) || "E-mail",
       preview: clip(c.preview || c.body),
       status,
@@ -126,7 +142,9 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
   const copies: StudioItem[] = (data.copies || []).map((c) => ({
     id: c.id,
     channel: "copy",
-    title: clip(c.title, 80) || "Marketingtekst",
+    kind: "copy",
+    campaignId: c.campaignId,
+    title: clip(c.title, 80) || "Extra tekst",
     preview: clip(c.body),
     status: c.status === "ready" ? "approved" : "draft",
     statusLabel: c.status === "ready" ? "Klaar" : "Concept",
@@ -139,7 +157,7 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
 
 export function studioCounts(items: StudioItem[]) {
   const n = (s: StudioStatus) => items.filter((i) => i.status === s).length;
-  return { draft: n("draft"), approved: n("approved"), scheduled: n("scheduled"), published: n("published"), failed: n("failed") };
+  return { draft: n("draft"), review: n("review"), approved: n("approved"), scheduled: n("scheduled"), published: n("published"), failed: n("failed") };
 }
 
 /** Brand Hub fields that make AI drafts noticeably better. Never blocks creating. */

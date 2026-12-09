@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, Check, ImageIcon, LayoutGrid, Megaphone, Palette, Pencil, Target, Package, Users, Camera } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { SegmentsManager } from "@/components/brand/segments-manager";
 import { ProductsManager } from "@/components/brand/products-manager";
 import { WebsiteImport } from "@/components/brand/website-import";
@@ -396,11 +396,7 @@ export function BrandHub() {
   };
 
   return (
-    <div className="bh">
-      <PageHeading
-        title="Brand Hub"
-        description="Het geheugen van je merk. Mavix gebruikt dit in al je posts, e-mails en antwoorden."
-      />
+    <PageLayout title="Brand Hub" subtitle="Het geheugen van je merk, gebruikt in al je posts, e-mails en antwoorden." className="bh">
 
       {restored && (
         <p className="bh-notice" role="status">
@@ -617,7 +613,7 @@ export function BrandHub() {
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }
 

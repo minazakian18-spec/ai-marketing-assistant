@@ -7,6 +7,8 @@ import type {Contact} from '@/lib/types';
 import {brandProfileSchema,brandAssetsValid} from '@/lib/server/brand-validation';
 import {z} from 'zod';
 import {copyValid} from '@/lib/studio';
+import {ideasValid,notesValid} from '@/lib/studio-board';
+import {socialFieldsValid} from '@/lib/social-platforms';
 import {campaignValid,campaignLinksValid} from '@/lib/campaigns';
 import {goalsValid} from '@/lib/insights';
 import {adsIdeasValid,conversionValuesValid} from '@/lib/ads-knowledge';
@@ -19,13 +21,19 @@ export async function GET(){try{const {db,user,workspaceId,role}=await workspace
 export async function PUT(request:Request){try{sameOrigin(request);const {db,workspaceId,user}=await workspace(['OWNER','ADMIN']);await limited('save:'+user.id,60);const text=await request.text();if(text.length>5_000_000)throw new HttpError(413,'Deze werkruimte is te groot.');const {data,version}=z.object({version:z.number().int().nonnegative(),data:z.object({profile:z.object({name:z.string().max(160)}).passthrough(),posts:z.array(z.object({id:z.string(),status:z.enum(['draft','approved','scheduled','rejected','blocked','failed','published'])}).passthrough()).max(10000)}).passthrough()}).parse(JSON.parse(text));const {data:previous,error:previousError}=await db.from('business_profiles').select('data').eq('workspace_id',workspaceId).single();if(previousError)throw previousError;const oldPosts=previous.data?.posts||[];if(data.posts.some(p=>p.status==='published'&&!oldPosts.some((old:{id:string;status:string})=>old.id===p.id&&old.status==='published')))throw new HttpError(409,'Publiceren vereist een echte provideractie. Er is niets gepubliceerd.');
  // Instagram confirmations (media id, permalink) are written by the server only.
  const igOf=(p:unknown)=>JSON.stringify((p as {instagram?:unknown}).instagram??null);
+ const fbOf=(p:unknown)=>JSON.stringify((p as {facebook?:unknown}).facebook??null);
+ if(data.posts.some(p=>(p as {facebook?:unknown}).facebook!==undefined&&fbOf(p)!==fbOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Facebook-publicatie kan alleen door Mavix zelf worden vastgelegd.');
+ if(data.posts.some(p=>!socialFieldsValid(p as {platforms?:unknown;facebookCaption?:unknown})))throw new HttpError(400,'Ongeldige platformkeuze of Facebook-tekst.');
  if(data.posts.some(p=>p.instagram!==undefined&&igOf(p)!==igOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Instagram-publicatie kan alleen door Mavix zelf worden vastgelegd.');
  const dlOf=(c:unknown)=>JSON.stringify((c as {delivery?:unknown}).delivery??null);const oldMails=(previous.data?.email?.campaigns||[]) as {id:string}[];
  if(((data.email as {campaigns?:unknown[]})?.campaigns||[]).some(c=>(c as {delivery?:unknown}).delivery!==undefined&&dlOf(c)!==dlOf(oldMails.find(o=>o.id===(c as {id:string}).id)||{})))throw new HttpError(409,'Een verzending kan alleen door Mavix zelf worden vastgelegd.');
  // Brand Hub: structured fields and images (PNG/JPEG/WebP data URLs only, size-limited).
  const profile=brandProfileSchema.parse(data.profile);
  // Content Studio marketing copy: own records in the same workspace blob.
- if(data.copies!==undefined&&(!Array.isArray(data.copies)||data.copies.length>1000||!data.copies.every(copyValid)))throw new HttpError(400,'Ongeldige marketingteksten.');
+ if(data.copies!==undefined&&(!Array.isArray(data.copies)||data.copies.length>1000||!data.copies.every(copyValid)))throw new HttpError(400,'Ongeldige extra teksten.');
+ // Content Studio ideas board and notes.
+ if(!ideasValid((data as {ideas?:unknown}).ideas))throw new HttpError(400,'Ongeldige ideeën.');
+ if(!notesValid((data as {notes?:unknown}).notes))throw new HttpError(400,'Ongeldige notities.');
  // Instagram carousels: slide data within limits.
  if(data.posts.some(p=>!carouselValid((p as {carousel?:unknown}).carousel)))throw new HttpError(400,'Ongeldige carrousel.');
  // New carousels need the carousel entitlement (Growth and Premium); existing ones stay editable.

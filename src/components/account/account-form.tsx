@@ -4,7 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import { Save, Camera, Building2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useWorkspace } from "@/components/workspace-provider";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 export function AccountForm() {
   const { data, save } = useWorkspace();
   const [account, setAccount] = useState(data.account);
@@ -46,11 +46,7 @@ export function AccountForm() {
   }
   return (
     <>
-      <PageHeading
-       
-        title="Account en profiel"
-        description="Je naam, foto en contactgegevens in Mavix."
-      />
+      <SubpageHeader title="Account en profiel" subtitle="Je naam, foto en contactgegevens in Mavix." />
       <form
         onChange={() => setMessage("")}
         onSubmit={async (e) => {

@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X, Pencil, Copy, Trash2, Check, XCircle, CalendarClock, Sparkles, Eye } from "lucide-react";
 import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { SocialIcons } from "./entry-icon";
 import { contentHref } from "@/lib/calendar/planning";
 import { usePresence } from "@/components/use-presence";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
-import { statusMeta, type CalendarItem } from "@/lib/calendar-data";
+import { channelLabel, statusMeta, type CalendarItem } from "@/lib/calendar-data";
 const channelIcon = { Instagram, "E-mail": Mail } as const;
 export function CalendarDetailPanel({
   item,
@@ -53,6 +54,7 @@ export function CalendarDetailPanel({
   }, [open, onClose]);
   if (!present || !shown) return null;
   const Icon = channelIcon[shown.channel];
+  const social = shown.channel === "Instagram";
   const meta = statusMeta(shown.status, shown.simulated);
   return (
     <>
@@ -84,7 +86,7 @@ export function CalendarDetailPanel({
           <div className="cal-panel-field">
             Platform
             <strong>
-              <Icon size={14} /> {shown.channel} · {shown.contentType}
+              {social ? <SocialIcons platforms={shown.platforms} size={14} /> : <Icon size={14} />} {channelLabel(shown)} · {shown.contentType}
             </strong>
           </div>
           <h2>{shown.title}</h2>

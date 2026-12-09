@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LayoutDashboard, Inbox, Sparkles, Settings, Plug } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
   regenerateResponse,
@@ -136,22 +136,26 @@ function Workspace() {
     }, 550);
   }
 
-  if (!ready || demo === null) return <p role="status">Reviews laden…</p>;
+  if (!ready || demo === null)
+    return (
+      <PageLayout title="Reviews" subtitle="Lees en beantwoord je Google-reviews vanuit één plek.">
+        <p role="status">Reviews laden…</p>
+      </PageLayout>
+    );
   const visibleTabs = tabs;
   const active: ReviewTab = tab;
   return (
-    <div className="rv-workspace">
-      <PageHeading
-        logos={["google_reviews"]}
-        title="Reviews"
-        description="Lees en beantwoord je Google-reviews vanuit één plek. Wat je plaatst, staat direct op Google."
-        action={
-          <Link className="button secondary" href="/account/integraties">
-            <Plug size={15} />
-            Integraties
-          </Link>
-        }
-      />
+    <PageLayout
+      title="Reviews"
+      subtitle="Lees en beantwoord je Google-reviews vanuit één plek."
+      className="rv-workspace"
+      actions={
+        <Link className="button secondary" href="/account/integraties">
+          <Plug size={15} />
+          Integraties
+        </Link>
+      }
+    >
       {demo && (
         <p className="ws-notice">
           Testmodus: je ziet voorbeeldreviews. Met een echt account beheer je hier je echte Google-reviews.
@@ -207,7 +211,7 @@ function Workspace() {
           Antwoorden volgen de toon uit je <Link href="/brand-hub">Brand Hub</Link>.
         </span>
       </div>
-    </div>
+    </PageLayout>
   );
 }
 

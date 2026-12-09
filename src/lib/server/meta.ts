@@ -61,7 +61,7 @@ export type MetaCredentials={access_token:string;user_token?:string;obtained_at?
 // Instagram connections made with Facebook Login: Page token, Page id in metadata.
 const viaFacebook=(c:{metadata?:unknown})=>(c.metadata as {authMode?:string}|null)?.authMode==='facebook';
 
-async function metaJson(url:string,init:RequestInit={},channel:Channel='instagram'){
+export async function metaJson(url:string,init:RequestInit={},channel:Channel='instagram'){
  const r=await fetch(url,{...init,cache:'no-store',signal:AbortSignal.timeout(15000)});
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const e=mapMetaError(r.status,data?.error,channel);throw Object.assign(new HttpError(e.status,e.message),{provider:e});}

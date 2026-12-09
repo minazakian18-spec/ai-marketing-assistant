@@ -6,6 +6,8 @@ import { HttpError } from "./access";
 import { graph, igGraph, metaConfigured, metaConnection } from "./meta";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { instagramCaption, publishProblems } from "../instagram-publish";
+import { facebookProblems, facebookText, platformsLabel, postPlatforms, type SocialPlatform } from "../social-platforms";
+import { facebookApproved, facebookCapability, facebookPublishTarget } from "./facebook-page";
 import { mediaIdOf } from "../media-ref";
 import { readImage } from "./library";
 import type { Post } from "../types";
@@ -73,7 +75,7 @@ export function metaPublishError(status: number, e: { code?: number; error_subco
 }
 
 /** JPEG bytes for Instagram (PNG/WebP are converted when the image library is available). */
-async function toJpeg(workspaceId: string, src: string, story = false): Promise<Buffer> {
+async function toJpeg(workspaceId: string, src: string, story = false, anyRatio = false): Promise<Buffer> {
   let m: string[] | null = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(src);
   let bytes: Buffer;
   const ref = mediaIdOf(src);
@@ -99,7 +101,8 @@ async function toJpeg(workspaceId: string, src: string, story = false): Promise<
   });
   const ratio = height ? width / height : 0;
   // Stories are vertical (9:16 is ideal); feed posts must be between 4:5 and 1.91:1.
-  if (story && ratio && ratio <= 1.91 + 0.01) return m[1] === "jpeg" ? bytes : img.jpeg({ quality: 90 }).toBuffer();
+  // Facebook accepts any aspect ratio; Instagram's limits only apply to Instagram.
+  if (anyRatio || (story && ratio && ratio <= 1.91 + 0.01)) return m[1] === "jpeg" ? bytes : img.jpeg({ quality: 90 }).toBuffer();
   if (!ratio || ratio < 0.8 - 0.01 || ratio > 1.91 + 0.01) throw new HttpError(400, "Instagram accepteert deze beeldverhouding niet. Gebruik een foto tussen 4:5 (staand) en 1,91:1 (liggend).");
   return m[1] === "jpeg" ? bytes : img.jpeg({ quality: 90 }).toBuffer();
 }
@@ -164,30 +167,57 @@ async function publishToInstagram(workspaceId: string, post: Post) {
   }
 }
 
+/** Meta error on a Facebook Page call, in Dutch; permission errors before App Review are "waiting", not a failure. */
+function facebookError(e: unknown) {
+  if (!(e instanceof HttpError)) return e;
+  if (e.status === 403) return new HttpError(403, facebookApproved() ? "Meta staat Mavix niet toe om op deze Facebook-pagina te plaatsen. Controleer of je beheerder van de pagina bent en koppel de pagina opnieuw." : "Wacht op goedkeuring van Meta: Mavix mag nog niet op Facebook-pagina's plaatsen. Er is niets gepubliceerd.");
+  return new HttpError(e.status, e.message.replace(/Instagram/g, "Facebook"));
+}
+
 /**
- * Publishes the same photos and caption to the Facebook Page that belongs to
- * the connected Instagram account (Instagram via Facebook Login). Needs the
- * Page permission pages_manage_posts in the Meta app.
+ * Publishes the photos and the Facebook text to the customer's Facebook Page:
+ * the Page chosen at "Koppel je Facebook-pagina", or else the Page behind the
+ * Instagram connection (Instagram via Facebook Login). Needs pages_manage_posts
+ * (with pages_read_engagement and pages_show_list).
  */
 async function publishToFacebook(workspaceId: string, post: Post) {
-  const { creds, c } = await metaConnection(workspaceId, "instagram");
-  const meta = (c.metadata || {}) as { authMode?: string; pageId?: string };
-  const pageId = String(meta.pageId || (creds as { page_id?: string }).page_id || "");
-  if (meta.authMode !== "facebook" || !/^\d{1,30}$/.test(pageId)) throw new HttpError(409, "Facebook is niet gekoppeld. Koppel Instagram via Facebook om ook op je Facebook-pagina te plaatsen.");
+  const own = await facebookPublishTarget(workspaceId);
+  let pageId = own?.pageId || "";
+  let token = own?.token || "";
+  if (!own) {
+    const { creds, c } = await metaConnection(workspaceId, "instagram").catch(() => {
+      throw new HttpError(409, "Koppel eerst je Facebook-pagina bij Integraties.");
+    });
+    const meta = (c.metadata || {}) as { authMode?: string; pageId?: string };
+    pageId = String(meta.pageId || (creds as { page_id?: string }).page_id || "");
+    token = creds.access_token;
+    if (meta.authMode !== "facebook" || !/^\d{1,30}$/.test(pageId)) throw new HttpError(409, "Koppel eerst je Facebook-pagina bij Integraties.");
+  }
+  try {
+    return await postToPage(workspaceId, post, pageId, token);
+  } catch (e) {
+    const connection = (e as { connection?: string })?.connection;
+    if (connection && own) await db().from("integration_connections").update({ status: connection }).eq("id", own.connectionId);
+    throw facebookError(e);
+  }
+}
+
+async function postToPage(workspaceId: string, post: Post, pageId: string, token: string) {
+  const creds = { access_token: token };
   const headers = { Authorization: "Bearer " + creds.access_token, "Content-Type": "application/json" };
   const uploaded: string[] = [];
   try {
     const urls: string[] = [];
     for (const m of post.media || []) {
       const path = `facebook-publish/${workspaceId}/${randomUUID()}.jpg`;
-      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m, post.contentType === "Story"), { contentType: "image/jpeg", upsert: false });
+      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m, post.contentType === "Story", true), { contentType: "image/jpeg", upsert: false });
       if (error) throw new HttpError(503, "De foto kon niet worden klaargezet voor Facebook.");
       uploaded.push(path);
       const { data } = await db().storage.from(BUCKET).createSignedUrl(path, 3600);
       if (!data?.signedUrl) throw new HttpError(503, "De foto kon niet worden klaargezet voor Facebook.");
       urls.push(data.signedUrl);
     }
-    const message = instagramCaption(post);
+    const message = facebookText(post);
     let id: string;
     if (post.contentType === "Story") {
       // Page photo story: upload the photo unpublished, then post it as a story.
@@ -242,13 +272,21 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
     throw new HttpError(409, message);
   }
 
-  const cap = await publishCapability(o.workspaceId);
-  if (!cap.ready) throw new HttpError(409, cap.message);
   const ws = await readWorkspace(o.workspaceId);
   const post = ((ws.posts || []) as Post[]).find((p) => p.id === postId);
   if (!post) throw new HttpError(404, "Deze post bestaat niet.");
+  // Instagram, Facebook or both: the choice made now, else the post's own.
+  const targets: SocialPlatform[] = o.platforms?.length ? [...new Set(o.platforms)] : postPlatforms(post);
+  if (targets.includes("instagram")) {
+    const cap = await publishCapability(o.workspaceId);
+    if (!cap.ready) throw new HttpError(409, cap.message);
+  }
+  if (targets.includes("facebook")) {
+    const cap = await facebookCapability(o.workspaceId);
+    if (!cap.ready) throw new HttpError(409, cap.message);
+  }
   if (post.status !== "approved" && post.status !== "scheduled") throw new HttpError(409, "Keur de post eerst goed. Alleen goedgekeurde of ingeplande posts kunnen worden gepubliceerd.");
-  const problems = publishProblems(post);
+  const problems = [...(targets.includes("instagram") ? publishProblems(post) : []), ...(targets.includes("facebook") ? facebookProblems(post) : [])];
   if (problems.length) throw new HttpError(400, problems[0]);
 
   // Claim: the unique index allows one 'publishing' or 'published' row per post.
@@ -262,7 +300,6 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
   console.info(JSON.stringify({ event: "instagram_publish_started", trigger: o.trigger }));
 
   try {
-    const targets = o.platforms?.length ? o.platforms : post.platforms?.length ? post.platforms : ["instagram"];
     const r = targets.includes("instagram") ? await publishToInstagram(o.workspaceId, post) : { mediaId: "", permalink: undefined as string | undefined };
     // Facebook second: when Instagram already worked, a Facebook failure is
     // reported but does not undo or repeat the Instagram post.
@@ -285,7 +322,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
       result: null,
     })).catch((e) => console.error(JSON.stringify({ event: "instagram_publish_record_failed", code: (e as HttpError).status || "error" })));
     console.info(JSON.stringify({ event: "instagram_published", trigger: o.trigger }));
-    await notify({ workspaceId: o.workspaceId, event: "content_published", title: "Post geplaatst", body: (fbError || "Je post staat online.") + " " + (post.title || post.prompt || "").slice(0, 120), link: "/social", entity: { type: "post", id: postId } });
+    await notify({ workspaceId: o.workspaceId, event: "content_published", title: "Post geplaatst", body: (fbError || "Je post staat online op " + platformsLabel(targets) + ".") + " " + (post.title || post.prompt || "").slice(0, 120), link: "/social", entity: { type: "post", id: postId } });
     return { status: "published", mediaId: r.mediaId, permalink: r.permalink, repeated: false };
   } catch (e) {
     const message = e instanceof HttpError ? e.message : "Publiceren is niet gelukt. Er is niets gepubliceerd.";

@@ -2,16 +2,17 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { workspace, failure, limited, sameOrigin, audit, HttpError } from "@/lib/server/access";
 import { publishCapability, publishPost, recentPublications } from "@/lib/server/instagram-publish";
+import { facebookCapability } from "@/lib/server/facebook-page";
 
 const headers = { "Cache-Control": "private, no-store" };
 const input = z.object({ postId: z.string().min(1).max(80), confirm: z.literal(true), platforms: z.array(z.enum(["instagram", "facebook"])).min(1).max(2).optional() });
 
-// Whether this workspace can publish to Instagram, and the latest attempts.
+// Whether this workspace can publish to Instagram and to Facebook, and the latest attempts.
 export async function GET() {
   try {
     const auth = await workspace();
-    const [capability, recent] = await Promise.all([publishCapability(auth.workspaceId), recentPublications(auth.workspaceId)]);
-    return NextResponse.json({ capability, recent }, { headers });
+    const [capability, facebook, recent] = await Promise.all([publishCapability(auth.workspaceId), facebookCapability(auth.workspaceId).catch(() => null), recentPublications(auth.workspaceId)]);
+    return NextResponse.json({ capability, facebook, recent }, { headers });
   } catch (e) {
     return failure(e);
   }

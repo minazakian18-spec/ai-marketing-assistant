@@ -1,6 +1,6 @@
 import type { Post, Workspace } from "./types";
 import { defaultEmail, type EmailCampaign } from "./email-model.ts";
-import type { MarketingCopy } from "./studio";
+import { COPY_LABEL, type MarketingCopy } from "./studio.ts";
 
 // Multi-channel campaigns in Content Studio.
 //
@@ -14,7 +14,7 @@ import type { MarketingCopy } from "./studio";
 // Version history: before an item's text changes, its previous text is kept
 // in `history` (newest first, at most VERSION_LIMIT).
 
-export type CampaignChannel = "instagram" | "email" | "copy";
+export type CampaignChannel = "instagram" | "facebook" | "email" | "copy";
 export type Campaign = {
   id: string;
   title: string;
@@ -32,8 +32,9 @@ export type ContentVersion = { at: string; caption?: string; hashtags?: string; 
 export const VERSION_LIMIT = 10;
 export const CAMPAIGN_CHANNELS: { id: CampaignChannel; label: string }[] = [
   { id: "instagram", label: "Instagram-post" },
+  { id: "facebook", label: "Facebook-post" },
   { id: "email", label: "E-mail" },
-  { id: "copy", label: "Marketingtekst" },
+  { id: "copy", label: COPY_LABEL },
 ];
 
 type WithCampaigns = Pick<Workspace, "posts" | "email"> & { copies?: MarketingCopy[]; campaigns?: Campaign[] };
@@ -88,7 +89,7 @@ export function campaignValid(c: unknown): c is Campaign {
     str(v.goal, 1000) &&
     (v.visualBrief === undefined || str(v.visualBrief, 2000)) &&
     (v.ctas === undefined || (Array.isArray(v.ctas) && v.ctas.length <= 10 && v.ctas.every((x) => str(x, 200)))) &&
-    (v.schedule === undefined || (Array.isArray(v.schedule) && v.schedule.length <= 20 && v.schedule.every((s) => s && ["instagram", "email", "copy"].includes(s.channel) && str(s.date, 30)))) &&
+    (v.schedule === undefined || (Array.isArray(v.schedule) && v.schedule.length <= 20 && v.schedule.every((s) => s && ["instagram", "facebook", "email", "copy"].includes(s.channel) && str(s.date, 30)))) &&
     ["studio", "agent"].includes(v.source) &&
     str(v.createdAt, 40) &&
     str(v.updatedAt, 40)
@@ -106,6 +107,7 @@ export type CampaignDraftInput = {
   title: string;
   goal: string;
   instagram?: { caption: string; hashtags: string; visual_brief: string } | null;
+  facebook?: { caption: string } | null;
   email?: { subject: string; preview: string; body: string; cta: string } | null;
   copy?: { title: string; body: string } | null;
   ctas?: string[];
@@ -118,16 +120,21 @@ type ProfileLike = { name?: string; website?: string; address?: string; postalCo
  * campaign plus its items, all as drafts. Suggested moments are stored as
  * the items' proposed date; nothing is scheduled or published.
  */
-export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: Campaign["source"]; profile: ProfileLike; now?: Date; id?: () => string }) {
+export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: Campaign["source"]; profile: ProfileLike; now?: Date; id?: () => string; dates?: Partial<Record<CampaignChannel, string>> }) {
   const now = opts.now || new Date();
   const iso = now.toISOString();
   const id = opts.id || (() => crypto.randomUUID());
   const campaignId = id();
   const when = (channel: CampaignChannel) => {
+    // A moment the owner chose in Content Studio wins over the suggestion.
+    const own = opts.dates?.[channel];
+    if (own !== undefined) return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(own) ? own : "";
     const s = (draft.schedule || []).find((x) => x.channel === channel);
     return s ? suggestedDate(now, s.day_offset, s.time) : "";
   };
   const schedule = (draft.schedule || []).map((s) => ({ channel: s.channel, date: suggestedDate(now, s.day_offset, s.time) }));
+  const proposed = (draft.schedule || []).map((s) => s.channel);
+  for (const c of Object.keys(opts.dates || {}) as CampaignChannel[]) if (!proposed.includes(c) && when(c)) schedule.push({ channel: c, date: when(c) });
   const campaign: Campaign = {
     id: campaignId,
     title: draft.title.slice(0, 160) || "Campagne",
@@ -155,6 +162,25 @@ export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: 
         media: [],
         campaignId,
         visualBrief: draft.instagram.visual_brief || undefined,
+      }
+    : null;
+  const facebook: Post | null = draft.facebook
+    ? {
+        id: id(),
+        prompt: draft.goal.slice(0, 1000),
+        caption: draft.facebook.caption,
+        hashtags: "",
+        status: "draft",
+        date: when("facebook"),
+        createdAt: iso,
+        updatedAt: iso,
+        variant: 0,
+        contentType: "Post",
+        platforms: ["facebook"],
+        source: "manual",
+        media: [],
+        campaignId,
+        visualBrief: draft.instagram?.visual_brief || undefined,
       }
     : null;
   const p = opts.profile;
@@ -186,7 +212,7 @@ export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: 
   const copy: MarketingCopy | null = draft.copy
     ? { id: id(), title: draft.copy.title.slice(0, 120) || campaign.title, kind: "overig", prompt: draft.goal.slice(0, 1500), body: draft.copy.body, status: "draft", createdAt: iso, updatedAt: iso, campaignId }
     : null;
-  return { campaign, post, email, copy };
+  return { campaign, post, facebook, email, copy };
 }
 
 /** Adds a built campaign and its items to a workspace (new arrays; input untouched). */
@@ -194,7 +220,7 @@ export function addCampaign<T extends WithCampaigns>(ws: T, r: ReturnType<typeof
   return {
     ...ws,
     campaigns: [r.campaign, ...(ws.campaigns || [])],
-    posts: r.post ? [r.post, ...(ws.posts || [])] : ws.posts,
+    posts: r.post || r.facebook ? [...[r.post, r.facebook].filter((x): x is Post => !!x), ...(ws.posts || [])] : ws.posts,
     email: r.email ? { settings: ws.email?.settings || structuredClone(defaultEmail), campaigns: [r.email, ...(ws.email?.campaigns || [])] } : ws.email,
     copies: r.copy ? [r.copy, ...(ws.copies || [])] : ws.copies,
   };

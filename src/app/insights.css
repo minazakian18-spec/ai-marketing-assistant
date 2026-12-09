@@ -3,7 +3,6 @@
 .ins {
   display: grid;
   gap: 28px;
-  max-width: 980px;
 }
 .app-shell .main-shell .ins-head h1 {
   margin: 0;

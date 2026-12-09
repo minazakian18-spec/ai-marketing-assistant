@@ -1608,3 +1608,534 @@
     animation: ib-fade-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
+/* ==========================================================================
+   Inbox, December 2026: three calm columns, one visual language.
+   Filters and channels | conversation list | the open conversation (the
+   contact panel opens on request). White surfaces, hairlines, one accent.
+   Everything above stays for the embedded inboxes and the phone layout;
+   these rules settle the look.
+   ========================================================================== */
+.app-shell .main-shell .ib-layout {
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  box-shadow: none;
+}
+/* Wide screens: the columns side by side. Narrower screens keep the
+   one-column-at-a-time layout from the rules above. */
+@media (min-width: 1001px) {
+  .app-shell .main-shell .ib-layout {
+    grid-template-columns: 224px clamp(280px, 24vw, 340px) minmax(0, 1fr) clamp(260px, 18vw, 320px);
+  }
+  .app-shell .main-shell .ib[data-details="closed"] .ib-layout {
+    grid-template-columns: 224px clamp(280px, 24vw, 340px) minmax(0, 1fr);
+  }
+  /* Embedded (Social, E-mail): no filter column. */
+  .app-shell .main-shell .ib-layout:not(:has(.ib-rail)) {
+    grid-template-columns: clamp(280px, 26vw, 360px) minmax(0, 1fr) clamp(260px, 18vw, 320px);
+  }
+  .app-shell .main-shell .ib[data-details="closed"] .ib-layout:not(:has(.ib-rail)) {
+    grid-template-columns: clamp(280px, 26vw, 360px) minmax(0, 1fr);
+  }
+}
+
+/* Left: filters and channels */
+.app-shell .main-shell .ib-rail {
+  gap: 0;
+  padding: 12px 10px;
+  border-right: 1px solid var(--app-line);
+  background: var(--app-nav, #fafbfc);
+}
+.app-shell .main-shell .ib-rail-group + .ib-rail-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ib-rail-heading {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  font-size: var(--app-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: none;
+  box-shadow: none;
+  font-size: var(--app-fs-base);
+  font-weight: 500;
+  text-align: left;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ib-rail-item:hover {
+  background: var(--app-hover);
+}
+.app-shell .main-shell .ib-rail-item[aria-current="true"] {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ib-rail-icon {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-rail-item[aria-current="true"] .ib-rail-icon {
+  color: var(--app-accent);
+}
+.app-shell .main-shell .ib-rail-label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 18px;
+}
+.app-shell .main-shell .ib-rail-label,
+.app-shell .main-shell .ib-rail-label small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app-shell .main-shell .ib-rail-label small {
+  font-size: var(--app-fs-xs);
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-rail-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--app-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: #fff;
+}
+
+/* Middle: the conversation list */
+.app-shell .main-shell .ib-list {
+  border-right: 1px solid var(--app-line);
+  background: #fff;
+}
+.app-shell .main-shell .ib-list-head {
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ib-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.app-shell .main-shell .ib-list-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-count {
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ib-search {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+}
+.app-shell .main-shell .ib-search svg {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-items {
+  padding: 6px;
+}
+.app-shell .main-shell .ib-item {
+  position: relative;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--app-r-sm);
+  box-shadow: none;
+}
+.app-shell .main-shell .ib-item:hover {
+  background: var(--app-hover);
+}
+.app-shell .main-shell .ib-item[aria-current="true"] {
+  background: var(--app-accent-soft);
+  box-shadow: none;
+}
+.app-shell .main-shell .ib-item[aria-current="true"]::before {
+  display: none;
+}
+.app-shell .main-shell .ib-item-top strong {
+  font-size: var(--app-fs-base);
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-item.is-unread .ib-item-top strong {
+  font-weight: 600;
+}
+.app-shell .main-shell .ib-item-top time {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-item.is-unread .ib-item-top time {
+  font-weight: 600;
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ib-item-preview {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-item.is-unread .ib-item-preview {
+  color: var(--app-text);
+}
+.app-shell .main-shell .ib-avatar {
+  background: #eef1f4;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+/* Empty states: a title and one line, centred in their column. */
+.app-shell .main-shell .ib-list-connect {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 40px 20px;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.app-shell .main-shell .ib-list-connect p {
+  max-width: 260px;
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-list-connect .ib-empty-title {
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-list-connect .button {
+  margin-top: 8px;
+}
+.app-shell .main-shell .ib-thread-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px;
+  background: #fff;
+  text-align: center;
+}
+.app-shell .main-shell .ib-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-thread-empty h2 {
+  margin: 0;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-thread-empty p {
+  max-width: 320px;
+  margin: 0;
+  font-size: var(--app-fs-base);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-thread-empty .button {
+  margin-top: 10px;
+}
+
+/* Right: the open conversation */
+.app-shell .main-shell .ib-thread {
+  background: #fff;
+}
+.app-shell .main-shell .ib-messages {
+  gap: 2px;
+  padding: 16px 24px 20px;
+  background: #fff;
+}
+.app-shell .main-shell .ib-day {
+  margin: 12px 0 8px;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-day::before,
+.app-shell .main-shell .ib-day::after {
+  background: var(--app-line);
+}
+.app-shell .main-shell .ib-msg {
+  max-width: min(72%, 600px);
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.app-shell .main-shell .ib-msg.is-grouped {
+  margin-top: 2px;
+}
+.app-shell .main-shell .ib-msg-body {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: var(--app-fs-base);
+  line-height: 1.5;
+  box-shadow: none;
+}
+.app-shell .main-shell .ib-msg-inbound .ib-msg-body {
+  background: #f1f3f6;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-msg-outbound .ib-msg-body {
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-msg-inbound:not(.is-grouped) .ib-msg-body {
+  border-top-left-radius: 4px;
+}
+.app-shell .main-shell .ib-msg-outbound:not(.is-grouped) .ib-msg-body {
+  border-top-right-radius: 4px;
+}
+.app-shell .main-shell .ib-msg-note .ib-msg-body {
+  padding: 0;
+  background: none;
+}
+.app-shell .main-shell .ib-msg.is-failed .ib-msg-body {
+  background: #fef3f2;
+  color: #7a271a;
+}
+.app-shell .main-shell .ib-msg > footer {
+  margin-top: 3px;
+  padding: 0 2px;
+  border: 0;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+
+/* Composer: one box; the tabs are a small switch above it. */
+.app-shell .main-shell .ib-composer {
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--app-line);
+  background: #fff;
+}
+.app-shell .main-shell .ib-compose-box {
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+}
+.app-shell .main-shell .ib-compose-box:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .ib-composer.is-note .ib-compose-box {
+  border-color: #ead9a6;
+  background: #fffbf0;
+}
+.app-shell .main-shell main .ib .ib-compose-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  max-height: 200px;
+  margin: 0;
+  padding: 10px 12px 4px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: var(--app-fs-base);
+  line-height: 1.5;
+  color: var(--app-ink);
+  resize: none;
+}
+.app-shell .main-shell main .ib .ib-compose-box textarea::placeholder {
+  color: var(--app-muted);
+  opacity: 1;
+}
+.app-shell .main-shell .ib-compose-bar {
+  padding: 4px 8px 8px;
+}
+.app-shell .main-shell .ib-compose-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.app-shell .main-shell .ib-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+.app-shell .main-shell .ib-ai-btn:hover:not(:disabled) {
+  background: var(--app-hover);
+}
+.app-shell .main-shell .ib-ai-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.app-shell .main-shell .ib-rewrite-menu .ui-menu-trigger {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--app-r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-rewrite-menu .ui-menu-trigger:hover {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ib-compose-hint {
+  overflow: hidden;
+  font-size: var(--app-fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-window {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ib-demo {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid #f3dcb0;
+  border-radius: var(--app-r-sm);
+  background: #fdf6e7;
+  font-size: var(--app-fs-sm);
+  color: #6b3a05;
+}
+@media (max-width: 1280px) {
+  .app-shell .main-shell .ib-compose-hint {
+    display: none;
+  }
+}
+/* Message type: two quiet text tabs; the reply window sits on the right. */
+.app-shell .main-shell main .ib .ib-composer-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0;
+  background: none;
+}
+.app-shell .main-shell main .ib .ib-composer-tabs > button {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: var(--app-r-sm);
+  background: none;
+  box-shadow: none;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell main .ib .ib-composer-tabs > button[aria-selected="true"] {
+  background: var(--app-hover);
+  box-shadow: none;
+  color: var(--app-ink);
+}
+.app-shell .main-shell main .ib .ib-rewrite-menu > .ui-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--app-r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--app-muted);
+}
+.app-shell .main-shell main .ib .ib-rewrite-menu > .ui-menu-trigger:hover {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+/* Phones and tablets: filters and channels as one scrollable row of
+   chips above the list. */
+@media (max-width: 1000px) {
+  .app-shell .main-shell .ib[data-view="list"] .ib-rail {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    padding: 10px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--app-line);
+  }
+  .app-shell .main-shell .ib-rail-group,
+  .app-shell .main-shell .ib-rail-group + .ib-rail-group {
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .app-shell .main-shell .ib-rail-heading,
+  .app-shell .main-shell .ib-rail-label small {
+    display: none;
+  }
+  .app-shell .main-shell .ib-rail-list {
+    display: flex;
+    gap: 6px;
+  }
+  .app-shell .main-shell .ib-rail-item {
+    width: auto;
+    min-height: 32px;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--app-line);
+    border-radius: 16px;
+    white-space: nowrap;
+  }
+  .app-shell .main-shell .ib-rail-item[aria-current="true"] {
+    border-color: #cfc3f6;
+  }
+  .app-shell .main-shell .ib-rail-label {
+    display: inline;
+  }
+}

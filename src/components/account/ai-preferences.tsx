@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Save, ShieldCheck, Sparkles } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 import {
   LANGUAGES,
   TONE_PRESETS,
@@ -46,11 +46,7 @@ export function AiPreferences() {
 
   return (
     <>
-      <PageHeading
-       
-        title="AI-voorkeuren"
-        description="Geef Mavix een vaste basis. Per bericht of kanaal kun je hiervan afwijken."
-      />
+      <SubpageHeader title="AI-voorkeuren" subtitle="Geef Mavix een vaste basis. Per bericht of kanaal kun je hiervan afwijken." />
       <form
         onChange={() => setMessage("")}
         onSubmit={async (event) => {

@@ -2,7 +2,13 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { usePathname } from "next/navigation";
-import { Menu, PanelLeftClose, UserRound, X } from "lucide-react";
+import {
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -25,7 +31,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const drawer = useRef<HTMLElement>(null);
   useEffect(() => {
     try {
-      setCollapsed(window.localStorage.getItem("mavix.sidebar.collapsed") === "1");
+      setCollapsed(
+        window.localStorage.getItem("mavix.sidebar.collapsed") === "1",
+      );
     } catch {
       /* storage unavailable: start open */
     }
@@ -44,7 +52,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   collapsedRef.current = collapsed;
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.altKey ||
+        e.shiftKey ||
+        e.key.toLowerCase() !== "b"
+      )
+        return;
       if ((e.target as HTMLElement | null)?.isContentEditable) return;
       e.preventDefault();
       if (window.matchMedia("(max-width: 650px)").matches) setOpen((o) => !o);
@@ -121,93 +135,123 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   return (
     <AgentProvider>
-    <div className={"app-shell" + (collapsed && !mobile ? " is-collapsed" : "")}>
-      <button
-        ref={toggle}
-        className="mobile-toggle"
-        aria-controls="main-sidebar"
-        onClick={() => setOpen(!open)}
-        aria-label={open ? "Menu sluiten" : "Menu openen"}
-        aria-expanded={open}
-      >
-        <Menu size={21} /> <Brand />
-      </button>
-      {open && (
-        <button
-          className="scrim"
-          aria-label="Navigatie sluiten"
-          onClick={() => setOpen(false)}
-        />
-      )}
-      <aside
-        id="main-sidebar"
-        ref={drawer}
-        inert={mobile && !open}
-        className={`sidebar ${open ? "open" : ""}`}
+      <div
+        className={"app-shell" + (collapsed && !mobile ? " is-collapsed" : "")}
       >
         <button
-          className="sidebar-close"
-          aria-label="Navigatie sluiten"
-          onClick={() => setOpen(false)}
+          ref={toggle}
+          className="mobile-toggle"
+          aria-controls="main-sidebar"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Menu sluiten" : "Menu openen"}
+          aria-expanded={open}
         >
-          <X size={20} />
+          <Menu size={21} /> <Brand />
         </button>
-        <Link href="/dashboard" className="brand sidebar-head" aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}>
-          <img className="mavix-mark" src="/mavix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
-          <span className="sidebar-head-text">
-            <strong>{workspaceName || "Mavix"}</strong>
-            {workspaceName && <small>Mavix</small>}
-          </span>
-        </Link>
-        <SidebarNavigation onNavigate={() => setOpen(false)} />
-        <div className="sidebar-bottom">
-          <SystemNavigation onNavigate={() => setOpen(false)} />
-          <Link
-            href="/account"
-            className="sidebar-user"
+        {open && (
+          <button
+            className="scrim"
+            aria-label="Navigatie sluiten"
+            onClick={() => setOpen(false)}
+          />
+        )}
+        <aside
+          id="main-sidebar"
+          ref={drawer}
+          inert={mobile && !open}
+          className={`sidebar ${open ? "open" : ""}`}
+        >
+          <button
+            className="sidebar-close"
+            aria-label="Navigatie sluiten"
             onClick={() => setOpen(false)}
           >
-            <span className="sidebar-user-avatar" aria-hidden="true">
-              {data.account.photo ? <img src={data.account.photo} alt="" /> : <UserRound size={16} strokeWidth={1.75} />}
-            </span>
-            <span className="sidebar-user-text">
-              <strong>{fullName || "Mijn account"}</strong>
-              {data.account.email && <small>{data.account.email}</small>}
+            <X size={20} />
+          </button>
+          <Link
+            href="/dashboard"
+            className="brand sidebar-head"
+            aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
+          >
+            <img
+              className="mavix-mark"
+              src="/mavix-mark.svg"
+              width={28}
+              height={28}
+              alt=""
+              aria-hidden="true"
+            />
+            <span className="sidebar-head-text">
+              <strong>{workspaceName || "Mavix"}</strong>
+              {workspaceName && <small>Mavix</small>}
             </span>
           </Link>
-        </div>
-      </aside>
-      <div className="main-shell" inert={mobile && open}>
-        <div className="topbar">
-          <span className="topbar-left">
+          <SidebarNavigation onNavigate={() => setOpen(false)} />
+          <div className="sidebar-bottom">
+            <SystemNavigation onNavigate={() => setOpen(false)} />
             {!mobile && (
-              <button
-                type="button"
-                className="sidebar-toggle"
-                aria-controls="main-sidebar"
-                aria-expanded={!collapsed}
-                aria-label={collapsed ? "Menu openen" : "Menu sluiten"}
-                title={collapsed ? "Menu openen (Ctrl+B)" : "Menu inklappen (Ctrl+B)"}
-                onClick={() => setSidebarCollapsed(!collapsed)}
-              >
-                {collapsed ? <Menu size={20} /> : <PanelLeftClose size={18} />}
-              </button>
+              <div className="side-nav side-nav-collapse">
+                <button
+                  type="button"
+                  className="nav-item sidebar-collapse"
+                  aria-controls="main-sidebar"
+                  aria-expanded={!collapsed}
+                  aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"}
+                  aria-keyshortcuts="Control+B Meta+B"
+                  data-label="Menu uitklappen (Ctrl+B)"
+                  title={collapsed ? undefined : "Menu inklappen (Ctrl+B)"}
+                  onClick={() => setSidebarCollapsed(!collapsed)}
+                >
+                  {collapsed ? (
+                    <PanelLeftOpen size={18} aria-hidden="true" />
+                  ) : (
+                    <PanelLeftClose size={18} aria-hidden="true" />
+                  )}
+                  <span>
+                    {collapsed ? "Menu uitklappen" : "Menu inklappen"}
+                  </span>
+                </button>
+              </div>
             )}
-            <GlobalSearch />
-          </span>
-          <div className="topbar-right">
-            <AgentLauncher />
-            <AccountMenu />
+            <Link
+              href="/account"
+              className="sidebar-user"
+              onClick={() => setOpen(false)}
+            >
+              <span className="sidebar-user-avatar" aria-hidden="true">
+                {data.account.photo ? (
+                  <img src={data.account.photo} alt="" />
+                ) : (
+                  <UserRound size={16} strokeWidth={1.75} />
+                )}
+              </span>
+              <span className="sidebar-user-text">
+                <strong>{fullName || "Mijn account"}</strong>
+                {data.account.email && <small>{data.account.email}</small>}
+              </span>
+            </Link>
           </div>
+        </aside>
+        <div className="main-shell" inert={mobile && open}>
+          <div className="topbar">
+            <div className="topbar-inner">
+              <div className="topbar-left">
+                <GlobalSearch />
+              </div>
+              <div className="topbar-right">
+                <AgentLauncher />
+                <AccountMenu />
+              </div>
+            </div>
+          </div>
+          <main>
+            <div className="page-content-enter" key={path}>
+              {children}
+            </div>
+          </main>
         </div>
-        <main>
-          <div className="page-content-enter" key={path}>
-            {children}
-          </div>
-        </main>
+        <AgentPanel />
       </div>
-      <AgentPanel />
-    </div>
     </AgentProvider>
   );
 }

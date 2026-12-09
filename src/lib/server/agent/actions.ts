@@ -45,7 +45,7 @@ export const campaignPayload = z
 export type CampaignPayload = z.infer<typeof campaignPayload>;
 
 export function campaignSummaryText(p: CampaignPayload) {
-  const parts = [p.instagram && "Instagram-post", p.email && "e-mail", p.copy && "marketingtekst"].filter(Boolean);
+  const parts = [p.instagram && "Instagram-post", (p as { facebook?: unknown }).facebook && "Facebook-post", p.email && "e-mail", p.copy && "extra tekst"].filter(Boolean);
   return `Campagne "${p.title}" opslaan als concepten: ${parts.join(", ")}.`.slice(0, 500);
 }
 

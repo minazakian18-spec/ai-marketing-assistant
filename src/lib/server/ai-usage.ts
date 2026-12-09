@@ -42,7 +42,9 @@ export type AiFeature =
   | "image_inspire"
   | "image_edit"
   | "carousel_plan"
-  | "ads_analysis";
+  | "ads_analysis"
+  | "contact_analysis"
+  | "content_ideas";
 
 // Output cap per feature (tokens); short drafts never need the model maximum.
 // Output cap per feature (tokens, including reasoning tokens). Deliberately
@@ -77,6 +79,10 @@ export const OUTPUT_LIMIT: Record<AiFeature, number> = {
   // Google Ads analysis: summary, conclusions and a step-by-step plan with
   // several proposals (idea, goal, steps, budget, measurement) in one answer.
   ads_analysis: 9000,
+  // Contacts: one segment per contact (index lists) and up to 5 tags.
+  contact_analysis: 1800,
+  // Content Studio ideas: up to 8 short ideas with a note each.
+  content_ideas: 1100,
 };
 // Image model (OpenAI Images API). gpt-image-2.5-flare: text input 5 USD,
 // image input 8 USD, image output 30 USD per 1M tokens (OpenAI model page,
@@ -104,7 +110,7 @@ export const PRICES: Record<string, { input: number; output: number }> = {
 export const MAX_STEPS: Partial<Record<AiFeature, number>> = { agent: 4 };
 // Input cap per model call, in tokens. The agent carries tool results and a
 // compact history, so it gets more room; everything else keeps the default.
-export const INPUT_LIMIT: Partial<Record<AiFeature, number>> = { agent: 12_000, ads_analysis: 12_000, image_generate: 1_000, image_edit: 8_000, image_inspire: 14_000 };
+export const INPUT_LIMIT: Partial<Record<AiFeature, number>> = { contact_analysis: 16_000, agent: 12_000, ads_analysis: 12_000, image_generate: 1_000, image_edit: 8_000, image_inspire: 14_000 };
 // image_inspire: up to 5 reference images (each downscaled to max 1024 px)
 // plus the prompt; input tokens are reserved for all of them.
 export const stepsFor = (feature: AiFeature) => MAX_STEPS[feature] ?? 1;

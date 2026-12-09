@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Mavi } from "@/components/mavi";
 import { ArrowRight, BarChart3, Check, Clock, ExternalLink, LineChart, ListChecks, MousePointerClick, Percent, ShieldCheck, Sparkles, Target, Wallet } from "lucide-react";
-import { BrandIcon } from "@/components/brand-icon";
+import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import { readiness } from "@/lib/instagram-model";
 import { useState } from "react";
@@ -56,19 +56,16 @@ export default function AdsPage() {
   const done = ownSteps.filter((s) => s.state === "done").length;
 
   return (
-    <div className="ads">
-      <header className="ads-hero">
-        <span className="ads-logo" aria-hidden="true">
-          <BrandIcon brand="google_ads" size={28} />
-        </span>
-        <div className="ads-hero-text">
-                    <h1>Google Ads</h1>
-          <p>Je campagnes, uitgaven en resultaten naast je andere marketing, met voorstellen van Mavix die jij goedkeurt.</p>
-        </div>
-        <Link href="/ads/ideeen" className="button primary ads-ideas-link">
+    <PageLayout
+      title="Google Ads"
+      subtitle="Je campagnes en resultaten, met voorstellen van Mavix die jij goedkeurt."
+      className="ads"
+      actions={
+        <Link href="/ads/ideeen" className="button primary">
           <Mavi size={15} /> Nieuwe advertentie-ideeën
         </Link>
-      </header>
+      }
+    >
 
       {linked && <AdsDashboard />}
 
@@ -167,6 +164,6 @@ export default function AdsPage() {
       </section>
       </>
       )}
-    </div>
+    </PageLayout>
   );
 }

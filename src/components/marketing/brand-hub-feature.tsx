@@ -1,4 +1,4 @@
-import { Building2, Goal, MessageSquareQuote, Package, Palette, ScrollText, Star, Users, Volume2 } from "lucide-react";
+import { Star } from "lucide-react";
 import { GmailLogo as Mail } from "@/components/brand-logos";
 import { BrandIcon } from "@/components/brand-icon";
 import { Reveal } from "./reveal";
@@ -8,15 +8,13 @@ import { InView } from "./in-view";
 // mirrors the real Brand Hub fields; the values are an illustrative example.
 
 const STORED = [
-  { icon: Building2, label: "Bedrijfsinformatie", text: "Wat je doet, waar je zit en wat je bijzonder maakt." },
-  { icon: Palette, label: "Huisstijl", text: "Logo, merkkleuren en beeldstijl." },
-  { icon: Volume2, label: "Tone of voice", text: "Hoe je klinkt: vriendelijk, zakelijk, speels of juist rustig." },
-  { icon: Users, label: "Doelgroepen", text: "Voor wie je het doet en wat zij belangrijk vinden." },
-  { icon: Package, label: "Producten en diensten", text: "Je aanbod, met prijzen en kenmerken." },
-  { icon: Goal, label: "Bedrijfsdoelen", text: "Meer reserveringen, vaste klanten of naamsbekendheid." },
-  { icon: MessageSquareQuote, label: "Communicatievoorkeuren", text: "Je of u, emoji wel of niet, hoe lang een bericht mag zijn." },
-  { icon: ScrollText, label: "Merkinstructies", text: "Wat Mavix altijd of juist nooit moet zeggen." },
-];
+  ["Bedrijfsinformatie", "Wat je doet, waar je zit en wat je bijzonder maakt."],
+  ["Tone of voice", "Vriendelijk, zakelijk, speels of juist rustig."],
+  ["Doelgroepen", "Voor wie je het doet en wat zij belangrijk vinden."],
+  ["Producten en diensten", "Je aanbod, met prijzen en kenmerken."],
+  ["Huisstijl", "Logo, merkkleuren en beeldstijl."],
+  ["Merkinstructies", "Wat Mavix altijd of juist nooit moet zeggen."],
+] as const;
 
 export function BrandHubFeature() {
   return (
@@ -25,17 +23,14 @@ export function BrandHubFeature() {
         <Reveal className="bh-copy">
           <span className="mkt-eyebrow">Brand Hub</span>
           <h2 className="mkt-h2" id="bh-title">
-            Mavix leert jouw bedrijf kennen.
+            Eén keer vertellen wie je bent. Daarna schrijft Mavix in jouw toon.
           </h2>
-          <p className="bh-lead">Je vertelt één keer wie je bent, hoe je klinkt en wat je wilt bereiken. Daarna gebruikt Mavix die kennis in elke post, elke nieuwsbrief en elk reviewantwoord.</p>
+          <p className="bh-lead">In de Brand Hub leg je vast wat je doet, voor wie en hoe je klinkt. Mavix gebruikt die kennis in elke post, nieuwsbrief en elk reviewantwoord.</p>
           <ul className="bh-stored">
-            {STORED.map((s) => (
-              <li key={s.label}>
-                <s.icon size={16} aria-hidden="true" />
-                <span>
-                  <strong>{s.label}</strong>
-                  <small>{s.text}</small>
-                </span>
+            {STORED.map(([label, text]) => (
+              <li key={label}>
+                <strong>{label}</strong>
+                <small>{text}</small>
               </li>
             ))}
           </ul>

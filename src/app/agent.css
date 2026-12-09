@@ -1,566 +1,680 @@
-/* Mavix Agent workspace (components/agent/agent-workspace.tsx).
-   Two panes inside the normal app layout: conversation sidebar and the
-   conversation. Tokens from typography.css / design-system.css. */
+/* Mavix Agent (components/agent/agent-workspace.tsx)
+   One window, two panes: the conversation list on the left (folds to a
+   48px rail; a drawer on phones) and the conversation on the right, with a
+   fixed reading column (720px) and the composer pinned to the bottom.
+   Colours and sizes come from the app tokens in app-theme.css. Height:
+   ".page-layout.is-fill .ag" in app-theme.css. */
 
-.ag {
+.app-shell .main-shell .ag {
   display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
-  height: calc(100dvh - 132px);
+  grid-template-columns: 264px minmax(0, 1fr);
+  height: calc(100dvh - 180px);
   min-height: 520px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-sm);
   overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
 }
-.ag.is-collapsed {
-  grid-template-columns: 52px minmax(0, 1fr);
+.app-shell .main-shell .ag.is-collapsed {
+  grid-template-columns: 48px minmax(0, 1fr);
 }
 
-/* ---------- Sidebar ---------- */
-.ag-side {
+/* ---------- Left: conversation list ---------- */
+.app-shell .main-shell .ag-side {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 12px 10px 10px;
-  border-right: 1px solid var(--ds-border);
-  background: var(--ds-surface-2);
+  padding: 12px;
+  border-right: 1px solid var(--app-line);
+  background: var(--app-nav, #fafbfc);
 }
-.ag-side-head {
+.app-shell .main-shell .ag-side-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px 2px 4px;
+  min-height: 32px;
+  padding: 0 2px 0 4px;
 }
-.ag-side-title {
-  display: inline-flex;
-  align-items: center;
+.app-shell .main-shell .ag-side-title {
+  margin: 0;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ag-new {
+  justify-content: flex-start;
+  width: 100%;
   gap: 8px;
-  font-size: var(--fs-ui);
-  font-weight: var(--fw-semibold);
-  color: var(--text-strong);
 }
-.ag-new {
+/* The label is the field (see the shared rule in inbox.css); the input
+   inside it is bare text. */
+.app-shell .main-shell .ag-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--ds-border-strong);
-  border-radius: var(--ds-radius-sm);
-  background: #fff;
-  font: inherit;
-  font-size: var(--fs-ui);
-  font-weight: var(--fw-medium);
-  color: var(--text-strong);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-.ag-new:hover {
-  border-color: var(--ds-accent-line);
-  background: #faf8ff;
-}
-.ag-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
   background: #fff;
-  color: var(--text-muted);
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
 }
-.ag-search:focus-within {
-  border-color: var(--ds-accent);
-  box-shadow: var(--ds-ring);
+.app-shell .main-shell .ag-search svg {
+  flex: none;
+  color: var(--app-muted);
 }
-.app-shell .ag-search input {
+.app-shell .main-shell main .ag .ag-search input[type="search"] {
   flex: 1;
+  width: auto;
   min-width: 0;
   height: 100%;
+  min-height: 0;
+  margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 0;
+  outline: none;
   background: transparent;
   box-shadow: none;
-  font-size: var(--fs-small);
-  color: var(--text-body);
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+  appearance: none;
 }
-.app-shell .ag-search input:focus-visible {
-  box-shadow: none;
+.app-shell .main-shell .ag-search input::placeholder {
+  color: var(--app-muted);
+  opacity: 1;
 }
-/* The label is the box; generic form rules must not draw a second one inside. */
-.app-shell .ag-search input,
-.app-shell .ag-search input:is(:focus, :focus-visible, :hover) {
-  width: auto !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+.app-shell .main-shell .ag-search:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-focus);
 }
-.ag-list {
+.app-shell .main-shell .ag-list {
   flex: 1;
   min-height: 0;
-  margin: 4px -4px 0;
-  padding: 0 4px;
+  margin: 0 -4px;
+  padding: 4px 4px 8px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.ag-group {
-  margin-bottom: 12px;
+.app-shell .main-shell .ag-group {
+  margin: 0 0 14px;
 }
-.ag-group h3,
-.ag-group-head h3 {
-  margin: 6px 6px 4px;
-  font-size: var(--fs-micro);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
+.app-shell .main-shell .ag-group h3,
+.app-shell .main-shell .ag-group-head h3 {
+  margin: 0;
+  padding: 0 8px 4px;
+  font-size: var(--app-fs-xs);
+  font-weight: 600;
+  line-height: 18px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--app-muted);
 }
-.ag-group-head {
+.app-shell .main-shell .ag-group-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-right: 2px;
 }
-.ag-group-head .ui-icon-button {
-  width: 26px;
-  height: 26px;
+.app-shell .main-shell .ag-group-head .icon-button,
+.app-shell .main-shell .ag-group-head button {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
 }
-.ag-group ul {
+.app-shell .main-shell .ag-group ul,
+.app-shell .main-shell .ag-folder-items {
   display: grid;
   gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ag-conv,
-.ag-folder-row {
+.app-shell .main-shell .ag-conv,
+.app-shell .main-shell .ag-folder-row {
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 7px;
-  transition: background-color var(--dur-fast) ease;
+  border-radius: var(--app-r-sm);
 }
-.ag-conv:hover,
-.ag-folder-row:hover {
-  background: #efedf5;
+.app-shell .main-shell .ag-conv:hover,
+.app-shell .main-shell .ag-folder-row:hover {
+  background: var(--app-hover);
 }
-.ag-conv.is-active {
-  background: var(--ds-accent-soft);
+.app-shell .main-shell .ag-conv.is-active {
+  background: var(--app-accent-soft);
 }
-.ag-conv.is-active .ag-conv-open {
-  font-weight: var(--fw-medium);
-  color: var(--text-heading);
-}
-.ag-conv-open,
-.ag-folder-toggle {
+.app-shell .main-shell :is(.ag-conv-open, .ag-folder-toggle) {
   display: flex;
   flex: 1;
   align-items: center;
   gap: 6px;
   min-width: 0;
   height: 32px;
-  padding: 0 4px 0 8px;
+  padding: 0 8px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--fs-small);
+  font-size: var(--app-fs-base);
   text-align: left;
-  color: var(--text-body);
+  color: var(--app-text);
   cursor: pointer;
 }
-.ag-conv-open span,
-.ag-folder-toggle span {
+.app-shell .main-shell :is(.ag-conv-open, .ag-folder-toggle) > span {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.ag-folder-toggle small {
+.app-shell .main-shell .ag-conv.is-active .ag-conv-open {
+  font-weight: 500;
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ag-folder-toggle small {
   margin-left: auto;
-  font-size: var(--fs-micro);
-  color: var(--text-muted);
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
 }
-.ag-chevron {
+.app-shell .main-shell .ag-pin {
   flex: none;
-  transform: rotate(-90deg);
-  transition: transform var(--dur-fast) var(--ease-out);
-  color: var(--text-muted);
+  color: var(--app-muted);
 }
-.ag-folder-toggle[aria-expanded="true"] .ag-chevron {
+.app-shell .main-shell .ag-chevron {
+  flex: none;
+  color: var(--app-muted);
+  transform: rotate(-90deg);
+  transition: transform 120ms ease;
+}
+.app-shell .main-shell .ag-folder-toggle[aria-expanded="true"] .ag-chevron {
   transform: none;
 }
-.ag-folder-items {
-  margin: 1px 0 4px 14px !important;
-  padding-left: 6px !important;
-  border-left: 1px solid var(--ds-border);
-}
-.ag-pin {
+/* Row menu: visible on hover, keyboard focus or when open. */
+.app-shell .main-shell .ag-conv-menu {
   flex: none;
-  color: var(--ds-accent);
-}
-/* Row actions appear on hover/focus, and stay reachable by keyboard and touch. */
-.ag-conv-menu .ui-menu-trigger {
-  width: 26px;
-  height: 26px;
   opacity: 0;
-  transition: opacity var(--dur-fast) ease;
 }
-.ag-conv:hover .ag-conv-menu .ui-menu-trigger,
-.ag-folder-row:hover .ag-conv-menu .ui-menu-trigger,
-.ag-conv.is-active .ag-conv-menu .ui-menu-trigger,
-.ag-conv-menu .ui-menu-trigger:focus-visible,
-.ag-conv-menu .ui-menu-trigger[aria-expanded="true"] {
+.app-shell .main-shell :is(.ag-conv, .ag-folder-row):is(:hover, :focus-within) .ag-conv-menu,
+.app-shell .main-shell .ag-conv.is-active .ag-conv-menu {
   opacity: 1;
 }
-@media (hover: none) {
-  .ag-conv-menu .ui-menu-trigger {
-    opacity: 1;
-  }
-}
-.app-shell .ag-rename {
-  width: 100%;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--ds-accent);
-  border-radius: 7px;
-  background: #fff;
-  box-shadow: var(--ds-ring);
-  font-size: var(--fs-small);
-}
-.ag-muted {
-  margin: 4px 8px;
-  font-size: var(--fs-small);
-  color: var(--text-muted);
-}
-.ag-small {
-  font-size: var(--fs-micro);
-}
-.ag-indent {
-  margin-left: 28px;
-}
-.ag-more,
-.ag-archive-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 6px;
-  padding: 4px 2px;
+.app-shell .main-shell .ag-conv-menu .ui-menu-trigger {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
   border: 0;
   background: none;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ag-folder-items {
+  margin: 1px 0 2px 18px;
+}
+.app-shell .main-shell .ag-folder-new {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: calc(100% - 18px);
+  height: 30px;
+  margin: 0 0 4px 18px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: none;
   font: inherit;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--ds-accent);
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
   cursor: pointer;
 }
-.ag-archive-toggle {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--ds-border);
-  border-radius: 0;
-  color: var(--text-secondary);
+.app-shell .main-shell .ag-folder-new:hover,
+.app-shell .main-shell .ag-folder-new.is-active {
+  background: var(--app-hover);
+  color: var(--app-ink);
 }
-.ag-skeleton {
-  display: grid;
+.app-shell .main-shell .ag-rename {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  margin: 1px 0;
+  padding: 0 8px;
+  border: 1px solid var(--app-accent);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  font: inherit;
+  font-size: var(--app-fs-base);
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .ag-muted {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ag-indent {
+  padding-left: 26px;
+}
+.app-shell .main-shell .ag-more {
+  display: block;
+  margin: 4px auto 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-accent-text);
+  cursor: pointer;
+}
+.app-shell .main-shell .ag-more:hover {
+  background: var(--app-hover);
+}
+.app-shell .main-shell .ag-archive-toggle {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+  cursor: pointer;
 }
-.ag-skeleton span {
-  height: 14px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #ebe9f1, #f5f4f8, #ebe9f1);
-  background-size: 200% 100%;
-  animation: ds-shimmer 1.4s ease-in-out infinite;
+.app-shell .main-shell .ag-archive-toggle:hover {
+  color: var(--app-ink);
 }
-.ag-skeleton span:nth-child(2) {
-  width: 75%;
-}
-.ag-skeleton span:nth-child(3) {
-  width: 55%;
-}
-.ag-skeleton-thread {
-  padding-top: 32px;
-}
-.ag-rail {
+
+/* Folded: a quiet rail with three icon buttons. */
+.app-shell .main-shell .ag-rail {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 12px 0;
-  border-right: 1px solid var(--ds-border);
-  background: var(--ds-surface-2);
+  gap: 4px;
+  padding: 10px 0;
+  border-right: 1px solid var(--app-line);
+  background: var(--app-nav, #fafbfc);
 }
 
-/* ---------- Conversation ---------- */
-.ag-main {
+/* Loading placeholders */
+.app-shell .main-shell .ag-skeleton {
+  display: grid;
+  gap: 8px;
+  padding: 4px 8px;
+}
+.app-shell .main-shell .ag-skeleton span {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f0f2f5 0%, #f7f8fa 50%, #f0f2f5 100%) 0 0 / 200% 100%;
+  animation: ag-shimmer 1.4s linear infinite;
+}
+.app-shell .main-shell .ag-skeleton span:nth-child(2) {
+  width: 80%;
+}
+.app-shell .main-shell .ag-skeleton span:nth-child(3) {
+  width: 60%;
+}
+.app-shell .main-shell .ag-skeleton-thread {
+  gap: 12px;
+  padding: 24px 0;
+}
+@keyframes ag-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Right: the conversation ---------- */
+.app-shell .main-shell .ag-main {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
-.ag-main-head {
+.app-shell .main-shell .ag-main-head {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   height: 52px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--ds-border);
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--app-line);
 }
 .app-shell .main-shell .ag-main-title {
   flex: 1;
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: var(--fs-ui);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-ui);
-  text-overflow: ellipsis;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  letter-spacing: 0;
   white-space: nowrap;
-  color: var(--text-strong);
+  text-overflow: ellipsis;
+  color: var(--app-ink);
 }
-.ag-drawer-btn {
+.app-shell .main-shell .ag-drawer-btn {
   display: none;
 }
-.ag-thread {
+.app-shell .main-shell .ag-project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ag-project-chip > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app-shell .main-shell .ag-project-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .ag-project-chip button:hover {
+  background: var(--app-hover);
+}
+
+.app-shell .main-shell .ag-thread {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scroll-behavior: smooth;
 }
-.ag-column {
+/* The reading column: thread and composer share it, so they line up. */
+.app-shell .main-shell .ag-column {
   width: 100%;
-  max-width: 780px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 0 24px;
 }
-.ag-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 9vh 0 24px;
+
+/* Empty state: greeting and starting points, centred in the window. */
+.app-shell .main-shell .ag-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  min-height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px 0;
   text-align: center;
 }
+.app-shell .main-shell .ag-thread:has(.ag-empty) > .ag-column {
+  height: 100%;
+}
 .app-shell .main-shell .ag-empty h2 {
-  margin: 8px 0 0;
-  font-size: var(--fs-page);
-  letter-spacing: var(--tracking-display);
-  color: var(--text-heading);
+  margin: 12px 0 4px;
+  font-size: var(--app-fs-xl);
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--app-ink);
 }
-.ag-empty > p {
-  max-width: 56ch;
+.app-shell .main-shell .ag-empty > p {
+  max-width: 460px;
   margin: 0;
-  font-size: 14.5px;
-  color: var(--text-secondary);
+  font-size: var(--app-fs-base);
+  color: var(--app-muted);
 }
-.ag-suggestions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 8px;
-  width: 100%;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ag-suggestions button {
-  width: 100%;
-  min-height: 52px;
-  padding: 10px 14px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
-  background: #fff;
-  font: inherit;
-  font-size: var(--fs-small);
-  line-height: 1.4;
-  text-align: left;
-  color: var(--text-body);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
-}
-.ag-suggestions button:hover:not(:disabled) {
-  border-color: var(--ds-accent-line);
-  box-shadow: var(--ds-shadow-xs);
-  transform: translateY(-1px);
-}
-.ag-messages {
-  display: grid;
-  gap: 18px;
-  padding: 24px 0 12px;
-}
-.ag-msg {
-  display: flex;
-  gap: 10px;
-  animation: ag-in var(--dur-panel) var(--ease-out);
-}
-.ag-msg.is-user {
-  justify-content: flex-end;
-}
-.ag-msg.is-user p {
-  max-width: min(78%, 620px);
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 14px 14px 4px 14px;
-  background: #f1eefa;
-  font-size: var(--fs-ui);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text-strong);
-}
-.ag-msg.is-pending p {
-  opacity: 0.7;
-}
-.ag-msg-body {
-  min-width: 0;
-  flex: 1;
-  padding-top: 3px;
-  font-size: var(--fs-ui);
-  line-height: 1.65;
-  color: var(--text-body);
-}
-.ag-msg.is-failed .ag-msg-body p {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-danger-soft);
-  color: var(--ds-danger);
-}
-.ag-action {
+.app-shell .main-shell .ag-empty-project {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--ds-accent-line);
-  border-radius: 999px;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  text-decoration: none;
-  color: var(--text-heading);
+  margin: 0 0 16px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
 }
-.ag-action:hover {
-  background: var(--ds-accent-soft);
-}
-/* What Mavi looked up, and proposals waiting for the user's confirmation. */
-.ag-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 8px 0 0;
-}
-.ag-tools span {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--ds-surface-muted, #f4f2f8);
-  font-size: var(--fs-micro, 12px);
-  color: var(--text-muted);
-}
-.ag-progress {
-  margin: 4px 0 0;
-  font-size: var(--fs-small);
-  color: var(--text-muted);
-}
-.ag-proposal {
-  margin-top: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--ds-accent-line);
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-accent-soft);
-}
-.ag-proposal strong {
-  display: block;
-  color: var(--text-heading);
-}
-.ag-proposal p {
-  margin: 4px 0 0;
-}
-.ag-proposal-note {
-  font-size: var(--fs-small);
-  color: var(--text-muted);
-}
-.ag-proposal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.ag-proposal-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-weight: var(--fw-medium);
-  color: var(--text-heading);
-}
-.ag-proposal-status a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.ag-instructions {
+.app-shell .main-shell .ag-suggestions {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-.ag-instructions textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--ds-border-strong);
-  border-radius: var(--ds-radius-sm);
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  list-style: none;
+  text-align: left;
+}
+.app-shell .main-shell .ag-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
   font: inherit;
-  resize: vertical;
+  font-size: var(--app-fs-sm);
+  line-height: 1.4;
+  text-align: left;
+  color: var(--app-text);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
-.ag-instructions small {
-  justify-self: end;
-  color: var(--text-muted);
+.app-shell .main-shell .ag-suggestions button svg {
+  flex: none;
+  color: var(--app-muted);
 }
-.ag-retry {
+.app-shell .main-shell .ag-suggestions button:hover {
+  border-color: var(--app-line-strong);
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ag-suggestions button:hover svg {
+  color: var(--app-accent);
+}
+.app-shell .main-shell .ag-suggestions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Messages: the user's question as a bubble on the right; Mavix's answer
+   as plain text on the left with a small avatar. */
+.app-shell .main-shell .ag-messages {
+  display: grid;
+  gap: 24px;
+  padding: 28px 0 24px;
+}
+.app-shell .main-shell .ag-msg {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  animation: ag-in 160ms ease-out;
+}
+.app-shell .main-shell .ag-msg.is-user {
+  justify-content: flex-end;
+}
+.app-shell .main-shell .ag-msg.is-user p {
+  max-width: 80%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--app-accent-soft);
+  font-size: var(--app-fs-base);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ag-msg.is-pending p {
+  opacity: 0.7;
+}
+.app-shell .main-shell .ag-msg.is-assistant > :first-child {
+  flex: none;
+  margin-top: 1px;
+}
+.app-shell .main-shell .ag-msg-body {
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--app-fs-base);
+  line-height: 1.65;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ag-msg.is-failed .ag-msg-body > p {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f3d0d0;
+  border-radius: var(--app-r-md);
+  background: var(--app-danger-bg, #fdf2f2);
+  color: var(--app-danger, #b42318);
+}
+.app-shell .main-shell .ag-action {
   display: inline-flex;
   align-items: center;
   justify-self: start;
   gap: 6px;
-  margin-left: 38px;
-  padding: 6px 12px;
-  border: 1px solid var(--ds-border-strong);
-  border-radius: 999px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
   background: #fff;
-  font: inherit;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--text-strong);
-  cursor: pointer;
+  box-shadow: var(--app-shadow-control);
+  font-size: var(--app-fs-base);
+  font-weight: 500;
+  color: var(--app-ink);
+  text-decoration: none;
 }
-.ag-typing {
+.app-shell .main-shell .ag-action:hover {
+  background: var(--app-hover);
+}
+.app-shell .main-shell .ag-tools {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.app-shell .main-shell .ag-tools span {
+  padding: 1px 7px;
+  border: 1px solid var(--app-line);
+  border-radius: 4px;
+  font-size: var(--app-fs-xs);
+  line-height: 18px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ag-proposal {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+}
+.app-shell .main-shell .ag-proposal strong {
+  font-size: var(--app-fs-base);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ag-proposal p {
+  margin: 0;
+}
+.app-shell .main-shell .ag-proposal-note {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ag-proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.app-shell .main-shell .ag-proposal-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ag-proposal-status.is-done {
+  color: var(--app-success, #1a7f4b);
+}
+.app-shell .main-shell .ag-proposal-status.is-failed {
+  color: var(--app-danger, #b42318);
+}
+.app-shell .main-shell .ag-proposal-status a {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 28px;
+  color: var(--app-accent-text);
 }
-.ag-typing span {
+/* Answering: three dots and one line of status. */
+.app-shell .main-shell .ag-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 8px 0 2px;
+}
+.app-shell .main-shell .ag-typing span {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #b9a5f0;
+  background: var(--app-accent);
+  opacity: 0.35;
   animation: ag-dot 1.2s ease-in-out infinite;
 }
-.ag-typing span:nth-child(2) {
+.app-shell .main-shell .ag-typing span:nth-child(2) {
   animation-delay: 0.15s;
 }
-.ag-typing span:nth-child(3) {
+.app-shell .main-shell .ag-typing span:nth-child(3) {
   animation-delay: 0.3s;
+}
+.app-shell .main-shell .ag-progress {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ag-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  height: 30px;
+  margin-left: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+.app-shell .main-shell .ag-retry:hover {
+  background: var(--app-hover);
 }
 @keyframes ag-dot {
   0%,
   80%,
   100% {
     opacity: 0.35;
-    transform: translateY(0);
+    transform: none;
   }
   40% {
     opacity: 1;
@@ -572,29 +686,135 @@
     opacity: 0;
     transform: translateY(4px);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+
+/* Composer: pinned to the bottom of the conversation pane. */
+.app-shell .main-shell .ag-composer {
+  flex: none;
+  padding: 12px 0 14px;
+  background: #fff;
+}
+.app-shell .main-shell .ag-thread:not(:has(.ag-empty)) + .ag-composer {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ag-composer .ag-column {
+  display: grid;
+  gap: 8px;
+}
+.app-shell .main-shell .ag-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #f3dcb0;
+  border-radius: var(--app-r-sm);
+  background: #fdf6e7;
+  font-size: var(--app-fs-sm);
+  color: #6b3a05;
+}
+.app-shell .main-shell .ag-composer .composer {
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-lg, 12px);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+}
+.app-shell .main-shell .ag-composer .composer:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+.app-shell .main-shell .ag-disclaimer {
+  margin: 0;
+  font-size: var(--app-fs-xs);
+  text-align: center;
+  color: var(--app-muted);
+}
+
+/* Project instructions dialog */
+.ag-instructions {
+  display: grid;
+  gap: 8px;
+}
+.ag-instructions textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--app-line-strong, #d5dbe1);
+  border-radius: var(--app-r-sm, 6px);
+  font: inherit;
+  resize: vertical;
+}
+.ag-instructions small {
+  justify-self: end;
+  color: var(--app-muted, #576072);
+}
+
+/* ---------- Phones and narrow windows: the list becomes a drawer ---------- */
+.ag-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(26, 31, 54, 0.4);
+}
+.app-shell .main-shell .ag-side.ag-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 61;
+  width: min(300px, 86vw);
+  border-right: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow-overlay);
+  animation: ag-slide 160ms ease-out;
+}
+@keyframes ag-slide {
+  from {
+    transform: translateX(-16px);
+    opacity: 0;
   }
 }
-.ag-composer {
-  padding: 8px 0 12px;
-  border-top: 1px solid transparent;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 24px);
+@media (max-width: 960px) {
+  .app-shell .main-shell .ag,
+  .app-shell .main-shell .ag.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .main-shell .ag > .ag-side:not(.ag-drawer),
+  .app-shell .main-shell .ag > .ag-rail {
+    display: none;
+  }
+  .app-shell .main-shell .ag-drawer-btn {
+    display: inline-grid;
+    margin-left: -8px;
+  }
 }
-.ag-notice {
-  margin: 0 0 8px;
-  padding: 8px 12px;
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-warn-soft);
-  font-size: var(--fs-small);
-  color: var(--ds-warn);
+@media (max-width: 650px) {
+  .app-shell .main-shell .ag-column {
+    padding: 0 14px;
+  }
+  .app-shell .main-shell .ag-main-head {
+    padding: 0 12px 0 14px;
+  }
+  .app-shell .main-shell .ag-suggestions {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 18px;
+  }
+  .app-shell .main-shell .ag-suggestions li:nth-child(n + 5) {
+    display: none;
+  }
+  .app-shell .main-shell .ag-empty {
+    padding-top: 24px;
+  }
+  .app-shell .main-shell .ag-msg.is-user p {
+    max-width: 88%;
+  }
+  .app-shell .main-shell .ag-retry {
+    margin-left: 0;
+  }
 }
-.ag-disclaimer {
-  margin: 6px 0 0;
-  font-size: var(--fs-micro);
-  text-align: center;
-  color: var(--text-muted);
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .main-shell :is(.ag-msg, .ag-drawer, .ag-skeleton span, .ag-typing span),
+  .ag-scrim {
+    animation: none;
+  }
+  .app-shell .main-shell .ag-thread {
+    scroll-behavior: auto;
+  }
 }
 
 /* ---------- Markdown in answers ---------- */
@@ -619,12 +839,12 @@
 .app-shell .main-shell .md h3 {
   margin: 16px 0 6px;
   font-size: 15px;
-  color: var(--text-strong);
+  color: var(--app-ink, #1a1f36);
 }
 .app-shell .main-shell .md h4 {
   margin: 12px 0 4px;
-  font-size: var(--fs-ui);
-  color: var(--text-strong);
+  font-size: 14px;
+  color: var(--app-ink, #1a1f36);
 }
 .md code {
   padding: 1px 5px;
@@ -635,7 +855,7 @@
 .md pre {
   margin: 0 0 10px;
   padding: 12px 14px;
-  border-radius: var(--ds-radius-sm);
+  border-radius: 6px;
   background: #17151f;
   overflow-x: auto;
 }
@@ -647,7 +867,7 @@
   line-height: 1.6;
 }
 .md a {
-  color: var(--ds-accent);
+  color: var(--app-accent-text, #4b30c4);
   text-underline-offset: 2px;
 }
 .md-table {
@@ -657,163 +877,28 @@
 .md table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--fs-small);
+  font-size: 13px;
 }
 .md th,
 .md td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--app-line, #e5e8ec);
   text-align: left;
   vertical-align: top;
 }
 .md th {
-  font-weight: var(--fw-semibold);
-  color: var(--text-strong);
-  background: var(--ds-surface-2);
+  font-weight: 600;
+  color: var(--app-ink, #1a1f36);
+  background: var(--app-sunken, #f6f8fa);
 }
 
-/* ---------- Responsive ---------- */
-.ag-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(17, 12, 32, 0.32);
-  animation: ag-fade var(--dur-panel) ease;
+/* Lists keep their markers (a global reset removes them). */
+.app-shell .main-shell .md ul {
+  list-style: disc;
 }
-.ag-drawer {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 61;
-  width: min(300px, 86vw);
-  box-shadow: var(--ds-shadow-pop);
-  animation: ag-slide var(--dur-panel) var(--ease-out);
+.app-shell .main-shell .md ol {
+  list-style: decimal;
 }
-@keyframes ag-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes ag-slide {
-  from {
-    transform: translateX(-16px);
-    opacity: 0;
-  }
-}
-@media (max-width: 960px) {
-  .ag,
-  .ag.is-collapsed {
-    grid-template-columns: minmax(0, 1fr);
-    height: calc(100dvh - 112px);
-  }
-  .ag > .ag-side:not(.ag-drawer),
-  .ag > .ag-rail {
-    display: none;
-  }
-  .ag-drawer-btn {
-    display: inline-grid;
-  }
-}
-@media (max-width: 560px) {
-  .ag {
-    min-height: 0;
-    border-radius: var(--ds-radius);
-  }
-  .ag-column {
-    padding: 0 12px;
-  }
-  .ag-main-head {
-    padding: 0 8px;
-  }
-  .ag-empty {
-    padding-top: 4vh;
-  }
-  .ag-retry {
-    margin-left: 0;
-  }
-  .ag-msg.is-user p {
-    max-width: 88%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ag-msg,
-  .ag-scrim,
-  .ag-drawer,
-  .ag-skeleton span,
-  .ag-typing span {
-    animation: none;
-  }
-  .ag-thread {
-    scroll-behavior: auto;
-  }
-}
-
-/* ---------- Project conversations ---------- */
-.ag-project-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  max-width: 40%;
-  padding: 3px 6px 3px 9px;
-  border: 1px solid #e4ddf6;
-  border-radius: 999px;
-  background: #f7f4fe;
-  color: #4c1d95;
-  font-size: 12.5px;
-  font-weight: 600;
-  flex: none;
-}
-.ag-project-chip > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ag-project-chip button {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.ag-project-chip button:hover {
-  background: #ede6fc;
-}
-.ag-folder-new {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: calc(100% - 22px);
-  margin: 2px 0 6px 22px;
-  padding: 6px 8px;
-  border: 1px dashed #ddd5f2;
-  border-radius: 8px;
-  background: none;
-  color: #5b21b6;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-.ag-folder-new:hover,
-.ag-folder-new.is-active {
-  border-style: solid;
-  border-color: #c9b8f5;
-  background: #f7f4fe;
-}
-.ag-empty-project {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 auto 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #f7f4fe;
-  color: #4c1d95;
-  font-size: 13px;
+.app-shell .main-shell .md li::marker {
+  color: var(--app-muted, #576072);
 }

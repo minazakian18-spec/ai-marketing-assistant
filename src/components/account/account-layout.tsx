@@ -5,14 +5,21 @@ import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { accountGroups } from "./account-nav";
 import { useWorkspace } from "@/components/workspace-provider";
+import { PageLayout } from "@/components/page-layout";
 
-// Settings shell: grouped navigation on the left (a scrollable row on
-// phones) and the selected settings page on the right.
+// Settings shell: the page header, then grouped navigation on the left (a
+// scrollable row on phones) and the selected settings page on the right.
+// Integraties is its own item in the main menu, so it gets its own header.
 export function AccountLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { ready, logout } = useWorkspace();
+  const integrations = path.startsWith("/account/integraties");
   return (
-    <div className="account-settings st">
+    <PageLayout
+      title={integrations ? "Integraties" : "Instellingen"}
+      subtitle={integrations ? "Koppel je kanalen en tools. Je geeft per dienst zelf toestemming." : "Je account, je werkruimte en je abonnement."}
+      className="account-settings st"
+    >
       <nav className="st-nav" aria-label="Instellingen">
         {accountGroups.map((g) => (
           <div key={g.label} className="st-group">
@@ -38,6 +45,6 @@ export function AccountLayout({ children }: { children: ReactNode }) {
       <div className="st-content" key={path}>
         {ready ? children : <p role="status">Instellingen laden…</p>}
       </div>
-    </div>
+    </PageLayout>
   );
 }

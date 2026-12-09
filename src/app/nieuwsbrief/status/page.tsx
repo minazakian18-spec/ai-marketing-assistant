@@ -1,5 +1,6 @@
 // Result pages after signing up, confirming or unsubscribing.
 const TEXT: Record<string, [string, string]> = {
+  received: ["Bedankt voor je bericht", "We hebben je gegevens ontvangen en nemen zo snel mogelijk contact met je op."],
   subscribed: ["Je bent aangemeld", "Bedankt! Je ontvangt voortaan de nieuwsbrief. Afmelden kan altijd via de link in elke e-mail."],
   pending: ["Bijna klaar", "We hebben je een e-mail gestuurd. Klik op de link in die e-mail om je aanmelding te bevestigen."],
   confirmed: ["Aanmelding bevestigd", "Bedankt! Je ontvangt voortaan de nieuwsbrief. Afmelden kan altijd via de link in elke e-mail."],

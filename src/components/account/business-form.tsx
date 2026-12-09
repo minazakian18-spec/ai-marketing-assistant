@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Palette, Save } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 import type { Profile } from "@/lib/types";
 
 // Business details of the workspace (same profile fields Brand Hub uses for
@@ -38,7 +38,7 @@ export function BusinessForm() {
   const dirty = FIELDS.some(([k]) => profile[k] !== data.profile[k]);
   return (
     <>
-      <PageHeading title="Bedrijfsinstellingen" description="De gegevens van je bedrijf, gedeeld met je Brand Hub." />
+      <SubpageHeader title="Bedrijfsinstellingen" subtitle="De gegevens van je bedrijf, gedeeld met je Brand Hub." />
       <form
         noValidate
         onSubmit={async (e) => {

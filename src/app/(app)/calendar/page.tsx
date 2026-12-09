@@ -11,7 +11,7 @@ import { BrandIcon } from "@/components/brand-icon";
 import { MiniMonth } from "@/components/calendar/mini-month";
 import { EventPopover } from "@/components/calendar/event-popover";
 import { LOCAL_CALENDARS, fromInput, inRange, isLocalCalendar, reschedule, toClientEvent, type LocalCalendarEvent } from "@/lib/calendar/local";
-import { toCalendarItems, type CalendarItem, type CalendarStatus } from "@/lib/calendar-data";
+import { matchesChannel, toCalendarItems, type CalendarItem, type CalendarStatus } from "@/lib/calendar-data";
 import type { Post } from "@/lib/types";
 import { campaignError, type EmailCampaign } from "@/lib/email-model";
 import { isBrowserDemo } from "@/lib/demo";
@@ -38,9 +38,10 @@ import {
   type GoogleCalendar,
   type View,
 } from "@/components/calendar/model";
+import { PageLayout } from "@/components/page-layout";
 import "../../calendar.css";
 
-const CHANNELS = ["all", "Instagram", "E-mail", "Campagnes"] as const;
+const CHANNELS = ["all", "Instagram", "Facebook", "E-mail", "Campagnes"] as const;
 type ChannelFilter = (typeof CHANNELS)[number];
 const STATUS_FILTERS: { id: "all" | CalendarStatus; label: string }[] = [
   { id: "all", label: "Alle statussen" },
@@ -476,7 +477,7 @@ export default function CalendarPage() {
   /* ---------- entries & interactions ---------- */
   const items = ready ? toCalendarItems(data) : [];
   const filteredItems = items
-    .filter((i) => (channel === "all" ? true : channel === "Campagnes" ? i.channel === "E-mail" && i.contentType === "Campaign" : i.channel === channel))
+    .filter((i) => matchesChannel(i, channel))
     .filter((i) => statusFilter === "all" || i.status === statusFilter);
   const shownLocal = localEvents.filter((e) => !hidden.includes(e.calendarId) && inRange(e, range.start, range.end)).map(toClientEvent);
   const entries: Entry[] = [
@@ -567,8 +568,7 @@ export default function CalendarPage() {
   const popoverCalendar = popover ? allCalendars.find((c) => c.id === popover.calendarId) : null;
 
   return (
-    <div className="cal-page">
-      <h1 className="sr-only">Contentkalender</h1>
+    <PageLayout title="Contentkalender" subtitle="Al je posts, campagnes en afspraken op één tijdlijn." fill className="cal-page">
       <div className="cal-shell ui-card" data-panel={panelOpen ? "open" : "closed"}>
         <aside className="cal-sidebar" aria-label="Kalenders">
           <div className="cal-sidebar-top">
@@ -921,6 +921,6 @@ export default function CalendarPage() {
           {toast}
         </p>
       )}
-    </div>
+    </PageLayout>
   );
 }

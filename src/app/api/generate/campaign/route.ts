@@ -8,7 +8,7 @@ import { storedProfile } from "@/lib/server/stored-profile";
 
 const input = z.object({
   goal: z.string().trim().min(5).max(1000),
-  channels: z.array(z.enum(["instagram", "email", "copy"])).min(1).max(3),
+  channels: z.array(z.enum(["instagram", "facebook", "email", "copy"])).min(1).max(4),
 });
 
 // A multi-channel campaign draft for Content Studio: one AI call (metered as

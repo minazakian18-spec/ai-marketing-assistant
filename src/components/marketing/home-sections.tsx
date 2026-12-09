@@ -1,0 +1,338 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
+import { BrandIcon, type Brand } from "@/components/brand-icon";
+import { PLAN_IDS, PLANS, euro } from "@/lib/plans";
+import { Reveal } from "./reveal";
+import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
+
+// Homepage sections (December 2026 redesign). Rules the copy follows:
+// - only real proof: one verified beta-partner quote, no logos or numbers;
+// - every claim matches what the app does today, with planned parts named;
+// - one message per section, no repeated "all-in-one" promises.
+
+/* ---------- Proof: the one real quote, and what the beta is ---------- */
+
+// Telepizza Amstelveen (beta partner): Mario's words, lightly edited for
+// readability with the owner's intent kept. Add quotes only when they are
+// real and approved; never invent them.
+const QUOTE = {
+  text: "Na het werk ging ik thuis altijd nog door met mijn marketing. Dat hoeft nu niet meer, want het gaat grotendeels automatisch. En door de uitstekende service voel ik me er helemaal op mijn gemak bij.",
+  name: "Mario",
+  role: "Eigenaar, Telepizza Amstelveen",
+};
+
+export function HomeProof() {
+  return (
+    <section className="home-proof" id="reviews" aria-labelledby="home-proof-title">
+      <div className="mkt-container home-proof-grid">
+        <figure className="home-quote">
+          <blockquote>
+            <p>{QUOTE.text}</p>
+          </blockquote>
+          <figcaption>
+            <span className="home-quote-avatar" aria-hidden="true">
+              {QUOTE.name.slice(0, 1)}
+            </span>
+            <span>
+              <strong>{QUOTE.name}</strong>
+              <span>{QUOTE.role} · beta-partner</span>
+            </span>
+          </figcaption>
+        </figure>
+        <div className="home-proof-aside">
+          <h2 id="home-proof-title">Gebouwd met ondernemers</h2>
+          <p>Mavix is in besloten beta en wordt gebouwd samen met de ondernemers die meedoen. Deelnemers betalen tijdens de beta niets en krijgen persoonlijke hulp bij de start.</p>
+          <Link href="/aanvragen" className="home-link">
+            Doe mee als beta-partner <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Product: reviews, Instagram, e-mail ---------- */
+
+type Row = { id: string; brand: Brand; channel: string; title: string; text: string; points: string[]; demo: ReactNode };
+
+const ROWS: Row[] = [
+  {
+    id: "home-reviews",
+    brand: "google_reviews",
+    channel: "Google-reviews",
+    title: "Een persoonlijk antwoord op elke review.",
+    text: "Nieuwe reviews komen binnen in Mavix. Bij elke review staat een antwoord in jouw toon klaar. Je past het aan of plaatst het meteen op Google.",
+    points: ["Voorstel van Mavix, of laat je eigen tekst verbeteren", "Score, verdeling en onbeantwoorde reviews in één overzicht", "Automatisch beantwoorden alleen als jij het aanzet"],
+    demo: <ReviewDemo />,
+  },
+  {
+    id: "home-social",
+    brand: "instagram",
+    channel: "Instagram",
+    title: "Posts en carrousels, van idee tot planning.",
+    text: "Vertel wat je wilt delen. Mavix schrijft de caption, maakt een beeld in je huisstijl en zet de post klaar in de kalender.",
+    points: ["Captions, AI-afbeeldingen en carrousels", "Inplannen in de contentkalender", "Direct publiceren volgt na goedkeuring door Meta"],
+    demo: <SocialDemo />,
+  },
+  {
+    id: "home-email",
+    brand: "gmail",
+    channel: "E-mailmarketing",
+    title: "Nieuwsbrieven zonder zelf te hoeven opmaken.",
+    text: "Mavix schrijft de campagne met onderwerpregel, tekst, beeld en knop, met je logo erboven. Jij kiest de ontvangers en het moment van versturen.",
+    points: ["Tekst in de toon uit je Brand Hub", "Versturen vanaf je eigen adres via Gmail", "Contacten en groepen beheer je in Mavix"],
+    demo: <EmailDemo />,
+  },
+];
+
+export function HomeProduct() {
+  return (
+    <section className="home-section" id="product" aria-labelledby="home-product-title">
+      <div className="mkt-container">
+        <Reveal className="home-head">
+          <h2 id="home-product-title">Reviews, Instagram en e-mail op één plek.</h2>
+          <p>Mavix bereidt het werk voor op basis van wat je over je bedrijf vertelt. Jij leest mee, past aan en beslist wat er naar buiten gaat.</p>
+        </Reveal>
+        <div className="home-rows">
+          {ROWS.map((r, i) => (
+            <article key={r.id} className={"home-row" + (i % 2 ? " is-flipped" : "")} aria-labelledby={r.id}>
+              <Reveal className="home-row-text">
+                <p className="home-channel">
+                  <span className="home-ico" aria-hidden="true">
+                    <BrandIcon brand={r.brand} size={16} />
+                  </span> {r.channel}
+                </p>
+                <h3 id={r.id}>{r.title}</h3>
+                <p>{r.text}</p>
+                <ul className="home-points">
+                  {r.points.map((p) => (
+                    <li key={p}>
+                      <Check size={15} aria-hidden="true" /> {p}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+              <Reveal delay={80} className="home-visual">
+                {r.demo}
+              </Reveal>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Who it is for ---------- */
+
+const AUDIENCES = [
+  ["Horeca", "Reageer op elke review, deel het weekmenu of een actie op Instagram en houd vaste gasten op de hoogte met een nieuwsbrief."],
+  ["Winkels en webshops", "Kondig nieuwe collecties aan, plan productposts en beantwoord vragen van klanten vanuit één inbox."],
+  ["Salons, praktijken en dienstverleners", "Laat zien wat je doet, herinner klanten aan je aanbod en bouw met persoonlijke reacties aan je reputatie."],
+] as const;
+
+export function HomeAudiences() {
+  return (
+    <section className="home-section home-section-pale" id="voor-wie" aria-labelledby="home-audience-title">
+      <div className="mkt-container home-split">
+        <Reveal className="home-head">
+          <h2 id="home-audience-title">Voor ondernemers zonder marketingafdeling.</h2>
+          <p>Zaken waar de eigenaar de marketing zelf doet, naast al het andere werk.</p>
+        </Reveal>
+        <Reveal>
+          <dl className="home-list">
+            {AUDIENCES.map(([name, text]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- How it works: you stay in control ---------- */
+
+const STEPS = [
+  ["Koppel je kanalen", "Je Google-bedrijfsprofiel, Gmail, Instagram, Google Agenda en Search Console. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mavix zie je per koppeling de actuele status."],
+  ["Mavix bereidt voor", "Reviewantwoorden, posts en campagnes verschijnen als concept, geschreven met de kennis uit je Brand Hub."],
+  ["Jij keurt goed", "Je past aan, keurt goed of plant in de kalender. Automatisch publiceren staat uit tot je het zelf aanzet."],
+] as const;
+
+export function HomeControl() {
+  return (
+    <section className="home-section" id="hoe-het-werkt" aria-labelledby="home-how-title">
+      <div className="mkt-container home-control">
+        <Reveal>
+          <div className="home-head">
+            <h2 id="home-how-title">Niets gaat naar buiten zonder jouw akkoord.</h2>
+            <p>Mavix doet het voorbereidende werk. Wat er geplaatst of verstuurd wordt, bepaal jij.</p>
+          </div>
+          <ol className="home-steps">
+            {STEPS.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+        <Reveal delay={80} className="home-visual">
+          <ControlDemo />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- The rest of the workspace ---------- */
+
+const MODULES: { name: string; text: string; status?: string }[] = [
+  { name: "Mavix Agent", text: "Vraag in gewone taal wat je nodig hebt, bijvoorbeeld content voor volgende week. De Agent zet het klaar als concept." },
+  { name: "Inbox", text: "Klantgesprekken uit je gekoppelde kanalen op één plek, met hulp bij het antwoorden. Kanalen komen stap voor stap beschikbaar." },
+  { name: "Contentkalender", text: "Posts, campagnes en afspraken per dag of week, met bij elk item de status." },
+  { name: "Contacten", text: "Je klanten en e-mailcontacten, in groepen voor gerichte campagnes." },
+  { name: "SEO Intelligence", text: "Een scan van je website met concrete verbeterpunten. Met Search Console zie je hoe je in Google gevonden wordt." },
+  { name: "Inzichten", text: "Gemeten resultaten per kanaal, met uitleg over wat er gebeurt en wat je kunt doen." },
+  { name: "Bibliotheek", text: "Je foto's, AI-beelden en logo's op één plek, klaar om opnieuw te gebruiken." },
+  { name: "Google Ads", text: "Campagnecijfers en voorstellen om je budget in te zetten, die jij goedkeurt.", status: "In ontwikkeling" },
+];
+
+const INTEGRATIONS: { brand: Brand; name: string; use: string; soon?: boolean }[] = [
+  { brand: "google_business", name: "Google Bedrijfsprofiel", use: "Reviews lezen en beantwoorden" },
+  { brand: "instagram", name: "Instagram", use: "Posts en carrousels" },
+  { brand: "gmail", name: "Gmail", use: "Mailen vanaf je eigen adres" },
+  { brand: "google_calendar", name: "Google Agenda", use: "Afspraken in je kalender" },
+  { brand: "search_console", name: "Search Console", use: "Vindbaarheid in Google" },
+  { brand: "google_ads", name: "Google Ads", use: "Campagneresultaten", soon: true },
+];
+
+export function HomeWorkspace() {
+  return (
+    <section className="home-section" id="werkruimte" aria-labelledby="home-more-title">
+      <div className="mkt-container">
+        <div className="home-split" id="functies">
+          <Reveal className="home-head">
+            <h2 id="home-more-title">De rest van je marketing, in dezelfde werkruimte.</h2>
+            <p>Wat je verder in Mavix vindt, zoals het vandaag werkt.</p>
+          </Reveal>
+          <Reveal>
+            <ul className="home-modules">
+              {MODULES.map((m) => (
+                <li key={m.name}>
+                  <h3>
+                    {m.name}
+                    {m.status && <em>{m.status}</em>}
+                  </h3>
+                  <p>{m.text}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+        <Reveal className="home-int">
+          <div className="home-int-head" id="integraties">
+            <h3>Koppelingen</h3>
+            <p>Je koppelt je accounts één keer aan je werkruimte. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mavix zie je per koppeling wat al werkt.</p>
+          </div>
+          <ul className="home-integrations">
+            {INTEGRATIONS.map((it) => (
+              <li key={it.name}>
+                <span className="home-ico" aria-hidden="true">
+                  <BrandIcon brand={it.brand} size={22} />
+                </span>
+                <span>
+                  <strong>{it.name}</strong>
+                  <small>{it.soon ? "In ontwikkeling" : it.use}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Pricing teaser (all figures from src/lib/plans.ts) ---------- */
+
+export function HomePricing() {
+  return (
+    <section className="home-section" id="prijzen" aria-labelledby="home-price-title">
+      <div className="mkt-container">
+        <Reveal className="home-head">
+          <h2 id="home-price-title">Drie pakketten, maandelijks opzegbaar.</h2>
+          <p>Prijzen per maand, exclusief btw. Tijdens de besloten beta betalen deelnemers niets.</p>
+        </Reveal>
+        <Reveal>
+          <ul className="home-plans">
+            {PLAN_IDS.map((id) => {
+              const p = PLANS[id];
+              return (
+                <li key={id} className={p.recommended ? "is-recommended" : undefined}>
+                  <div className="home-plan-top">
+                    <h3>{p.name}</h3>
+                    {p.recommended && <span className="home-plan-badge">Aanbevolen</span>}
+                  </div>
+                  <p className="home-plan-for">{p.audience}</p>
+                  <p className="home-plan-price">
+                    <strong>{euro(p.monthlyPrice)}</strong> per maand
+                  </p>
+                  <ul>
+                    {p.highlights.slice(0, 4).map((h) => (
+                      <li key={h}>
+                        <Check size={15} aria-hidden="true" /> {h}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
+        <div className="home-actions">
+          <Link href="/pricing" className="mkt-btn mkt-btn-secondary">
+            Bekijk de abonnementen
+          </Link>
+          <Link href="/pricing#vergelijk" className="home-link">
+            Vergelijk alle functies <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Closing call to action, with the real onboarding ---------- */
+
+const ONBOARDING = ["Je vraagt een demo of account aan", "We nemen persoonlijk contact op", "Je werkruimte gaat open en we helpen je op weg"];
+
+export function HomeCta() {
+  return (
+    <section className="home-cta" aria-labelledby="home-cta-title">
+      <div className="mkt-container home-cta-grid">
+        <div>
+          <h2 id="home-cta-title">Bekijk Mavix met je eigen bedrijf als voorbeeld.</h2>
+          <p>In een persoonlijke demo van ongeveer 30 minuten laten we zien wat Mavix voor jouw zaak kan doen. Vrijblijvend.</p>
+          <div className="home-cta-actions">
+            <Link href="/demo" className="mkt-btn home-btn-light">
+              Plan een demo <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/aanvragen" className="home-link home-link-light">
+              Account aanvragen <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <ol className="home-cta-steps" aria-label="Zo start je">
+          {ONBOARDING.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

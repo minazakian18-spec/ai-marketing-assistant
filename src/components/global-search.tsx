@@ -1,14 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { navigationGroups } from "@/lib/navigation";
 import { accountGroups } from "@/components/account/account-nav";
 
 // Jump to any page or setting: type a few letters, pick with the arrow keys,
-// Enter opens it. Real navigation only; it does not search content. "/"
-// focuses the field from anywhere outside a text field (Ctrl+K stays the
-// Mavix Agent).
+// Enter opens it. Real navigation only; it does not search content.
+// Ctrl/⌘ + K focuses the field from anywhere; "/" does too outside a text
+// field. (Ctrl/⌘ + J opens the Mavix Agent.)
 type Entry = { href: string; label: string; group: string; hint?: string; keywords?: string };
 
 const KEYWORDS: Record<string, string> = {
@@ -46,6 +46,9 @@ function entries(): Entry[] {
   return list;
 }
 
+const noSubscribe = () => () => {};
+const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
 const fold = (s: string) => s.toLocaleLowerCase("nl").normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export function GlobalSearch() {
@@ -73,16 +76,25 @@ export function GlobalSearch() {
       .map((r) => r.e);
   }, [all, query]);
 
+  // "Ctrl K" on the server, "⌘ K" on Apple devices after hydration.
+  const mac = useSyncExternalStore(noSubscribe, isApple, () => false);
+
   useEffect(() => {
-    function slash(e: KeyboardEvent) {
+    function shortcut(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+        return;
+      }
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault();
       input.current?.focus();
     }
-    document.addEventListener("keydown", slash);
-    return () => document.removeEventListener("keydown", slash);
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
   }, []);
 
   useEffect(() => {
@@ -106,13 +118,16 @@ export function GlobalSearch() {
   const optionId = (i: number) => `${id}-opt-${i}`;
   return (
     <div className="gs" ref={box}>
-      <Search className="gs-icon" size={15} aria-hidden="true" />
+      <span className="gs-icon" aria-hidden="true">
+        <Search size={15} />
+      </span>
       <input
         ref={input}
         type="search"
         className="gs-input"
         role="combobox"
         aria-label="Zoek een pagina of instelling"
+        aria-keyshortcuts="Control+K Meta+K"
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
@@ -147,7 +162,11 @@ export function GlobalSearch() {
           }
         }}
       />
-      {!open && <kbd className="gs-kbd" aria-hidden="true">/</kbd>}
+      {!open && (
+        <kbd className="gs-kbd" aria-hidden="true">
+          {mac ? "⌘" : "Ctrl"} K
+        </kbd>
+      )}
       {open && (
         <div className="gs-pop">
           <ul id={listId} role="listbox" aria-label="Pagina's en instellingen" className="gs-list">

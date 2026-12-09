@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronRight, Search, ShieldCheck } from "lucide-react";
-import { PageHeading, EmptyState, Badge } from "@/components/ui";
+import { EmptyState, Badge } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { ApplicationsAdmin } from "@/components/admin/applications-admin";
 import { WorkspaceDetail } from "@/components/admin/workspace-detail";
 import { PLANS } from "@/lib/plans";
@@ -71,8 +72,7 @@ export default function AdminPage() {
   });
 
   return (
-    <div className="admin-page adm">
-      <PageHeading title="Beheer" description="Demo's, klanten, abonnementen en facturen op één plek." />
+    <PageLayout title="Beheer" subtitle="Demo's, klanten, abonnementen en facturen op één plek." className="admin-page adm">
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -178,6 +178,6 @@ export default function AdminPage() {
       )}
 
       {selected && <WorkspaceDetail id={selected} onClose={() => setSelected(null)} onChanged={() => void load()} />}
-    </div>
+    </PageLayout>
   );
 }

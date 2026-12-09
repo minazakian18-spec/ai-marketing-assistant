@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Star } from "lucide-react";
-import { Card, SectionHeader } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { ChannelHead } from "@/components/dashboard/channel-head";
 import { loadedStats, meanRating, type ReviewsPage } from "@/lib/reviews/google";
 
 // Real Google review figures. Average and total come straight from Google;
@@ -31,28 +30,19 @@ export function ReviewsSnapshot() {
   // Plain average when the 50 newest are all there are; otherwise Google's figure.
   const score = page ? (!page.nextPageToken ? (meanRating(page.reviews) ?? page.averageRating) : page.averageRating) : null;
   return (
-    <Card className="dash-card dash-reviews">
-      <SectionHeader
-        title="Google-reviews"
-        description="Rechtstreeks uit je Google Bedrijfsprofiel."
-        icon={<Star size={16} />}
-        action={
-          <Link className="text-link dash-link" href="/reviews?tab=inbox">
-            Reviews <ArrowUpRight size={14} />
-          </Link>
-        }
-      />
+    <Card className="dash-card dash-channel dash-reviews">
+      <ChannelHead brand="google_reviews" title="Google-reviews" href="/reviews?tab=inbox" link="Reviews" />
       {error ? (
         <p className="dash-note">{error}</p>
       ) : !page || !stats ? (
-        <div className="dash-reviews-grid" aria-busy="true">
+        <div className="dash-channel-grid" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <span key={i} className="ui-skeleton dash-reviews-skeleton" />
           ))}
         </div>
       ) : (
         <>
-          <dl className="dash-reviews-grid">
+          <dl className="dash-channel-grid">
             <div>
               <dt>Gemiddelde</dt>
               <dd>{score !== null ? score.toLocaleString("nl-NL", { minimumFractionDigits: 1 }) : "—"}</dd>

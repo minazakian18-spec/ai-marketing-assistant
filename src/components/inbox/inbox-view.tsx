@@ -14,6 +14,7 @@ import { Thread, type ConversationPatch, type Detail, type RewriteStyle, type Se
 import { ContextPanel } from "@/components/inbox/context-panel";
 import { DEMO_MEMBERS, demoDetail, demoThreads } from "@/lib/inbox/demo";
 import { defaultChannel, INBOX_CHANNEL_KEY } from "@/lib/inbox/channel-default";
+import { PageLayout } from "@/components/page-layout";
 import "@/app/inbox.css";
 
 const PROBLEM: Partial<Record<ChannelState["state"], string>> = {
@@ -82,8 +83,8 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   useEffect(() => {
     setDemo(isBrowserDemo());
     setReady(true);
-    // The contact panel starts open only where the conversation keeps enough room.
-    setDetailsOpen(window.matchMedia("(min-width: 1600px)").matches);
+    // Three columns by default; the contact panel opens from the conversation.
+    setDetailsOpen(false);
   }, []);
   useEffect(() => {
     const t = window.setTimeout(() => setDebounced(query.trim()), 300);
@@ -237,6 +238,15 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   }, [channel, channels, unreadByChannel, demo]);
   function chooseAll() {
     setAll(true);
+    setStatus("all");
+    setView("list");
+    setSelected(null);
+    setDetail(null);
+  }
+
+  function chooseUnread() {
+    setAll(true);
+    setStatus("unread");
     setView("list");
     setSelected(null);
     setDetail(null);
@@ -244,6 +254,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
 
   function chooseChannel(c: Channel) {
     setAll(false);
+    setStatus("all");
     setChannel(c);
     setView("list");
     setSelected(null);
@@ -479,7 +490,14 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
   // Empty states of the conversation list: per channel a connect or repair
   // prompt, so every channel can be opened from the rail.
   const current = channel ? channels?.find((c) => c.channel === channel) : undefined;
-  const listEmpty = demo || channel === "" || all ? undefined : channel === "gmail" ? (
+  const listEmpty = all ? (
+    nothingLinked ? undefined : (
+      <div className="ib-list-connect">
+        <p className="ib-empty-title">{status === "unread" ? "Alles gelezen" : "Geen berichten"}</p>
+        <p>{status === "unread" ? "Er wachten geen ongelezen berichten op je." : "Nieuwe berichten uit je gekoppelde kanalen verschijnen hier automatisch."}</p>
+      </div>
+    )
+  ) : demo || channel === "" ? undefined : channel === "gmail" ? (
     // Gmail is not read into the Inbox (restricted Google scope); sending from Mavix still works.
     <div className="ib-list-connect">
       <BrandIcon brand="gmail" size={22} />
@@ -492,6 +510,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           <BrandIcon key={c} brand={c} size={20} />
         ))}
       </div>
+      <p className="ib-empty-title">Koppel een kanaal</p>
       <p>Koppel Instagram om je klantgesprekken hier te ontvangen en te beantwoorden.</p>
       <Link className="button primary" href="/account/integraties">
         <Plug size={15} />
@@ -517,22 +536,29 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
       </Link>
     </div>
   ) : debounced ? undefined : (
-    <p className="ib-list-empty">Nog geen gesprekken via {CHANNEL_NAME[channel]}. Nieuwe berichten verschijnen hier automatisch.</p>
+    <div className="ib-list-connect">
+      <p className="ib-empty-title">Geen berichten</p>
+      <p>Nog geen gesprekken via {CHANNEL_NAME[channel]}. Nieuwe berichten verschijnen hier automatisch.</p>
+    </div>
   );
-  return (
+  const newMail = !demo && fixed !== "instagram" && gmailConnected && (
+    <button type="button" className="button primary ib-new-mail" onClick={() => setComposing(true)}>
+      <PenLine size={15} aria-hidden="true" />
+      Nieuwe e-mail
+    </button>
+  );
+  const content = (
     <div className="ib" data-view={view} data-details={detailsOpen ? "open" : "closed"} data-open={shown ? "yes" : "no"}>
-      <header className={"ib-head" + (fixed ? " ib-head-embedded" : "")}>
-        <div>
-          {fixed ? <h2>{fixed === "gmail" ? "Binnengekomen e-mails" : "Instagram-berichten"}</h2> : <h1>Inbox</h1>}
-          <p>{fixed === "gmail" ? "Lees en beantwoord e-mails van klanten." : fixed ? "Lees en beantwoord DM's van je klanten." : "Instagram en Facebook van je klanten op één plek."}</p>
-        </div>
-        {!demo && fixed !== "instagram" && gmailConnected && (
-          <button type="button" className="button primary ib-new-mail" onClick={() => setComposing(true)}>
-            <PenLine size={15} aria-hidden="true" />
-            Nieuwe e-mail
-          </button>
-        )}
-      </header>
+      {/* Inside E-mail or Social the inbox is a section; on /inbox the page header (PageLayout) names it. */}
+      {fixed && (
+        <header className="ib-head ib-head-embedded">
+          <div>
+            <h2>{fixed === "gmail" ? "Binnengekomen e-mails" : "Instagram-berichten"}</h2>
+            <p>{fixed === "gmail" ? "Lees en beantwoord e-mails van klanten." : "Lees en beantwoord DM's van je klanten."}</p>
+          </div>
+          {newMail}
+        </header>
+      )}
       {demo && <p className="ib-demo">Testmodus: dit zijn voorbeeldgesprekken. Berichten worden niet echt verstuurd.</p>}
       {problems.map((p) => (
         <p key={p.channel} className="ib-problem" role="status">
@@ -565,9 +591,9 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
           channel={all ? "" : channel}
           all={all}
           onAll={chooseAll}
-          sort={sort}
+          unreadOnly={status === "unread"}
+          onUnread={chooseUnread}
           onChannel={chooseChannel}
-          onSort={setSort}
         />
         <ConversationList
           conversations={list}
@@ -613,9 +639,32 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
             onLoadTemplates={loadTemplates}
           />
         ) : (
-          <section className="ib-thread ib-thread-empty">
-            <MessagesSquare size={22} aria-hidden="true" />
-            <p>{selected ? "Gesprek laden…" : list.length ? "Kies een gesprek om het te lezen." : "Nog geen gesprekken. Nieuwe berichten verschijnen hier automatisch."}</p>
+          <section className="ib-thread ib-thread-empty" aria-live="polite">
+            <span className="ib-empty-icon" aria-hidden="true">
+              <MessagesSquare size={20} />
+            </span>
+            {selected ? (
+              <p>Gesprek laden…</p>
+            ) : nothingLinked ? (
+              <>
+                <h2>Koppel een kanaal</h2>
+                <p>Verbind Instagram of je Facebook-pagina. Daarna beantwoord je hier alle klantberichten.</p>
+                <Link className="button primary" href="/account/integraties">
+                  <Plug size={15} aria-hidden="true" />
+                  Kanaal koppelen
+                </Link>
+              </>
+            ) : list.length ? (
+              <>
+                <h2>Geen gesprek geopend</h2>
+                <p>Kies links een gesprek om het te lezen en te beantwoorden.</p>
+              </>
+            ) : (
+              <>
+                <h2>Geen berichten</h2>
+                <p>Nieuwe berichten verschijnen hier automatisch.</p>
+              </>
+            )}
           </section>
         )}
         <ContextPanel detail={shown} onClose={toggleDetails} onUpdate={(p) => void update(p)} onSummary={() => ai("summary")} />
@@ -631,5 +680,11 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
         />
       )}
     </div>
+  );
+  if (fixed) return content;
+  return (
+    <PageLayout title="Inbox" subtitle="Klantberichten uit je gekoppelde kanalen op één plek." actions={newMail || undefined} fill>
+      {content}
+    </PageLayout>
   );
 }

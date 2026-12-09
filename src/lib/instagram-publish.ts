@@ -60,7 +60,7 @@ export function scheduleProblems(date: string, now = new Date()) {
 }
 
 /** Whether a "published" post was really published (not the earlier simulation). */
-export const reallyPublished = (p: Pick<Post, "status" | "instagram">) => p.status === "published" && !!p.instagram?.mediaId;
+export const reallyPublished = (p: Pick<Post, "status" | "instagram" | "facebook">) => p.status === "published" && (!!p.instagram?.mediaId || !!p.facebook?.postId);
 
 /** What the publish capability means for the user, in one short line (Social header). */
 export type PublishCapabilityView = { ready: boolean; code: string; message: string; account?: string };

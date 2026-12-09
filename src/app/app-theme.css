@@ -388,46 +388,99 @@ html:has(.app-shell) body::before {
   }
 }
 
-/* Top bar: menu toggle, page search, then Agent and account. No breadcrumb
-   (the page title already says where you are). */
+/* Top bar: page search on the left, Agent and account on the right. Its
+   inner row uses the content column's width and gutters, so the search
+   starts exactly where the page title starts. No breadcrumb (the page
+   header already says where you are). */
 .app-shell .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
+  display: block;
   height: var(--app-topbar);
-  padding: 0 32px 0 24px;
+  padding: 0;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: none;
   border-bottom: 1px solid var(--app-line);
   font-size: var(--app-fs-base);
   color: var(--app-text);
 }
+.app-shell .topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  max-width: calc(var(--app-content) + 64px);
+  margin: 0 auto;
+  padding: 0 32px;
+}
 .app-shell .topbar-left {
+  display: flex;
   flex: 1;
-  gap: 8px;
+  align-items: center;
   min-width: 0;
 }
 .app-shell .topbar-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
   gap: 8px;
 }
-.app-shell :is(.sidebar-toggle, .mobile-toggle) {
+.app-shell .mobile-toggle {
   border-radius: var(--app-r-sm);
   color: var(--app-muted);
 }
-.app-shell .sidebar-toggle {
-  width: 32px;
-  height: 32px;
-  margin-left: 0;
-  border: 1px solid transparent;
+/* Fold the sidebar: the last item in the sidebar itself, styled as a quiet
+   nav row (icon + "Menu inklappen"); folded it is an icon with a tooltip. */
+.app-shell .sidebar .side-nav-collapse {
+  display: grid;
+  margin: 1px 0 0;
 }
-.app-shell .sidebar-toggle svg {
-  width: 16px;
-  height: 16px;
+.app-shell .sidebar .side-nav .sidebar-collapse {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  color: var(--app-muted);
+  cursor: pointer;
 }
-.app-shell .sidebar-toggle:hover {
-  border-color: transparent;
-  background: var(--app-hover);
-  color: var(--app-ink);
+@media (min-width: 651px) {
+  /* Folded: icons only; the page name shows as a tooltip on hover and on
+     keyboard focus (the label stays the accessible name). */
+  .app-shell.is-collapsed .sidebar .side-nav .nav-item::after {
+    content: attr(data-label);
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 10px);
+    z-index: 60;
+    display: block;
+    padding: 5px 9px;
+    border-radius: var(--app-r-sm);
+    background: var(--app-ink);
+    font-size: var(--app-fs-sm);
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    color: #fff;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    transition: opacity 120ms ease, transform 120ms ease;
+  }
+  .app-shell.is-collapsed .sidebar .side-nav .nav-item:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .app-shell.is-collapsed .sidebar .side-nav-collapse {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.is-collapsed .sidebar .side-nav .nav-item::after {
+    transition: none;
+  }
 }
 .app-shell .scrim {
   background: rgba(26, 31, 54, 0.45);
@@ -435,26 +488,37 @@ html:has(.app-shell) body::before {
 /* Page search (components/global-search.tsx) */
 .app-shell .gs {
   position: relative;
-  flex: 0 1 360px;
+  display: flex;
+  align-items: center;
+  flex: 0 1 400px;
+  height: 34px;
   min-width: 0;
 }
+/* Icon and shortcut hint sit in full-height flex boxes, so they are
+   centred on the field itself (no translate rounding). */
 .app-shell .gs-icon {
   position: absolute;
-  top: 50%;
-  left: 10px;
-  color: var(--app-subtle);
-  transform: translateY(-50%);
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  color: var(--app-muted);
   pointer-events: none;
+}
+.app-shell .gs-icon svg {
+  display: block;
 }
 .app-shell .main-shell .topbar .gs-input {
   width: 100%;
-  min-height: 32px;
-  height: 32px;
-  padding: 0 30px 0 32px;
-  border: 1px solid transparent;
+  min-height: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0 64px 0 34px;
+  border: 1px solid var(--app-line-strong);
   border-radius: var(--app-r-sm);
-  background: var(--app-sunken);
-  box-shadow: none;
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
   font: inherit;
   font-size: var(--app-fs-base);
   color: var(--app-ink);
@@ -464,7 +528,11 @@ html:has(.app-shell) body::before {
   display: none;
 }
 .app-shell .main-shell .topbar .gs-input:hover {
-  background: #eef1f4;
+  border-color: #c1c9d2;
+}
+.app-shell .main-shell .topbar .gs-input::placeholder {
+  color: var(--app-muted);
+  opacity: 1;
 }
 .app-shell .main-shell .topbar .gs-input:focus,
 .app-shell .main-shell .topbar .gs-input:focus-visible {
@@ -475,19 +543,18 @@ html:has(.app-shell) body::before {
 }
 .app-shell .gs-kbd {
   position: absolute;
-  top: 50%;
+  top: 7px;
   right: 8px;
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
   border: 1px solid var(--app-line-strong);
   border-radius: 4px;
   background: #fff;
   font: 500 11px/1 var(--font-inter), "Inter", system-ui, sans-serif;
   color: var(--app-muted);
-  transform: translateY(-50%);
+  white-space: nowrap;
   pointer-events: none;
 }
 .app-shell .gs-pop {
@@ -577,13 +644,16 @@ html:has(.app-shell) body::before {
   .app-shell .main-shell > main {
     padding: 24px 20px 40px;
   }
-  .app-shell .topbar {
-    padding: 0 16px;
+  .app-shell .topbar-inner {
+    padding: 0 20px;
   }
 }
 @media (max-width: 650px) {
   .app-shell .main-shell > main {
     padding: 20px 16px 32px;
+  }
+  .app-shell .topbar-inner {
+    padding: 0 16px;
   }
   .app-shell .gs {
     flex-basis: auto;
@@ -670,7 +740,7 @@ html:has(.app-shell) body::before {
   transform: none;
 }
 .app-shell :is(.channel-kpis, .motion-kpis, .ws-metrics) > *,
-.app-shell :is(.ads-kpis-live > div, .ga-stat, .aa-grid section, .ag-suggestions, .ads-advice-summary, .adm-access, .adm-list li, .adm-demo-form, .adm-invoice-new) {
+.app-shell :is(.ads-kpis-live > div, .ga-stat, .aa-grid section, .ads-advice-summary, .adm-access, .adm-list li, .adm-demo-form, .adm-invoice-new) {
   background: var(--app-bg);
   border: 1px solid var(--app-line);
   border-radius: var(--app-radius);
@@ -845,31 +915,7 @@ html:has(.app-shell) body::before {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-/* Page title: one size everywhere (26/650, tight). Tool pages with their own
-   chrome (Inbox) use the sub-page size. */
-.app-shell .main-shell :is(.page-heading, .st2-head, .ads-hero, .ins-head) h1 {
-  margin: 0;
-  font-size: var(--app-fs-page);
-  font-weight: 650;
-  line-height: 32px;
-  letter-spacing: -0.02em;
-  color: var(--app-ink);
-}
-.app-shell .main-shell .ib-head h1 {
-  font-size: var(--app-fs-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.app-shell .main-shell :is(.page-heading .page-heading-text, .st2-head, .ads-hero-text, .ins-head) > p:not(.eyebrow):not(.ads-eyebrow) {
-  margin: 4px 0 0;
-  max-width: 80ch;
-  font-size: var(--app-fs-base);
-  line-height: 1.5;
-  color: var(--app-muted);
-}
-.app-shell .main-shell :is(.page-heading, .st2-head, .ads-hero, .ins-head) {
-  margin-bottom: var(--app-sp-5);
-}
+/* Page titles: see "Page layout" at the end of this file. */
 /* Section titles: 16/600; card titles 14-15/600. No 650 weights, no 17-19px
    in-betweens. */
 .app-shell .main-shell main h2 {
@@ -1944,4 +1990,328 @@ html:has(.app-shell) body::before {
 }
 .app-shell .ig-workspace-footer span a {
   color: var(--app-accent);
+}
+
+/* ==========================================================================
+   Page layout (components/page-layout.tsx)
+   Every page in the menu is <PageLayout>: the same column (width, gutters,
+   distance from the top bar, set on <main> above), the same header (module
+   icon, title, one-line subtitle, actions on the right) and the same gap
+   between header and content. Module wrappers inside .page-body no longer
+   set their own width or centring.
+   ========================================================================== */
+.app-shell .main-shell .page-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.app-shell .main-shell .page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.app-shell .main-shell .page-header-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+  color: var(--app-accent);
+}
+.app-shell .main-shell .page-header-icon svg {
+  display: block;
+}
+.app-shell .main-shell .page-header-icon.is-pair {
+  gap: 3px;
+}
+.app-shell .main-shell .page-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .main-shell .page-header h1 {
+  margin: 0;
+  font-size: var(--app-fs-xl);
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .page-header-sub {
+  margin: 2px 0 0;
+  max-width: none;
+  font-size: var(--app-fs-base);
+  line-height: 20px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .page-header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 2px;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-muted);
+  text-decoration: none;
+}
+.app-shell .main-shell .page-header-back:hover {
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .page-header-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.app-shell .main-shell .page-header-actions .button {
+  margin: 0;
+}
+/* The body: whatever the module puts here spans the column. Old per-module
+   widths (980/1040/1080/1120/1180/1320px, centred) are neutralised here. */
+.app-shell .main-shell .page-body {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+/* Settings sub-pages: the section title inside the settings frame. */
+.app-shell .main-shell .page-subheader {
+  margin: 0 0 16px;
+}
+.app-shell .main-shell .page-subheader h2 {
+  margin: 0;
+  font-size: var(--app-fs-lg);
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .page-subheader p {
+  margin: 2px 0 0;
+  font-size: var(--app-fs-base);
+  color: var(--app-muted);
+}
+/* Full-height tools (Agent, Inbox, Contentkalender): the tool fills the
+   window below the top bar, the column padding and the page header. */
+.app-shell .main-shell .page-layout.is-fill {
+  --page-fill: calc(100dvh - var(--app-topbar) - 28px - 52px - 24px - 32px);
+}
+.app-shell .main-shell .page-layout.is-fill .ag {
+  height: var(--page-fill);
+  min-height: 520px;
+}
+/* Inbox: one fixed-height window; a demo or problem notice above it takes
+   ~42px. Narrow screens keep the single-column rules in inbox.css. */
+@media (min-width: 1001px) {
+  .app-shell .main-shell .page-layout.is-fill .ib-layout {
+    height: var(--page-fill);
+  }
+  .app-shell .main-shell .page-layout.is-fill .ib:is(:has(.ib-demo), :has(.ib-problem)) .ib-layout {
+    height: calc(var(--page-fill) - 42px);
+  }
+}
+/* Contentkalender: the shell fills the window; the week grid scrolls
+   inside it (122px = the calendar's own toolbar and day header). */
+.app-shell .main-shell .page-layout.is-fill .cal-shell {
+  min-height: var(--page-fill);
+}
+@media (min-width: 761px) {
+  /* Fixed height: the side panel (mini calendar, filters) scrolls inside. */
+  .app-shell .main-shell .page-layout.is-fill .cal-shell {
+    height: var(--page-fill);
+    min-height: 520px;
+  }
+  .app-shell .main-shell .page-layout.is-fill .cal-view .tg-body {
+    height: calc(var(--page-fill) - 122px);
+    min-height: 360px;
+  }
+}
+@media (max-width: 900px) {
+  .app-shell .main-shell .page-layout.is-fill {
+    --page-fill: calc(100dvh - var(--app-topbar) - 24px - 52px - 24px - 24px);
+  }
+}
+@media (max-width: 650px) {
+  .app-shell .main-shell .page-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .app-shell .main-shell .page-header-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .app-shell .main-shell .page-header-text {
+    flex-basis: calc(100% - 52px);
+  }
+  .app-shell .main-shell .page-header h1 {
+    font-size: var(--app-fs-lg);
+    line-height: 26px;
+  }
+  .app-shell .main-shell .page-header-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .app-shell .main-shell .page-header-actions > :is(.button, a, button) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .app-shell .main-shell .page-layout.is-fill .ag {
+    height: calc(100dvh - 200px);
+    min-height: 460px;
+  }
+}
+/* Test mode adds its notice line above the top bar. */
+body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
+  --page-fill: calc(100dvh - var(--app-topbar) - 28px - 52px - 24px - 32px - 35px);
+}
+@media (max-width: 900px) {
+  body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
+    --page-fill: calc(100dvh - var(--app-topbar) - 24px - 52px - 24px - 24px - 35px);
+  }
+}
+
+/* ---------- Contrast: secondary text stays readable (≥ 4.5:1) ----------
+   Measured per page; these were the remaining spots under AA. */
+.app-shell .main-shell :is(.composer-hint, .contacts-source-name, .contacts-source.is-empty .contacts-source-name, .st-link-text small) {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .mini-month-day.is-outside {
+  color: var(--app-subtle);
+}
+.app-shell .badge.draft {
+  background: #eef1f4;
+  color: #454c5e;
+}
+
+/* ---------- One card style in every module ----------
+   White, 1px hairline, 8px corners, no shadow (see "Blocks" above). These
+   module cards had drifted (12px corners, a tinted fill, a drop shadow or
+   a warmer border). Inputs and overlays keep their own treatment. */
+.app-shell .main-shell .page-body :is(
+    .ads-card,
+    .contacts-sources,
+    .ins-actions li,
+    .ins-goal,
+    .ins-block,
+    .bh-why,
+    .bh-mail,
+    .bh-summary section,
+    .bh-import-list,
+    .rs-finding
+  ) {
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Dashboard (app/(app)/dashboard/page.tsx)
+   One topic per full-width row, 24px between rows: Mavix Agent, Overzicht,
+   Jouw to-do's, per kanaal (two compact cards side by side), planning.
+   ========================================================================== */
+.app-shell .main-shell .page-body.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.app-shell .main-shell .page-body.dash > * {
+  min-width: 0;
+  margin: 0;
+}
+/* Mavix Agent block: its colour accent lives in dashboard-agent.css. */
+/* Per kanaal: compact cards in one row (stacked on phones). */
+.app-shell .main-shell .dash-channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.app-shell .main-shell .dash-channel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.app-shell .main-shell .dash-channel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.app-shell .main-shell .dash-channel-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+}
+.app-shell .main-shell .dash-channel-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .dash-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.app-shell .main-shell .dash-channel-grid > div {
+  display: grid;
+  gap: 2px;
+}
+.app-shell .main-shell .dash-channel-grid dt {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .dash-channel-grid dd {
+  margin: 0;
+  font-size: var(--app-fs-xl);
+  font-weight: 600;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .dash-channel-grid .is-attention dd {
+  color: var(--app-warning, #b45309);
+}
+.app-shell .main-shell .dash-channel-grid .ui-skeleton {
+  height: 48px;
+}
+.app-shell .main-shell .dash-channel .dash-note,
+.app-shell .main-shell .dash-channel p.dash-note,
+.app-shell .main-shell .dash-channel-empty {
+  margin: 0;
+  padding: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .dash-channel-cta {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .app-shell .main-shell .dash-channels {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

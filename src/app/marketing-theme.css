@@ -378,8 +378,8 @@
   background: #fff;
   isolation: isolate;
 }
-/* A slanted band of Mavix colours behind the product, the only colour field
-   on the page. The gradient layer is twice as wide and slides with a
+/* A slanted band of Mavix purple behind the product (the login panel's
+   colours, no blue or cyan). The gradient layer is twice as wide and slides with a
    transform, so the drift runs on the compositor without repainting. It
    stands still with reduced motion. */
 .mkt .mkt-hero2-band {
@@ -396,7 +396,7 @@
   bottom: 0;
   left: 0;
   width: 200%;
-  background: linear-gradient(120deg, #dfe3ff 0%, #b9a8ff 22%, #7c5cf5 42%, #9d8cff 58%, #8fd3fe 78%, #d4f1ff 100%);
+  background: linear-gradient(120deg, #f1edff 0%, #c9b8ff 20%, #6d4aff 40%, #3b1491 56%, #7c5cf5 74%, #e6defe 100%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .mkt .mkt-hero2-band::before {
@@ -843,59 +843,15 @@
 }
 
 /* ---------- Login, demo and application pages ----------
-   A pale introduction column with the Mavix colour band along its foot and a
-   plain white form column, separated by one hairline. */
-.mkt .mkt-auth {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  background: #fff;
-}
-.mkt .mkt-auth-visual {
-  isolation: isolate;
-  justify-content: flex-start;
-  align-items: flex-start;
-  padding: 136px 64px 64px;
-  border-right: 1px solid var(--mkt-line);
-  background: var(--mkt-pale);
-  text-align: left;
-  color: var(--mkt-text);
-}
-.mkt .mkt-auth-visual::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  clip-path: polygon(0 78%, 100% 62%, 100% 100%, 0 100%);
-  background: linear-gradient(120deg, #dfe3ff 0%, #b9a8ff 22%, #7c5cf5 42%, #9d8cff 58%, #8fd3fe 78%, #d4f1ff 100%);
-}
-.mkt .mkt-auth-visual::after {
-  display: none;
-}
-.mkt .mkt-auth-visual > a:first-child {
-  top: 32px;
-  left: 40px;
-}
-.mkt .mkt-auth-visual .mavix-wordmark {
-  color: var(--mkt-ink);
-}
-.mkt .mkt-auth-visual h2 {
-  max-width: 440px;
-  font-size: clamp(28px, 2.6vw, 36px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--mkt-ink);
+   The introduction column stays fully Mavix purple (owner's choice,
+   2026-12-09): marketing.css draws the purple panel and the white form sheet
+   that overlaps it. These rules only stop the shared .mkt heading colour from
+   turning its text navy. */
+.mkt .mkt-auth-visual :is(h2, .mavix-wordmark) {
+  color: #fff;
 }
 .mkt .mkt-auth-visual p {
-  max-width: 420px;
-  margin: 16px 0 0;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--mkt-text);
-}
-.mkt .mkt-auth-form-side {
-  margin-left: 0;
-  border-radius: 0;
-  box-shadow: none;
+  color: rgba(237, 233, 254, 0.85);
 }
 .mkt .mkt-auth-card h1 {
   font-size: 26px;

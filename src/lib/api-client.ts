@@ -1,3 +1,4 @@
+import { ruleIdeas } from "./studio-board";
 import { isBrowserDemo } from "./demo";
 import type { GenerationRequest } from "./providers/contracts";
 import type { EmailRequest } from "./providers/email-mock";
@@ -59,15 +60,16 @@ export async function editContentText(action: ContentEditAction, text: string, c
 export type CampaignDraft = {
   title: string;
   instagram: { caption: string; hashtags: string; visual_brief: string } | null;
+  facebook: { caption: string } | null;
   email: { subject: string; preview: string; body: string; cta: string } | null;
   copy: { title: string; body: string } | null;
   ctas: string[];
-  schedule: { channel: "instagram" | "email" | "copy"; day_offset: number; time: string }[];
+  schedule: { channel: "instagram" | "facebook" | "email" | "copy"; day_offset: number; time: string }[];
   missing_facts: string[];
 };
 
 /** A multi-channel campaign draft (nothing is saved). In test mode: a labelled example, no AI. */
-export async function generateCampaignDraft(goal: string, channels: ("instagram" | "email" | "copy")[], businessName = ""): Promise<{ draft: CampaignDraft; example: boolean }> {
+export async function generateCampaignDraft(goal: string, channels: ("instagram" | "facebook" | "email" | "copy")[], businessName = ""): Promise<{ draft: CampaignDraft; example: boolean }> {
   if (isBrowserDemo()) {
     const who = businessName || "[bedrijfsnaam]";
     const has = (c: string) => channels.includes(c as "instagram");
@@ -76,6 +78,11 @@ export async function generateCampaignDraft(goal: string, channels: ("instagram"
       draft: {
         title: goal.slice(0, 60),
         instagram: has("instagram") ? { caption: `${goal}\n\nKom langs bij ${who} en ontdek het zelf. [voeg een concreet detail toe]\n\nReserveer via de link in onze bio.`, hashtags: "#lokaal #nieuw #genieten", visual_brief: "Een close-up van het product in natuurlijk licht, met de zaak op de achtergrond." } : null,
+        facebook: has("facebook") ? { caption: `${goal}
+
+Bij ${who} [vertel wat het bijzonder maakt en voor wie het is]. Kom gerust langs of stuur ons een bericht als je vragen hebt.
+
+[voeg een link of adres toe]` } : null,
         email: has("email") ? { subject: goal.slice(0, 55), preview: `Nieuw bij ${who}`, body: `Beste [voornaam],\n\n${goal}\n\n[voeg details toe: wat, wanneer en waarom het de moeite waard is]\n\nWe zien je graag!\n\nGroet,\n${who}`, cta: "Reserveer nu" } : null,
         copy: has("copy") ? { title: goal.slice(0, 60), body: `${goal}. Bij ${who} [beschrijf wat het bijzonder maakt]. Kom langs of reserveer online.` } : null,
         ctas: ["Reserveer nu", "Bekijk het menu"],
@@ -108,4 +115,14 @@ export async function generateCopyText(kind: string, prompt: string): Promise<st
   if (isBrowserDemo()) throw new Error("AI-teksten maken werkt alleen met een echt account. Je kunt de tekst wel zelf schrijven.");
   const { text } = await postJson<{ text: string }>("/api/generate/copy", { kind, prompt });
   return text;
+}
+export type GeneratedIdea = { title: string; note: string; occasion: string; channel: "instagram" | "story" | "facebook" | "email" | "copy" };
+/** New content ideas (Brand Hub, season, holidays). In test mode: ideas from fixed rules, no AI. */
+export async function generateContentIdeas(existing: string[], profile: Parameters<typeof ruleIdeas>[0]): Promise<{ ideas: GeneratedIdea[]; example: boolean }> {
+  if (isBrowserDemo()) {
+    const ideas = ruleIdeas(profile, new Date(), existing.map((title) => ({ title }))).map((i) => ({ title: i.title, note: i.note || "", occasion: i.occasion || "", channel: i.channel || "instagram" }));
+    return { ideas, example: true };
+  }
+  const { ideas } = await postJson<{ ideas: GeneratedIdea[] }>("/api/generate/ideas", { count: 6, existing: existing.slice(0, 40).map((t) => t.slice(0, 160)) });
+  return { ideas, example: false };
 }

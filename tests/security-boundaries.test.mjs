@@ -34,6 +34,8 @@ const PUBLIC = {
   "/applications": "rate limit + origin (account request form)",
   "/auth/[action]": "Supabase Auth itself",
   "/newsletter/subscribe": "form key, consent, rate limit",
+  "/contacts/intake": "website form of a linked source: source key, honeypot, rate limit per IP and source",
+  "/cron/contacts": "CRON_SECRET bearer token",
   "/newsletter/confirm": "single-use token",
   "/newsletter/unsubscribe": "signed token",
   "/webhooks/meta": "X-Hub-Signature-256",
@@ -57,7 +59,7 @@ test("every API route either requires a signed-in member or is a documented publ
 });
 
 test("every state-changing handler checks the request origin, unless it is a signed webhook or cron", () => {
-  const signed = ["/webhooks/meta", "/webhooks/resend", "/billing/webhook", "/calendar/webhook", "/automation/cron", "/seo/cron", "/cron/publish", "/newsletter/subscribe", "/newsletter/confirm", "/newsletter/unsubscribe"];
+  const signed = ["/webhooks/meta", "/webhooks/resend", "/billing/webhook", "/calendar/webhook", "/automation/cron", "/seo/cron", "/cron/publish", "/cron/contacts", "/contacts/intake", "/newsletter/subscribe", "/newsletter/confirm", "/newsletter/unsubscribe"];
   for (const f of routes("src/app/api")) {
     const src = fs.readFileSync(f, "utf8");
     const writes = /export (async )?function (POST|PUT|PATCH|DELETE)\b/.test(src);

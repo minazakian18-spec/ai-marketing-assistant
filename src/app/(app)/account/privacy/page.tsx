@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { KeyRound, LogOut, Plug, Download, ShieldAlert, ArrowUpRight, Trash2 } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 import { downloadFile } from "@/lib/download";
 import { authRequest } from "@/lib/auth-client";
 
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
   }
   return (
     <>
-      <PageHeading title="Beveiliging en privacy" description="Je wachtwoord, sessies, gekoppelde diensten en je gegevens." />
+      <SubpageHeader title="Beveiliging en privacy" subtitle="Je wachtwoord, sessies, gekoppelde diensten en je gegevens." />
       <section className="panel account-panel">
         <div className="section-heading">
           <div>

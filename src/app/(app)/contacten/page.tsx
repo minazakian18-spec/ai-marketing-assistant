@@ -1,14 +1,9 @@
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { ContactsManager } from "@/components/contacts/contacts-manager";
 export default function ContactsPage() {
   return (
-    <>
-      <PageHeading
-       
-        title="Contacten"
-        description="Beheer je contacten, groepen en e-mailstatus voor je e-mailcampagnes."
-      />
+    <PageLayout title="Contacten" subtitle="Je klanten en e-mailcontacten, in groepen voor gerichte campagnes.">
       <ContactsManager />
-    </>
+    </PageLayout>
   );
 }

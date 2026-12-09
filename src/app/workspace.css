@@ -213,16 +213,8 @@ body:has(.app-shell) {
   color: var(--app-text);
 }
 
-/* Page content */
-.app-shell main {
-  max-width: 1280px;
-}
-/* Full-width tools: calendar and inbox use the whole content area. */
-.app-shell main:has(.cal-page),
-.app-shell main:has(.ib) {
-  max-width: none;
-  padding: 32px 32px 48px;
-}
+/* Page content: width and gutters live in app-theme.css (one column for
+   every page, including the calendar and the inbox). */
 .main-shell h1 {
   font-size: 26px;
   font-weight: 600;
@@ -860,7 +852,6 @@ body:has(.app-shell) {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: 1040px;
 }
 .dash-attention {
   display: flex;

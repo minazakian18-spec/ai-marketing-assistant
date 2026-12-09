@@ -21,7 +21,7 @@ export function AuthShell({
     <div className="mkt-auth">
       <div className="mkt-auth-visual">
         <Link href="/" style={{ marginBottom: 40, display: "inline-block" }}>
-          <Brand />
+          <Brand className="brand-on-dark" />
         </Link>
         <h2>{visualTitle}</h2>
         <p>{visualBody}</p>

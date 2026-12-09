@@ -1,12 +1,12 @@
 "use client";
-import { ArrowDownWideNarrow, ArrowUpWideNarrow, Inbox } from "lucide-react";
+import { CircleDot, Inbox } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import type { Channel } from "@/lib/inbox/shared";
 import { CHANNEL_ORDER } from "@/lib/inbox/channel-default";
 
-// Left column of the Inbox: channels (with connection state and unread
-// counts), folders and sort order. On phones it becomes a scrollable strip of
-// channels above the conversation list.
+// Left column of the Inbox: two views (everything, unread) and the channels
+// with their connection state and unread counts. Sorting lives in the list's
+// menu. On phones it becomes a scrollable strip above the conversation list.
 
 export type ChannelState = { channel: Channel; state: "not_connected" | "connected" | "reconsent" | "reconnect" | "selection" | "error"; account: string };
 export type SortOrder = "newest" | "oldest";
@@ -43,9 +43,9 @@ export function ChannelRail({
   channel,
   all = false,
   onAll,
-  sort,
+  unreadOnly = false,
+  onUnread,
   onChannel,
-  onSort,
   showChannels = true,
 }: {
   channels: ChannelState[] | null;
@@ -53,30 +53,46 @@ export function ChannelRail({
   channel: Channel | "";
   all?: boolean;
   onAll?: () => void;
-  sort: SortOrder;
+  /** "Ongelezen": every channel, unread conversations only. */
+  unreadOnly?: boolean;
+  onUnread?: () => void;
   onChannel: (c: Channel) => void;
-  onSort: (s: SortOrder) => void;
   /** Hidden when the Inbox is embedded in one channel (Social or E-mail). */
   showChannels?: boolean;
 }) {
   const state = (c: Channel) => channels?.find((x) => x.channel === c)?.state;
+  const totalUnread = Object.values(unreadByChannel).reduce((a, b) => a + (b || 0), 0);
+  if (!showChannels) return null;
   return (
-    <nav className="ib-rail" aria-label="Kanalen">
-      {showChannels && (
+    <nav className="ib-rail" aria-label="Filters en kanalen">
+      {onAll && (
+        <div className="ib-rail-group">
+          <ul className="ib-rail-list">
+            <li>
+              <button type="button" className="ib-rail-item is-on" aria-current={all && !unreadOnly ? "true" : undefined} onClick={onAll}>
+                <span className="ib-rail-icon">
+                  <Inbox size={16} aria-hidden="true" />
+                </span>
+                <span className="ib-rail-label">Alle berichten</span>
+              </button>
+            </li>
+            {onUnread && (
+              <li>
+                <button type="button" className="ib-rail-item is-on" aria-current={all && unreadOnly ? "true" : undefined} onClick={onUnread}>
+                  <span className="ib-rail-icon">
+                    <CircleDot size={16} aria-hidden="true" />
+                  </span>
+                  <span className="ib-rail-label">Ongelezen</span>
+                  <Count n={totalUnread} label="ongelezen" />
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
       <div className="ib-rail-group">
         <h3 className="ib-rail-heading">Kanalen</h3>
         <ul className="ib-rail-list">
-          {onAll && (
-            <li>
-              <button type="button" className="ib-rail-item is-on" aria-current={all ? "true" : undefined} onClick={onAll} title="Alle berichten">
-                <span className="ib-rail-icon">
-                  <Inbox size={17} aria-hidden="true" />
-                </span>
-                <span className="ib-rail-label">Alle berichten</span>
-                <Count n={Object.values(unreadByChannel).reduce((a, b) => a + (b || 0), 0)} label="ongelezen" />
-              </button>
-            </li>
-          )}
           {CHANNEL_ORDER.map((c) => {
             const s = state(c);
             return (
@@ -84,7 +100,7 @@ export function ChannelRail({
                 <button
                   type="button"
                   className={"ib-rail-item is-" + tone(s)}
-                  aria-current={channel === c ? "true" : undefined}
+                  aria-current={!all && channel === c ? "true" : undefined}
                   onClick={() => onChannel(c)}
                   title={CHANNEL_NAME[c] + " · " + stateLabel(s)}
                 >
@@ -102,20 +118,6 @@ export function ChannelRail({
             );
           })}
         </ul>
-      </div>
-      )}
-      <div className="ib-rail-group ib-rail-sort">
-        <h3 className="ib-rail-heading">Sorteren</h3>
-        <div className="ib-rail-seg" role="group" aria-label="Sorteren">
-          <button type="button" aria-pressed={sort === "newest"} onClick={() => onSort("newest")} title="Nieuwste eerst">
-            <ArrowDownWideNarrow size={14} aria-hidden="true" />
-            <span>Nieuwste</span>
-          </button>
-          <button type="button" aria-pressed={sort === "oldest"} onClick={() => onSort("oldest")} title="Oudste eerst">
-            <ArrowUpWideNarrow size={14} aria-hidden="true" />
-            <span>Oudste</span>
-          </button>
-        </div>
       </div>
     </nav>
   );

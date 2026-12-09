@@ -58,7 +58,10 @@ export function contactValid(c: Record<string, unknown>): boolean {
     ["Ingeschreven", "Niet bevestigd", "Uitgeschreven"].includes(
       String(c.status),
     ) &&
-    ["manual", "import", "sample", "newsletter"].includes(String(c.source)) &&
+    ["manual", "import", "sample", "newsletter", "sync"].includes(String(c.source)) &&
+    (c.sourceId === undefined || (typeof c.sourceId === "string" && c.sourceId.length <= 64)) &&
+    (c.tags === undefined || (Array.isArray(c.tags) && c.tags.length <= 20 && c.tags.every((t) => typeof t === "string" && t.length > 0 && t.length <= 40))) &&
+    (c.lastActivityAt === undefined || typeof c.lastActivityAt === "string") &&
     (c.phone === undefined || typeof c.phone === "string") &&
     (c.company === undefined || typeof c.company === "string") &&
     (c.group === undefined || typeof c.group === "string") &&

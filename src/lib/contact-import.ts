@@ -138,3 +138,144 @@ export function toImportedContacts(results: ImportRowResult[], consented = false
       createdAt: now,
     }));
 }
+
+/** RFC 4180 CSV (Google Sheets export): quoted cells, "" escapes, CRLF or LF. */
+export function parseCsv(text: string): ParsedSheet {
+  const out: string[][] = [];
+  let row: string[] = [];
+  let cur = "";
+  let quoted = false;
+  const src = text.replace(/^﻿/, "");
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else quoted = false;
+      } else cur += ch;
+    } else if (ch === '"' && !cur) quoted = true;
+    else if (ch === ",") {
+      row.push(cur);
+      cur = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(cur);
+      out.push(row);
+      row = [];
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur || row.length) {
+    row.push(cur);
+    out.push(row);
+  }
+  if (!out.length) return { headers: [], rows: [] };
+  const headers = out[0].map((h) => h.trim());
+  const rows = out
+    .slice(1)
+    .filter((r) => r.some((c) => c.trim()))
+    .map((r) => headers.map((_, i) => (r[i] ?? "").trim()));
+  return { headers, rows };
+}
+
+/** Rows of a sheet as Mavix fields, using a header → field mapping. */
+export function mapRows(sheet: ParsedSheet, mapping: Record<string, MavixField | "">) {
+  return sheet.rows.map((row) => {
+    const data: Partial<Record<MavixField, string>> = {};
+    sheet.headers.forEach((h, i) => {
+      const f = mapping[h];
+      if (f && row[i]) data[f] = row[i].slice(0, f === "email" ? 254 : 120);
+    });
+    return data;
+  });
+}
+
+export type SyncResult = { added: number; updated: number; skipped: number };
+
+/**
+ * Merges rows from a linked source (Google Sheet, website form) into the
+ * contacts. New addresses are added as "Niet bevestigd": a sync never grants
+ * marketing consent. Existing contacts only get empty fields filled (and the
+ * activity date when `touch` is set); their status and consent never change.
+ * Rows without a valid e-mail, repeats and rows beyond `limit` are skipped.
+ */
+export function mergeSynced(
+  contacts: Contact[],
+  rows: Partial<Record<MavixField, string>>[],
+  o: { sourceId: string; origin: string; now: string; limit: number; newId: () => string; touch?: boolean },
+): { contacts: Contact[]; result: SyncResult } {
+  const result: SyncResult = { added: 0, updated: 0, skipped: 0 };
+  const next = [...contacts];
+  const index = new Map(next.map((c, i) => [c.email.trim().toLowerCase(), i]));
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const email = (r.email || "").trim();
+    const key = email.toLowerCase();
+    if (!EMAIL_RE.test(email) || seen.has(key)) {
+      result.skipped++;
+      continue;
+    }
+    seen.add(key);
+    const at = index.get(key);
+    if (at !== undefined) {
+      const old = next[at];
+      const c = { ...old };
+      let changed = false;
+      for (const k of ["firstName", "lastName", "phone", "company", "group"] as const) {
+        const v = (r[k] || "").trim();
+        if (v && !(c[k] || "").trim()) {
+          c[k] = v;
+          changed = true;
+        }
+      }
+      if (o.touch && (!c.lastActivityAt || c.lastActivityAt < o.now)) {
+        c.lastActivityAt = o.now;
+        changed = true;
+      }
+      if (changed) {
+        next[at] = c;
+        result.updated++;
+      }
+      continue;
+    }
+    if (next.length >= o.limit) {
+      result.skipped++;
+      continue;
+    }
+    index.set(key, next.length);
+    next.push({
+      id: o.newId(),
+      firstName: (r.firstName || "").trim(),
+      lastName: (r.lastName || "").trim(),
+      email,
+      ...(r.phone ? { phone: r.phone.trim() } : {}),
+      ...(r.company ? { company: r.company.trim() } : {}),
+      ...(r.group ? { group: r.group.trim() } : {}),
+      status: "Niet bevestigd",
+      source: "sync",
+      origin: o.origin,
+      sourceId: o.sourceId,
+      createdAt: o.now,
+      ...(o.touch ? { lastActivityAt: o.now } : {}),
+    });
+    result.added++;
+  }
+  return { contacts: next, result };
+}
+
+/** Google Sheet link → sheet id and tab (gid); null for anything else. */
+export function sheetRef(url: string): { sheetId: string; gid: string } | null {
+  let u: URL;
+  try {
+    u = new URL(url.trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.hostname !== "docs.google.com") return null;
+  const m = u.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]{20,100})(\/|$)/);
+  if (!m) return null;
+  const gid = (u.hash.match(/gid=(\d{1,12})/) || u.search.match(/gid=(\d{1,12})/) || [])[1] || "0";
+  return { sheetId: m[1], gid };
+}

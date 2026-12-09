@@ -15,7 +15,7 @@ import { readPlanningContext, weekdayOf } from "@/lib/calendar/planning";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Sparkles, PenLine, Orbit, CheckCheck, CalendarDays, Plug, Plus } from "lucide-react";
 import { InstagramLogo as Instagram } from "@/components/brand-logos";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { InboxView } from "@/components/inbox/inbox-view";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
@@ -190,26 +190,30 @@ function Workspace() {
       setBusy(false);
     }
   }
-  if (!ready) return <p role="status">Social laden…</p>;
+  if (!ready)
+    return (
+      <PageLayout title="Social media" subtitle="Maak, plan en automatiseer content voor je social kanalen.">
+        <p role="status">Social laden…</p>
+      </PageLayout>
+    );
   return (
-    <div className="instagram-workspace">
-      <PageHeading
-        logos={["instagram", "facebook"]}
-        title="Social media"
-        description="Maak, plan en automatiseer content voor je social kanalen."
-        action={
-          <div className="page-heading-actions">
-            <Link className="button secondary" href="/account/integraties">
-              <Plug size={15} />
-              Integraties
-            </Link>
-            <Link className="button primary" href="/social?tab=assist">
-              <Plus size={15} />
-              Nieuwe post
-            </Link>
-          </div>
-        }
-      />
+    <PageLayout
+      title="Social media"
+      subtitle="Maak, plan en automatiseer content voor je social kanalen."
+      className="instagram-workspace"
+      actions={
+        <>
+          <Link className="button secondary" href="/account/integraties">
+            <Plug size={15} />
+            Integraties
+          </Link>
+          <Link className="button primary" href="/social?tab=assist">
+            <Plus size={15} />
+            Nieuwe post
+          </Link>
+        </>
+      }
+    >
 
       <WorkspaceNav root="/social" channel="Social" view={tab} />
       <p role="status" className="ig-feedback ig-top-feedback">
@@ -306,7 +310,7 @@ function Workspace() {
           <button onClick={examples}>Voorbeeldcontent toevoegen</button>
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 export function InstagramWorkspace() {

@@ -26,7 +26,9 @@ export type AiAction =
   | "brand_improve"
   | "text_edit"
   | "marketing_copy"
-  | "carousel";
+  | "carousel"
+  | "contact_analysis"
+  | "content_ideas";
 
 export const ACTIONS: Record<AiAction, { label: string; credits: number }> = {
   instagram_caption: { label: "Instagram-captions", credits: 1 },
@@ -46,6 +48,10 @@ export const ACTIONS: Record<AiAction, { label: string; credits: number }> = {
   // The carousel plan: story, slide texts, image briefs and one caption. Each
   // AI slide image is a separate image_generate action (10 credits, image limit).
   carousel: { label: "AI-carrousels", credits: 2 },
+  // Contacten → "Analyseer contacten": segments and tag suggestions in one request.
+  contact_analysis: { label: "AI-contactanalyses", credits: 2 },
+  // Content Studio → Ideeën → "Nieuwe ideeën": one set of ideas per request.
+  content_ideas: { label: "AI-contentideeën", credits: 1 },
 };
 
 /** Metered server feature (ai_usage.feature) → customer action. Keep complete: unmapped AI is refused. */
@@ -72,6 +78,8 @@ export const FEATURE_ACTION: Record<string, AiAction> = {
   brand_preview: "brand_improve",
   content_edit: "text_edit",
   content_copy: "marketing_copy",
+  contact_analysis: "contact_analysis",
+  content_ideas: "content_ideas",
 };
 
 export type Entitlement = "agent" | "inbox_ai" | "seo_ai" | "seo_intelligence" | "campaigns" | "research" | "team" | "advice_call" | "extended_insights" | "carousels";

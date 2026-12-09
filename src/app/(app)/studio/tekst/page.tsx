@@ -60,7 +60,7 @@ function CopyEditor() {
       const now = new Date().toISOString();
       return {
         id: copy?.id || crypto.randomUUID(),
-        title: (title || prompt).trim().slice(0, 120) || "Marketingtekst",
+        title: (title || prompt).trim().slice(0, 120) || "Extra tekst",
         kind,
         prompt: prompt.trim(),
         body,
@@ -163,7 +163,7 @@ function CopyEditor() {
       <div className="cs-studio">
         <div className="cs-toolbar">
           <div className="cs-toolbar-title">
-            <h1>{copy ? "Marketingtekst" : "Nieuwe marketingtekst"}</h1>
+            <h1>{copy ? "Extra tekst" : "Nieuwe extra tekst"}</h1>
             {copy?.status === "ready" && <span className="st2-status is-approved">Klaar</span>}
             <SaveIndicator status={shown} />
           </div>

@@ -1,4 +1,5 @@
 import { postTitle } from "./instagram-publish.ts";
+import { postPlatforms, platformsLabel, type SocialPlatform } from "./social-platforms.ts";
 import type { Post, Workspace } from "./types";
 import type { EmailCampaign } from "./email-model";
 
@@ -29,9 +30,21 @@ export type CalendarItem = {
   href: string;
   variant: number;
   source: CalendarSource;
-  /** "published" from the earlier simulation, not confirmed by Instagram or the e-mail provider. */
+  /** "published" from the earlier simulation, not confirmed by Instagram, Facebook or the e-mail provider. */
   simulated?: boolean;
+  /** Social posts: where the post goes (Instagram, Facebook or both). */
+  platforms?: SocialPlatform[];
 };
+
+/** Name of the channel(s) for a calendar item, e.g. "Facebook" or "Instagram en Facebook". */
+export const channelLabel = (i: Pick<CalendarItem, "channel" | "platforms">) => (i.channel === "Instagram" && i.platforms?.length ? platformsLabel(i.platforms) : i.channel);
+/** Channel filter: social posts match Instagram and/or Facebook by their platforms. */
+export function matchesChannel(i: Pick<CalendarItem, "channel" | "platforms" | "contentType">, filter: string) {
+  if (filter === "all") return true;
+  if (filter === "Campagnes") return i.channel === "E-mail" && i.contentType === "Campaign";
+  if (filter === "Instagram" || filter === "Facebook") return i.channel === "Instagram" && (i.platforms || ["instagram"]).includes(filter.toLowerCase() as SocialPlatform);
+  return i.channel === filter;
+}
 
 function splitLocal(date: string): { date: string; time: string } {
   if (!date) return { date: "", time: "" };
@@ -56,7 +69,8 @@ function postToItem(p: Post): CalendarItem {
     href: "/social?tab=assist&post=" + encodeURIComponent(p.id),
     variant: p.variant,
     source: { kind: "post", id: p.id },
-    simulated: p.status === "published" && !p.instagram?.mediaId,
+    simulated: p.status === "published" && !p.instagram?.mediaId && !p.facebook?.postId,
+    platforms: postPlatforms(p),
   };
 }
 

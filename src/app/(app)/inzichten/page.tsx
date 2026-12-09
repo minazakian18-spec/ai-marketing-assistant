@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ResearchSection } from "@/components/research/research-section";
 import { Goals, NextActions, ResultBlocks, useInsightBlocks } from "@/components/research/marketing-results";
 import { useWorkspace } from "@/components/workspace-provider";
+import { PageLayout } from "@/components/page-layout";
 import { GoogleAnalytics } from "@/components/insights/google-analytics";
 import { AdsInsights, ReviewInsights } from "@/components/insights/channel-tabs";
 import "../../research.css";
@@ -30,14 +31,15 @@ function InsightsPage() {
   const raw = useSearchParams().get("tab");
   const tab: Tab = (TABS.find(([id]) => id === raw)?.[0] || "algemeen") as Tab;
   const { blocks, error } = useInsightBlocks();
-  if (!ready) return <p role="status">Inzichten laden…</p>;
+  if (!ready)
+    return (
+      <PageLayout title="Inzichten" subtitle="Ontdek hoe je marketing presteert en waar je kunt groeien.">
+        <p role="status">Inzichten laden…</p>
+      </PageLayout>
+    );
   const props = { blocks, error };
   return (
-    <div className="ins">
-      <header className="ins-head">
-        <h1>Inzichten</h1>
-        <p>Ontdek hoe je marketing presteert en waar je kunt groeien.</p>
-      </header>
+    <PageLayout title="Inzichten" subtitle="Ontdek hoe je marketing presteert en waar je kunt groeien." className="ins">
       <nav className="ws-tabs ins-tabs" aria-label="Inzichten onderdelen">
         {TABS.map(([id, label]) => (
           <Link key={id} href={"/inzichten?tab=" + id} aria-current={tab === id ? "page" : undefined} scroll={false}>
@@ -75,7 +77,7 @@ function InsightsPage() {
           </>
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 

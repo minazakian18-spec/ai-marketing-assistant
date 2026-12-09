@@ -3,6 +3,8 @@ import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { publishCapability, publishPost } from "./instagram-publish";
+import { facebookCapability } from "./facebook-page";
+import { platformsLabel, postPlatforms } from "../social-platforms";
 import { sendCampaign, sendingCapability } from "./email-campaigns";
 import { listGoogleReviews, putReviewReply } from "./google-business";
 import { generateReviewReply } from "./ai";
@@ -41,11 +43,12 @@ export async function reviewsCapability(workspaceId: string): Promise<{ ready: b
 }
 
 export async function automationStatus(workspaceId: string) {
-  const [ws, perms, history, ig, mail, reviews] = await Promise.all([
+  const [ws, perms, history, ig, fb, mail, reviews] = await Promise.all([
     readWorkspace(workspaceId),
     permissions(workspaceId),
     runs(workspaceId),
     publishCapability(workspaceId).catch(() => null),
+    facebookCapability(workspaceId).catch(() => null),
     Promise.resolve(sendingCapability()),
     reviewsCapability(workspaceId).catch(() => ({ ready: false, message: "" })),
   ]);
@@ -60,7 +63,7 @@ export async function automationStatus(workspaceId: string) {
     const last = mine[0];
     const requirements =
       w.id === "instagram_publish_scheduled"
-        ? [{ label: "Instagram gekoppeld met publicatierechten", met: !!ig?.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
+        ? [{ label: "Instagram of Facebook gekoppeld met publicatierechten", met: !!ig?.ready || !!fb?.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
         : w.id === "email_send_scheduled"
           ? [{ label: "Verzenddomein ingericht", met: mail.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
           : w.id === "review_auto_reply"
@@ -83,8 +86,9 @@ export async function setPermission(o: { workspaceId: string; userId: string }, 
   if (!w || !w.permission) throw new HttpError(400, "Deze automatisering kun je niet zo aanzetten.");
   if (enabled && !w.runnable) throw new HttpError(409, "Deze automatisering is nog niet beschikbaar.");
   if (enabled && workflow === "instagram_publish_scheduled") {
-    const cap = await publishCapability(o.workspaceId);
-    if (!cap.ready) throw new HttpError(409, cap.message);
+    // Either channel is enough; each post is still checked for its own platforms when it is due.
+    const [cap, fb] = await Promise.all([publishCapability(o.workspaceId), facebookCapability(o.workspaceId).catch(() => null)]);
+    if (!cap.ready && !fb?.ready) throw new HttpError(409, cap.message);
   }
   if (enabled && workflow === "email_send_scheduled" && !sendingCapability().ready) throw new HttpError(409, sendingCapability().message);
   if (enabled && workflow === "review_auto_reply") {
@@ -195,7 +199,7 @@ export async function runScheduled(now = Date.now(), max = 5) {
         if (done++ >= max) break;
         try {
           const res = await publishPost({ workspaceId, userId: null, trigger: "automation" }, p.id);
-          await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", p.id, res.repeated ? "Was al gepubliceerd." : "Gepubliceerd op Instagram.");
+          await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", p.id, res.repeated ? "Was al gepubliceerd." : "Gepubliceerd op " + platformsLabel(postPlatforms(p)) + ".");
         } catch (e) {
           await record(workspaceId, r.workflow, "failed", p.id, e instanceof HttpError ? e.message : "Publiceren mislukt.");
         }

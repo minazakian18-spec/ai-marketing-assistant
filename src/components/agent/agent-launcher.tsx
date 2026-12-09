@@ -17,7 +17,7 @@ export function AgentLauncher() {
       aria-haspopup="dialog"
       aria-expanded={panelOpen}
       aria-controls="mavix-agent-panel"
-      title="Mavix Agent (Ctrl+K)"
+      title="Mavix Agent (Ctrl+J)"
       onClick={() => {
         if (onPage) {
           document.querySelector<HTMLTextAreaElement>(".agent-page textarea")?.focus();

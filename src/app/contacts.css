@@ -596,3 +596,1065 @@
     height: 22px;
   }
 }
+
+/* ==========================================================================
+   Contacten, December 2026 (.ct): tabs, one table card, sources, dialogs.
+   Scoped under .app-shell .main-shell so it wins over the older rules above.
+   ========================================================================== */
+.app-shell .main-shell .ct {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.app-shell .main-shell .ct-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-tabs {
+  display: flex;
+  gap: 20px;
+}
+.app-shell .main-shell .ct-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--app-fs-base);
+  font-weight: 500;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-tabs > button:hover {
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-tabs > button[aria-selected="true"] {
+  border-bottom-color: var(--app-accent);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #eef1f4;
+  font-size: var(--app-fs-xs);
+  line-height: 18px;
+  text-align: center;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.app-shell .main-shell .ct-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: var(--app-nav, #fafbfc);
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-message[hidden] {
+  display: none;
+}
+.app-shell .main-shell .ct-message button {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+
+/* Cards */
+.app-shell .main-shell .ct-card {
+  min-width: 0;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+}
+.app-shell .main-shell .ct-card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-card-head h2 {
+  margin: 0;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-card-head p {
+  max-width: 720px;
+  margin: 4px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-muted {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-pad {
+  padding: 16px 20px;
+}
+.app-shell .main-shell .ct-none {
+  color: var(--app-subtle);
+}
+.app-shell .main-shell .ct-alert {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #fecdca;
+  border-radius: var(--app-r-sm);
+  background: #fef3f2;
+  font-size: var(--app-fs-sm);
+  color: #912018;
+}
+.app-shell .main-shell .ct-card > .ct-alert {
+  margin: 12px 20px 0;
+}
+
+/* Empty states */
+.app-shell .main-shell .ct-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}
+.app-shell .main-shell .ct-empty.is-large {
+  padding: 56px 20px;
+}
+.app-shell .main-shell .ct-empty strong {
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-empty p {
+  max-width: 420px;
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-empty .button {
+  margin-top: 8px;
+}
+.app-shell .main-shell .ct-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.app-shell .main-shell .ct-empty-actions .button {
+  margin: 0;
+}
+
+/* Toolbar */
+.app-shell .main-shell .ct-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-toolbar.is-bulk {
+  justify-content: space-between;
+  background: var(--app-accent-soft);
+}
+.app-shell .main-shell .ct-search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  box-shadow: var(--app-shadow-control);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-search:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-focus);
+}
+/* Beats the global control rule in app-theme.css (which has :not() exclusions). */
+.app-shell .main-shell main .ct .ct-toolbar .ct-search input[type="search"] {
+  min-height: 0;
+  border-radius: 0;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+/* Size, border and font come from the shared control rule (36px). */
+.app-shell .main-shell main .ct .ct-select select {
+  max-width: 220px;
+  margin: 0;
+  padding-right: 28px;
+  padding-left: 10px;
+}
+.app-shell .main-shell .ct-select > span:not(.sr-only) {
+  white-space: nowrap;
+}
+.app-shell .main-shell .ct-export {
+  margin-left: auto;
+}
+.app-shell .main-shell .ct-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-accent-text);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-link:hover {
+  text-decoration: underline;
+}
+.app-shell .main-shell .ct-selected {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.app-shell .main-shell .ct-toolbar .button,
+.app-shell .main-shell .ct-bulk-actions .button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .ct-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--app-r-sm);
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-icon-btn:hover:not(:disabled) {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.app-shell .main-shell main .ct .ct-row-menu > .ui-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--app-r-sm);
+  background: none;
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--app-muted);
+}
+.app-shell .main-shell main .ct .ct-toolbar.is-bulk .ct-row-menu > .ui-menu-trigger {
+  border-color: var(--app-line-strong);
+  background: #fff;
+}
+.app-shell .main-shell main .ct .ct-row-menu > .ui-menu-trigger:hover {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+
+/* Table */
+.app-shell .main-shell .ct-scroll {
+  overflow-x: auto;
+}
+.app-shell .main-shell .ct-table {
+  width: 100%;
+  min-width: 1080px;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .ct-table th {
+  height: 38px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--app-line);
+  background: var(--app-nav, #fafbfc);
+  font-size: var(--app-fs-xs);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-table td {
+  height: 52px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--app-line);
+  vertical-align: middle;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.app-shell .main-shell .ct-table tbody tr:hover td {
+  background: #fafbfc;
+}
+.app-shell .main-shell .ct-table tbody tr[aria-selected="true"] td {
+  background: #f8f7ff;
+}
+.app-shell .main-shell .ct-table .ct-check-col {
+  width: 44px;
+  padding-right: 0;
+  padding-left: 16px;
+}
+.app-shell .main-shell .ct-table .ct-menu-col {
+  width: 48px;
+  padding-right: 12px;
+  text-align: right;
+}
+.app-shell .main-shell .ct-table input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--app-accent);
+}
+.app-shell .main-shell .ct-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-sort:hover,
+.app-shell .main-shell th[aria-sort] .ct-sort {
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-name {
+  min-width: 160px;
+}
+.app-shell .main-shell .ct-name-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-name-btn:hover {
+  color: var(--app-accent-text);
+  text-decoration: underline;
+}
+.app-shell .main-shell .ct-name small {
+  display: block;
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-email {
+  max-width: 240px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app-shell .main-shell .ct-nowrap {
+  white-space: nowrap;
+}
+.app-shell .main-shell .ct-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 260px;
+}
+.app-shell .main-shell .ct-segment,
+.app-shell .main-shell .ct-tag,
+.app-shell .main-shell .ct-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-shell .main-shell .ct-segment {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ct-tag {
+  border: 1px solid var(--app-line);
+  background: #fff;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-tag button {
+  display: inline-grid;
+  place-items: center;
+  margin-right: -4px;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--app-subtle);
+  cursor: pointer;
+  opacity: 0;
+}
+.app-shell .main-shell tr:hover .ct-tag button,
+.app-shell .main-shell .ct-tag button:focus-visible {
+  opacity: 1;
+}
+.app-shell .main-shell .ct-more {
+  background: #eef1f4;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-shell .main-shell .ct-pill.is-ok {
+  background: #ecfdf3;
+  color: #067647;
+}
+.app-shell .main-shell .ct-pill.is-warn {
+  background: #fdf6e7;
+  color: #7a4504;
+}
+.app-shell .main-shell .ct-pill.is-off {
+  background: #eef1f4;
+  color: #475467;
+}
+.app-shell .main-shell .ct-pill.is-error {
+  background: #fef3f2;
+  color: #b42318;
+}
+.app-shell .main-shell .ct-pill.is-busy {
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ct-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-pager-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Sources */
+.app-shell .main-shell .ct-sources {
+  display: grid;
+  gap: 16px;
+}
+.app-shell .main-shell .ct-source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .ct-source-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.app-shell .main-shell .ct-source-row + .ct-source-row {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-source-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: #fff;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-source-icon.kind-google_sheet {
+  color: #188038;
+}
+.app-shell .main-shell .ct-source-icon.kind-webform,
+.app-shell .main-shell .ct-source-icon.kind-newsletter {
+  color: var(--app-accent);
+}
+.app-shell .main-shell .ct-source-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .ct-source-title strong {
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-source-kind {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-source-meta {
+  margin: 2px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-source-error {
+  margin: 4px 0 0;
+  font-size: var(--app-fs-sm);
+  color: #b42318;
+}
+.app-shell .main-shell .ct-source-row .button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .ct-spin {
+  animation: ct-spin 0.9s linear infinite;
+}
+@keyframes ct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.app-shell .main-shell .ct-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+.app-shell .main-shell .ct-add-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 168px;
+  padding: 16px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: var(--app-text);
+  cursor: pointer;
+}
+.app-shell .main-shell button.ct-add-card:hover {
+  border-color: var(--app-line-strong);
+  box-shadow: var(--app-shadow-control);
+}
+.app-shell .main-shell .ct-add-card.is-soon {
+  background: var(--app-nav, #fafbfc);
+  cursor: default;
+}
+.app-shell .main-shell .ct-add-card strong {
+  margin-top: 4px;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-add-card > span:not(.ct-source-icon):not(.ct-add-link):not(.ct-pill) {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-accent-text);
+}
+.app-shell .main-shell .ct-add-card .ct-pill {
+  margin-top: auto;
+}
+
+/* Dialogs */
+.app-shell .main-shell .ct-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: min(86dvh, 820px);
+  padding: 0;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-lg);
+  background: #fff;
+  box-shadow: var(--app-shadow-overlay);
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-dialog.is-wide {
+  width: min(760px, calc(100vw - 32px));
+}
+.app-shell .main-shell .ct-dialog::backdrop {
+  background: rgba(16, 24, 40, 0.35);
+}
+.app-shell .main-shell .ct-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86dvh, 820px);
+}
+.app-shell .main-shell .ct-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-dialog-head h2 {
+  margin: 0;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-dialog-head p {
+  margin: 4px 0 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-dialog-close {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px 0 0;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-dialog-close:hover {
+  background: var(--app-hover);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-dialog-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+.app-shell .main-shell .ct-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-form {
+  display: grid;
+  gap: 14px;
+}
+.app-shell .main-shell .ct-form > label:not(.ct-check) {
+  display: grid;
+  gap: 6px;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-form p {
+  margin: 0;
+}
+.app-shell .main-shell .ct-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: var(--app-nav, #fafbfc);
+  font-size: var(--app-fs-sm);
+  line-height: 1.5;
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--app-accent);
+}
+.app-shell .main-shell .ct-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 12px 12px 30px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-nav, #fafbfc);
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+.app-shell .main-shell .ct-mapping {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-mapping-col {
+  overflow: hidden;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-code {
+  max-height: 320px;
+  margin: 12px 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  background: #f6f8fa;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-seg-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--app-r-sm);
+  background: #eef1f4;
+}
+.app-shell .main-shell .ct-seg-switch > button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-seg-switch > button[aria-selected="true"] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+  color: var(--app-ink);
+}
+
+/* Import summary */
+.app-shell .main-shell .ct-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.app-shell .main-shell .ct-summary > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-md);
+}
+.app-shell .main-shell .ct-summary strong {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-summary span {
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-reasons {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-text);
+}
+
+/* Analysis */
+.app-shell .main-shell .ct-analysis {
+  display: grid;
+  gap: 20px;
+}
+.app-shell .main-shell .ct-analysis-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 200px;
+  font-size: var(--app-fs-sm);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--app-line-strong);
+  border-top-color: var(--app-accent);
+  border-radius: 50%;
+  animation: ct-spin 0.8s linear infinite;
+}
+.app-shell .main-shell .ct-analysis-note {
+  padding: 12px 14px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-nav, #fafbfc);
+}
+.app-shell .main-shell .ct-analysis-note p {
+  margin: 0;
+  font-size: var(--app-fs-sm);
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-analysis-note p + p {
+  margin-top: 4px;
+}
+.app-shell .main-shell .ct-analysis-note .ct-muted {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-analysis-section {
+  display: grid;
+  gap: 10px;
+}
+.app-shell .main-shell .ct-analysis-section + .ct-analysis-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-analysis-section > p {
+  margin: 0;
+}
+.app-shell .main-shell .ct-analysis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-shell .main-shell .ct-analysis-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--app-fs-base);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-analysis-section h3 svg {
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-analysis .button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: var(--app-fs-sm);
+}
+.app-shell .main-shell .ct-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .ct-segments label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+  cursor: pointer;
+}
+.app-shell .main-shell .ct-segments input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--app-accent);
+}
+.app-shell .main-shell .ct-seg-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .main-shell .ct-seg-text strong {
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-seg-text small,
+.app-shell .main-shell .ct-seg-count small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-seg-count {
+  display: grid;
+  justify-items: end;
+  font-size: var(--app-fs-md);
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-r-sm);
+}
+.app-shell .main-shell .ct-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.app-shell .main-shell .ct-list li + li {
+  border-top: 1px solid var(--app-line);
+}
+.app-shell .main-shell .ct-list-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.app-shell .main-shell .ct-list-main strong {
+  overflow: hidden;
+  font-size: var(--app-fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--app-ink);
+}
+.app-shell .main-shell .ct-list-main small {
+  font-size: var(--app-fs-xs);
+  color: var(--app-muted);
+}
+.app-shell .main-shell .ct-list-main .ct-tag {
+  justify-self: start;
+}
+
+@media (max-width: 760px) {
+  .app-shell .main-shell .ct-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .app-shell .main-shell .ct-actions {
+    order: -1;
+    padding: 0;
+  }
+  .app-shell .main-shell .ct-actions .button {
+    flex: 1 1 auto;
+  }
+  .app-shell .main-shell .ct-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .app-shell .main-shell .ct-select,
+  .app-shell .main-shell main .ct .ct-toolbar .ct-select select {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+  .app-shell .main-shell .ct-export {
+    margin-left: 0;
+  }
+  .app-shell .main-shell .ct-source-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 14px 16px;
+  }
+  .app-shell .main-shell .ct-source-row .ct-source-freq {
+    grid-column: 2;
+  }
+  .app-shell .main-shell .ct-source-row > .button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .app-shell .main-shell .ct-source-row > .ct-row-menu {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .app-shell .main-shell .ct-segments,
+  .app-shell .main-shell .ct-summary {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .main-shell .ct-pager-controls .ct-select span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .main-shell .ct-spin,
+  .app-shell .main-shell .ct-spinner {
+    animation: none;
+  }
+}

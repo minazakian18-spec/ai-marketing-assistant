@@ -215,7 +215,6 @@
 .ads {
   display: grid;
   gap: 20px;
-  max-width: 1080px;
 }
 .ads-card {
   padding: 22px 24px;

@@ -1,8 +1,8 @@
 "use client";
 import { AgentSurface } from "@/components/agent/agent-surface";
-import { PageHeading } from "@/components/ui";
+import { PageLayout } from "@/components/page-layout";
 import { Overview } from "@/components/dashboard/overview";
-import { ReviewsSnapshot } from "@/components/dashboard/reviews-snapshot";
+import { ChannelSnapshots } from "@/components/dashboard/channel-snapshots";
 import { DashboardTodos } from "@/components/dashboard/todos";
 import { UpcomingPlanning, type PlanItem } from "@/components/dashboard/upcoming-planning";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -10,26 +10,32 @@ import { readiness } from "@/lib/instagram-model";
 import { useConnections } from "@/lib/use-connections";
 import { emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
+import "../../dashboard-agent.css";
 
 export default function Dashboard() {
   const { data, ready } = useWorkspace();
   const { status, loaded } = useConnections();
   if (!ready)
     return (
-      <div className="dash" aria-busy="true">
-        <p className="sr-only" role="status">
-          Dashboard laden…
-        </p>
-        <div className="ui-skeleton dash-skeleton-hero" />
-        <div className="dash-skeleton-row">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="ui-skeleton" />
-          ))}
+      // No date yet: the server renders in another time zone than the
+      // browser. A blank line keeps the header the same height.
+      <PageLayout title="Dashboard" subtitle={" "} className="dash">
+        <div aria-busy="true">
+          <p className="sr-only" role="status">
+            Dashboard laden…
+          </p>
+          <div className="ui-skeleton dash-skeleton-hero" />
+          <div className="dash-skeleton-row">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="ui-skeleton" />
+            ))}
+          </div>
         </div>
-      </div>
+      </PageLayout>
     );
 
   const now = new Date();
+  const today = now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
   const week = now.getTime() + 7 * 86400000;
   const campaigns = data.email?.campaigns || [];
   const items = [...localDashboardItems(data.posts), ...emailDashboardItems(campaigns)];
@@ -48,20 +54,12 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="dash">
-      <PageHeading
-        title="Dashboard"
-        description={now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase()) + (data.profile.name?.trim() ? " · " + data.profile.name.trim() : "")}
-      />
+    <PageLayout title="Dashboard" subtitle={today + (data.profile.name?.trim() ? " · " + data.profile.name.trim() : "")} className="dash">
       <AgentSurface />
       <Overview posts={data.posts || []} mails={campaigns} campaigns={data.campaigns || []} />
-      <div className="dash-columns">
-        <DashboardTodos todos={todos} />
-        <div className="dash-stack">
-          {status("google_business") === "connected" && <ReviewsSnapshot />}
-          <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />
-        </div>
-      </div>
-    </div>
+      <DashboardTodos todos={todos} />
+      <ChannelSnapshots posts={data.posts || []} reviewsConnected={status("google_business") === "connected"} />
+      <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />
+    </PageLayout>
   );
 }

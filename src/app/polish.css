@@ -311,7 +311,6 @@
 /* ================= Dashboard ================= */
 .dash {
   gap: 30px;
-  max-width: 1120px;
 }
 .dash-skeleton-hero {
   height: 268px;

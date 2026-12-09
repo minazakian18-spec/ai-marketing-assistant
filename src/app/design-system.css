@@ -1011,3 +1011,31 @@ button:focus-visible > .cs-chip, .cs-chip:focus-visible { outline: none; box-sha
 .ig-phone.is-story .ig-preview-photo { width: 100%; height: 100%; object-fit: cover; }
 .ig-phone.is-story > header { position: absolute; inset: 0 0 auto; z-index: 1; color: #fff; background: linear-gradient(rgba(0, 0, 0, 0.35), transparent); }
 .ig-story-text { position: absolute; left: 14px; right: 14px; bottom: 22px; z-index: 1; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); color: #111; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Social media: Instagram, Facebook or both per post; Facebook text and preview. */
+.cs-platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.cs-platforms > span { font-size: 12.5px; font-weight: 600; color: var(--min-muted, #5f5d72); margin-right: 2px; }
+.cs-platforms button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--min-line-strong, #d9dae4); border-radius: 999px; background: #fff; color: var(--ds-text, #1f1d2b); font: inherit; font-size: 13px; cursor: pointer; }
+.cs-platforms button[aria-checked="true"] { border-color: var(--min-accent, #6d28d9); background: var(--min-accent-soft, #f3effd); color: var(--min-accent, #6d28d9); font-weight: 600; }
+.cs-platforms button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.25); }
+.cs-platforms button:disabled { opacity: 0.6; cursor: not-allowed; }
+.cs-fb-text { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--min-line, #ebebf2); display: grid; gap: 6px; }
+.cs-fb-text .cs-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cs-fb-text .cs-label small { font-weight: 500; color: var(--ds-muted, #5f5d72); }
+.cs-fb-same { margin: 0; padding: 10px 12px; border: 1px dashed var(--min-line-strong, #d9dae4); border-radius: 10px; font-size: 13px; color: var(--ds-muted, #5f5d72); }
+.fb-card { margin: 0 auto 16px; max-width: 360px; border: 1px solid var(--min-line, #e4e6eb); border-radius: 12px; background: #fff; overflow: hidden; font-size: 14px; color: #1c1e21; }
+.fb-card header { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; }
+.fb-card header strong { display: block; font-size: 14px; }
+.fb-card header small { display: block; font-size: 12px; color: #65676b; }
+.fb-card-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e7f0fd; color: #1877f2; display: grid; place-items: center; font-weight: 700; overflow: hidden; flex: none; }
+.fb-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fb-card-text { margin: 0; padding: 0 12px 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.fb-card-link { color: #1a5fc8; text-decoration: underline; }
+.fb-card-photo { display: block; width: 100%; max-height: 420px; object-fit: cover; }
+.fb-card-more { display: block; padding: 6px 12px 0; color: #65676b; }
+.fb-card footer { display: flex; justify-content: space-around; padding: 8px 6px; margin-top: 8px; border-top: 1px solid #e4e6eb; color: #65676b; font-size: 13px; font-weight: 600; }
+.ig-pubbar.is-waiting { border-color: #c9d8f5; background: #f4f8ff; }
+.cs-fb-text .cs-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-fb-text .cs-label { display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex: 1; margin: 0; }
+.cs-fb-text .cs-label small { margin-left: auto; }
+.cs-fb-text .cs-chip-small { height: 26px; padding: 0 10px; border: 1px solid var(--min-line-strong, #d9dae4); border-radius: 999px; background: #fff; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }

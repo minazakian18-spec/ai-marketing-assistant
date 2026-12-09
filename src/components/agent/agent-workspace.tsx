@@ -25,7 +25,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { MaviAvatar, MaviMascot, useMascotState } from "@/components/mavi";
+import { MaviAvatar } from "@/components/mavi";
 import { Menu, type MenuItem } from "@/components/menu";
 import { IconButton } from "@/components/ui";
 import { AgentComposer } from "@/components/agent-composer";
@@ -36,6 +36,17 @@ import { UpgradeNotice, usePlan } from "@/components/plan-gate";
 import { useAgent } from "./agent-provider";
 import { useWorkspace } from "@/components/workspace-provider";
 import { MavixOrb } from "./mavix-orb";
+
+// Starting points in the empty state. Each one is a question Mavix can
+// answer from the workspace (Brand Hub, reviews, inbox, planning, SEO).
+const SUGGESTIONS = [
+  "Schrijf een Instagram-post voor dit weekend",
+  "Hoe scoren mijn reviews deze maand?",
+  "Maak een contentplan voor volgende week",
+  "Welke berichten in mijn inbox wachten op antwoord?",
+  "Schrijf een nieuwsbrief over ons aanbod",
+  "Hoe vindbaar is mijn website in Google?",
+];
 
 
 // Mavix Agent workspace: conversation sidebar (folders, pinned, recent,
@@ -110,10 +121,6 @@ export function AgentWorkspace() {
   const [moreMessages, setMoreMessages] = useState(false);
   const [loadingThread, setLoadingThread] = useState(false);
   const [sending, setSending] = useState(false);
-  // Mavi's state: typing in the composer, and the real outcome of the last request.
-  const [typing, setTyping] = useState(false);
-  const [outcome, setOutcome] = useState<{ result: "ok" | "error"; at: number } | null>(null);
-  const mascot = useMascotState({ typing, busy: sending, outcome });
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState({ text: "", key: 0 });
 
@@ -248,7 +255,7 @@ export function AgentWorkspace() {
   // Follow new messages only when the reader is already at the bottom.
   useEffect(() => {
     const el = thread.current;
-    if (el && atBottom.current) el.scrollTop = el.scrollHeight;
+    if (el && atBottom.current && (messages.length || sending)) el.scrollTop = el.scrollHeight;
   }, [messages, sending]);
 
   // ---------- Sending ----------
@@ -275,7 +282,6 @@ export function AgentWorkspace() {
       });
       setSending(false);
       setActivity(r.ok ? "done" : "idle");
-      setOutcome({ result: r.ok && r.body.reply?.status !== "failed" && !!r.body.conversation ? "ok" : "error", at: Date.now() });
       if (r.body.configured === false) {
         setConfigured(false);
         setMessages((m) => m.filter((x) => x.id !== tempId));
@@ -459,28 +465,15 @@ export function AgentWorkspace() {
   const sidebar: ReactNode = (
     <>
       <div className="ag-side-head">
-        <span className="ag-side-title">
-          <MaviAvatar size={24} live={false} />
-          Mavix Agent
-        </span>
+        <h2 className="ag-side-title">Gesprekken</h2>
         <IconButton label="Zijbalk inklappen" className="ag-collapse" onClick={() => (drawer ? setDrawer(false) : setCollapsed(true))}>
           {drawer ? <X size={16} /> : <PanelLeftClose size={16} />}
         </IconButton>
       </div>
-      <div className="ag-actions">
-        <button type="button" className="ag-new" onClick={() => void openConversation(null)}>
-          <SquarePen size={15} aria-hidden="true" />
-          Nieuw gesprek
-        </button>
-        <button
-          type="button"
-          className="ag-new ag-new-project"
-          onClick={() => (demo ? setNotice("In de testmodus kun je geen projecten aanmaken. Met een echt account bundel je hier gesprekken per campagne of onderwerp.") : setNewFolder(""))}
-        >
-          <FolderPlus size={15} aria-hidden="true" />
-          Nieuw project
-        </button>
-      </div>
+      <button type="button" className="button secondary ag-new" onClick={() => void openConversation(null)}>
+        <SquarePen size={15} aria-hidden="true" />
+        Nieuw gesprek
+      </button>
       <label className="ag-search">
         <Search size={14} aria-hidden="true" />
         <span className="sr-only">Zoek in gesprekken</span>
@@ -506,11 +499,12 @@ export function AgentWorkspace() {
               <section className="ag-group" aria-label="Projecten">
                 <div className="ag-group-head">
                   <h3>Projecten</h3>
-                  {!demo && (
-                    <IconButton label="Nieuw project" onClick={() => setNewFolder("")}>
-                      <FolderPlus size={14} />
-                    </IconButton>
-                  )}
+                  <IconButton
+                    label="Nieuw project"
+                    onClick={() => (demo ? setNotice("In de testmodus kun je geen projecten aanmaken. Met een echt account bundel je hier gesprekken per campagne of onderwerp.") : setNewFolder(""))}
+                  >
+                    <FolderPlus size={14} />
+                  </IconButton>
                 </div>
                 {newFolder !== null && (
                   <input
@@ -649,7 +643,7 @@ export function AgentWorkspace() {
           <IconButton label="Gesprekken tonen" className="ag-drawer-btn" onClick={() => setDrawer(true)}>
             <MenuIcon size={17} />
           </IconButton>
-          <h1 className="ag-main-title">{active ? active.title : project ? "Nieuw gesprek" : "Mavix Agent"}</h1>
+          <h2 className="ag-main-title">{active ? active.title : "Nieuw gesprek"}</h2>
           {project && (
             <span className="ag-project-chip" title={"Project: " + project.name}>
               <Folder size={13} aria-hidden="true" />
@@ -677,8 +671,19 @@ export function AgentWorkspace() {
                     {project.instructions ? " · Mavix volgt de instructies van dit project." : ""}
                   </p>
                 )}
-                <MavixOrb size={104} />
-                <h2>{firstName ? `Blij je te zien, ${firstName}` : "Waar werken we vandaag aan?"}</h2>
+                <MavixOrb size={48} />
+                <h2>{firstName ? `Waar kan ik mee helpen, ${firstName}?` : "Waar kan ik mee helpen?"}</h2>
+                <p>Mavix kent je Brand Hub, planning, reviews en inbox. Kies een voorbeeld of stel je eigen vraag.</p>
+                <ul className="ag-suggestions" aria-label="Voorbeeldvragen">
+                  {SUGGESTIONS.map((s) => (
+                    <li key={s}>
+                      <button type="button" onClick={() => void send(s)} disabled={sending}>
+                        <span>{s}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : loadingThread ? (
               <div className="ag-skeleton ag-skeleton-thread" aria-busy="true" aria-label="Gesprek laden">
@@ -700,7 +705,7 @@ export function AgentWorkspace() {
                     </div>
                   ) : (
                     <div key={m.id} className={"ag-msg is-assistant" + (m.status === "failed" ? " is-failed" : "")}>
-                      <MaviAvatar size={28} live={false} />
+                      <MaviAvatar size={24} live={false} />
                       <div className="ag-msg-body">
                         {m.status === "failed" ? <p role="alert">{m.content}</p> : <Markdown text={m.content} />}
                         {m.action?.proposal && m.status === "ok" && (
@@ -751,7 +756,7 @@ export function AgentWorkspace() {
                 )}
                 {sending && (
                   <div className="ag-msg is-assistant" aria-label="Mavix schrijft een antwoord">
-                    <MaviAvatar size={28} state="thinking" />
+                    <MaviAvatar size={24} state="thinking" />
                     <div className="ag-msg-body">
                       <div className="ag-typing" aria-hidden="true">
                         <span />
@@ -759,7 +764,7 @@ export function AgentWorkspace() {
                         <span />
                       </div>
                       <p className="ag-progress" role="status">
-                        Mavix zoekt de gegevens op die nodig zijn en schrijft een antwoord…
+                        Mavix zoekt de gegevens op en schrijft een antwoord…
                       </p>
                     </div>
                   </div>
@@ -790,9 +795,7 @@ export function AgentWorkspace() {
                 De Mavix Agent hoort bij Premium. Je eerdere gesprekken blijven leesbaar; in de andere modules gebruik je AI gewoon binnen je pakket.
               </UpgradeNotice>
             ) : (
-              <div className={"ag-composer-wrap" + (!empty ? " has-mascot" : "")}>
-                {/* The one mascot placement: small, bottom right on the input, in a conversation. */}
-                {!empty && <MaviMascot size={46} state={mascot} className="ag-composer-mascot" />}
+              <div className="ag-composer-wrap">
                 <AgentComposer
                   key={draft.key}
                   size="large"
@@ -800,7 +803,6 @@ export function AgentWorkspace() {
                   defaultText={draft.text}
                   busy={sending}
                   onSubmit={(text) => void send(text)}
-                  onTypingChange={setTyping}
                   placeholder="Vraag Mavix om een plan, tekst of idee"
                 />
               </div>

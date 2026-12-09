@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
-import { PageHeading } from "@/components/ui";
+import { SubpageHeader } from "@/components/page-layout";
 import { notificationChannels } from "@/lib/security";
 
 type Preference = { event_type: string; channel: string; enabled: boolean };
@@ -83,7 +83,7 @@ export default function NotificationsPage() {
   const unread = notices.filter((n) => !n.read_at).length;
   return (
     <>
-      <PageHeading title="Meldingen" description="Kies waarover je bericht wilt krijgen en waar." />
+      <SubpageHeader title="Meldingen" subtitle="Kies waarover je bericht wilt krijgen en waar." />
       <section className="panel account-panel">
         <div className="section-heading">
           <div>
