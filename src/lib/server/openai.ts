@@ -173,8 +173,9 @@ export async function aiStep(instructions: string, input: ResponseInputItem[], t
  * gpt-image-1 only knows fixed sizes: portrait is made at 1024x1536 and
  * cropped to 4:5 afterwards.
  */
-export function imagePlan(format: "square" | "portrait", model = imageModel()) {
+export function imagePlan(format: "square" | "portrait" | "story", model = imageModel()) {
   if (format === "square") return { size: "1024x1024", crop: false };
+  if (format === "story") return { size: "1024x1536", crop: true };
   return model.startsWith("gpt-image-1") ? { size: "1024x1536", crop: true } : { size: "1024x1280", crop: false };
 }
 

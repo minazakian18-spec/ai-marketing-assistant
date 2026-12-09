@@ -73,7 +73,7 @@ export function metaPublishError(status: number, e: { code?: number; error_subco
 }
 
 /** JPEG bytes for Instagram (PNG/WebP are converted when the image library is available). */
-async function toJpeg(workspaceId: string, src: string): Promise<Buffer> {
+async function toJpeg(workspaceId: string, src: string, story = false): Promise<Buffer> {
   let m: string[] | null = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(src);
   let bytes: Buffer;
   const ref = mediaIdOf(src);
@@ -98,6 +98,8 @@ async function toJpeg(workspaceId: string, src: string): Promise<Buffer> {
     throw new HttpError(400, "Deze foto kon niet worden gelezen. Kies een andere foto.");
   });
   const ratio = height ? width / height : 0;
+  // Stories are vertical (9:16 is ideal); feed posts must be between 4:5 and 1.91:1.
+  if (story && ratio && ratio <= 1.91 + 0.01) return m[1] === "jpeg" ? bytes : img.jpeg({ quality: 90 }).toBuffer();
   if (!ratio || ratio < 0.8 - 0.01 || ratio > 1.91 + 0.01) throw new HttpError(400, "Instagram accepteert deze beeldverhouding niet. Gebruik een foto tussen 4:5 (staand) en 1,91:1 (liggend).");
   return m[1] === "jpeg" ? bytes : img.jpeg({ quality: 90 }).toBuffer();
 }
@@ -119,11 +121,12 @@ async function publishToInstagram(workspaceId: string, post: Post) {
   const host = viaFacebook ? graph : igGraph;
   const g: Graph = { base: host("/" + c.provider_account_id), host, headers: { Authorization: "Bearer " + creds.access_token, "Content-Type": "application/json" } };
   const uploaded: string[] = [];
+  const story = post.contentType === "Story";
   try {
     const urls: string[] = [];
     for (const m of post.media || []) {
       const path = `instagram-publish/${workspaceId}/${randomUUID()}.jpg`;
-      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m), { contentType: "image/jpeg", upsert: false });
+      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m, story), { contentType: "image/jpeg", upsert: false });
       if (error) throw new HttpError(503, "De foto kon niet worden klaargezet voor Instagram.");
       uploaded.push(path);
       const { data, error: signError } = await db().storage.from(BUCKET).createSignedUrl(path, 3600);
@@ -132,7 +135,10 @@ async function publishToInstagram(workspaceId: string, post: Post) {
     }
     const caption = instagramCaption(post);
     let container: string;
-    if (urls.length === 1) {
+    if (story) {
+      // Instagram stories take one image and no caption.
+      container = String((await call(g.base + "/media", { method: "POST", headers: g.headers, body: JSON.stringify({ image_url: urls[0], media_type: "STORIES" }) })).id);
+    } else if (urls.length === 1) {
       container = String((await call(g.base + "/media", { method: "POST", headers: g.headers, body: JSON.stringify({ image_url: urls[0], caption }) })).id);
     } else {
       const children: string[] = [];
@@ -174,7 +180,7 @@ async function publishToFacebook(workspaceId: string, post: Post) {
     const urls: string[] = [];
     for (const m of post.media || []) {
       const path = `facebook-publish/${workspaceId}/${randomUUID()}.jpg`;
-      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m), { contentType: "image/jpeg", upsert: false });
+      const { error } = await db().storage.from(BUCKET).upload(path, await toJpeg(workspaceId, m, post.contentType === "Story"), { contentType: "image/jpeg", upsert: false });
       if (error) throw new HttpError(503, "De foto kon niet worden klaargezet voor Facebook.");
       uploaded.push(path);
       const { data } = await db().storage.from(BUCKET).createSignedUrl(path, 3600);
@@ -183,7 +189,15 @@ async function publishToFacebook(workspaceId: string, post: Post) {
     }
     const message = instagramCaption(post);
     let id: string;
-    if (urls.length <= 1) {
+    if (post.contentType === "Story") {
+      // Page photo story: upload the photo unpublished, then post it as a story.
+      if (!urls.length) throw new HttpError(400, "Een story heeft een foto nodig.");
+      const photoId = String((await call(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url: urls[0], published: false }) })).id || "");
+      const d = await call(graph("/" + pageId + "/photo_stories"), { method: "POST", headers, body: JSON.stringify({ photo_id: photoId }) });
+      id = String(d.post_id || d.id || "");
+      if (!/^[\d_]{1,80}$/.test(id)) throw new HttpError(502, "Facebook gaf geen bevestiging terug. Controleer je Facebook-pagina.");
+      return { postId: id, permalink: "https://www.facebook.com/" + pageId };
+    } else if (urls.length <= 1) {
       const d = urls.length
         ? await call(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url: urls[0], caption: message }) })
         : await call(graph("/" + pageId + "/feed"), { method: "POST", headers, body: JSON.stringify({ message }) });

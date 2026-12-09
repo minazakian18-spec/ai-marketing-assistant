@@ -268,13 +268,15 @@ function Workspace() {
               editPost={editPost}
               initialDate={planning.dateTime || undefined}
               initialType={search.get("type") || undefined}
+              platform={search.get("platform") === "facebook" ? "facebook" : undefined}
               fromCalendar={planning.fromCalendar}
               returnDate={planning.returnDate}
               focusPreview={search.get("view") === "preview"}
               initialBrief={search.get("brief")?.slice(0, 2000) || ""}
               start={search.get("start") === "ai" ? "ai" : search.get("start") === "manual" ? "manual" : undefined}
               profile={data.profile}
-              onPersist={persist}
+              // Started as a Facebook post: publish to the Facebook page unless the user picks otherwise.
+              onPersist={(p) => persist(search.get("platform") === "facebook" && !p.platforms?.length ? { ...p, platforms: ["facebook"] } : p)}
             />
             </>
             )}

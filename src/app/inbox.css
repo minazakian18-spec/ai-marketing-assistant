@@ -175,6 +175,28 @@
   font-size: 13.5px;
   color: var(--app-text);
 }
+/* Embedded search fields (inbox + agent): the label is the box, the input is
+   bare text. The generic app-shell form rules must not draw a second box. */
+.app-shell :is(.ib-search, .ag-search) input,
+.app-shell :is(.ib-search, .ag-search) input:focus,
+.app-shell :is(.ib-search, .ag-search) input:focus-visible,
+.app-shell :is(.ib-search, .ag-search) input:hover {
+  flex: 1 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  appearance: none;
+}
+.app-shell :is(.ib-search, .ag-search) input::-webkit-search-decoration { appearance: none; }
 .ib-search:focus-within {
   border-color: #b9a5f0;
   box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.08);

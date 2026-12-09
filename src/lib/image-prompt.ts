@@ -3,7 +3,8 @@
 // colours. Nothing from Brand Hub is required: without it Mavix still makes
 // a new image from the brief alone. Business photos are never required.
 
-export type ImageFormat = "square" | "portrait";
+export type ImageFormat = "square" | "portrait" | "story";
+const STORY = "Vertical 9:16 Instagram story composition, full-bleed; keep the main subject in the centre and leave calm space at the top and bottom for text and stickers.";
 export type ImageMode = "generate" | "edit" | "inspire";
 /** What the reference images are: the business's own photos (brand) or loose inspiration. */
 export type ReferenceKind = "brand" | "inspiration";
@@ -50,7 +51,7 @@ export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: Im
     );
     if ((o.references || 0) > 0) lines.push("The other input images show this business's real products: show the products exactly as they look there (same recipe, shape, toppings, plating, packaging).");
     lines.push("Make it creative and appealing like a top agency would: a strong hero subject, beautiful light that fits the venue, a refined colour grade, shallow depth of field where it helps, realistic textures and reflections. No people's faces, no copied text or watermarks.");
-    lines.push(o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
+    lines.push(o.format === "story" ? STORY : o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
   } else if (o.mode === "inspire" && o.referenceKind === "brand") {
     // Branded content: the references ARE this business. The result must show
     // its real products and place, never a generic look-alike.
@@ -59,14 +60,14 @@ export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: Im
       `The ${o.references && o.references > 1 ? "reference photos are" : "reference photo is"} of this exact business: its real products, dishes, packaging, interior, materials and colours. Show THE SAME products and setting as they really look in the references (same recipe, shape, toppings, plating, packaging, furniture, signage style). Do not invent other products, another venue, another cuisine or a generic stock-photo version. You may change the camera angle, composition, lighting, styling and props so it looks like a top-agency shoot.`,
     );
     lines.push("No people's faces from the references; no copied text or watermarks.");
-    lines.push(o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
+    lines.push(o.format === "story" ? STORY : o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
     lines.push("Crisp detail, realistic textures, appetising and true to life, refined colour grade.");
   } else if (o.mode === "inspire") {
     lines.push(`Create a NEW, original professional photograph for Instagram: ${clip(o.brief, 800)}.`);
     lines.push(
       `Use the ${o.references && o.references > 1 ? "reference images" : "reference image"} only as visual inspiration for composition, lighting, colour palette, photographic style, mood, camera angle and styling. Do not reproduce them: no copied people, objects, logos, text, watermarks, brand marks or distinctive designs from the references.`,
     );
-    lines.push(o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
+    lines.push(o.format === "story" ? STORY : o.format === "portrait" ? "Vertical 4:5 composition, important content inside the frame." : "Square composition with a clear focal point.");
     lines.push("Crisp detail, realistic textures, refined colour grade, like a top marketing agency shot it.");
   } else if (o.mode === "edit") {
     lines.push(`Edit this photo for an Instagram marketing post: ${clip(o.brief, 800)}.`);
@@ -74,7 +75,9 @@ export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: Im
   } else {
     lines.push(`Professional commercial photograph for an Instagram campaign, as produced by a top marketing agency: ${clip(o.brief, 800)}.`);
     lines.push(
-      o.format === "portrait"
+      o.format === "story"
+        ? STORY
+        : o.format === "portrait"
         ? "Vertical composition; keep the main subject and everything important inside the central 4:5 area, because the top and bottom will be cropped."
         : "Square composition with a clear focal point and balanced negative space.",
     );

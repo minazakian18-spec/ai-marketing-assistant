@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ChevronDown, FileText, Film, PenLine, Wand2 } from "lucide-react";
-import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
-import { CHANNELS, COPY_KINDS, type CopyKind, type StudioChannel } from "@/lib/studio";
+import { ArrowLeft, ChevronDown, FileText, PenLine, Smartphone, Wand2 } from "lucide-react";
+import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { COPY_KINDS, CREATE_OPTIONS, type CopyKind, type CreateOption } from "@/lib/studio";
 import "../../../studio.css";
 
 // "Nieuwe content maken": two short steps, then the real editor of that
@@ -12,19 +12,20 @@ import "../../../studio.css";
 // handed over in the URL; the editor stores the content in the same records
 // as the rest of Mavix.
 
-const ICON: Record<StudioChannel, typeof Instagram> = { instagram: Instagram, email: Mail, copy: FileText, reel: Film };
-const PLACEHOLDER: Record<StudioChannel, string> = {
+const ICON: Record<CreateOption, typeof Instagram> = { instagram: Instagram, story: Smartphone, facebook: FacebookLogo, email: Mail, copy: FileText };
+const PLACEHOLDER: Record<CreateOption, string> = {
   instagram: "Bijvoorbeeld: onze nieuwe pizza van de maand, voor gezinnen in het weekend",
+  story: "Bijvoorbeeld: vanavond live muziek op het terras, kom langs",
+  facebook: "Bijvoorbeeld: we zoeken een nieuwe collega voor de bediening",
   email: "Bijvoorbeeld: nieuwsbrief over de zomerkaart en onze terrasavonden",
   copy: "Bijvoorbeeld: een korte over-ons-tekst voor de website",
-  reel: "",
 };
 
 function NewContent() {
   const router = useRouter();
   const search = useSearchParams();
-  const preset = CHANNELS.find((c) => c.id === search.get("kanaal") && c.available)?.id ?? null;
-  const [channel, setChannel] = useState<StudioChannel | null>(preset);
+  const preset = CREATE_OPTIONS.find((c) => c.id === search.get("kanaal"))?.id ?? null;
+  const [channel, setChannel] = useState<CreateOption | null>(preset);
   const [brief, setBrief] = useState("");
   const [more, setMore] = useState(false);
   const [goal, setGoal] = useState("");
@@ -37,7 +38,8 @@ function NewContent() {
     const extra = [goal && "Doel: " + goal, cta && "Call-to-action: " + cta, language === "en" && "Schrijf in het Engels."].filter(Boolean).join(". ");
     const text = [brief.trim(), extra].filter(Boolean).join(". ").slice(0, 1500);
     const q = new URLSearchParams({ brief: text, start });
-    if (channel === "instagram") router.push("/social?tab=assist&" + q);
+    const option = CREATE_OPTIONS.find((c) => c.id === channel)!;
+    if (option.channel === "instagram") router.push("/social?tab=assist&" + q + (option.query ? "&" + option.query : ""));
     else if (channel === "email") router.push("/email?tab=assist&" + q);
     else router.push("/studio/tekst?" + q + "&kind=" + kind);
   }
@@ -59,7 +61,7 @@ function NewContent() {
           <span className="st2-step-n">1</span> Waarvoor maak je content?
         </h2>
         <div className="st2-choice" role="radiogroup" aria-label="Kanaal">
-          {CHANNELS.map((c) => {
+          {CREATE_OPTIONS.map((c) => {
             const Icon = ICON[c.id];
             return (
               <button
@@ -67,18 +69,14 @@ function NewContent() {
                 type="button"
                 role="radio"
                 aria-checked={channel === c.id}
-                disabled={!c.available}
                 className={"st2-choice-item" + (channel === c.id ? " is-on" : "")}
                 onClick={() => setChannel(c.id)}
               >
                 <span className={"st2-channel-icon is-" + c.id}>
                   <Icon size={18} aria-hidden="true" />
                 </span>
-                <strong>
-                  {c.label}
-                  {!c.available && <small> Binnenkort</small>}
-                </strong>
-                <span>{c.available ? c.description : c.note}</span>
+                <strong>{c.label}</strong>
+                <span>{c.description}</span>
               </button>
             );
           })}

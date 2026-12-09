@@ -39,7 +39,20 @@ export const CHANNELS: { id: StudioChannel; label: string; description: string; 
   { id: "copy", label: "Marketingtekst", description: "Voor je website, een advertentie, flyer of productomschrijving.", available: true },
 ];
 
-export type StudioStatus = "draft" | "approved" | "scheduled" | "published" | "failed" | "other";
+/**
+ * What a customer can start in Content Studio. Story and Facebook use the same
+ * social editor and post records as Instagram (contentType / platforms).
+ */
+export type CreateOption = "instagram" | "story" | "facebook" | "email" | "copy";
+export const CREATE_OPTIONS: { id: CreateOption; channel: StudioChannel; label: string; description: string; query?: string }[] = [
+  { id: "instagram", channel: "instagram", label: "Instagram-post", description: "Caption, hashtags en een foto uit je Bibliotheek.", query: "type=Post" },
+  { id: "story", channel: "instagram", label: "Instagram-story", description: "Verticaal beeld (9:16) met korte tekst, ook voor je Facebook-story.", query: "type=Story" },
+  { id: "facebook", channel: "instagram", label: "Facebook-post", description: "Tekst en foto voor je Facebook-pagina.", query: "type=Post&platform=facebook" },
+  { id: "email", channel: "email", label: "E-mail of nieuwsbrief", description: "Onderwerp, voorbeeldtekst en de inhoud van je mail." },
+  { id: "copy", channel: "copy", label: "Marketingtekst", description: "Voor je website, een advertentie, flyer of productomschrijving." },
+];
+
+export type StudioStatus ="draft" | "approved" | "scheduled" | "published" | "failed" | "other";
 export type StudioItem = {
   id: string;
   channel: Exclude<StudioChannel, "reel">;

@@ -24,7 +24,7 @@ import { mediaRef } from "@/lib/media-ref";
 const input = z.object({
   mode: z.enum(["generate", "edit"]),
   brief: z.string().trim().min(3).max(800),
-  format: z.enum(["square", "portrait"]).default("square"),
+  format: z.enum(["square", "portrait", "story"]).default("square"),
   photo: z.string().max(12_000_000).optional(),
   references: z.array(z.string().max(12_000_000)).max(5).default([]),
   useBrand: z.boolean().default(true),
@@ -44,9 +44,11 @@ const input = z.object({
 });
 
 /** gpt-image-1 portrait (2:3) is cropped to Instagram's 4:5. */
-async function crop45(jpeg: Buffer) {
+async function crop45(jpeg: Buffer, story = false) {
   try {
     const sharp = (await import("sharp")).default;
+    // Stories: 9:16 (1080x1920); feed portrait: 4:5.
+    if (story) return await sharp(jpeg).resize(1080, 1920, { fit: "cover", position: "centre" }).jpeg({ quality: 90 }).toBuffer();
     return await sharp(jpeg).resize(1024, 1280, { fit: "cover", position: "centre" }).jpeg({ quality: 90 }).toBuffer();
   } catch {
     throw new HttpError(503, "Staande afbeeldingen zijn nu niet beschikbaar. Kies vierkant.");
@@ -97,7 +99,7 @@ export async function POST(request: Request) {
     const plan = imagePlan(body.format);
     const feature = mode === "edit" ? "image_edit" : mode === "inspire" ? "image_inspire" : "image_generate";
     let jpeg = await metered(auth, feature, () => aiImage({ prompt, size: plan.size, photo, references: references.length ? references : undefined }), request.headers.get("idempotency-key"));
-    if (plan.crop) jpeg = await crop45(jpeg);
+    if (plan.crop) jpeg = await crop45(jpeg, body.format === "story");
     // Paid result: store it in the Bibliotheek. If storage is not available,
     // the image is still returned (as data) rather than lost.
     try {

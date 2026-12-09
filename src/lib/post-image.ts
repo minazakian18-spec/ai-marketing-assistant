@@ -8,7 +8,7 @@ import type { ContentType } from "./instagram-model";
 // Pure: the component supplies the generators and the save function.
 
 /** Formats that get an automatic image (Carousel has its own slide studio). */
-export const AUTO_IMAGE_TYPES: ContentType[] = ["Post", "Image"];
+export const AUTO_IMAGE_TYPES: ContentType[] = ["Post", "Image", "Story"];
 
 /** The AI image of this concept, if it is still among the selected images. */
 export function linkedImage(post: Pick<Post, "aiImage"> | null | undefined, media: string[]) {
@@ -33,6 +33,7 @@ export function replaceLinked(media: string[], linked: string | undefined, image
 /** Image brief from the same prompt, matched to the chosen format. */
 export function imageBrief(prompt: string, type: ContentType) {
   const p = prompt.trim();
+  if (type === "Story") return `${p}\n\nInstagram-story (verticaal 9:16): één sterk beeld, rustige ruimte boven en onder voor korte tekst.`;
   return type === "Image" ? `${p}\n\nInstagram-beeldpost: het beeld draagt de boodschap; laat rustige ruimte voor een korte tekst.` : `${p}\n\nInstagram-post: één helder beeld dat bij de caption past.`;
 }
 

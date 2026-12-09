@@ -90,6 +90,20 @@
 .app-shell .ag-search input:focus-visible {
   box-shadow: none;
 }
+/* The label is the box; generic form rules must not draw a second one inside. */
+.app-shell .ag-search input,
+.app-shell .ag-search input:is(:focus, :focus-visible, :hover) {
+  width: auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
 .ag-list {
   flex: 1;
   min-height: 0;

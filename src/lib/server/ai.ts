@@ -495,6 +495,8 @@ export async function generateInstagramText(brief: InstagramBrief, profile: Reco
   const ideas = brief.type === "Content Ideas";
   const format = ideas
     ? "Write 5 concrete post ideas for this business, one per line, numbered 1. to 5. Then a line with only ---, then nothing else."
+    : brief.type === "Story"
+    ? "Write the short text for one vertical Instagram/Facebook story: at most 2 short lines (max 120 characters in total) that fit on the image, with a clear call to action. No hashtags. Then a line with only ---, then nothing else."
     : "Write one Instagram caption (hook in the first line, short paragraphs, emoji only as the brand voice allows, end with the CTA). Then a line with only ---, then 5 to 10 relevant hashtags on one line separated by spaces.";
   const text = await run(
     SYSTEM_CONTENT,

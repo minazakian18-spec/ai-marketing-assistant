@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Trash2, X } from "lucide-react";
-import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { ArrowRight, CheckCircle2, FileText, Film, Megaphone, Plus, Smartphone, Trash2, X } from "lucide-react";
+import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { campaignSummary } from "@/lib/campaigns";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { Mavi } from "@/components/mavi";
-import { brandGaps, CHANNELS, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type DraftKey, type StudioChannel, type StudioStatus } from "@/lib/studio";
+import { brandGaps, CREATE_OPTIONS, duplicateDraft, type CreateOption, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type DraftKey, type StudioChannel, type StudioStatus } from "@/lib/studio";
 import { DraftMenu } from "@/components/studio/draft-menu";
 import "../../studio.css";
 
@@ -17,12 +17,7 @@ import "../../studio.css";
 
 const ICON: Record<StudioChannel, typeof Instagram> = { instagram: Instagram, email: Mail, copy: FileText, reel: Film };
 const CHANNEL_LABEL = { instagram: "Instagram", email: "E-mail", copy: "Tekst" } as const;
-const NEW_HREF: Record<StudioChannel, string> = {
-  instagram: "/studio/nieuw?kanaal=instagram",
-  email: "/studio/nieuw?kanaal=email",
-  copy: "/studio/nieuw?kanaal=copy",
-  reel: "",
-};
+const CREATE_ICON: Record<CreateOption, typeof Instagram> = { instagram: Instagram, story: Smartphone, facebook: FacebookLogo, email: Mail, copy: FileText };
 const FILTERS: { id: "all" | StudioStatus; label: string }[] = [
   { id: "all", label: "Alles" },
   { id: "draft", label: "Concepten" },
@@ -98,7 +93,7 @@ export default function StudioPage() {
         <section className="st2-intro" aria-label="Zo werkt Content Studio">
           <Mavi size={28} tone="brand" />
           <div>
-            <strong>Beschrijf wat je wilt promoten. Mavix helpt je er een post, e-mail of tekst van te maken.</strong>
+            <strong>Beschrijf wat je wilt promoten. Mavix helpt je er een post, story, e-mail of tekst van te maken.</strong>
             <ol>
               <li>Kies een kanaal</li>
               <li>Beschrijf je idee in één zin</li>
@@ -122,30 +117,18 @@ export default function StudioPage() {
           Snel maken
         </h2>
         <ul className="st2-channels">
-          {CHANNELS.map((c) => {
-            const Icon = ICON[c.id];
+          {CREATE_OPTIONS.map((c) => {
+            const Icon = CREATE_ICON[c.id];
             return (
               <li key={c.id}>
-                {c.available ? (
-                  <Link href={NEW_HREF[c.id]} className="st2-channel">
-                    <span className={"st2-channel-icon is-" + c.id}>
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                    <strong>{c.label}</strong>
-                    <span>{c.description}</span>
-                    <ArrowRight size={15} className="st2-channel-go" aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <div className="st2-channel is-soon" aria-disabled="true">
-                    <span className={"st2-channel-icon is-" + c.id}>
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                    <strong>
-                      {c.label} <small>Binnenkort</small>
-                    </strong>
-                    <span>{c.note}</span>
-                  </div>
-                )}
+                <Link href={"/studio/nieuw?kanaal=" + c.id} className="st2-channel">
+                  <span className={"st2-channel-icon is-" + c.id}>
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <strong>{c.label}</strong>
+                  <span>{c.description}</span>
+                  <ArrowRight size={15} className="st2-channel-go" aria-hidden="true" />
+                </Link>
               </li>
             );
           })}

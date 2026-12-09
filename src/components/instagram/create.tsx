@@ -22,6 +22,7 @@ import {
   Images,
   CalendarDays,
   Camera,
+  Smartphone,
 } from "lucide-react";
 import { GenerationSkeleton, previewMock } from "@/components/generation-skeleton";
 import { GlowBorder } from "@/components/glow-border";
@@ -60,9 +61,9 @@ const POST_TYPE = (t: ContentType | undefined): ContentType | undefined => (t ==
 const KINDS: { id: ContentType; label: string; hint: string; Icon: typeof ImageIcon }[] = [
   { id: "Post", label: "Post", hint: "Eén beeld met caption en hashtags", Icon: ImageIcon },
   { id: "Carousel", label: "Carrousel", hint: "Meerdere slides die samen één verhaal vertellen", Icon: Images },
+  { id: "Story", label: "Story", hint: "Verticaal beeld (9:16) met korte tekst, 24 uur zichtbaar", Icon: Smartphone },
 ];
 const UPCOMING: Record<string, string> = {
-  Story: "Verticale stories zijn in ontwikkeling.",
   Reel: "AI-video is in ontwikkeling.",
   "Animate Image": "AI-video is in ontwikkeling.",
   "Photos to Reel": "AI-video is in ontwikkeling.",
@@ -87,6 +88,7 @@ export function CreateStudio({
   editPost,
   initialDate,
   initialType,
+  platform,
   fromCalendar = false,
   returnDate,
   focusPreview = false,
@@ -98,6 +100,8 @@ export function CreateStudio({
   editPost?: Post;
   initialDate?: string;
   initialType?: string;
+  /** Started from "Facebook-post": only changes the labels; the post records platforms. */
+  platform?: "facebook";
   fromCalendar?: boolean;
   returnDate?: string;
   focusPreview?: boolean;
@@ -294,7 +298,7 @@ export function CreateStudio({
         setBusy("image");
         setMessage("Caption klaar. Mavix past je foto nu aan in jouw huisstijl…");
         try {
-          const image = await generateImage({ mode: "edit", brief: (prompt.trim() + ". Maak de foto mooier en professioneler in de huisstijl van het merk; houd het product en de zaak herkenbaar.").slice(0, 900), format: "square", photo: r.media[0], useBrand: true });
+          const image = await generateImage({ mode: "edit", brief: (prompt.trim() + ". Maak de foto mooier en professioneler in de huisstijl van het merk; houd het product en de zaak herkenbaar.").slice(0, 900), format: type === "Story" ? "story" : "square", photo: r.media[0], useBrand: true });
           const next = [image, ...r.media].slice(0, 4);
           setPhotos(next);
           await keepImage(next, r.post);
@@ -318,7 +322,7 @@ export function CreateStudio({
     if (!brandPhotos.length) return Promise.reject(new Error("Voeg eerst een paar foto's van je zaak of producten toe. Mavix maakt alleen beelden van jóuw bedrijf."));
     const shot = where === "auto" ? suggestLocation(brief, locationIds) : where;
     const scene = shot && locations[shot] ? { photo: locations[shot], label: shotById(shot)?.label || "de zaak" } : undefined;
-    return generateImage({ mode: "generate", brief, format: "square", useBrand: true, references: brandPhotos, referenceKind: "brand", location: scene });
+    return generateImage({ mode: "generate", brief, format: type === "Story" ? "story" : "square", useBrand: true, references: brandPhotos, referenceKind: "brand", location: scene });
   }
 
   function showImageOutcome(r: Awaited<ReturnType<typeof regenerateImage>>, again = false) {
@@ -437,7 +441,7 @@ export function CreateStudio({
     setMessage("");
     setBusy("image");
     try {
-      const image = await generateImage({ mode: "edit", brief: editBrief.trim(), format: "square", photo, useBrand: true });
+      const image = await generateImage({ mode: "edit", brief: editBrief.trim(), format: type === "Story" ? "story" : "square", photo, useBrand: true });
       const next = [image, ...photos].slice(0, 4);
       setPhotos(next);
       await keepImage(next);
@@ -526,7 +530,7 @@ export function CreateStudio({
   // Instagram's own limits, checked while editing (same rules as the server).
   const captionTotal = instagramCaption({ caption, hashtags }).length;
   const tags = hashtagCount(caption + " " + hashtags);
-  const publishable = ["Post", "Image", "Carousel"].includes(post?.contentType || type);
+  const publishable = ["Post", "Image", "Carousel", "Story"].includes(post?.contentType || type);
   const checks = [...(publishable ? publishProblems({ caption, hashtags, media: photos, contentType: post?.contentType || type }) : []), ...(date && post?.status !== "published" ? scheduleProblems(date) : [])];
 
   const video = VIDEO.includes(post?.contentType || type);
@@ -734,7 +738,7 @@ export function CreateStudio({
       <div className="cs-studio">
         <div className="cs-toolbar">
           <div className="cs-toolbar-title">
-            <h2>{post ? "Instagram-concept" : "Nieuwe Instagram-post"}</h2>
+            <h2>{type === "Story" ? (post ? "Story-concept" : "Nieuwe story") : platform === "facebook" || editPost?.platforms?.join() === "facebook" ? (post ? "Facebook-concept" : "Nieuwe Facebook-post") : post ? "Instagram-concept" : "Nieuwe Instagram-post"}</h2>
             <SaveIndicator status={shownStatus} />
           </div>
           {post && (
@@ -995,7 +999,7 @@ export function CreateStudio({
 
             <aside className="cs-preview" aria-label="Voorbeeld">
               <p className="cs-preview-label">Voorbeeld op Instagram</p>
-              <div className="ig-phone">
+              <div className={"ig-phone" + (type === "Story" ? " is-story" : "")}>
                 <header>
                   <span className="ig-phone-avatar" aria-hidden="true">
                     {profile.logo ? (
@@ -1044,6 +1048,8 @@ export function CreateStudio({
                     </button>
                   </div>
                 )}
+                {type === "Story" && caption && <p className="ig-story-text">{caption}</p>}
+                {type !== "Story" && (<>
                 <div className="ig-phone-actions" aria-hidden="true">
                   <Heart size={20} />
                   <MessageCircle size={20} />
@@ -1060,6 +1066,7 @@ export function CreateStudio({
                   )}
                   {hashtags && <p className="ig-phone-tags">{hashtags}</p>}
                 </div>
+                </>)}
               </div>
 
               {/* Image actions: everything about the picture lives next to the picture. */}

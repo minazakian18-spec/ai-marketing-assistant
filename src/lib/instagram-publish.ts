@@ -36,8 +36,9 @@ export function publishProblems(p: Pick<Post, "caption" | "hashtags" | "media" |
   }
   const caption = instagramCaption(p);
   const media = p.media || [];
-  if (p.contentType && !["Post", "Image", "Carousel"].includes(p.contentType))
-    out.push(`${p.contentType} kan Mavix nog niet publiceren. Alleen foto's en carrousels worden ondersteund.`);
+  if (p.contentType && !["Post", "Image", "Carousel", "Story"].includes(p.contentType))
+    out.push(`${p.contentType} kan Mavix nog niet publiceren. Alleen foto's, carrousels en stories worden ondersteund.`);
+  if (p.contentType === "Story" && media.length > 1) out.push("Een story heeft precies één foto.");
   if (!media.length) out.push("Voeg minstens één foto toe. Instagram publiceert geen berichten zonder beeld.");
   if (media.length > CAROUSEL_MAX) out.push(`Een carrousel heeft maximaal ${CAROUSEL_MAX} foto's.`);
   // Photos are Bibliotheek references (checked on the server) or older data URLs.

@@ -27,10 +27,10 @@ test("no fixed 'not available / not connected' publishing texts are left in the 
   assert.match(create, /<PublishButton post=/, "approved concepts can be published from the editor");
 });
 
-test("create flow: two kinds (post, carousel), three numbered steps, one brief, no square/portrait choice, no separate image brief", () => {
+test("create flow: three kinds (post, carousel, story), three numbered steps, one brief, no square/portrait choice, no separate image brief", () => {
   const create = fs.readFileSync("src/components/instagram/create.tsx", "utf8");
   const kinds = create.match(/const KINDS[\s\S]*?\];/)[0];
-  assert.deepEqual([...kinds.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]), ["Post", "Carousel"]);
+  assert.deepEqual([...kinds.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]), ["Post", "Carousel", "Story"]);
   assert.match(create, /t === "Image" \|\| t === "Captions & Hashtags" \? "Post"/, "older Image / caption concepts open as a Post");
   for (const step of ["Wat maak je?", "Doel van deze post", "Wat wil je delen?"]) assert.ok(create.includes(step), step);
   assert.equal((create.match(/id="ig-prompt"/g) || []).length, 1, "exactly one brief input");
@@ -78,4 +78,16 @@ test("AI actions in the editor are locked synchronously against double clicks", 
     assert.match(body, /lockAi\(\)/, fn + " takes the lock");
     assert.match(body, /finally \{\s*aiLock\.current = false;/, fn + " releases the lock");
   }
+});
+
+test("stories publish as one vertical image; Content Studio offers story and Facebook", async () => {
+  const { publishProblems } = await import("../src/lib/instagram-publish.ts");
+  const img = "data:image/jpeg;base64,AAAA";
+  assert.deepEqual(publishProblems({ caption: "", hashtags: "", media: [img], contentType: "Story" }), []);
+  assert.ok(publishProblems({ caption: "", hashtags: "", media: [img, img], contentType: "Story" }).some((p) => p.includes("precies één foto")));
+  const server = fs.readFileSync("src/lib/server/instagram-publish.ts", "utf8");
+  assert.match(server, /media_type: "STORIES"/);
+  assert.match(server, /photo_stories/);
+  const studio = fs.readFileSync("src/lib/studio.ts", "utf8");
+  for (const id of ["story", "facebook"]) assert.match(studio, new RegExp(`id: "${id}"`));
 });

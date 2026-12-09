@@ -16,3 +16,8 @@ function GmailMark({ size = 18, className, ...rest }: Props) {
 // Typed as lucide icons so they fit every icon slot that took the line icons.
 export const InstagramLogo = InstagramMark as unknown as LucideIcon;
 export const GmailLogo = GmailMark as unknown as LucideIcon;
+
+function FacebookMark({ size = 18, className, ...rest }: Props) {
+  return <BrandIcon brand="facebook" size={Number(size) || 18} className={className} title={rest["aria-label"] ?? "Facebook"} />;
+}
+export const FacebookLogo = FacebookMark as unknown as LucideIcon;

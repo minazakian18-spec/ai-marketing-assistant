@@ -1056,3 +1056,10 @@ a.st2-channel:hover,
 .st2-rename h3 { margin: 0 0 12px; font-size: 1rem; }
 .st2-rename input { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #d6cce8; border-radius: 8px; font: inherit; }
 .st2-rename-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.st2-channel-icon.is-story {
+  background: #fdf0f7;
+  color: #be185d;
+}
+.st2-channel-icon.is-facebook {
+  background: #eef4ff;
+}
