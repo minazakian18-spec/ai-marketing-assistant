@@ -844,6 +844,10 @@
 .app-shell .main-shell .ct-export {
   margin-left: auto;
 }
+/* Sits next to Exporteren, in the same row. */
+.app-shell .main-shell .ct-campaign + .ct-export {
+  margin-left: 0;
+}
 .app-shell .main-shell .ct-link {
   padding: 0;
   border: 0;
