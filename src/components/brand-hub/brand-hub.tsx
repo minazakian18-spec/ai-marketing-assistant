@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, Check, ImageIcon, LayoutGrid, Megaphone, Palette, Pencil, Target, Package, Users, Camera } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -33,8 +34,8 @@ import { StepGoals, StepIdentity, StepVisual, StepVoice } from "./brand-steps";
 import { LocationShots } from "./location-shots";
 import { WebsiteAnalyze } from "./website-analyze";
 
-// Brand Hub: a guided six-step setup (company, products & services, audience,
-// tone of voice, house style, goals) with a summary, and an overview once the brand is set up. Existing
+// Brand Hub: a guided seven-step setup (company, products & services, audience,
+// tone of voice, house style, location photos, goals) with a summary, and an overview once the brand is set up. Existing
 // profiles are reused as they are; nobody has to start over.
 // Drafts are kept in this browser while typing and saved to the workspace on
 // every "Opslaan en verder".
@@ -101,6 +102,56 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
     ],
   },
 };
+
+// Which modules read each step, so the owner sees why filling it in pays off.
+// Only modules that really use the data (see src/lib/ai/brand-context.ts and its callers).
+const MODULE: Record<string, { label: string; href: string }> = {
+  social: { label: "Social media", href: "/social" },
+  email: { label: "E-mailmarketing", href: "/email" },
+  reviews: { label: "Reviews", href: "/reviews" },
+  inbox: { label: "Inbox", href: "/inbox" },
+  ads: { label: "Google Ads", href: "/ads" },
+  studio: { label: "Content Studio", href: "/studio" },
+  media: { label: "Video Studio", href: "/media" },
+  agent: { label: "Mavix Agent", href: "/agent" },
+};
+export const USED_IN: Record<number, string[]> = {
+  1: ["social", "email", "reviews", "inbox", "ads", "studio", "agent"],
+  2: ["social", "email", "ads", "studio", "agent"],
+  3: ["social", "email", "ads", "studio", "agent"],
+  4: ["social", "email", "reviews", "inbox", "agent"],
+  5: ["social", "email", "media"],
+  6: ["social", "media"],
+  7: ["social", "email", "ads", "studio", "agent"],
+};
+// Why a missing field matters, in one line (only where the step text does not say it already).
+const FIELD_WHY: Record<string, string> = {
+  Website: "nodig voor knoppen in e-mails en advertenties die naar je site linken",
+  Omschrijving: "zonder omschrijving blijft Mavix algemeen",
+  Doelgroep: "bepaalt de woorden en voorbeelden in je content",
+  Toon: "bepaalt hoe elke tekst klinkt",
+  "Woorden om te vermijden": "voorkomt woorden die niet bij je passen",
+  Logo: "komt in e-mails en beelden",
+  Merkkleuren: "voor carrousels en afbeeldingen in je huisstijl",
+  "Locatiefoto's (minstens 5)": "voor AI-beelden op je echte locatie",
+  "Call-to-action": "standaardknop onder posts en mails",
+  Kanalen: "waar Mavix de nadruk op legt",
+};
+
+function UsedIn({ step, compact = false }: { step: number; compact?: boolean }) {
+  const mods = (USED_IN[step] || []).map((k) => MODULE[k]).filter(Boolean);
+  if (!mods.length) return null;
+  return (
+    <p className={"bh-used" + (compact ? " is-compact" : "")}>
+      <span>Gebruikt in</span>
+      {mods.map((m) => (
+        <Link key={m.href} href={m.href}>
+          {m.label}
+        </Link>
+      ))}
+    </p>
+  );
+}
 
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -586,13 +637,17 @@ export function BrandHub() {
                         <li key={p}>{p}</li>
                       ))}
                     </ul>
+                    <UsedIn step={step} />
                   </div>
                   {progress.perStep[step - 1].missing.length > 0 && (
                     <div className="bh-why">
                       <h3>Nog in te vullen</h3>
                       <ul>
                         {progress.perStep[step - 1].missing.map((m) => (
-                          <li key={m}>{m}</li>
+                          <li key={m}>
+                            {m}
+                            {FIELD_WHY[m] ? <small> · {FIELD_WHY[m]}</small> : null}
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -856,6 +911,7 @@ function Overview({
                 {!r[st.id].some(([, v]) => v) && (
                   <p className="bh-hint">Nog niets ingevuld.</p>
                 )}
+                <UsedIn step={st.id} compact />
               </section>
             );
           })}
