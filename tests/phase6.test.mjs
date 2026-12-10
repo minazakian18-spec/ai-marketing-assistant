@@ -29,7 +29,6 @@ function env({ user = "u1", tables = {}, stripeCalls = [] } = {}) {
   tables.platform_admins ??= [];
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }), admin: { getUserById: async () => ({ data: { user: { email: "owner@x.test" } } }) } };
-  db.rpc = async () => ({ data: true, error: null });
   const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) } };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
