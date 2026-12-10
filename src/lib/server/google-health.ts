@@ -40,8 +40,8 @@ export type CheckOutcome = "ok" | "reconnect" | "temporary" | "skipped";
 const db = () => adminClient();
 const log = (event: string, fields: Record<string, unknown>) => console.info(JSON.stringify({ event, ...fields }));
 
-async function refresh(refreshToken: string): Promise<{ ok: true; creds: Creds } | { ok: false; reconnect: boolean }> {
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return { ok: false, reconnect: false };
+async function refresh(refreshToken: string): Promise<{ ok: true; creds: Creds } | { ok: false; reason: "invalid_grant" | "missing_refresh_token" | "quota" | "temporary" }> {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return { ok: false, reason: "temporary" };
   let r: Response;
   try {
     r = await fetch("https://oauth2.googleapis.com/token", {
@@ -52,11 +52,11 @@ async function refresh(refreshToken: string): Promise<{ ok: true; creds: Creds }
       body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken, client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET }),
     });
   } catch {
-    return { ok: false, reconnect: false };
+    return { ok: false, reason: "temporary" };
   }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) return { ok: false, reconnect: d?.error === "invalid_grant" };
-  if (typeof d.access_token !== "string" || !d.access_token || typeof d.expires_in !== "number" || d.expires_in <= 0 || d.expires_in > 86400) return { ok: false, reconnect: false };
+  if (!r.ok) return { ok: false, reason: d?.error === "invalid_grant" ? "invalid_grant" : r.status === 429 ? "quota" : "temporary" };
+  if (typeof d.access_token !== "string" || !d.access_token || typeof d.expires_in !== "number" || d.expires_in <= 0 || d.expires_in > 86400) return { ok: false, reason: "temporary" };
   return { ok: true, creds: { access_token: d.access_token, expires_in: d.expires_in, ...(typeof d.refresh_token === "string" && d.refresh_token ? { refresh_token: d.refresh_token } : {}), ...(typeof d.scope === "string" ? { scope: d.scope } : {}) } };
 }
 
@@ -100,21 +100,21 @@ export async function checkGoogleConnection(row: Row): Promise<CheckOutcome> {
       .select("id");
   const meta = (check: Record<string, unknown>) => ({ ...(row.metadata || {}), check });
   const now = new Date().toISOString();
-  const r = creds.refresh_token ? await refresh(creds.refresh_token) : { ok: false as const, reconnect: true };
+  const r = creds.refresh_token ? await refresh(creds.refresh_token) : { ok: false as const, reason: "missing_refresh_token" as const };
   if (r.ok) {
     const next = { ...creds, ...r.creds, refresh_token: r.creds.refresh_token || creds.refresh_token };
     await update({ encrypted_credentials: encrypt(next, context), expires_at: new Date(Date.now() + next.expires_in * 1000).toISOString(), metadata: meta({ at: now, ok: true }) });
     log("google_check", { provider: row.provider, outcome: "ok" });
     return "ok";
   }
-  if (r.reconnect) {
-    const { data } = await update({ status: "reconnect_required", metadata: meta({ at: now, ok: false, reason: "invalid_grant" }) });
+  if (r.reason === "invalid_grant" || r.reason === "missing_refresh_token") {
+    const { data } = await update({ status: "reconnect_required", metadata: meta({ at: now, ok: false, reason: r.reason }) });
     log("google_check", { provider: row.provider, outcome: "reconnect" });
     if (data?.length) await notifyReconnect(row).catch(() => null);
     if (data?.length) await notify({ workspaceId: row.workspace_id, event: "integration_disconnected", title: "Koppel " + LABEL[row.provider] + " opnieuw", body: "Google accepteert de opgeslagen toegang niet meer. Koppel opnieuw in Integraties.", link: "/account/integraties" });
     return "reconnect";
   }
-  await update({ metadata: meta({ at: now, ok: false, reason: "temporary" }) });
+  await update({ metadata: meta({ at: now, ok: false, reason: r.reason }) });
   log("google_check", { provider: row.provider, outcome: "temporary" });
   return "temporary";
 }

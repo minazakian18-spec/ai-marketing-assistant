@@ -1,6 +1,7 @@
 import "server-only";
 import { adminClient } from "./supabase";
 import { billingState } from "../billing-state";
+import { HttpError } from "./access";
 import { creditPeriod, PLANS, type Entitlement, type Plan, type PlanId } from "../plans";
 
 // Which plan a workspace has right now, decided on the server only.
@@ -30,7 +31,8 @@ const inactivePlan = (): Plan => ({ ...PLANS.starter, name: "Geen actief abonnem
 const normalize = (p: string | null): PlanId | null => (p === "starter" || p === "growth" || p === "autopilot" ? p : p === "premium" ? "autopilot" : null);
 
 export async function workspacePlan(workspaceId: string, now = new Date()): Promise<WorkspacePlan> {
-  const { data } = await adminClient().from("subscriptions").select("plan,status,billing_interval,current_period_end").eq("workspace_id", workspaceId).maybeSingle();
+  const { data, error } = await adminClient().from("subscriptions").select("plan,status,billing_interval,current_period_end").eq("workspace_id", workspaceId).maybeSingle();
+  if (error) throw new HttpError(503, "Mavix kan het abonnement tijdelijk niet controleren.");
   const state = billingState(data ? { plan: data.plan, status: data.status, billing_interval: data.billing_interval, current_period_end: data.current_period_end } : null);
   const id = normalize(data?.plan ?? null);
   if ((state === "active" || state === "trialing" || state === "past_due") && id)

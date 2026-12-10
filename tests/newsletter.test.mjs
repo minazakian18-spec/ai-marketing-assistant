@@ -289,6 +289,9 @@ test("workspace saves: unsubscribing a contact suppresses it; suppressed address
 
   const off = structuredClone(loaded.data);
   off.contacts = off.contacts.map((c) => (c.id === "c-sanne" ? { ...c, status: "Uitgeschreven" } : c));
+  assert.equal((await f.workspacePut(off, loaded.version - 1)).status, 409);
+  assert.equal(subs(f)[0].status, "subscribed");
+  assert.equal(f.tables.email_suppressions.length, 0);
   assert.equal((await f.workspacePut(off, loaded.version)).status, 200);
   assert.equal(subs(f)[0].status, "unsubscribed");
   assert.equal(f.tables.email_suppressions.length, 1);

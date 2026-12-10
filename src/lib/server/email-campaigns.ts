@@ -3,7 +3,7 @@ import { notify } from "./notify";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
-import { emailHash, unsubscribeToken } from "./newsletter";
+import { emailHash, suppressedEmails, unsubscribeToken } from "./newsletter";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { normalizeEmail } from "../newsletter";
 import { campaignRecipients, renderCampaignEmail, type AudienceContact } from "../email-send";
@@ -42,16 +42,21 @@ export function sendingCapability(): SendingCapability {
 
 /** Consent-checked recipients for a segment, with the counts the UI shows. */
 export async function audience(workspaceId: string, segment: string) {
-  const [{ data: subs, error }, { data: suppressed }, ws] = await Promise.all([
-    db().from("newsletter_subscribers").select("id,email,email_normalized,name,status").eq("workspace_id", workspaceId).eq("status", "subscribed").limit(10000),
-    db().from("email_suppressions").select("email_hash").eq("workspace_id", workspaceId).limit(20000),
-    readWorkspace(workspaceId),
-  ]);
-  if (error) throw new HttpError(503, "De ontvangers konden niet worden geladen.");
-  const blocked = new Set((suppressed || []).map((s) => s.email_hash as string));
-  const consented = (subs || [])
-    .filter((s) => !blocked.has(emailHash(workspaceId, String(s.email))))
-    .map((s) => ({ subscriberId: String(s.id), email: String(s.email), name: String(s.name || "") }));
+  const consented = [];
+  let cursor = "";
+  const ws = await readWorkspace(workspaceId);
+  while (true) {
+    let query = db().from("newsletter_subscribers").select("id,email,name").eq("workspace_id", workspaceId).eq("status", "subscribed").order("id").limit(500);
+    if (cursor) query = query.gt("id", cursor);
+    const { data: subs, error } = await query;
+    if (error) throw new HttpError(503, "De ontvangers konden niet worden geladen.");
+    if (!subs?.length) break;
+    const blocked = await suppressedEmails(workspaceId, subs.map((s) => String(s.email)));
+    consented.push(...subs
+      .filter((s) => !blocked.has(normalizeEmail(String(s.email))))
+      .map((s) => ({ subscriberId: String(s.id), email: String(s.email), name: String(s.name || "") })));
+    cursor = String(subs.at(-1)!.id);
+  }
   const contacts = (Array.isArray(ws.contacts) ? ws.contacts : []) as AudienceContact[];
   return campaignRecipients(segment, consented, contacts);
 }
@@ -123,10 +128,14 @@ const STALE_MS = 15 * 60 * 1000;
 
 /** Close a run that stopped half-way: confirmed e-mails count as sent, the rest as not sent. */
 async function closeInterrupted(run: { id: string; recipients: number }) {
-  const { data: rows } = await db().from("email_deliveries").select("status").eq("run_id", run.id).limit(MAX_RECIPIENTS);
-  const sent = (rows || []).filter((r) => ["sent", "delivered", "opened", "clicked"].includes(r.status as string)).length;
+  const [{ count: sentCount, error }, { count: pendingCount, error: pendingError }] = await Promise.all([
+    db().from("email_deliveries").select("id", { count: "exact", head: true }).eq("run_id", run.id).not("provider_message_id", "is", null),
+    db().from("email_deliveries").select("id", { count: "exact", head: true }).eq("run_id", run.id).eq("status", "queued"),
+  ]);
+  if (error || pendingError) throw new HttpError(503, "De vorige verzending kon niet worden gecontroleerd.");
+  const sent = sentCount || 0;
   const failed = Math.max(0, run.recipients - sent);
-  const status = !sent ? "failed" : failed ? "partial" : "sent";
+  const status = pendingCount || (sent && failed) ? "partial" : sent ? "sent" : "failed";
   const at = new Date().toISOString();
   await db().from("email_deliveries").update({ status: "failed", error: "Verzending onderbroken.", updated_at: at }).eq("run_id", run.id).eq("status", "queued");
   await db()
@@ -141,7 +150,8 @@ async function closeInterrupted(run: { id: string; recipients: number }) {
 export async function sendCampaign(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation" }, campaignId: string) {
   const cap = sendingCapability();
   if (!cap.ready) throw new HttpError(409, cap.message);
-  const { data: existing } = await db().from("email_campaign_runs").select("id,status,sent,recipients,updated_at").eq("workspace_id", o.workspaceId).eq("campaign_id", campaignId).eq("kind", "send").in("status", ["sending", "sent", "partial"]).limit(1);
+  const { data: existing, error: lookupError } = await db().from("email_campaign_runs").select("id,status,sent,recipients,updated_at").eq("workspace_id", o.workspaceId).eq("campaign_id", campaignId).eq("kind", "send").in("status", ["sending", "sent", "partial"]).limit(1);
+  if (lookupError) throw new HttpError(503, "De vorige verzending kon niet worden gecontroleerd.");
   if (existing?.[0]?.status === "sending") {
     // A run updates updated_at after every batch. One that has been silent
     // for 15 minutes was interrupted (restart, time-out): close it honestly
@@ -172,11 +182,22 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
   const address = [profile.address, profile.postalCode, profile.city].filter(Boolean).join(", ");
   const content = { ...c, hero: await emailImageUrl(o.workspaceId, c.hero) };
   let sent = 0,
-    failed = 0;
+    failed = 0,
+    unknown = false;
   for (let i = 0; i < list.recipients.length; i += BATCH) {
-    const chunk = list.recipients.slice(i, i + BATCH);
+    const candidates = list.recipients.slice(i, i + BATCH);
+    const [blocked, { data: subscribed, error: consentError }] = await Promise.all([
+      suppressedEmails(o.workspaceId, candidates.map((r) => r.email)),
+      db().from("newsletter_subscribers").select("id").eq("workspace_id", o.workspaceId).eq("status", "subscribed").in("id", candidates.map((r) => r.subscriberId)),
+    ]);
+    if (consentError) throw new HttpError(503, "Toestemming kon niet opnieuw worden gecontroleerd.");
+    const allowed = new Set(subscribed?.map((row) => row.id) || []);
+    const chunk = candidates.filter((r) => allowed.has(r.subscriberId) && !blocked.has(normalizeEmail(r.email)));
+    failed += candidates.length - chunk.length;
+    if (!chunk.length) continue;
     const rows = chunk.map((r) => ({ run_id: run.id, workspace_id: o.workspaceId, subscriber_id: r.subscriberId, email_hash: emailHash(o.workspaceId, r.email), status: "queued", created_at: now, updated_at: now }));
-    await db().from("email_deliveries").insert(rows);
+    const { error: deliveryError } = await db().from("email_deliveries").insert(rows);
+    if (deliveryError) throw new HttpError(503, "De verzending kon niet veilig worden vastgelegd.");
     const messages = chunk.map((r) => {
       const unsub = appUrl() + "/api/newsletter/unsubscribe?token=" + encodeURIComponent(unsubscribeToken(r.subscriberId));
       const mail = renderCampaignEmail(content, { business: profile.name || "", address, unsubscribeUrl: appUrl() + "/nieuwsbrief/afmelden?token=" + encodeURIComponent(unsubscribeToken(r.subscriberId)), firstName: r.name.split(" ")[0] });
@@ -195,23 +216,29 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
       const ids = res.data || [];
       for (let k = 0; k < chunk.length; k++) {
         const id = ids[k]?.id;
-        await db()
+        const { error: updateError } = await db()
           .from("email_deliveries")
           .update({ status: id ? "sent" : "failed", provider_message_id: id || null, error: id ? null : "Geen bevestiging van de provider.", updated_at: new Date().toISOString() })
           .eq("run_id", run.id)
           .eq("email_hash", rows[k].email_hash);
+        if (updateError || !id) unknown = true;
         if (id) sent++;
         else failed++;
       }
     } catch (e) {
       failed += chunk.length;
+      if (!(e instanceof HttpError) || e.status !== 400) {
+        unknown = true;
+        break;
+      }
       await db().from("email_deliveries").update({ status: "failed", error: (e instanceof HttpError ? e.message : "Verzenden mislukt.").slice(0, 300), updated_at: new Date().toISOString() }).eq("run_id", run.id).eq("status", "queued");
     }
     // Heartbeat: shows the run is still alive (see STALE_MS).
     await db().from("email_campaign_runs").update({ sent, failed, updated_at: new Date().toISOString() }).eq("id", run.id);
   }
-  const status = !sent ? "failed" : failed ? "partial" : "sent";
-  await db().from("email_campaign_runs").update({ status, sent, failed, updated_at: new Date().toISOString(), error: failed ? `${failed} e-mail(s) niet verstuurd.` : null }).eq("id", run.id);
+  const status = unknown || (sent && failed) ? "partial" : sent ? "sent" : "failed";
+  if (unknown) failed = Math.max(failed, list.recipients.length - sent);
+  await db().from("email_campaign_runs").update({ status, sent, failed, updated_at: new Date().toISOString(), error: unknown ? "De provider bevestigde niet alle verzendingen. Controleer het verzendlogboek voordat je een nieuw bericht verstuurt." : failed ? `${failed} e-mail(s) niet verstuurd.` : null }).eq("id", run.id);
   if (sent)
     await mutateWorkspace(o.workspaceId, (data) => {
       const email = (data.email || {}) as { settings?: unknown; campaigns?: EmailCampaign[] };

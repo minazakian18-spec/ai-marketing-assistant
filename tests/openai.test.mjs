@@ -104,7 +104,9 @@ test("OpenAI errors: exhausted credit, rate limit, bad key and unknown model giv
         },
       );
     }
-    assert.ok(tables.ai_usage.every((r) => r.status === "failed" && r.cost_micro_usd === 0), "failed requests are logged, not charged");
+    assert.ok(tables.ai_usage.every((r) => r.status === "failed"));
+    assert.ok(tables.ai_usage.slice(0, -1).every((r) => r.cost_micro_usd === 0), "confirmed provider refusals cost nothing");
+    assert.ok(tables.ai_usage.at(-1).cost_micro_usd > 0, "an ambiguous network error retains a cost estimate");
   }));
 
 test("OpenAI: an incomplete response without text is an error, never an empty draft", (t) =>

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { workspace, failure, limited, sameOrigin, audit, HttpError } from "@/lib/server/access";
-import { cleanVideoInput, createMerge, createVoice, listJobs, publicJob, startVideo, type VoiceInput } from "@/lib/server/media-jobs";
+import { cleanVideoInput, createMerge, createVoice, listJobs, publicJob, startVideo, videoForKey, type VoiceInput } from "@/lib/server/media-jobs";
 import { DEFAULT_SPEECH, type SpeechSettings } from "@/lib/server/elevenlabs";
+import { confirmedVideoCredits } from "@/lib/server/media-quote";
 
 const json = { headers: { "Cache-Control": "private, no-store" } };
 
@@ -30,7 +31,11 @@ export async function POST(request: Request) {
     const key = typeof body.idempotencyKey === "string" ? body.idempotencyKey : "";
     const ctx = { workspaceId: auth.workspaceId, userId: auth.user.id };
     if (body.kind === "video") {
-      const job = await startVideo(ctx, cleanVideoInput((body.input as Record<string, unknown>) || {}), key, typeof body.title === "string" ? body.title : undefined);
+      const previous = await videoForKey(ctx.workspaceId, key);
+      if (previous) return NextResponse.json({ job: await publicJob(previous) }, { status: 202, ...json });
+      const input = cleanVideoInput((body.input as Record<string, unknown>) || {});
+      const confirmed = confirmedVideoCredits(auth.workspaceId, auth.user.id, input, body.quote);
+      const job = await startVideo(ctx, input, key, typeof body.title === "string" ? body.title : undefined, confirmed);
       await audit(auth.workspaceId, auth.user.id, "media_video_started").catch(() => {});
       return NextResponse.json({ job: await publicJob(job) }, { status: 202, ...json });
     }

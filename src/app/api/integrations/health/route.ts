@@ -35,6 +35,7 @@ export async function GET() {
         platformReady: provider.startsWith("google") || provider === "gmail" ? google : metaConfigured(provider as "instagram"),
         connection: row ? { status: row.status, scopes: row.scopes || [], lastSyncedAt: row.last_synced_at || lastCheck(row.metadata)?.at || null, expiresAt: row.expires_at || null } : null,
         verified: (GOOGLE_PROVIDERS as readonly string[]).includes(provider) ? isFresh(row?.metadata) : undefined,
+        checkReason: (row?.metadata as { check?: { reason?: string } } | undefined)?.check?.reason,
       });
     });
     return NextResponse.json({ health }, { headers: { "Cache-Control": "private, no-store" } });

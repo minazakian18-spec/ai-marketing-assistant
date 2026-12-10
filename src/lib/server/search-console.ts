@@ -91,7 +91,8 @@ async function token(workspaceId: string, rejected?: string): Promise<{ token: G
     .from("integration_connections")
     .update({ encrypted_credentials: encrypt(t, context(workspaceId)), expires_at: new Date(Date.now() + t.expires_in * 1000).toISOString() })
     .eq("id", c!.id)
-    .eq("connection_generation", c!.connection_generation);
+    .eq("connection_generation", c!.connection_generation)
+    .eq("encrypted_credentials", c!.encrypted_credentials);
   if (error) throw new HttpError(503, "De verbinding kon niet worden bijgewerkt.");
   return { token: t, c: c! };
 }
@@ -160,6 +161,18 @@ const metrics = (r: Row) => ({
   position: Math.round((r.position || 0) * 10) / 10,
 });
 const day = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Dashboard needs only daily totals, in two fixed date windows. */
+export async function searchDaily(workspaceId: string, property: string, now: number, days = 56) {
+  const end = new Date(now - 3 * 86400000);
+  const start = new Date(end.getTime() - (days - 1) * 86400000);
+  const range = { start: day(start), end: day(end) };
+  const result = await gsc<{ rows?: Row[] }>(workspaceId, "/sites/" + encodeURIComponent(property) + "/searchAnalytics/query", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ startDate: range.start, endDate: range.end, dataState: "final", dimensions: ["date"], rowLimit: days }),
+  });
+  return { range, daily: (result.rows || []).map((r) => ({ date: String(r.keys?.[0] || ""), ...metrics(r) })) };
+}
 
 /** Search performance for the last `days` days with final data (Google lags ~2-3 days). */
 export async function searchPerformance(workspaceId: string, property: string, days = 28) {

@@ -1,4 +1,5 @@
 "use client";
+import { invalidateConnections } from "@/lib/connections-client";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Building2, MailPlus, UserCheck } from "lucide-react";
@@ -94,7 +95,7 @@ export default function TeamPage() {
                   disabled={busy}
                   className="button secondary"
                   onClick={async () => {
-                    if (await post("/api/workspaces", { workspaceId: s.workspace_id })) window.location.replace("/dashboard");
+                    if (await post("/api/workspaces", { workspaceId: s.workspace_id })) { invalidateConnections(); window.location.replace("/dashboard"); }
                   }}
                 >
                   Openen
