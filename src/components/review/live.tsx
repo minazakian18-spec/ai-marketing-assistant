@@ -327,7 +327,6 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
     );
 
   const unansweredWithText = reviews.filter((r) => !r.reply && r.comment.trim()).length;
-  const unansweredAll = reviews.filter((r) => !r.reply).length;
   const quick = query.reply === "unanswered" && query.text === "with";
   return (
     <>
@@ -348,9 +347,6 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
         </button>
       </div>
       <div className="rvl-filterbar" role="group" aria-label="Filters">
-        <button type="button" className="rvl-quick" aria-pressed={query.reply === "unanswered" && query.text === "all"} onClick={() => set(query.reply === "unanswered" && query.text === "all" ? { reply: "all" } : { reply: "unanswered", text: "all" })}>
-          Onbeantwoord <span>{unansweredAll}</span>
-        </button>
         <button type="button" className="rvl-quick" aria-pressed={quick} onClick={() => set(quick ? { reply: "all", text: "all" } : { reply: "unanswered", text: "with" })}>
           Onbeantwoord met tekst <span>{unansweredWithText}</span>
         </button>

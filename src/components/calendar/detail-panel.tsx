@@ -81,7 +81,7 @@ export function CalendarDetailPanel({
         </div>
         {shown.status === "review" && (
           <p className="cal-panel-notice" role="note">
-            Mavix heeft dit voorbereid. Het wacht op jouw goedkeuring en wordt pas daarna gepland.
+            <Sparkles size={14} aria-hidden="true" /> Mavix heeft dit voorbereid. Het wacht op jouw goedkeuring en wordt pas daarna gepland.
           </p>
         )}
         <div className="cal-panel-body">

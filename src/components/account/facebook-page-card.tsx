@@ -107,14 +107,7 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
       </span>
       <div className="int-info">
         <strong>Facebook-pagina</strong>
-        <p>Posts en stories maken, inplannen en publiceren op je Facebook-pagina, naast of in plaats van Instagram.</p>
-        {(!s || s === "disconnected" || s === "not_configured") && (
-          <ul className="int-why" aria-label="Waarvoor Mavix toegang vraagt">
-            <li>Je Facebook-pagina&apos;s bekijken en er één kiezen</li>
-            <li>Posts en stories plaatsen die jij goedkeurt</li>
-            <li>Mavix leest geen berichten en geeft geen geld uit</li>
-          </ul>
-        )}
+        <p>Posts maken, inplannen en publiceren op je Facebook-pagina, naast of in plaats van Instagram.</p>
         {(s === "connected" || s === "expired") && status?.page && <small>Gekoppelde pagina: {status.page.name}</small>}
         {s === "awaiting_meta" && (
           <p className="int-waiting" role="status">

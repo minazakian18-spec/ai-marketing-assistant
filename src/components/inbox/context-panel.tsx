@@ -87,6 +87,7 @@ export function ContextPanel({
           {capabilities[c.channel].label}
           {c.contact.handle && c.contact.handle !== c.contact.name ? " · " + c.contact.handle : ""}
         </span>
+        <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>
       </header>
 
       <Section title="Klant">
@@ -113,8 +114,11 @@ export function ContextPanel({
         </p>
       </Section>
 
-      {(win.applies || caps.live === "polling") && (
-      <Section title="Antwoorden">
+      <Section title="Kanalen">
+        <p className="ib-channel-line">
+          <ChannelIcon channel={c.channel} size={14} label />
+          {c.contact.handle && <span>{c.contact.handle}</span>}
+        </p>
         {win.applies && (
           <p className="ib-muted">
             {win.open ? "Antwoordvenster open, " + windowLabel(win.closesAt) + "." : "Antwoordvenster gesloten."}
@@ -123,7 +127,6 @@ export function ContextPanel({
         )}
         {caps.live === "polling" && <p className="ib-muted">E-mail wordt ongeveer elke minuut opgehaald.</p>}
       </Section>
-      )}
 
       <Section title="Labels">
         {c.labels.length > 0 && (

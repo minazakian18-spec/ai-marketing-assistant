@@ -1118,7 +1118,10 @@
   font-weight: 600;
   color: var(--app-text);
 }
-/* The list menu (status filter and sorting) is available at every width. */
+/* Desktop: folders and sorting are in the rail, not in the list menu. */
+.ib-filter-menu {
+  display: none !important;
+}
 .ib-ai-note button {
   margin-left: 8px;
   padding: 0;
@@ -2136,10 +2139,3 @@
     display: inline;
   }
 }
-
-/* Rewrite chips under the composer: one place to adjust a draft with Mavix */
-.ib-ai-refine { margin: 8px 0 0; align-items: center; }
-.ib-ai-refine-label { font-size: 12px; color: var(--app-muted); }
-
-/* The list header carries the filter menu; the animated rows below it must not paint over it. */
-.ib-list-head { position: relative; z-index: 5; }

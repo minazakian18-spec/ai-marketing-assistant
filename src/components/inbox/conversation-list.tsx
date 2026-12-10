@@ -70,12 +70,6 @@ export function ConversationList({
   // Channels and folders live in the channel rail; on phones this menu offers
   // the folders and the sort order.
   const items: MenuItem[] = [
-    { type: "heading", label: "Tonen" },
-    { label: "Alles", checked: status === "all", onSelect: () => onStatus("all") },
-    { label: STATUS_LABEL.open, checked: status === "open", onSelect: () => onStatus("open") },
-    { label: STATUS_LABEL.mine, checked: status === "mine", onSelect: () => onStatus("mine") },
-    { label: STATUS_LABEL.resolved, checked: status === "resolved", onSelect: () => onStatus("resolved") },
-    { type: "separator" },
     { type: "heading", label: "Sorteren" },
     { label: "Nieuwste eerst", checked: sort === "newest", onSelect: () => onSort("newest") },
     { label: "Oudste eerst", checked: sort === "oldest", onSelect: () => onSort("oldest") },
@@ -96,7 +90,7 @@ export function ConversationList({
             <span className="sr-only">Zoek in gesprekken</span>
             <input type="search" placeholder="Zoeken" value={query} maxLength={100} onChange={(e) => onQuery(e.target.value)} />
           </label>
-          <Menu label="Filter en sortering" className={"ib-filter-menu" + (sort !== "newest" || filtered ? " is-active" : "")} trigger={<ListFilter size={16} />} items={items} />
+          <Menu label="Sortering" className={"ib-filter-menu" + (sort !== "newest" ? " is-active" : "")} trigger={<ListFilter size={16} />} items={items} />
         </div>
         {filtered && (
           <div className="ib-active-filters">

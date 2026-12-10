@@ -217,7 +217,7 @@ export function IdeasBoard() {
                 )}
                 <div className="sx-idea-actions">
                   <button type="button" className="button primary" onClick={() => void use(i, "content")}>
-                    Content maken
+                    <Sparkles size={14} /> Content maken
                   </button>
                   <button type="button" className="button secondary" onClick={() => void use(i, "campaign")} title="Maak er een campagne van">
                     <Megaphone size={14} /> Campagne

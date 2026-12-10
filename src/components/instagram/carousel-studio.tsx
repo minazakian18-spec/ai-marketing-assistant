@@ -355,7 +355,7 @@ export function CarouselStudio({ profile, editPost, initialBrief = "", onPersist
               </div>
             </form>
             <p className="cs-plan-note">
-              Eerst maakt Mavix een plan met teksten per slide (2 credits). Jij controleert het en kiest daarna of Mavix de beelden maakt: maximaal {estimate} credits, 10 per AI-slide.
+              <Sparkles size={14} aria-hidden="true" /> Eerst maakt Mavix een plan met teksten per slide (2 credits). Jij controleert het en kiest daarna of Mavix de beelden maakt: maximaal {estimate} credits, 10 per AI-slide.
             </p>
             <details className="cs-more">
               <summary>Meer opties</summary>

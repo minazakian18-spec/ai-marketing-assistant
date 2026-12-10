@@ -77,7 +77,7 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
   },
   5: {
     title: "Herkenbaar in beeld",
-    text: "Logo, kleuren en stijl zorgen dat visuele content bij je huisstijl past. Bedrijfsfoto's gebruikt Mavix als basis voor de posts en stories die je laat maken.",
+    text: "Logo, kleuren en stijl zorgen dat visuele content bij je huisstijl past. Bedrijfsfoto's zijn nodig voor automatische Instagram-posts.",
     points: [
       "Afbeeldingen worden verkleind en zonder metadata (zoals locatie) opgeslagen",
       "Alleen PNG, JPG en WebP",

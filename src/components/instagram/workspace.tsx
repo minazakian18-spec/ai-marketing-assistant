@@ -226,9 +226,32 @@ function Workspace() {
           <InstagramOverview posts={data.posts} settings={settings} />
         ) : tab === "assist" ? (
           <>
+            <div className="channel-assist-intro">
+              <p>
+                AI doet alleen iets wanneer jij een opdracht geeft. Automatische
+                instellingen vind je bij Auto Create.
+              </p>
+              {settings.mode !== "assist" && (
+                <button
+                  className="button secondary"
+                  onClick={async () =>
+                    await save({
+                      ...data,
+                      instagram: {
+                        ...settings,
+                        mode: "assist",
+                        enabled: false,
+                      },
+                    })
+                  }
+                >
+                  Assist activeren
+                </button>
+              )}
+            </div>
             {wizardMode ? (
               <>
-                <PostWizard key={editPost?.id || "new"} postId={editPost?.id} initialPhoto={search.get("media") || undefined} />
+                <PostWizard key={editPost?.id || "new"} postId={editPost?.id} />
                 <p className="pw-advanced">
                   Meer opties nodig, zoals carrousels of AI-beelden? <Link href="/social?tab=assist&mode=geavanceerd">Geavanceerd maken</Link>
                 </p>
