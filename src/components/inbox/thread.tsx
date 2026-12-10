@@ -18,6 +18,7 @@ import {
   RotateCcw,
   StickyNote,
   UserPlus,
+  Wand2,
   X,
 } from "lucide-react";
 import { Mavi } from "@/components/mavi";
@@ -428,21 +429,16 @@ export function Thread({
                 </button>
               )}
             </p>
-          </div>
-        )}
-        {!noteMode && draft.trim() && !blocked && (
-          <div className="ib-ai-refine" role="group" aria-label="Tekst aanpassen met Mavix">
-            <span className="ib-ai-refine-label">Aanpassen:</span>
-            {REWRITE.map(([style, label]) => (
-              <button key={style} type="button" className="ib-chip" disabled={suggesting} onClick={() => void rewrite(style)}>
-                {label}
-              </button>
-            ))}
-            {suggested && (
+            <div className="ib-ai-refine" role="group" aria-label="Voorstel verfijnen">
+              {REWRITE.filter(([s]) => s !== "formal").map(([style, label]) => (
+                <button key={style} type="button" className="ib-chip" disabled={suggesting || !draft.trim()} onClick={() => void rewrite(style)}>
+                  {label}
+                </button>
+              ))}
               <button type="button" className="ib-chip" disabled={suggesting} onClick={() => void suggest()}>
                 <RotateCcw size={12} aria-hidden="true" /> Opnieuw genereren
               </button>
-            )}
+            </div>
           </div>
         )}
         {notice && (
@@ -505,6 +501,22 @@ export function Thread({
                     <Mavi size={16} state={suggesting ? "thinking" : "idle"} tone="brand" live={suggesting} />
                     {suggesting ? "Mavix schrijft…" : "Antwoord voorstellen met AI"}
                   </button>
+                )}
+                {!noteMode && (
+                  <Menu
+                    label="Tekst aanpassen met Mavix"
+                    className="ib-rewrite-menu"
+                    trigger={<Wand2 size={16} />}
+                    align="start"
+                    items={[
+                      { type: "heading", label: draft.trim() ? "Mavix past je tekst aan" : "Schrijf eerst een tekst" },
+                      ...REWRITE.map(([style, label]) => ({
+                        label,
+                        disabled: !draft.trim() || suggesting || blocked,
+                        onSelect: () => void rewrite(style),
+                      })),
+                    ]}
+                  />
                 )}
                 <span className="ib-compose-hint">Enter om te versturen · Shift+Enter nieuwe regel</span>
               </div>
