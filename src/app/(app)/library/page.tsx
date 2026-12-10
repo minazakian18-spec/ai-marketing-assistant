@@ -41,7 +41,6 @@ import {
   type LibraryFile,
   type LibraryKind,
 } from "@/lib/library/shared";
-import "../../library.css";
 
 type Section = { type: "all" } | { type: "kind"; kind: LibraryKind } | { type: "album"; id: string } | { type: "drafts" };
 type Sort = "newest" | "oldest" | "name" | "size";
