@@ -83,11 +83,11 @@ export function Overview({ posts, mails, campaigns }: { posts: Post[]; mails: Em
     const interactions = opened || clicked ? (opened?.value || 0) + (clicked?.value || 0) : null;
     return [
       {
-        label: "Bereik",
+        label: "Vertoningen in Google",
         value: reach?.value ?? null,
         previous: reach?.previous ?? null,
         series: null,
-        note: reach ? "Vertoningen in Google, laatste 28 dagen" : "Koppel Google Search Console",
+        note: reach ? "Google Search Console, laatste 28 dagen" : "Koppel Google Search Console",
       },
       {
         label: "Geplaatste posts (deze maand)",
@@ -97,14 +97,14 @@ export function Overview({ posts, mails, campaigns }: { posts: Post[]; mails: Em
         note: "Instagram",
       },
       {
-        label: "Actieve campagnes",
+        label: "Campagnes gestart (deze maand)",
         value: active.filter((t) => inMonth(t, 0)).length,
         previous: active.filter((t) => inMonth(t, -1)).length,
         series: daily(active),
-        note: "Campagnes en e-mails",
+        note: "Content-campagnes en geplande of verstuurde e-mails",
       },
       {
-        label: "Interacties",
+        label: "E-mailinteracties",
         value: interactions,
         previous: null,
         series: null,

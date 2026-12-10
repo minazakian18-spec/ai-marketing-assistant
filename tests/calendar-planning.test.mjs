@@ -10,6 +10,8 @@ test("calendar hands date and time to the existing Social and E-mail editors", (
   assert.equal(planningHref("email", { date: "2026-10-14" }), "/email?tab=assist&date=2026-10-14&source=calendar");
   assert.equal(planningHref("instagram-post"), "/social?tab=assist&type=Post&source=calendar");
   assert.equal(planningHref("event", { date: "2026-10-14" }), null);
+  assert.equal(planningHref("instagram-story", { date: "2026-10-13" }), "/social?tab=assist&type=Story&date=2026-10-13&source=calendar");
+  assert.equal(planningHref("facebook-post"), "/social?tab=assist&type=Post&platform=facebook&source=calendar");
   assert.equal(planningHref("instagram-reel"), null, "upcoming formats lead nowhere");
   assert.equal(planningHref("email", { date: "nope", time: "25:00" }), "/email?tab=assist&source=calendar");
 });
@@ -32,9 +34,10 @@ test("opening content from the calendar never changes its schedule", () => {
   assert.equal(calendarReturnHref(""), "/calendar");
 });
 
-test("one menu configuration with working post/e-mail and subtle upcoming formats", () => {
+test("one menu configuration: every listed format opens a working editor", () => {
   const working = PLAN_OPTIONS.filter((o) => !o.soon).map((o) => o.kind);
-  assert.deepEqual(working, ["event", "instagram-post", "email"]);
+  assert.deepEqual(working, ["event", "instagram-post", "instagram-story", "facebook-post", "email"]);
+  assert.ok(PLAN_OPTIONS.every((o) => o.kind === "event" || planningHref(o.kind) !== null), "no dead menu entries");
   assert.ok(PLAN_OPTIONS.filter((o) => o.soon).every((o) => o.group === "marketing"));
   assert.equal(weekdayOf("2026-10-13"), "2"); // Tuesday
 });

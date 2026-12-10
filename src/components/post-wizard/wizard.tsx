@@ -38,7 +38,10 @@ function demoVariants(goal: PostGoal, details: Record<string, string>, name: str
   ];
 }
 
-export function PostWizard({ postId }: { postId?: string | null }) {
+// A photo handed over from the Library ("Gebruiken in een post"): only our own media refs.
+const libraryPhoto = (ref?: string) => (ref && ref.startsWith("/api/library/media/") ? ref : "");
+
+export function PostWizard({ postId, initialPhoto }: { postId?: string | null; initialPhoto?: string }) {
   const { data, save, ready } = useWorkspace();
   const demo = isBrowserDemo();
   const capability = usePublishCapability();
@@ -46,7 +49,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
   const existing = useMemo(() => (postId ? (data.posts || []).find((p) => p.id === postId) : undefined), [data.posts, postId]);
   const [id, setId] = useState<string>(() => existing?.id || "");
   const [w, setW] = useState<WizardData>(() => existing?.wizard || emptyWizard());
-  const [photo, setPhoto] = useState<string>(existing?.media?.[0] || "");
+  const [photo, setPhoto] = useState<string>(existing?.media?.[0] || libraryPhoto(initialPhoto));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editText, setEditText] = useState("");
   const [edits, setEdits] = useState<string[]>([]);

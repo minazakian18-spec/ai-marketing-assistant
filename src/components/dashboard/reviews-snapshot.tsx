@@ -52,7 +52,7 @@ export function ReviewsSnapshot() {
               <dd>{page.totalReviewCount ?? "—"}</dd>
             </div>
             <div className={stats.unanswered ? "is-attention" : undefined}>
-              <dt>Onbeantwoord</dt>
+              <dt>Onbeantwoord (recent)</dt>
               <dd>{stats.unanswered}</dd>
             </div>
           </dl>
