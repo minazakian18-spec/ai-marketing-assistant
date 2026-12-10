@@ -84,8 +84,12 @@ export type Post = {
   /** Where the post goes when it is published (default: Instagram only). */
   platforms?: ("instagram" | "facebook")[];
   facebook?: { postId: string; permalink?: string; publishedAt: string };
+  /** Per platform, the last real publish attempt (server-written). */
+  publishResults?: Partial<Record<"instagram" | "facebook", { status: "published" | "failed"; error?: string; at: string }>>;
   /** Own text for Facebook (may be longer and contain links); empty = the Instagram caption with hashtags. */
   facebookCaption?: string;
+  /** Post or Story per platform (e.g. a Story on Instagram and a Post on Facebook); absent = contentType for both. */
+  formats?: Partial<Record<"instagram" | "facebook", "Post" | "Story">>;
   /**
    * Instagram carousel (contentType "Carousel"): the slides in order with
    * their editable text layers and the plan they came from. `media` mirrors

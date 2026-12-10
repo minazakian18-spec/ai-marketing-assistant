@@ -13,8 +13,9 @@ import { isBrowserDemo } from "@/lib/demo";
 type Status = {
   configured: boolean;
   approved: boolean;
-  status: "not_configured" | "disconnected" | "awaiting_meta" | "selection_required" | "connected" | "reconnect_required";
+  status: "not_configured" | "disconnected" | "awaiting_meta" | "missing_permissions" | "selection_required" | "connected" | "reconnect_required" | "expired";
   page?: { id: string; name: string };
+  missing?: string[];
   instagramPage?: string;
 };
 type Page = { id: string; name: string; category: string };
@@ -22,10 +23,12 @@ type Page = { id: string; name: string; category: string };
 const STATE: Record<Status["status"], { label: string; className: string }> = {
   connected: { label: "Verbonden", className: "connected" },
   disconnected: { label: "Niet verbonden", className: "disconnected" },
-  awaiting_meta: { label: "Wacht op Meta", className: "waiting" },
-  selection_required: { label: "Actie vereist", className: "selection" },
+  awaiting_meta: { label: "Goedkeuring vereist", className: "waiting" },
+  missing_permissions: { label: "Onvoldoende machtigingen", className: "selection" },
+  selection_required: { label: "Kies een pagina", className: "selection" },
   reconnect_required: { label: "Opnieuw verbinden", className: "reconnect" },
-  not_configured: { label: "Binnenkort", className: "planned" },
+  expired: { label: "Toegang verlopen", className: "reconnect" },
+  not_configured: { label: "Tijdelijk niet beschikbaar", className: "planned" },
 };
 
 export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message: string) => void; openPicker?: boolean }) {
@@ -105,18 +108,20 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
       <div className="int-info">
         <strong>Facebook-pagina</strong>
         <p>Posts maken, inplannen en publiceren op je Facebook-pagina, naast of in plaats van Instagram.</p>
-        {s === "connected" && status?.page && <small>{status.page.name}</small>}
+        {(s === "connected" || s === "expired") && status?.page && <small>Gekoppelde pagina: {status.page.name}</small>}
         {s === "awaiting_meta" && (
           <p className="int-waiting" role="status">
             <Clock size={14} aria-hidden="true" />
             <span>
-              <strong>Wacht op goedkeuring van Meta.</strong> Meta controleert nog of Mavix posts op Facebook-pagina&apos;s mag plaatsen. Je kunt Facebook-posts al maken en inplannen; publiceren werkt zodra Meta akkoord geeft.
+              <strong>Goedkeuring van Meta vereist.</strong> Bij je laatste koppelpoging gaf Meta de machtigingen voor Facebook-pagina&apos;s niet vrij: Mavix heeft daarvoor nog geen goedkeuring van Meta (App Review). Er is niets gekoppeld. Je kunt Facebook-posts al voorbereiden en inplannen.
               {status?.instagramPage ? " Tot die tijd gebruikt Mavix de pagina van je Instagram-koppeling (" + status.instagramPage + ")." : ""}
             </span>
           </p>
         )}
+        {s === "missing_permissions" && <small>Niet alle gevraagde machtigingen zijn gegeven{status?.missing?.length ? " (" + status.missing.join(", ") + ")" : ""}. Koppel opnieuw en sta alle toegang toe.</small>}
+        {s === "expired" && <small>De toegang is verlopen. Koppel opnieuw om weer te publiceren.</small>}
         {s === "disconnected" && status?.instagramPage && <small>Nu via je Instagram-koppeling: {status.instagramPage}. Koppel een eigen pagina om een andere te kiezen.</small>}
-        {s === "not_configured" && !demo && <small>Wordt nog ingericht in Mavix.</small>}
+        {s === "not_configured" && !demo && <small>De Meta-app van Mavix is op deze server nog niet ingesteld.</small>}
         {s === "selection_required" && (
           <div className="int-section">
             <h3>Welke Facebook-pagina?</h3>
@@ -162,12 +167,12 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
         </button>
       ) : s === "not_configured" ? (
         <button type="button" className="button secondary" disabled>
-          {demo ? "Koppelen" : "Binnenkort"}
+          Koppelen
         </button>
       ) : (
         <button type="button" className="button secondary" disabled={demo || !!busy || !status} onClick={() => void connect()}>
           {busy === "connect" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : null}
-          {busy === "connect" ? "Doorsturen…" : s === "reconnect_required" ? "Opnieuw verbinden" : s === "selection_required" ? "Opnieuw koppelen" : "Koppelen"}
+          {busy === "connect" ? "Doorsturen…" : s === "reconnect_required" || s === "expired" || s === "missing_permissions" ? "Opnieuw verbinden" : s === "selection_required" ? "Opnieuw koppelen" : "Koppelen"}
         </button>
       )}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Facebook-pagina ontkoppelen?" confirmLabel="Ontkoppelen" onConfirm={() => void disconnect()}>

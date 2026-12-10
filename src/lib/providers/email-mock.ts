@@ -27,11 +27,20 @@ export type EmailRequest = {
   goal?: string;
   /** Discount code the owner typed in; used exactly as given. */
   code?: string;
+  /** Schrijfstijl and Afronding (e-mail wizard). */
+  language?: "nl" | "en";
+  address?: "je" | "u";
+  emoji?: "geen" | "weinig";
+  eventInfo?: string;
+  contact?: string;
+  deadline?: string;
+  sender?: string;
+  extra?: string;
 };
 export interface EmailTextProvider {
   generate(
     request: EmailRequest,
-  ): Promise<Pick<EmailCampaign, "subject" | "preview" | "body" | "cta"> & { subjects?: string[] }>;
+  ): Promise<Pick<EmailCampaign, "subject" | "preview" | "body" | "cta"> & { subjects?: string[]; greeting?: string; closing?: string }>;
 }
 export interface ContactRepository {
   eligibleCount(segment: string): number;

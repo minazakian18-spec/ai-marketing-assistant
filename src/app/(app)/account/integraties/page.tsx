@@ -78,7 +78,8 @@ const NOTICES: Record<string, string> = {
   "error=meta": "Meta heeft de koppeling afgebroken. Controleer of je de juiste Facebook-pagina en het Instagram-account hebt geselecteerd en probeer het opnieuw. Blijft dit gebeuren, neem dan contact op met de beheerder.",
   "connected=facebook": "Je Facebook-pagina is gekoppeld. Je kunt nu per post kiezen voor Instagram, Facebook of allebei.",
   "select=facebook": "Kies hieronder welke Facebook-pagina Mavix gebruikt.",
-  "pending=facebook": "Wacht op goedkeuring van Meta. Meta heeft Mavix nog geen toestemming gegeven om op Facebook-pagina's te plaatsen. Er is niets misgegaan; zodra Meta akkoord geeft, koppel je hier je pagina.",
+  "pending=facebook": "Goedkeuring van Meta vereist. Meta gaf de machtigingen voor Facebook-pagina's niet vrij, omdat Mavix daarvoor nog geen goedkeuring heeft (App Review). Er is niets gekoppeld en er is niets misgegaan.",
+  "error=permission&provider=facebook": "Niet alle gevraagde machtigingen voor je Facebook-pagina zijn gegeven. Koppel opnieuw en sta alle toegang toe.",
   "error=no_pages&provider=facebook": "Er is geen Facebook-pagina gevonden waarop je mag publiceren. Je hebt de rol Beheerder of Redacteur van de pagina nodig.",
   "error=facebook_taken&provider=facebook": "Deze Facebook-pagina is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel hem daar eerst.",
   "error=setup&provider=facebook": "De Facebook-koppeling wordt nog ingericht in Mavix. Probeer het later opnieuw.",
@@ -102,15 +103,15 @@ const STATE_TEXT: Record<State, string> = {
   connected: "Verbonden",
   disconnected: "Niet verbonden",
   reconnect: "Opnieuw verbinden",
-  permission: "Actie vereist",
-  selection: "Actie vereist",
+  permission: "Onvoldoende machtigingen",
+  selection: "Kies een account",
   error: "Actie vereist",
   planned: "Binnenkort",
 };
 const STATE_DETAIL: Record<State, string> = {
   ...STATE_TEXT,
-  permission: "Actie vereist: geef opnieuw toestemming",
-  selection: "Actie vereist: kies een account of locatie",
+  permission: "Onvoldoende machtigingen: geef opnieuw toestemming",
+  selection: "Kies een account of locatie",
   error: "Actie vereist: de koppeling geeft een fout",
 };
 

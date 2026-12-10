@@ -9,7 +9,64 @@ import { localDateTime } from "./instagram-model.ts";
 // 1 type, 2 audience, 3 topic, 4 details (optional, prefilled from Brand Hub),
 // 5 check and send. Everything here is pure so it can be tested and shared.
 
-export const WIZARD_STEPS = ["Soort e-mail", "Ontvangers", "Onderwerp", "Details", "Controleren en versturen"] as const;
+export const WIZARD_STEPS = ["Doel", "Doelgroep", "Inhoud", "Schrijfstijl", "Afronding"] as const;
+/** After the five steps: the generated e-mail, to check, adjust and send (separate from generating). */
+export const RESULT_STEP = 6;
+/** Version of the step layout stored in the wizard state (1 = the earlier order). */
+export const WIZARD_FLOW = 2;
+
+// ------------------------------------------------------------------ style
+
+export type EmailTone = "vriendelijk" | "professioneel" | "enthousiast" | "informeel" | "zakelijk";
+export type EmailStyle = { tone: EmailTone; length: "kort" | "gemiddeld" | "lang"; language: "nl" | "en"; address: "je" | "u"; emoji: "geen" | "weinig" };
+export const EMAIL_TONES: { id: EmailTone; label: string }[] = [
+  { id: "vriendelijk", label: "Vriendelijk" },
+  { id: "professioneel", label: "Professioneel" },
+  { id: "enthousiast", label: "Enthousiast" },
+  { id: "informeel", label: "Informeel" },
+  { id: "zakelijk", label: "Zakelijk" },
+];
+export const EMAIL_LENGTHS: { id: EmailStyle["length"]; label: string; hint: string }[] = [
+  { id: "kort", label: "Kort", hint: "2 à 3 zinnen" },
+  { id: "gemiddeld", label: "Gemiddeld", hint: "een paar korte alinea's" },
+  { id: "lang", label: "Uitgebreid", hint: "meer uitleg" },
+];
+
+/** Schrijfstijl starts from the Brand Hub's brand voice; the owner only changes what differs. */
+export function styleDefaults(profile: { voice?: string }): EmailStyle {
+  const v = (profile.voice || "").toLowerCase();
+  const tone: EmailTone = /zakelijk|formeel/.test(v) ? "zakelijk" : /professioneel|deskundig/.test(v) ? "professioneel" : /enthousiast|energiek|speels/.test(v) ? "enthousiast" : /informeel|losjes|casual/.test(v) ? "informeel" : "vriendelijk";
+  return { tone, length: "gemiddeld", language: "nl", address: /\bu\b|u-vorm|formeel/.test(v) ? "u" : "je", emoji: /emoji/.test(v) && !/geen emoji/.test(v) ? "weinig" : "geen" };
+}
+
+/** Afronding: practical details for the end of the e-mail. */
+export type EmailFinish = { contact: string; deadline: string; sender: string; extra: string };
+export const emptyFinish = (): EmailFinish => ({ contact: "", deadline: "", sender: "", extra: "" });
+
+/** Which content fields a goal needs (Inhoud shows only these). */
+export function contentFields(type: EmailTypeId | "") {
+  return {
+    product: type === "offer" || type === "product" || type === "newsletter",
+    offer: type === "offer" || type === "winback",
+    code: type === "offer" || type === "winback" || type === "thanks",
+    event: type === "event",
+  };
+}
+
+/**
+ * Prices, percentages and codes in a generated text that the owner did not
+ * give (topic, offer, code, extra, Brand Hub offers). Mavix never invents an
+ * offer: these are shown as a warning so the owner checks them before sending.
+ */
+export function inventedClaims(text: string, sources: string[]): string[] {
+  const known = sources.join(" ").toLowerCase().replace(/\s+/g, " ");
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").replace(",", ".");
+  const knownNorm = norm(known);
+  const found = new Set<string>();
+  const patterns = [/\d+(?:[.,]\d+)?\s?%/g, /€\s?\d+(?:[.,]\d{1,2})?(?:[.,]-)?/g, /\d+(?:[.,]\d{1,2})?\s?euro\b/gi, /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,20}\b/g];
+  for (const re of patterns) for (const m of text.match(re) || []) if (!knownNorm.includes(norm(m)) && !known.includes(m.toLowerCase())) found.add(m.trim());
+  return [...found].slice(0, 5);
+}
 
 export type EmailTypeId = "offer" | "newsletter" | "product" | "event" | "winback" | "thanks";
 
@@ -59,7 +116,7 @@ export const EMAIL_TYPES: {
     kind: "Create Campaign",
     cta: "Meld je aan",
     goal: "Invitation to an event (for example an opening, tasting or workshop). Use only the date, time and place the owner gave; do not invent them.",
-    example: "Bijv. proeverij op vrijdag 19 december om 19.00 uur in de winkel",
+    example: "Bijv. proeverij op 19 december om 19.00 uur in de winkel",
   },
   {
     id: "winback",
@@ -106,9 +163,21 @@ export type EmailWizardState = {
   manual?: boolean;
   /** The inputs the current text was generated from (see generationKey). */
   generatedFrom?: string;
+  /** Step layout version (WIZARD_FLOW); missing = the earlier order. */
+  flow?: number;
+  /** Event goal: when and where. */
+  eventInfo?: string;
+  style?: EmailStyle;
+  finish?: EmailFinish;
 };
 
-export const emptyWizardState = (): EmailWizardState => ({ step: 1, type: "", product: "", offer: "", code: "", image: "none" });
+export const emptyWizardState = (): EmailWizardState => ({ step: 1, type: "", product: "", offer: "", code: "", image: "none", flow: WIZARD_FLOW });
+
+/** A stored state in the current step layout (older campaigns used 5 = check and send, 4 = details). */
+export function migrateWizard(w: EmailWizardState): EmailWizardState {
+  if (w.flow === WIZARD_FLOW) return w;
+  return { ...w, flow: WIZARD_FLOW, step: w.step >= 5 ? RESULT_STEP : w.step === 4 ? 3 : w.step };
+}
 
 const str = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
 export function emailWizardValid(w: unknown): boolean {
@@ -118,20 +187,35 @@ export function emailWizardValid(w: unknown): boolean {
     typeof v === "object" &&
     Number.isInteger(v.step) &&
     Number(v.step) >= 1 &&
-    Number(v.step) <= 5 &&
+    Number(v.step) <= RESULT_STEP &&
     (v.type === "" || EMAIL_TYPES.some((t) => t.id === v.type)) &&
     str(v.product, 200) &&
     str(v.offer, 300) &&
     str(v.code, 40) &&
     ["brand", "library", "ai", "none"].includes(String(v.image)) &&
     (v.manual === undefined || typeof v.manual === "boolean") &&
-    (v.generatedFrom === undefined || str(v.generatedFrom, 4000))
+    (v.generatedFrom === undefined || str(v.generatedFrom, 4000)) &&
+    (v.flow === undefined || v.flow === 1 || v.flow === WIZARD_FLOW) &&
+    (v.eventInfo === undefined || str(v.eventInfo, 300)) &&
+    (v.style === undefined || styleValid(v.style)) &&
+    (v.finish === undefined || finishValid(v.finish))
   );
+}
+function styleValid(s: unknown) {
+  const v = s as Record<string, unknown> | null;
+  return !!v && typeof v === "object" && EMAIL_TONES.some((t) => t.id === v.tone) && ["kort", "gemiddeld", "lang"].includes(String(v.length)) && ["nl", "en"].includes(String(v.language)) && ["je", "u"].includes(String(v.address)) && ["geen", "weinig"].includes(String(v.emoji));
+}
+function finishValid(f: unknown) {
+  const v = f as Record<string, unknown> | null;
+  return !!v && typeof v === "object" && str(v.contact, 200) && str(v.deadline, 40) && str(v.sender, 80) && str(v.extra, 600);
 }
 
 /** Same inputs → same key: step 5 only writes a new text when something changed. */
-export function generationKey(o: { type: string; audience: string; topic: string; product: string; offer: string; code: string; cta: string }) {
-  return JSON.stringify([o.type, o.audience, o.topic.trim(), o.product, o.offer.trim(), o.code.trim(), o.cta.trim()]);
+export function generationKey(o: { type: string; audience: string; topic: string; product: string; offer: string; code: string; cta: string; style?: EmailStyle; finish?: EmailFinish; eventInfo?: string }) {
+  const base: unknown[] = [o.type, o.audience, o.topic.trim(), o.product, o.offer.trim(), o.code.trim(), o.cta.trim()];
+  // Style and Afronding only count once set, so keys of older e-mails stay the same.
+  if (o.style || o.finish || o.eventInfo?.trim()) base.push(o.style || null, o.finish ? [o.finish.contact.trim(), o.finish.deadline, o.finish.sender.trim(), o.finish.extra.trim()] : null, o.eventInfo?.trim() || "");
+  return JSON.stringify(base);
 }
 
 // ------------------------------------------------------------------ audience

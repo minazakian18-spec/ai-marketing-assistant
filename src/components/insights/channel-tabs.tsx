@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import type { GoogleReview } from "@/lib/reviews/google";
 import { ReviewStatsView } from "@/components/review/review-stats";
+import { PlatformLogo } from "@/components/platform-logo";
 
 // Insights tabs that read one source each. They load only when their tab is
 // open, show measured figures only and explain what is missing otherwise.
@@ -83,7 +84,10 @@ export function AdsInsights() {
   if (c.value > 0 || p.value > 0) rows.push({ label: "ROAS", now: ratio(c.value, c.cost), before: ratio(p.value, p.cost), f: (v) => n.format(v) + "x" });
   return (
     <section className="ins-section" aria-labelledby="ins-ads">
-      <h2 id="ins-ads">Google Ads</h2>
+      <h2 id="ins-ads" className="has-logo">
+        <PlatformLogo brand="google_ads" size={20} />
+        Google Ads
+      </h2>
       <p className="ins-sub">
         Gemeten in {report.account.name}, laatste {report.period.days} dagen tegenover de {report.period.days} dagen ervoor. Conversies tellen alle conversieacties uit je account samen.
       </p>
@@ -139,7 +143,10 @@ export function ReviewInsights() {
     );
   return (
     <section className="ins-section" aria-labelledby="ins-reviews">
-      <h2 id="ins-reviews">Reviews</h2>
+      <h2 id="ins-reviews" className="has-logo">
+        <PlatformLogo brand="google_reviews" size={20} />
+        Reviews
+      </h2>
       <p className="ins-sub">Gemeten · Google Bedrijfsprofiel. Alle cijfers komen uit je reviews op Google.</p>
       <ReviewStatsView reviews={data.reviews} googleAverage={data.averageRating} googleTotal={data.totalReviewCount} complete={data.complete} />
       <Link href="/reviews?tab=inbox" className="text-link">

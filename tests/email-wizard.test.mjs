@@ -143,7 +143,8 @@ test("campaigns with wizard progress, library images and subject options stay va
   const base = { id: "e1", title: "Kerst", kind: "Create Promotion", prompt: "Kerst", subject: "", preview: "", sender: "Zon", audience: "VIP klanten + tag:Lunch", body: "", cta: "", ctaUrl: "", hero: "/api/library/media/11111111-1111-4111-8111-111111111111", footer: "Zon", status: "draft", date: "", createdAt: "1", source: "manual", variant: 0, reason: "" };
   const w = { ...wizard.emptyWizardState(), step: 3, type: "offer", code: "KERST10" };
   assert.equal(model.emailCampaignValid({ ...base, wizard: w, subjects: ["A", "B", "C"] }), true);
-  assert.equal(model.emailCampaignValid({ ...base, wizard: { ...w, step: 6 } }), false);
+  assert.equal(model.emailCampaignValid({ ...base, wizard: { ...w, step: 6 } }), true, "6 = check and send");
+  assert.equal(model.emailCampaignValid({ ...base, wizard: { ...w, step: 7 } }), false);
   assert.equal(model.emailCampaignValid({ ...base, wizard: { ...w, type: "spam" } }), false);
   assert.equal(model.emailCampaignValid({ ...base, subjects: ["1", "2", "3", "4"] }), false);
   assert.equal(model.emailCampaignValid({ ...base, hero: "https://elders.test/x.png" }), false);
@@ -163,7 +164,8 @@ test("the wizard UI: five steps, progress bar, back/next, no 'Meer opties', unsu
   assert.ok(!ui.includes("Meer opties"));
   assert.match(ui, /role="progressbar"[^>]*aria-valuemax=\{5\}/);
   assert.match(ui, /Stap \{step\} van 5/);
-  assert.match(ui, /Terug/);
+  assert.match(ui, /Vorige/);
+  assert.match(ui, /Genereer e-mail/);
   assert.match(ui, /Volgende/);
   assert.match(ui, /Geef me ideeën/);
   assert.match(ui, /Stuur testmail naar mezelf/);
@@ -216,4 +218,52 @@ test("a Bibliotheek image in the e-mail becomes a long-lived signed https link; 
   assert.ok(signed[0] >= 30 * 24 * 3600, "valid long enough for e-mails opened later");
   assert.equal(await lib.emailImageUrl("w2", "/api/library/media/" + id), "", "another workspace's file is never linked");
   assert.equal(await lib.emailImageUrl("w1", "data:image/png;base64,AAA"), "");
+});
+
+test("five steps Doel, Doelgroep, Inhoud, Schrijfstijl, Afronding; older drafts open at the right step", () => {
+  assert.deepEqual([...wizard.WIZARD_STEPS], ["Doel", "Doelgroep", "Inhoud", "Schrijfstijl", "Afronding"]);
+  assert.equal(wizard.RESULT_STEP, 6);
+  // Earlier layout: 4 = details (now part of Inhoud), 5 = check and send (now the result screen).
+  assert.equal(wizard.migrateWizard({ ...wizard.emptyWizardState(), flow: undefined, step: 4 }).step, 3);
+  assert.equal(wizard.migrateWizard({ ...wizard.emptyWizardState(), flow: undefined, step: 5 }).step, 6);
+  assert.equal(wizard.migrateWizard({ ...wizard.emptyWizardState(), step: 5 }).step, 5, "current layout unchanged");
+  // Conditional fields per goal.
+  assert.deepEqual(wizard.contentFields("event"), { product: false, offer: false, code: false, event: true });
+  assert.equal(wizard.contentFields("offer").offer, true);
+  assert.equal(wizard.contentFields("thanks").offer, false);
+});
+
+test("Schrijfstijl starts from the brand voice; style and Afronding are validated and part of the generation key", () => {
+  assert.deepEqual(wizard.styleDefaults({ voice: "" }), { tone: "vriendelijk", length: "gemiddeld", language: "nl", address: "je", emoji: "geen" });
+  const formal = wizard.styleDefaults({ voice: "Zakelijk en formeel, we spreken klanten aan met u" });
+  assert.equal(formal.tone, "zakelijk");
+  assert.equal(formal.address, "u");
+  const w = { ...wizard.emptyWizardState(), type: "offer", style: formal, finish: { contact: "Bel 020-1234567", deadline: "2026-12-24", sender: "Zon", extra: "" } };
+  assert.equal(wizard.emailWizardValid(w), true);
+  assert.equal(wizard.emailWizardValid({ ...w, style: { ...formal, tone: "boos" } }), false);
+  assert.equal(wizard.emailWizardValid({ ...w, finish: { ...w.finish, extra: "x".repeat(601) } }), false);
+  const k = { type: "offer", audience: "Alle contacten", topic: "Kerst", product: "", offer: "", code: "", cta: "Bekijk" };
+  assert.equal(wizard.generationKey(k), JSON.stringify(["offer", "Alle contacten", "Kerst", "", "", "", "Bekijk"]), "older keys stay the same");
+  assert.notEqual(wizard.generationKey({ ...k, style: formal }), wizard.generationKey({ ...k, style: { ...formal, address: "je" } }));
+});
+
+test("generated text: prices, percentages and codes the owner did not give are flagged", () => {
+  assert.deepEqual(wizard.inventedClaims("Nu 20% korting met code WINTER10, vanaf €12,50.", ["Kerstmenu"]), ["20%", "€12,50", "WINTER10"]);
+  assert.deepEqual(wizard.inventedClaims("Nu 20% korting met code WINTER10.", ["20% korting op alles", "WINTER10"]), []);
+  assert.deepEqual(wizard.inventedClaims("Tot snel, het team van Zon.", []), []);
+});
+
+test("one structured AI answer: subject, preheader, greeting, body, CTA and closing; unusable output is refused", () => {
+  const { load } = serverEnv({});
+  const { parseEmailOutput } = load("src/lib/server/ai.ts");
+  const out = parseEmailOutput(["SUBJECT: Ons kerstmenu", "SUBJECT_2: Proef de feestdagen", "SUBJECT_3: Kerst bij Zon", "PREVIEW: Reserveer op tijd", "CTA: Reserveer nu", "GREETING: Beste klant,", "CLOSING:", "Hartelijke groet,", "Team Zon", "BODY:", "Dit jaar serveren we een vijfgangen kerstmenu.", "", "Reserveer voor 20 december."].join("\n"));
+  assert.equal(out.subject, "Ons kerstmenu");
+  assert.equal(out.subjects.length, 3);
+  assert.equal(out.preview, "Reserveer op tijd");
+  assert.equal(out.cta, "Reserveer nu");
+  assert.equal(out.greeting, "Beste klant,");
+  assert.equal(out.closing, "Hartelijke groet,\nTeam Zon");
+  assert.match(out.body, /^Beste klant,\n\nDit jaar serveren.*\n\nHartelijke groet,\nTeam Zon$/s);
+  assert.throws(() => parseEmailOutput("SUBJECT: Alleen een onderwerp"), /geen bruikbare e-mail/);
+  assert.throws(() => parseEmailOutput("BODY:\nTekst zonder onderwerp"), /onderwerpregel/);
 });

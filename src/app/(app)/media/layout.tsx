@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 // Browser-tab name; the page itself is a client component.
-export const metadata: Metadata = { title: "Video & Voice" };
+export const metadata: Metadata = { title: "Video Studio" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

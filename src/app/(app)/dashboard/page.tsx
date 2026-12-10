@@ -8,7 +8,7 @@ import { UpcomingPlanning, type PlanItem } from "@/components/dashboard/upcoming
 import { useWorkspace } from "@/components/workspace-provider";
 import { readiness } from "@/lib/instagram-model";
 import { useConnections } from "@/lib/use-connections";
-import { emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
+import { DASHBOARD_INTRO, dashboardGreeting, emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
 import "../../dashboard-agent.css";
 
@@ -19,7 +19,7 @@ export default function Dashboard() {
     return (
       // No date yet: the server renders in another time zone than the
       // browser. A blank line keeps the header the same height.
-      <PageLayout title="Dashboard" subtitle={" "} className="dash">
+      <PageLayout title="Welkom" subtitle={DASHBOARD_INTRO} className="dash">
         <div aria-busy="true">
           <p className="sr-only" role="status">
             Dashboard laden…
@@ -54,7 +54,8 @@ export default function Dashboard() {
   });
 
   return (
-    <PageLayout title="Dashboard" subtitle={today + (data.profile.name?.trim() ? " · " + data.profile.name.trim() : "")} className="dash">
+    // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
+    <PageLayout title={dashboardGreeting(data.profile.name, data.account.firstName)} subtitle={today + " · " + DASHBOARD_INTRO} className="dash">
       <AgentSurface />
       <Overview posts={data.posts || []} mails={campaigns} campaigns={data.campaigns || []} />
       <DashboardTodos todos={todos} />

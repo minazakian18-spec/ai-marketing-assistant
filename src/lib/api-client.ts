@@ -34,7 +34,7 @@ export function generateEmailCampaign(request: EmailRequest): Promise<EmailCampa
   return postJson<EmailCampaign>("/api/generate/email", request);
 }
 
-export type ContentEditAction = "rewrite" | "shorter" | "longer" | "professional" | "friendly" | "clearer" | "cta" | "alternatives" | "hashtags" | "spelling" | "translate_en" | "translate_nl" | "headline";
+export type ContentEditAction = "rewrite" | "shorter" | "longer" | "professional" | "friendly" | "clearer" | "cta" | "alternatives" | "hashtags" | "spelling" | "translate_en" | "translate_nl" | "headline" | "subject" | "button";
 export const CONTENT_EDIT_LABELS: [ContentEditAction, string][] = [
   ["rewrite", "Herschrijven"],
   ["shorter", "Korter"],

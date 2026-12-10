@@ -18,10 +18,10 @@ import { graph, metaJson } from "./meta";
 // together with pages_manage_posts). The customer chooses the Page; only its
 // Page token is used to publish. Tokens never leave the server.
 //
-// Until Meta has approved the permissions in App Review
-// (META_FACEBOOK_PAGES_APPROVED=1), only people with a role in the Meta app can
-// grant them. Mavix then shows "Wacht op goedkeuring van Meta" instead of an
-// error, also when a login returns without the permissions.
+// Until Meta has approved the permissions in App Review (Advanced Access,
+// META_FACEBOOK_PAGES_APPROVED=1), only people with a role in the Meta app can
+// grant them. "Goedkeuring vereist" is shown only when a login actually came
+// back without them while approval is not confirmed; never as a default.
 
 export const PROVIDER = "facebook";
 export const FACEBOOK_SCOPES = ["pages_show_list", "pages_manage_posts", "pages_read_engagement"];
@@ -92,8 +92,12 @@ async function row(workspaceId: string) {
 export type FacebookStatus = {
   configured: boolean;
   approved: boolean;
-  /** awaiting_meta: Meta has not (yet) granted the Page permissions; not an error. */
-  status: "not_configured" | "disconnected" | "awaiting_meta" | "selection_required" | "connected" | "reconnect_required";
+  /**
+   * awaiting_meta: a login came back without the Page permissions and Meta approval is not confirmed (Goedkeuring vereist).
+   * missing_permissions: approval is confirmed, but the person did not grant everything (Onvoldoende machtigingen).
+   * expired: the stored access has run out (Toegang verlopen).
+   */
+  status: "not_configured" | "disconnected" | "awaiting_meta" | "missing_permissions" | "selection_required" | "connected" | "reconnect_required" | "expired";
   page?: { id: string; name: string };
   missing?: string[];
   /** Page behind an Instagram connection (Instagram via Facebook Login); used when no own Page is linked. */
@@ -110,12 +114,12 @@ export async function facebookStatus(workspaceId: string): Promise<FacebookStatu
   const c = await row(workspaceId).catch(() => null);
   const meta = (c?.metadata || {}) as { pageId?: string; pageName?: string; missing?: string[] };
   if (c?.status === "connected" && c.provider_account_id) {
-    if (c.expires_at && new Date(c.expires_at).getTime() <= Date.now()) return { configured, approved, status: "reconnect_required", page: { id: c.provider_account_id, name: c.display_name || "" }, instagramPage };
+    if (c.expires_at && new Date(c.expires_at).getTime() <= Date.now()) return { configured, approved, status: "expired", page: { id: c.provider_account_id, name: c.display_name || "" }, instagramPage };
     return { configured, approved, status: "connected", page: { id: c.provider_account_id, name: c.display_name || meta.pageName || "Facebook-pagina" }, instagramPage };
   }
   if (c?.status === "selection_required") return { configured, approved, status: "selection_required", instagramPage };
   if (c?.status === "reconnect_required") return { configured, approved, status: "reconnect_required", instagramPage };
-  if (c?.status === "awaiting_meta" || !approved) return { configured, approved, status: "awaiting_meta", missing: meta.missing, instagramPage };
+  if (c?.status === "awaiting_meta") return { configured, approved, status: approved ? "missing_permissions" : "awaiting_meta", missing: meta.missing, instagramPage };
   return { configured, approved, status: "disconnected", instagramPage };
 }
 
@@ -139,7 +143,9 @@ export async function facebookCapability(workspaceId: string): Promise<{ ready: 
   const st = await facebookStatus(workspaceId);
   if (st.status === "connected") return { ready: true, code: "ready", message: "Klaar om te publiceren.", account: st.page?.name };
   if (st.instagramPage) return { ready: true, code: "ready", message: "Klaar om te publiceren via de pagina van je Instagram-koppeling.", account: st.instagramPage };
-  if (st.status === "awaiting_meta") return { ready: false, code: "awaiting_meta", message: "Wacht op goedkeuring van Meta. Zodra Meta de toestemming voor Facebook-pagina's heeft goedgekeurd, koppel je hier je pagina." };
+  if (st.status === "awaiting_meta") return { ready: false, code: "awaiting_meta", message: "Meta heeft de machtigingen voor Facebook-pagina's nog niet aan Mavix gegeven (App Review). Je kunt Facebook-posts al voorbereiden en inplannen." };
+  if (st.status === "missing_permissions") return { ready: false, code: "permission", message: "Niet alle Facebook-machtigingen zijn gegeven. Koppel je pagina opnieuw en sta alle gevraagde toegang toe." };
+  if (st.status === "expired") return { ready: false, code: "reconnect", message: "De toegang tot je Facebook-pagina is verlopen. Koppel je pagina opnieuw." };
   if (st.status === "reconnect_required") return { ready: false, code: "reconnect", message: "Koppel je Facebook-pagina opnieuw." };
   if (st.status === "selection_required") return { ready: false, code: "reconnect", message: "Kies eerst welke Facebook-pagina Mavix gebruikt (Integraties)." };
   if (st.status === "not_configured") return { ready: false, code: "not_configured", message: "Facebook-koppelingen zijn in Mavix nog niet ingericht." };
@@ -223,7 +229,8 @@ export async function handleFacebookPage(request: Request, action: string) {
           const { error } = await db().from("integration_connections").upsert({ workspace_id: auth.workspaceId, provider: PROVIDER, status: "awaiting_meta", encrypted_credentials: null, provider_account_id: null, display_name: null, scopes: fb.granted, metadata: { missing: fb.missing } }, { onConflict: "workspace_id,provider" });
           if (notMigrated(error)) return back("error=setup&provider=facebook");
           console.error(JSON.stringify({ event: "facebook_permissions_missing", missing: fb.missing }));
-          return back("pending=facebook");
+          // Approval confirmed: the person left something unticked. Otherwise Meta has not released the permissions yet.
+          return back(facebookApproved() ? "error=permission&provider=facebook" : "pending=facebook");
         }
         const pages = await listFacebookPages(fb.userToken);
         if (!pages.length) return back("error=no_pages&provider=facebook");

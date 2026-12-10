@@ -6,6 +6,7 @@ import { authClient, configured } from "@/lib/server/supabase";
 import type { Metadata } from "next";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { AppShell } from "@/components/app-shell";
+import { SIDEBAR_COOKIE } from "@/lib/navigation";
 import "../account.css";
 import "../navigation.css";
 import "../interactions.css";
@@ -42,13 +43,15 @@ export default async function AppGroupLayout({
     } = await db.auth.getUser();
     if (!user) redirect("/login?session=expired");
   }
-  const saved = (await cookies()).get("mavix-theme")?.value;
+  const jar = await cookies();
+  const saved = jar.get("mavix-theme")?.value;
+  const sidebarCollapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
   const theme = saved === "donker" || saved === "paars" ? saved : "licht";
   return (
     <WorkspaceProvider demo={demo}>
       {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
       <span hidden id="mavix-theme" data-theme-flag={theme} />
-      <AppShell>{children}</AppShell>
+      <AppShell initialCollapsed={sidebarCollapsed}>{children}</AppShell>
     </WorkspaceProvider>
   );
 }

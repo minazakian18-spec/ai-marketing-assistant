@@ -18,6 +18,16 @@ export function postPlatforms(p: Pick<Post, "platforms">): SocialPlatform[] {
   return list.length ? [...new Set(list)] : ["instagram"];
 }
 
+/** Post or Story, chosen per platform (post.formats); otherwise the post's own content type. */
+export type SocialFormat = "Post" | "Story";
+export function formatFor(p: Pick<Post, "contentType"> & { formats?: Post["formats"] }, platform: SocialPlatform): Post["contentType"] {
+  return p.formats?.[platform] || p.contentType;
+}
+/** The post as it goes to one platform: its content type replaced by that platform's format. */
+export function forPlatform<T extends Pick<Post, "contentType"> & { formats?: Post["formats"] }>(p: T, platform: SocialPlatform): T {
+  return p.formats?.[platform] ? { ...p, contentType: p.formats[platform] } : p;
+}
+
 export const platformsLabel = (list: SocialPlatform[]) => (list.length === 2 ? "Instagram en Facebook" : PLATFORM_LABEL[list[0]]);
 
 /** The text that is posted on Facebook: its own text, or the Instagram caption with hashtags. */
@@ -42,18 +52,20 @@ export function facebookProblems(p: Pick<Post, "caption" | "hashtags" | "media" 
 }
 
 /** Problems for every platform the post goes to, each prefixed with the platform when it goes to both. */
-export function socialProblems(p: Pick<Post, "caption" | "hashtags" | "media" | "contentType" | "platforms"> & { facebookCaption?: string; carousel?: Post["carousel"] }): string[] {
+export function socialProblems(p: Pick<Post, "caption" | "hashtags" | "media" | "contentType" | "platforms"> & { facebookCaption?: string; carousel?: Post["carousel"]; formats?: Post["formats"] }): string[] {
   const list = postPlatforms(p);
   const both = list.length === 2;
   return [
-    ...(list.includes("instagram") ? publishProblems(p).map((m) => (both ? "Instagram: " + m : m)) : []),
-    ...(list.includes("facebook") ? facebookProblems(p).map((m) => (both ? "Facebook: " + m : m)) : []),
+    ...(list.includes("instagram") ? publishProblems(forPlatform(p, "instagram")).map((m) => (both ? "Instagram: " + m : m)) : []),
+    ...(list.includes("facebook") ? facebookProblems(forPlatform(p, "facebook")).map((m) => (both ? "Facebook: " + m : m)) : []),
   ];
 }
 
 /** Validation of the Facebook fields on a stored post (workspace save). */
-export function socialFieldsValid(p: { platforms?: unknown; facebookCaption?: unknown }) {
+export function socialFieldsValid(p: { platforms?: unknown; facebookCaption?: unknown; formats?: unknown }) {
   const platforms = p.platforms === undefined || (Array.isArray(p.platforms) && p.platforms.length >= 1 && p.platforms.length <= 2 && p.platforms.every((x) => x === "instagram" || x === "facebook"));
   const text = p.facebookCaption === undefined || (typeof p.facebookCaption === "string" && p.facebookCaption.length <= FACEBOOK_TEXT_LIMIT);
-  return platforms && text;
+  const f = p.formats as Record<string, unknown> | undefined;
+  const formats = f === undefined || (!!f && typeof f === "object" && !Array.isArray(f) && Object.entries(f).every(([k, v]) => (k === "instagram" || k === "facebook") && (v === "Post" || v === "Story")));
+  return platforms && text && formats;
 }

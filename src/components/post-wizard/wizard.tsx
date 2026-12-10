@@ -11,7 +11,7 @@ import type { Post } from "@/lib/types";
 import { POST_GOALS, PHOTO_TIPS, brandReady, emptyWizard, goalById, missingDetails, wizardTitle, type Platform, type PostGoal, type PostVariant, type WizardData } from "@/lib/post-wizard";
 import { PublishButton, usePublishCapability } from "@/components/instagram/publish";
 import { BrandOnboarding } from "./brand-onboarding";
-import { FacebookPreview, InstagramPreview } from "./previews";
+import { FacebookPreview, InstagramPreview, StoryPreview } from "./previews";
 import { LibraryPicker } from "@/components/library/library-picker";
 import { LOCATION_SHOTS } from "@/lib/locations";
 
@@ -80,7 +80,9 @@ export function PostWizard({ postId }: { postId?: string | null }) {
       caption: wiz.finalCaption,
       hashtags: wiz.finalHashtags,
       status,
-      contentType: "Post",
+      // One shared text and photo; per platform a Post or a Story.
+      contentType: wiz.platforms.length && wiz.platforms.every((pl) => wiz.formats?.[pl] === "Story") ? "Story" : "Post",
+      formats: wiz.platforms.some((pl) => wiz.formats?.[pl] === "Story") ? Object.fromEntries(wiz.platforms.map((pl) => [pl, wiz.formats?.[pl] || "Post"])) : undefined,
       source: "manual",
       media: media ? [media] : [],
       platforms: wiz.platforms,
@@ -496,9 +498,40 @@ export function PostWizard({ postId }: { postId?: string | null }) {
                     })}
                   </fieldset>
 
+                  {w.platforms.length > 0 && (
+                    <fieldset className="pw-formats">
+                      <legend>Soort bericht</legend>
+                      {w.platforms.map((pl) => {
+                        const label = pl === "instagram" ? "Instagram" : "Facebook";
+                        const current = w.formats?.[pl] || "Post";
+                        return (
+                          <div key={pl} className="pw-format-row" role="radiogroup" aria-label={"Soort bericht op " + label}>
+                            <span className="pw-format-name">
+                              <BrandIcon brand={pl} size={14} />
+                              {label}
+                            </span>
+                            {(["Post", "Story"] as const).map((f) => (
+                              <button key={f} type="button" role="radio" aria-checked={current === f} className="pw-chip" onClick={() => update({ formats: { ...w.formats, [pl]: f } })}>
+                                {f === "Post" ? "Post" : "Story"}
+                              </button>
+                            ))}
+                          </div>
+                        );
+                      })}
+                      {w.platforms.some((pl) => w.formats?.[pl] === "Story") && <p className="pw-format-hint">Een story is staand (9:16), heeft precies één foto en is 24 uur zichtbaar. De tekst komt niet in de story; zet belangrijke informatie in de foto zelf.</p>}
+                    </fieldset>
+                  )}
+
                   <div className="pw-previews">
-                    {w.platforms.includes("instagram") && <InstagramPreview name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />}
-                    {w.platforms.includes("facebook") && <FacebookPreview name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />}
+                    {w.platforms.map((pl) =>
+                      w.formats?.[pl] === "Story" ? (
+                        <StoryPreview key={pl} platform={pl} name={data.profile.name} photo={photo} />
+                      ) : pl === "instagram" ? (
+                        <InstagramPreview key={pl} name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />
+                      ) : (
+                        <FacebookPreview key={pl} name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />
+                      ),
+                    )}
                   </div>
 
                   <div className="pw-actions">

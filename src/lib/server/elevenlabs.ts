@@ -8,11 +8,17 @@ import { voiceModel } from "../media-models";
 // No voice cloning, no music, no dubbing.
 
 const BASE = "https://api.elevenlabs.io";
-export const elevenConfigured = () => !!process.env.ELEVENLABS_API_KEY;
+/**
+ * Voice-overs are switched off until the owner decides otherwise ("Integreer
+ * ElevenLabs nog niet"): the code stays, but nothing calls ElevenLabs unless
+ * MEDIA_VOICE=on is set next to the key. Video Studio then hides voice tabs.
+ */
+export const voiceEnabled = () => process.env.MEDIA_VOICE === "on";
+export const elevenConfigured = () => voiceEnabled() && !!process.env.ELEVENLABS_API_KEY;
 export const VOICE_ID = /^[A-Za-z0-9]{10,40}$/;
 
 function key() {
-  const k = process.env.ELEVENLABS_API_KEY;
+  const k = voiceEnabled() ? process.env.ELEVENLABS_API_KEY : "";
   if (!k) throw new HttpError(503, "Voice Studio is nog niet ingericht: de ElevenLabs-sleutel ontbreekt op de server.");
   return k;
 }

@@ -13,7 +13,6 @@ import {
   ChartNoAxesCombined,
   Palette,
   Images,
-  Clapperboard,
   Plug,
   Settings,
 } from "lucide-react";
@@ -42,7 +41,6 @@ export const navigationGroups: NavGroup[] = [
     label: "Marketing",
     items: [
       { href: "/studio", label: "Content Studio", icon: PenLine },
-      { href: "/media", label: "Video & Voice", icon: Clapperboard },
       { href: "/social", label: "Social media", icon: Share2 },
       { href: "/email", label: "E-mailmarketing", icon: Mail },
       { href: "/calendar", label: "Contentkalender", icon: CalendarDays },
@@ -87,7 +85,11 @@ export function navigationPath(path: string) {
 
 // Exact match or a nested route, except that the Integraties settings page
 // belongs to its own system item rather than to "Instellingen" (/account).
+/** Pages that belong to a module without their own sidebar item: Video Studio is part of Content Studio. */
+export const subPages = [["/media", "Video Studio", "/studio"]] as const;
+
 export function isActive(href: string, path: string) {
+  if (subPages.some(([sub, , parent]) => parent === href && (path === sub || path.startsWith(sub + "/")))) return true;
   if (href === "/account" && path.startsWith("/account/integraties")) return false;
   return path === href || path.startsWith(href + "/");
 }
@@ -99,8 +101,11 @@ export function isActive(href: string, path: string) {
  */
 export function pageLabel(path: string, extra: readonly (readonly [string, string])[] = []) {
   // extra first: on equal paths the specific settings name wins (/account).
-  const all = [...extra, ...[...navigationGroups.flatMap((g) => g.items), ...systemNavigation].map((i) => [i.href, i.label] as const), ["/beheer", "Beheer"] as const];
+  const all = [...extra, ...[...navigationGroups.flatMap((g) => g.items), ...systemNavigation].map((i) => [i.href, i.label] as const), ...subPages.map(([href, label]) => [href, label] as const), ["/beheer", "Beheer"] as const];
   const p = navigationPath(path);
   const match = all.filter(([href]) => p === href || p.startsWith(href + "/")).sort((a, b) => b[0].length - a[0].length)[0];
   return match?.[1] || "";
 }
+
+/** Cookie with the folded desktop sidebar ("collapsed" | "open"), read by the (app) layout so the first paint is right. */
+export const SIDEBAR_COOKIE = "mavix-sidebar";

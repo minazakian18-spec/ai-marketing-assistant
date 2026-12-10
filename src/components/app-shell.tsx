@@ -15,35 +15,43 @@ import { useWorkspace } from "@/components/workspace-provider";
 import { AgentProvider } from "@/components/agent/agent-provider";
 import { AgentLauncher } from "@/components/agent/agent-launcher";
 import { AgentPanel } from "@/components/agent/agent-panel";
-import { navigationPath } from "@/lib/navigation";
+import { navigationPath, SIDEBAR_COOKIE } from "@/lib/navigation";
 import { GlobalSearch } from "@/components/global-search";
 import {
   SidebarNavigation,
   SystemNavigation,
 } from "@/components/sidebar-navigation";
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, initialCollapsed = false }: { children: ReactNode; initialCollapsed?: boolean }) {
   const path = navigationPath(usePathname());
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
-  // Desktop: the sidebar can be folded away (button or Ctrl/Cmd+B); the
-  // choice is remembered in this browser only.
-  const [collapsed, setCollapsed] = useState(false);
+  // Desktop: the sidebar can be folded to an icon rail (button next to the
+  // logo, or Ctrl/Cmd+B). The choice is kept in a cookie, so the server
+  // renders the right width and nothing jumps on reload.
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const drawer = useRef<HTMLElement>(null);
+  const rememberSidebar = (next: boolean) => {
+    document.cookie = SIDEBAR_COOKIE + "=" + (next ? "collapsed" : "open") + "; path=/; max-age=31536000; samesite=lax";
+  };
   useEffect(() => {
+    // One-time move of the older browser-only setting into the cookie.
+    if (document.cookie.includes(SIDEBAR_COOKIE + "=")) return;
     try {
-      setCollapsed(
-        window.localStorage.getItem("mavix.sidebar.collapsed") === "1",
-      );
+      if (window.localStorage.getItem("mavix.sidebar.collapsed") === "1") {
+        setCollapsed(true);
+        rememberSidebar(true);
+      }
     } catch {
       /* storage unavailable: start open */
     }
   }, []);
   const setSidebarCollapsed = (next: boolean) => {
     setCollapsed(next);
+    rememberSidebar(next);
     try {
       window.localStorage.setItem("mavix.sidebar.collapsed", next ? "1" : "0");
     } catch {
-      /* not remembered, still works */
+      /* the cookie still remembers it */
     }
   };
   // Ctrl+B (Cmd+B on a Mac): fold the sidebar in or out; on a phone it opens
@@ -168,51 +176,42 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <X size={20} />
           </button>
-          <Link
-            href="/dashboard"
-            className="brand sidebar-head"
-            aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
-          >
-            <img
-              className="mavix-mark"
-              src="/mavix-mark.svg"
-              width={28}
-              height={28}
-              alt=""
-              aria-hidden="true"
-            />
-            <span className="sidebar-head-text">
-              <strong>{workspaceName || "Mavix"}</strong>
-              {workspaceName && <small>Mavix</small>}
-            </span>
-          </Link>
+          <div className="sidebar-top">
+            <Link
+              href="/dashboard"
+              className="brand sidebar-head"
+              aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
+            >
+              <img
+                className="mavix-mark"
+                src="/mavix-mark.svg"
+                width={28}
+                height={28}
+                alt=""
+                aria-hidden="true"
+              />
+              <span className="sidebar-head-text">
+                <strong>{workspaceName || "Mavix"}</strong>
+                {workspaceName && <small>Mavix</small>}
+              </span>
+            </Link>
+            {/* Desktop only (hidden by CSS below 651px, where the menu is a drawer). */}
+            <button
+              type="button"
+              className="sidebar-fold"
+              aria-controls="main-sidebar"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"}
+              aria-keyshortcuts="Control+B Meta+B"
+              data-tip={(collapsed ? "Menu uitklappen" : "Menu inklappen") + " · Ctrl+B"}
+              onClick={() => setSidebarCollapsed(!collapsed)}
+            >
+              {collapsed ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" /> : <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          </div>
           <SidebarNavigation onNavigate={() => setOpen(false)} />
           <div className="sidebar-bottom">
             <SystemNavigation onNavigate={() => setOpen(false)} />
-            {!mobile && (
-              <div className="side-nav side-nav-collapse">
-                <button
-                  type="button"
-                  className="nav-item sidebar-collapse"
-                  aria-controls="main-sidebar"
-                  aria-expanded={!collapsed}
-                  aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"}
-                  aria-keyshortcuts="Control+B Meta+B"
-                  data-label="Menu uitklappen (Ctrl+B)"
-                  title={collapsed ? undefined : "Menu inklappen (Ctrl+B)"}
-                  onClick={() => setSidebarCollapsed(!collapsed)}
-                >
-                  {collapsed ? (
-                    <PanelLeftOpen size={18} aria-hidden="true" />
-                  ) : (
-                    <PanelLeftClose size={18} aria-hidden="true" />
-                  )}
-                  <span>
-                    {collapsed ? "Menu uitklappen" : "Menu inklappen"}
-                  </span>
-                </button>
-              </div>
-            )}
             <Link
               href="/account"
               className="sidebar-user"

@@ -1152,3 +1152,44 @@
   color: var(--app-warning);
   white-space: normal;
 }
+
+/* Video Studio: workflows, "Powered by Higgsfield", commercial brief */
+.app-shell .main-shell .mdx-powered {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--app-border, #e3e8ee);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-text-muted, #425466);
+  white-space: nowrap;
+}
+.app-shell .main-shell .mdx-flows {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app-shell .main-shell .mdx-brief {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--app-border, #e3e8ee);
+  border-radius: 10px;
+  background: var(--app-subtle, #f6f9fc);
+}
+.app-shell .main-shell .mdx-brief .mdx-ai {
+  justify-self: start;
+}
+.app-shell .main-shell .mdx-panel select {
+  width: 100%;
+  min-height: 40px;
+}
+@media (max-width: 900px) {
+  .app-shell .main-shell .mdx-flows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .app-shell .main-shell .mdx-flows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

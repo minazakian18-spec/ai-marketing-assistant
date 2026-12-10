@@ -6,7 +6,7 @@ import { HttpError } from "./access";
 import { graph, igGraph, metaConfigured, metaConnection } from "./meta";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { instagramCaption, publishProblems } from "../instagram-publish";
-import { facebookProblems, facebookText, platformsLabel, postPlatforms, type SocialPlatform } from "../social-platforms";
+import { facebookProblems, facebookText, forPlatform, platformsLabel, postPlatforms, type SocialPlatform } from "../social-platforms";
 import { facebookApproved, facebookCapability, facebookPublishTarget } from "./facebook-page";
 import { mediaIdOf } from "../media-ref";
 import { readImage } from "./library";
@@ -250,92 +250,158 @@ async function postToPage(workspaceId: string, post: Post, pageId: string, token
 /** A claim older than this without result was interrupted (Meta calls take seconds). */
 const STALE_MS = 15 * 60 * 1000;
 
-export type PublishResult ={ status: "published"; mediaId: string; permalink?: string; repeated: boolean };
+export type PlatformOutcome = { status: "published" | "failed" | "already"; error?: string };
+export type PublishResult = {
+  /** "partial": at least one platform worked and at least one did not (see results). */
+  status: "published" | "partial";
+  mediaId: string;
+  permalink?: string;
+  repeated: boolean;
+  results: Partial<Record<SocialPlatform, PlatformOutcome>>;
+};
 
 /**
- * Publishes one approved or scheduled Mavix post to Instagram, at most once.
+ * Claim key per platform in instagram_publications (unique per workspace and
+ * key while publishing/published): Instagram, and every claim made before
+ * this change, use the post id; Facebook its own key. So each platform is
+ * published at most once, and a failed Facebook part can be retried without
+ * posting to Instagram again. Post ids never contain ":".
+ */
+export const claimKey = (postId: string, platform: SocialPlatform) => (platform === "facebook" ? postId.slice(0, 77) + ":fb" : postId);
+
+const PLATFORM_NAME: Record<SocialPlatform, string> = { instagram: "Instagram", facebook: "Facebook" };
+
+/**
+ * Publishes one approved or scheduled Mavix post to each chosen platform, at
+ * most once per platform. Every platform gets its own result: when Instagram
+ * works and Facebook fails, the post is not marked fully published.
  * `trigger` is "manual" (a user clicked Publish) or "automation" (scheduler,
  * only with an explicit automation permission, see automation.ts).
  */
 export async function publishPost(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation"; platforms?: ("instagram" | "facebook")[] }, postId: string): Promise<PublishResult> {
   if (!/^[\w-]{1,80}$/.test(postId)) throw new HttpError(404, "Deze post bestaat niet.");
-  const { data: done } = await db().from("instagram_publications").select("id,status,media_id,permalink,updated_at").eq("workspace_id", o.workspaceId).eq("post_id", postId).in("status", ["publishing", "published"]).limit(1);
-  const previous = done?.[0];
-  if (previous?.status === "published") return { status: "published", mediaId: String(previous.media_id), permalink: previous.permalink || undefined, repeated: true };
-  if (previous?.status === "publishing") {
-    if (Date.now() - Date.parse(previous.updated_at as string) < STALE_MS) throw new HttpError(409, "Deze post wordt al gepubliceerd.");
-    // Interrupted (restart, time-out): Mavix cannot know whether Instagram
-    // received it. Release the claim with a warning instead of publishing
-    // again on its own; the user checks Instagram and decides.
-    const message = "Het publiceren is onderbroken. Controleer op Instagram of de post er al staat voordat je opnieuw publiceert.";
-    await db().from("instagram_publications").update({ status: "failed", error: message, updated_at: new Date().toISOString() }).eq("id", previous.id).eq("status", "publishing");
-    await mutateWorkspace(o.workspaceId, (data) => ({ data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message } : p)) }, result: null })).catch(() => null);
-    console.error(JSON.stringify({ event: "instagram_publish_interrupted" }));
-    throw new HttpError(409, message);
-  }
-
   const ws = await readWorkspace(o.workspaceId);
   const post = ((ws.posts || []) as Post[]).find((p) => p.id === postId);
   if (!post) throw new HttpError(404, "Deze post bestaat niet.");
   // Instagram, Facebook or both: the choice made now, else the post's own.
   const targets: SocialPlatform[] = o.platforms?.length ? [...new Set(o.platforms)] : postPlatforms(post);
-  if (targets.includes("instagram")) {
+
+  const { data: rows } = await db().from("instagram_publications").select("id,post_id,status,media_id,permalink,updated_at").eq("workspace_id", o.workspaceId).in("post_id", [...new Set(targets.map((t) => claimKey(postId, t)))]).in("status", ["publishing", "published"]);
+  const rowOf = (t: SocialPlatform) => (rows || []).find((r) => r.post_id === claimKey(postId, t));
+  // Done: recorded on the post, or a published claim whose record write failed.
+  const done = (t: SocialPlatform) => (t === "instagram" ? !!post.instagram?.mediaId || (rowOf(t)?.status === "published" && !post.facebook?.postId) : !!post.facebook?.postId || rowOf(t)?.status === "published");
+  const pending = targets.filter((t) => !done(t));
+  if (!pending.length) {
+    const results = Object.fromEntries(targets.map((t) => [t, { status: "already" as const }]));
+    return { status: "published", mediaId: post.instagram?.mediaId || post.facebook?.postId || String(rowOf(targets[0])?.media_id || ""), permalink: post.instagram?.permalink || post.facebook?.permalink, repeated: true, results };
+  }
+  for (const t of pending) {
+    const r = rowOf(t);
+    if (r?.status !== "publishing") continue;
+    if (Date.now() - Date.parse(r.updated_at as string) < STALE_MS) throw new HttpError(409, "Deze post wordt al gepubliceerd.");
+    // Interrupted (restart, time-out): Mavix cannot know whether the platform
+    // received it. Release the claim with a warning instead of publishing
+    // again on its own; the user checks and decides.
+    const message = `Het publiceren op ${PLATFORM_NAME[t]} is onderbroken. Controleer op ${PLATFORM_NAME[t]} of de post er al staat voordat je opnieuw publiceert.`;
+    await db().from("instagram_publications").update({ status: "failed", error: message, updated_at: new Date().toISOString() }).eq("id", r.id).eq("status", "publishing");
+    await mutateWorkspace(o.workspaceId, (data) => ({ data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message } : p)) }, result: null })).catch(() => null);
+    console.error(JSON.stringify({ event: "instagram_publish_interrupted", platform: t }));
+    throw new HttpError(409, message);
+  }
+
+  if (pending.includes("instagram")) {
     const cap = await publishCapability(o.workspaceId);
     if (!cap.ready) throw new HttpError(409, cap.message);
   }
-  if (targets.includes("facebook")) {
+  if (pending.includes("facebook")) {
     const cap = await facebookCapability(o.workspaceId);
     if (!cap.ready) throw new HttpError(409, cap.message);
   }
-  if (post.status !== "approved" && post.status !== "scheduled") throw new HttpError(409, "Keur de post eerst goed. Alleen goedgekeurde of ingeplande posts kunnen worden gepubliceerd.");
-  const problems = [...(targets.includes("instagram") ? publishProblems(post) : []), ...(targets.includes("facebook") ? facebookProblems(post) : [])];
+  // Approved or scheduled; "published" only for a platform still open after an earlier partial publication.
+  const partialBefore = targets.some(done);
+  if (post.status !== "approved" && post.status !== "scheduled" && !(post.status === "published" && partialBefore)) throw new HttpError(409, "Keur de post eerst goed. Alleen goedgekeurde of ingeplande posts kunnen worden gepubliceerd.");
+  const problems = [...(pending.includes("instagram") ? publishProblems(forPlatform(post, "instagram")) : []), ...(pending.includes("facebook") ? facebookProblems(forPlatform(post, "facebook")) : [])];
   if (problems.length) throw new HttpError(400, problems[0]);
 
-  // Claim: the unique index allows one 'publishing' or 'published' row per post.
-  const { data: claim, error: claimError } = await db()
-    .from("instagram_publications")
-    .insert({ workspace_id: o.workspaceId, post_id: postId, status: "publishing", trigger: o.trigger, created_by: o.userId, created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .select("id")
-    .single();
-  if (claimError?.code === "23505") throw new HttpError(409, "Deze post wordt al gepubliceerd.");
-  if (claimError || !claim) throw new HttpError(503, "Publiceren is in Mavix nog niet ingericht. Probeer het later opnieuw.");
-  console.info(JSON.stringify({ event: "instagram_publish_started", trigger: o.trigger }));
-
-  try {
-    const r = targets.includes("instagram") ? await publishToInstagram(o.workspaceId, post) : { mediaId: "", permalink: undefined as string | undefined };
-    // Facebook second: when Instagram already worked, a Facebook failure is
-    // reported but does not undo or repeat the Instagram post.
-    let fb: { postId: string; permalink?: string } | null = null;
-    let fbError = "";
-    if (targets.includes("facebook")) {
-      try {
-        fb = await publishToFacebook(o.workspaceId, post);
-      } catch (e) {
-        if (!targets.includes("instagram")) throw e;
-        fbError = "Op Instagram geplaatst, maar niet op Facebook: " + (e instanceof HttpError ? e.message : "Facebook gaf een fout.");
-      }
+  // Claim every pending platform before calling Meta.
+  const claims: Partial<Record<SocialPlatform, string>> = {};
+  for (const t of pending) {
+    const { data: claim, error: claimError } = await db()
+      .from("instagram_publications")
+      .insert({ workspace_id: o.workspaceId, post_id: claimKey(postId, t), status: "publishing", trigger: o.trigger, created_by: o.userId, created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .select("id")
+      .single();
+    if (claimError || !claim) {
+      const ids = Object.values(claims);
+      if (ids.length) await db().from("instagram_publications").update({ status: "failed", error: "Niet gestart.", updated_at: new Date().toISOString() }).in("id", ids);
+      if (claimError?.code === "23505") throw new HttpError(409, "Deze post wordt al gepubliceerd.");
+      throw new HttpError(503, "Publiceren is in Mavix nog niet ingericht. Probeer het later opnieuw.");
     }
-    if (!r.mediaId && fb) r.mediaId = fb.postId;
+    claims[t] = claim.id;
+  }
+  console.info(JSON.stringify({ event: "instagram_publish_started", trigger: o.trigger, platforms: pending }));
+
+  // Instagram first, then Facebook; one failing does not undo or repeat the other.
+  const results: Partial<Record<SocialPlatform, PlatformOutcome>> = Object.fromEntries(targets.filter(done).map((t) => [t, { status: "already" as const }]));
+  let ig: { mediaId: string; permalink?: string } | null = null;
+  let fb: { postId: string; permalink?: string } | null = null;
+  for (const t of pending) {
     const now = new Date().toISOString();
-    await db().from("instagram_publications").update({ status: "published", media_id: r.mediaId, permalink: r.permalink || null, updated_at: now }).eq("id", claim.id);
-    // Instagram has the post now; record it in the workspace (retrying on concurrent saves).
+    try {
+      if (t === "instagram") ig = await publishToInstagram(o.workspaceId, forPlatform(post, "instagram"));
+      else fb = await publishToFacebook(o.workspaceId, forPlatform(post, "facebook"));
+      const id = t === "instagram" ? ig!.mediaId : fb!.postId;
+      await db().from("instagram_publications").update({ status: "published", media_id: id, permalink: (t === "instagram" ? ig?.permalink : fb?.permalink) || null, updated_at: now }).eq("id", claims[t]!);
+      results[t] = { status: "published" };
+    } catch (e) {
+      const message = e instanceof HttpError ? e.message : `${PLATFORM_NAME[t]} gaf een fout.`;
+      await db().from("instagram_publications").update({ status: "failed", error: message.slice(0, 300), updated_at: now }).eq("id", claims[t]!);
+      results[t] = { status: "failed", error: message };
+    }
+  }
+
+  const failed = pending.filter((t) => results[t]?.status === "failed");
+  const worked = pending.filter((t) => results[t]?.status === "published");
+  const now = new Date().toISOString();
+  const failureText = failed.map((t) => `${PLATFORM_NAME[t]}: ${results[t]!.error}`).join(" ");
+  if (!worked.length) {
+    // Nothing was published this time.
+    const message = failed.length === 1 ? results[failed[0]]!.error! : "Publiceren is niet gelukt. " + failureText;
     await mutateWorkspace(o.workspaceId, (data) => ({
-      data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, status: "published", failureReason: fbError || undefined, updatedAt: now, ...(targets.includes("instagram") ? { instagram: { mediaId: r.mediaId, permalink: r.permalink, publishedAt: now } } : {}), ...(fb ? { facebook: { ...fb, publishedAt: now } } : {}) } : p)) },
-      result: null,
-    })).catch((e) => console.error(JSON.stringify({ event: "instagram_publish_record_failed", code: (e as HttpError).status || "error" })));
-    console.info(JSON.stringify({ event: "instagram_published", trigger: o.trigger }));
-    await notify({ workspaceId: o.workspaceId, event: "content_published", title: "Post geplaatst", body: (fbError || "Je post staat online op " + platformsLabel(targets) + ".") + " " + (post.title || post.prompt || "").slice(0, 120), link: "/social", entity: { type: "post", id: postId } });
-    return { status: "published", mediaId: r.mediaId, permalink: r.permalink, repeated: false };
-  } catch (e) {
-    const message = e instanceof HttpError ? e.message : "Publiceren is niet gelukt. Er is niets gepubliceerd.";
-    await db().from("instagram_publications").update({ status: "failed", error: message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", claim.id);
-    await mutateWorkspace(o.workspaceId, (data) => ({
-      data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message } : p)) },
+      data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message, publishResults: { ...(p.publishResults || {}), ...Object.fromEntries(failed.map((t) => [t, { status: "failed", error: results[t]!.error, at: now }])) } } : p)) },
       result: null,
     })).catch(() => {});
     await notify({ workspaceId: o.workspaceId, event: "content_failed", title: "Publiceren mislukt", body: message, link: "/social", entity: { type: "post", id: postId } });
-    throw e instanceof HttpError ? e : new HttpError(502, message);
+    throw new HttpError(502, message);
   }
+
+  const allDone = targets.every((t) => done(t) || results[t]?.status === "published");
+  // A scheduled post with an open platform becomes "approved": the scheduler
+  // does not retry a failing platform on its own; the user decides.
+  const nextStatus: Post["status"] = allDone ? "published" : post.status === "scheduled" ? "approved" : post.status;
+  const partialText = allDone ? undefined : `Geplaatst op ${worked.map((t) => PLATFORM_NAME[t]).join(" en ")}, niet op ${failed.map((t) => PLATFORM_NAME[t]).join(" en ")}. ${failureText}`.trim();
+  await mutateWorkspace(o.workspaceId, (data) => ({
+    data: {
+      ...data,
+      posts: ((data.posts || []) as Post[]).map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              status: nextStatus,
+              failureReason: partialText,
+              updatedAt: now,
+              publishResults: { ...(p.publishResults || {}), ...Object.fromEntries(pending.map((t) => [t, results[t]!.status === "published" ? { status: "published", at: now } : { status: "failed", error: results[t]!.error, at: now }])) },
+              ...(ig ? { instagram: { mediaId: ig.mediaId, permalink: ig.permalink, publishedAt: now } } : {}),
+              ...(fb ? { facebook: { ...fb, publishedAt: now } } : {}),
+            }
+          : p,
+      ),
+    },
+    result: null,
+  })).catch((e) => console.error(JSON.stringify({ event: "instagram_publish_record_failed", code: (e as HttpError).status || "error" })));
+  console.info(JSON.stringify({ event: "instagram_published", trigger: o.trigger, platforms: worked, failed }));
+  await notify({ workspaceId: o.workspaceId, event: allDone ? "content_published" : "content_failed", title: allDone ? "Post geplaatst" : "Deels geplaatst", body: (partialText || "Je post staat online op " + platformsLabel(targets) + ".") + " " + (post.title || post.prompt || "").slice(0, 120), link: "/social", entity: { type: "post", id: postId } });
+  return { status: allDone ? "published" : "partial", mediaId: ig?.mediaId || fb?.postId || "", permalink: ig?.permalink || fb?.permalink, repeated: false, results };
 }
 
 /** Latest publish attempts (for status screens). */

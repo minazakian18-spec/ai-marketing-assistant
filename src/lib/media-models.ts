@@ -14,8 +14,12 @@
 //     Every Seedance request is first sent to Higgsfield's estimate endpoint,
 //     which validates the settings; nothing is reserved or charged when
 //     Higgsfield refuses them.
-// Not offered: models without a published schema (Seedance video edit /
-// extend, Kling 3.0/4.0, Wan), because their settings cannot be verified.
+//   higgsfield/cinema-studio/4.0               prompt, duration 4-30, resolution 480p|720p, aspect_ratio,
+//     generate_audio, camera_movement (33), camera_lens, pacing (docs checked 10 Dec 2026:
+//     https://docs.higgsfield.ai/docs/models/cinema-studio-4/generate.md). Unknown fields are
+//     refused by the provider, so only documented values are sent; price via the estimate endpoint.
+// Not offered yet: video edit / extend (Seedance 2.5, Kling O3), Kling 3.0/4.0, Wan. Video Studio
+// shows these as "binnenkort" until they are built and tested.
 //
 // ElevenLabs (https://elevenlabs.io/docs, checked 9 Dec 2026): text to
 // speech with the models below; Dutch and English both supported. No voice
@@ -50,6 +54,36 @@ export type VideoModel = {
   promptRequired: boolean;
   /** Settings validated by Higgsfield's estimate endpoint before anything is reserved. */
   validatedByEstimate?: boolean;
+  /** Cinema Studio: documented camera settings (values exactly as the provider names them). */
+  camera?: { movements: string[]; lenses: string[]; pacing: string[] };
+};
+
+/** Dutch labels for Cinema Studio's camera values. */
+export const CAMERA_LABELS: Record<string, string> = {
+  "static-shot": "Stilstaand shot",
+  "dolly-in": "Dolly naar voren",
+  "dolly-out": "Dolly naar achteren",
+  "pan-left": "Pan naar links",
+  "pan-right": "Pan naar rechts",
+  "tilt-up": "Kantelen omhoog",
+  "tilt-down": "Kantelen omlaag",
+  tracking: "Meebewegen",
+  "side-tracking": "Zijwaarts meebewegen",
+  "crane-up": "Kraan omhoog",
+  "drone-orbit": "Drone rondom",
+  "aerial-pullback": "Luchtshot terug",
+  handheld: "Uit de hand",
+  "slow-zoom-in": "Langzaam inzoomen",
+  "slow-zoom-out": "Langzaam uitzoomen",
+  "arc-left": "Boog naar links",
+  "arc-right": "Boog naar rechts",
+  "rack-focus": "Scherpte verleggen",
+  "clean-sharp": "Strak en scherp",
+  anamorphic: "Anamorf",
+  "warm-vintage": "Warm vintage",
+  calm: "Rustig",
+  dynamic: "Dynamisch",
+  "single-shot": "Eén doorlopend shot",
 };
 
 export type VoiceModel = {
@@ -153,6 +187,27 @@ export const VIDEO_MODELS: VideoModel[] = [
     needsVideo: true,
     promptRequired: false,
   },
+  {
+    id: "cinema-studio-4",
+    provider: "higgsfield",
+    kind: "video",
+    label: "Cinema Studio 4.0",
+    description: "Filmische shots: kies camerabeweging, lens en tempo.",
+    mode: "text-to-video",
+    path: "higgsfield/cinema-studio/4.0",
+    durations: [5, 10, 15],
+    maxSeconds: 15,
+    resolutions: ["480p", "720p"],
+    aspectRatios: ["16:9", "9:16", "1:1"],
+    audio: true,
+    promptRequired: true,
+    validatedByEstimate: true,
+    camera: {
+      movements: ["static-shot", "dolly-in", "dolly-out", "pan-left", "pan-right", "tilt-up", "tilt-down", "tracking", "side-tracking", "crane-up", "drone-orbit", "aerial-pullback", "handheld", "slow-zoom-in", "slow-zoom-out", "arc-left", "arc-right", "rack-focus"],
+      lenses: ["clean-sharp", "anamorphic", "warm-vintage"],
+      pacing: ["calm", "dynamic", "single-shot"],
+    },
+  },
 ];
 
 export const VOICE_MODELS: VoiceModel[] = [
@@ -178,6 +233,10 @@ export type VideoInput = {
   imageFileId?: string;
   imageFileIds?: string[];
   videoFileId?: string;
+  /** Cinema Studio only; left out = the model chooses. */
+  cameraMovement?: string;
+  cameraLens?: string;
+  pacing?: string;
 };
 
 /** Checks the input against the model's documented settings; returns an error in Dutch or null. */
@@ -198,6 +257,9 @@ export function videoInputError(i: VideoInput): string | null {
   if (m.needsImage ? !i.imageFileId : !!i.imageFileId) return m.needsImage ? "Kies een foto uit je bibliotheek of upload er een." : "Dit model gebruikt geen foto.";
   if (m.needsImages ? !(i.imageFileIds?.length && i.imageFileIds.length <= 8) : !!i.imageFileIds?.length) return m.needsImages ? "Kies 1 tot 8 foto's." : "Dit model gebruikt geen referentiefoto's.";
   if (m.needsVideo ? !i.videoFileId : !!i.videoFileId) return m.needsVideo ? "Kies een bronvideo (minstens 4 seconden)." : "Dit model gebruikt geen bronvideo.";
+  if (i.cameraMovement !== undefined && !m.camera?.movements.includes(i.cameraMovement)) return "Kies een ondersteunde camerabeweging.";
+  if (i.cameraLens !== undefined && !m.camera?.lenses.includes(i.cameraLens)) return "Kies een ondersteunde lens.";
+  if (i.pacing !== undefined && !m.camera?.pacing.includes(i.pacing)) return "Kies een ondersteund tempo.";
   return null;
 }
 

@@ -288,3 +288,14 @@ export const relativeTime = (iso: string, now = new Date()) => {
   if (days < 7) return days + " dagen geleden";
   return shortDate(iso);
 };
+
+/**
+ * Dashboard greeting for the active workspace, without any AI call:
+ * the business name, else the user's first name, else a general welcome.
+ */
+export function dashboardGreeting(businessName?: string | null, firstName?: string | null) {
+  const name = (businessName || "").trim() || (firstName || "").trim();
+  return name ? "Welkom, " + name : "Welkom bij Mavix";
+}
+
+export const DASHBOARD_INTRO = "Bekijk hoe je bedrijf ervoor staat en bepaal je volgende stap.";

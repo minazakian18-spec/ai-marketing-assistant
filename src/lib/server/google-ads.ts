@@ -9,7 +9,7 @@ import { oauthStateMatches } from "../security";
 import { metered } from "./ai-usage";
 import { storedProfile } from "./stored-profile";
 import { adsAdvice } from "./ads-advice";
-import { adsIdeas } from "./ads-ideas";
+import { adsIdeas, ideasBrief } from "./ads-ideas";
 import { IDEA_FOCUS, type IdeaFocus } from "../ads-knowledge";
 
 // Google Ads ("Koppel Google Ads" on /ads). A separate, optional consent with
@@ -310,7 +310,7 @@ export async function handleGoogleAds(request: Request, action: string) {
     // "Nieuwe advertentie-ideeën": works without a connected account too
     // (Brand Hub and knowledge only, clearly labelled). Proposals only.
     if (action === "ideas" && method === "POST") {
-      const body = (await request.json().catch(() => ({}))) as { focus?: string; values?: Record<string, unknown> };
+      const body = (await request.json().catch(() => ({}))) as { focus?: string; values?: Record<string, unknown>; brief?: unknown };
       if (!body.focus || !(body.focus in IDEA_FOCUS)) throw new HttpError(400, "Kies wat Mavix moet doen.");
       const values = Object.fromEntries(
         Object.entries(body.values || {})
@@ -320,7 +320,7 @@ export async function handleGoogleAds(request: Request, action: string) {
       const st = await googleAdsStatus(auth.workspaceId);
       const report = st.status === "connected" && st.customerId ? await adsReport(auth.workspaceId, st.customerId, adsRange()) : null;
       const profile = await storedProfile(auth.workspaceId);
-      const result = await metered(auth, "ads_analysis", () => adsIdeas(body.focus as IdeaFocus, report, profile, values), request.headers.get("idempotency-key"));
+      const result = await metered(auth, "ads_analysis", () => adsIdeas(body.focus as IdeaFocus, report, profile, values, ideasBrief(body.brief)), request.headers.get("idempotency-key"));
       return NextResponse.json(result, { headers });
     }
 

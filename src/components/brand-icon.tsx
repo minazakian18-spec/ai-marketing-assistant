@@ -3,6 +3,7 @@ import {
   siGmail,
   siGoogle,
   siGoogleads,
+  siGoogleanalytics,
   siGooglecalendar,
   siGooglesearchconsole,
   siInstagram,
@@ -28,6 +29,7 @@ export type Brand =
   | "google_reviews"
   | "google_ads"
   | "search_console"
+  | "google_analytics"
   | "linkedin"
   | "shopify"
   | "meta_ads";
@@ -37,6 +39,7 @@ const ICONS: Partial<Record<Brand, SimpleIcon>> = {
   facebook: siFacebook,
   messenger: siFacebook,
   gmail: siGmail,
+  google_analytics: siGoogleanalytics,
   google_calendar: siGooglecalendar,
   google_business: siGoogle,
   google_reviews: siGoogle,
@@ -56,6 +59,7 @@ export const BRAND_LABEL: Record<Brand, string> = {
   google_reviews: "Google Reviews",
   google_ads: "Google Ads",
   search_console: "Search Console",
+  google_analytics: "Google Analytics",
   linkedin: "LinkedIn",
   shopify: "Shopify",
   meta_ads: "Meta Ads",

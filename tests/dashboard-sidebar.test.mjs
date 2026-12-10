@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { serverLoader } from "./helpers/server-loader.mjs";
+
+// Dashboard greeting and the sidebar fold button (spec §4 and §5).
+
+test("dashboard: 'Welkom, {bedrijfsnaam}', then the first name, then a generic greeting; no hardcoded names", () => {
+  const { dashboardGreeting, DASHBOARD_INTRO } = serverLoader({})("src/lib/dashboard-data.ts");
+  assert.equal(dashboardGreeting("Bakkerij Zon", "Sam"), "Welkom, Bakkerij Zon");
+  assert.equal(dashboardGreeting("  ", "Sam"), "Welkom, Sam");
+  assert.equal(dashboardGreeting("", ""), "Welkom bij Mavix");
+  assert.equal(dashboardGreeting(null, undefined), "Welkom bij Mavix");
+  assert.ok(DASHBOARD_INTRO.length < 90, "short subtitle");
+  const page = fs.readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
+  assert.match(page, /dashboardGreeting\(data\.profile\.name, data\.account\.firstName\)/, "follows the active workspace's profile");
+});
+
+test("sidebar: fold button at the top next to the logo, keyboard and tooltip, state in a cookie (no flicker)", () => {
+  const shell = fs.readFileSync("src/components/app-shell.tsx", "utf8");
+  assert.match(shell, /className="sidebar-top"/);
+  assert.match(shell, /className="sidebar-fold"[^>]*aria-controls="main-sidebar"[^>]*aria-expanded=\{!collapsed\}/s);
+  assert.match(shell, /data-tip=/);
+  assert.doesNotMatch(shell, /side-nav-collapse/, "the old bottom button is gone");
+  assert.match(shell, /PanelLeftClose/);
+  const layout = fs.readFileSync("src/app/(app)/layout.tsx", "utf8");
+  assert.match(layout, /jar\.get\(SIDEBAR_COOKIE\)\?\.value === "collapsed"/, "the server renders the saved state");
+  assert.match(layout, /initialCollapsed=\{sidebarCollapsed\}/);
+  const icon = () => null;
+  const nav = serverLoader({ "lucide-react": new Proxy({}, { get: () => icon }), [path.resolve("src/components/mavi.ts")]: { Mavi: icon } })("src/lib/navigation.ts");
+  assert.equal(nav.SIDEBAR_COOKIE, "mavix-sidebar");
+});

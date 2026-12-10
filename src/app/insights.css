@@ -191,3 +191,14 @@
 .ins-kpis dt { font-size: .8rem; color: #57534e; }
 .ins-kpis dd { margin: 0; font-size: 1.35rem; font-weight: 700; }
 .ins-kpis small { font-size: .76rem; color: #6b6478; }
+
+/* Platform logo next to a section title (the real data source) */
+.app-shell .main-shell .has-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-shell .main-shell .platform-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+}

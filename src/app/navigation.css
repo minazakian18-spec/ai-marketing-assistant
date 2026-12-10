@@ -3,7 +3,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.sidebar > .brand {
+.sidebar > .sidebar-top {
   flex-shrink: 0;
 }
 .grouped-navigation {

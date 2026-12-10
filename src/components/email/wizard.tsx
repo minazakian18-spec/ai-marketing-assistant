@@ -35,8 +35,18 @@ import { isBrowserDemo } from "@/lib/demo";
 import { editContentText, generateEmailCampaign, generateEmailIdeas, generateImage, type ContentEditAction } from "@/lib/api-client";
 import type { EmailCampaign } from "@/lib/email-model";
 import {
+  EMAIL_LENGTHS,
+  EMAIL_TONES,
   EMAIL_TYPES,
+  RESULT_STEP,
+  WIZARD_FLOW,
   WIZARD_STEPS,
+  contentFields,
+  emptyFinish,
+  migrateWizard,
+  styleDefaults,
+  type EmailFinish,
+  type EmailStyle,
   audienceCounts,
   audienceLabel,
   audienceOptions,
@@ -58,8 +68,10 @@ import { audienceFilter, splitAudience } from "@/lib/email-send";
 import { isDataImage, mediaRef } from "@/lib/media-ref";
 import { SendPanel } from "./send-panel";
 
-// E-mail > Maken: one e-mail in exactly five steps for owners without
-// marketing knowledge (type, audience, topic, details, check and send). The
+// E-mail > Maken: one e-mail in five steps for owners without marketing
+// knowledge (Doel, Doelgroep, Inhoud, Schrijfstijl, Afronding). "Genereer
+// e-mail" then makes one AI call; checking, adjusting and sending follow on a
+// separate screen (RESULT_STEP), so nothing is generated per step. The
 // e-mail is saved as a draft after every change once a type is chosen
 // (campaign.wizard), so the owner can stop and continue later. Sending,
 // test e-mails and statistics reuse the existing campaign sender
@@ -67,19 +79,23 @@ import { SendPanel } from "./send-panel";
 // always adds an unsubscribe link.
 
 const TYPE_ICON: Record<EmailTypeId, typeof Gift> = { offer: Tag, newsletter: Newspaper, product: Sparkles, event: PartyPopper, winback: Heart, thanks: Gift };
-const STEP_TITLE = ["Wat voor e-mail wil je sturen?", "Voor wie is deze e-mail?", "Waar gaat je e-mail over?", "Nog een paar details", "Controleren en versturen"];
+const STEP_TITLE = ["Wat is het doel van je e-mail?", "Voor wie is deze e-mail?", "Wat wil je vertellen?", "Hoe klinkt je e-mail?", "Afronding", "Controleren en versturen"];
 const STEP_LEAD = [
   "Kies wat het beste past. Mavix stemt de tekst daarop af.",
   "Kies één of meer groepen uit je Contacten. Alleen mensen die zelf toestemming gaven (opt-in) krijgen je e-mail.",
-  "Schrijf in je eigen woorden wat je wilt vertellen. Een paar woorden is genoeg.",
-  "Alles is al ingevuld vanuit je Brand Hub. Pas alleen aan wat anders moet, of ga direct door.",
+  "Schrijf in je eigen woorden wat je wilt vertellen. Een paar woorden is genoeg; vul alleen in wat bij je doel hoort.",
+  "Overgenomen uit je merkstem in de Brand Hub. Pas alleen aan wat voor deze e-mail anders moet.",
+  "De laatste details en een samenvatting. Daarna schrijft Mavix je e-mail in één keer.",
   "Kies een onderwerpregel, lees de tekst na en verstuur of plan je e-mail.",
 ];
 const QUICK_EDITS: [ContentEditAction, string][] = [
   ["shorter", "Korter"],
+  ["professional", "Professioneler"],
   ["friendly", "Vriendelijker"],
   ["rewrite", "Anders verwoorden"],
 ];
+const LANG_LABEL = { nl: "Nederlands", en: "Engels" } as const;
+const niceDate = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : d);
 const SAVE_MS = 800;
 
 type Content = { subject: string; preview: string; body: string };
@@ -128,10 +144,13 @@ export function EmailWizard({
   const [record, setRecord] = useState<EmailCampaign | undefined>(initial);
   const [w, setW] = useState<EmailWizardState>(() => {
     if (!initial) return { ...emptyWizardState(), manual: manualStart };
-    if (initial.wizard) return { ...initial.wizard, step: initial.status === "draft" || initial.status === "blocked" ? initial.wizard.step : 5 };
+    if (initial.wizard) {
+      const m = migrateWizard(initial.wizard);
+      return { ...m, step: initial.status === "draft" || initial.status === "blocked" ? m.step : RESULT_STEP };
+    }
     // Made before the wizard (old editor, autopilot): open it at the check step.
     const type = typeForKind(initial.kind);
-    const base = { ...emptyWizardState(), type, step: initial.body.trim() ? 5 : 3, image: (initial.hero ? "brand" : "none") as EmailImageSource };
+    const base = { ...emptyWizardState(), type, step: initial.body.trim() ? RESULT_STEP : 3, image: (initial.hero ? "brand" : "none") as EmailImageSource, flow: WIZARD_FLOW };
     return initial.body.trim() ? { ...base, generatedFrom: generationKey({ type, audience: initial.audience, topic: initial.prompt, product: "", offer: "", code: "", cta: initial.cta }) } : base;
   });
   const [step, setStep] = useState<number>(w.step);
@@ -158,6 +177,9 @@ export function EmailWizard({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirm, setConfirm] = useState<"" | "send" | "test">("");
   const [preflight, setPreflight] = useState<Preflight | null>(null);
+  /** Prices, percentages or codes in the generated text that the owner did not give. */
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [ctaOptions, setCtaOptions] = useState<string[]>([]);
   const timer = useRef<number | undefined>(undefined);
   const idRef = useRef(initial?.id || "");
   const inflight = useRef<Promise<unknown> | null>(null);
@@ -172,7 +194,12 @@ export function EmailWizard({
   const options = useMemo(() => audienceOptions(data.contacts || []), [data.contacts]);
   const counts = useMemo(() => audienceCounts(audience, data.contacts || []), [audience, data.contacts]);
   const recipientCount = preflight?.recipients ?? counts.optIn;
-  const key = generationKey({ type: w.type, audience, topic, product: w.product, offer: w.offer, code: w.code, cta });
+  const fields = contentFields(w.type);
+  const style: EmailStyle = w.style || styleDefaults(profile);
+  const finish: EmailFinish = w.finish || { ...emptyFinish(), sender: profile.name || "" };
+  const setStyle = (patch: Partial<EmailStyle>) => updateW({ style: { ...style, ...patch } });
+  const setFinish = (patch: Partial<EmailFinish>) => updateW({ finish: { ...finish, ...patch } });
+  const key = generationKey({ type: w.type, audience, topic, product: w.product, offer: w.offer, code: w.code, cta, style: w.style, finish: w.finish, eventInfo: w.eventInfo });
   const stale = !!content.body.trim() && !!w.generatedFrom && key !== w.generatedFrom;
 
   // Latest values for timers and async handlers.
@@ -194,7 +221,7 @@ export function EmailWizard({
         prompt: s.topic.trim().slice(0, 1500),
         subject: s.content.subject,
         preview: s.content.preview,
-        sender: prev?.sender || profile.name || "Ons team",
+        sender: s.w.finish?.sender?.trim().slice(0, 80) || prev?.sender || profile.name || "Ons team",
         audience: s.audience,
         body: s.content.body,
         cta: s.cta.trim(),
@@ -273,7 +300,7 @@ export function EmailWizard({
     if (!s.cta.trim()) setCta(d.cta);
     if (!s.ctaUrl.trim() && d.ctaUrl) setCtaUrl(d.ctaUrl);
     if (!s.w.offer.trim() && d.offer) setW((cur) => ({ ...cur, offer: d.offer }));
-    if (!s.hero && d.hero && s.w.image === "none" && s.w.step < 4) {
+    if (!s.hero && d.hero && s.w.image === "none" && s.w.step < 3) {
       setHero(d.hero);
       setW((cur) => ({ ...cur, image: "brand" }));
     }
@@ -282,12 +309,14 @@ export function EmailWizard({
   function show(next: number) {
     setError("");
     setMessage("");
-    if (next === 4) fillDetails();
+    if (next === 3) fillDetails();
     setStep(next);
-    setW((cur) => ({ ...cur, step: next }));
+    // Schrijfstijl and Afronding start from the Brand Hub (stored once shown, so later Brand Hub changes do not shift them).
+    setW((cur) => ({ ...cur, step: next, ...(next >= 4 && !cur.style ? { style: styleDefaults(profile) } : {}), ...(next >= 5 && !cur.finish ? { finish: { ...emptyFinish(), sender: profile.name || "" } } : {}) }));
     touch(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (next === 5 && !latest.current.w.manual && !latest.current.content.body.trim()) void generate();
+    // "Genereer e-mail": one generation, only when there is no text yet (a changed brief offers a new one on the result screen).
+    if (next === RESULT_STEP && !latest.current.w.manual && !latest.current.content.body.trim()) void generate();
   }
   function go(next: number) {
     if (next > step) {
@@ -352,27 +381,42 @@ export function EmailWizard({
     setMessage("");
     try {
       const variant = (s.record?.variant ?? -1) + 1;
-      const c = await generateEmailCampaign({
+      const st = s.w.style || styleDefaults(profile);
+      const fin = s.w.finish;
+      const f = contentFields(s.w.type);
+      const c = (await generateEmailCampaign({
         prompt: s.topic.trim() || t.label,
         kind: t.kind,
         profile,
         audience: s.audience,
-        product: s.w.product,
-        offer: s.w.offer,
+        product: f.product ? s.w.product : "",
+        offer: f.offer ? s.w.offer : "",
         useWebsite: false,
         variant,
         cta: s.cta.trim() || undefined,
         goal: t.goal,
-        code: s.w.code.trim() || undefined,
-      });
+        code: f.code ? s.w.code.trim() || undefined : undefined,
+        tone: st.tone,
+        length: st.length,
+        language: st.language,
+        address: st.address,
+        emoji: st.emoji,
+        eventInfo: f.event ? s.w.eventInfo?.trim() || undefined : undefined,
+        contact: fin?.contact.trim() || undefined,
+        deadline: fin?.deadline ? niceDate(fin.deadline) : undefined,
+        sender: fin?.sender.trim() || undefined,
+        extra: fin?.extra.trim() || undefined,
+      })) as EmailCampaign & { warnings?: string[] };
       if (s.content.body.trim()) setHistory((h) => [...h.slice(-9), s.content.body]);
       const next = { subject: c.subject, preview: c.preview, body: c.body };
       const options = subjectChoices(c.subject, c.subjects || []);
       setContent(next);
       setSubjects(options);
+      setWarnings(Array.isArray(c.warnings) ? c.warnings : []);
+      setCtaOptions([]);
       if (!s.cta.trim() && c.cta) setCta(c.cta);
-      const k = generationKey({ type: s.w.type, audience: s.audience, topic: s.topic, product: s.w.product, offer: s.w.offer, code: s.w.code, cta: s.cta.trim() || c.cta });
-      const wiz = { ...s.w, generatedFrom: k, step: 5 };
+      const k = generationKey({ type: s.w.type, audience: s.audience, topic: s.topic, product: s.w.product, offer: s.w.offer, code: s.w.code, cta: s.cta.trim() || c.cta, style: s.w.style, finish: s.w.finish, eventInfo: s.w.eventInfo });
+      const wiz = { ...s.w, generatedFrom: k, step: RESULT_STEP };
       setW(wiz);
       latest.current = { ...latest.current, content: next, subjects: options, w: wiz, cta: s.cta.trim() || c.cta };
       await persist("draft", plannedDate, { variant });
@@ -400,6 +444,26 @@ export function EmailWizard({
       setBusy("");
     }
   }
+  // Targeted: only the subject line or only the button text; the body stays as it is.
+  async function tweak(kind: "subject" | "button") {
+    if (!content.body.trim() || busy) return;
+    setBusy("edit");
+    setError("");
+    try {
+      const options = (await editContentText(kind, "Onderwerp: " + content.subject + "\nKnop: " + (cta || "-") + "\n\n" + content.body, "email"))
+        .map((x) => x.replace(/^["'“”]+|["'“”]+$/g, "").trim())
+        .filter(Boolean);
+      if (kind === "subject") {
+        setSubjects(subjectChoices(options[0] || content.subject, options.slice(1)));
+        if (options[0]) setContent((c) => ({ ...c, subject: options[0].slice(0, 120) }));
+      } else setCtaOptions(options.map((x) => x.slice(0, 40)).slice(0, 3));
+      touch();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Aanpassen is niet gelukt. Je tekst is niet gewijzigd.");
+    } finally {
+      setBusy("");
+    }
+  }
   function undo() {
     const last = history[history.length - 1];
     if (last === undefined) return;
@@ -411,7 +475,7 @@ export function EmailWizard({
   // Server check (real accounts): can Mavix send, and how many recipients with recorded opt-in.
   const recordId = record?.id;
   useEffect(() => {
-    if (demo || step !== 5) return;
+    if (demo || step !== RESULT_STEP) return;
     let active = true;
     fetch("/api/email/send?" + new URLSearchParams({ campaignId: recordId || "", audience }), { cache: "no-store" })
       .then(async (r) => {
@@ -446,7 +510,7 @@ export function EmailWizard({
     const c = latest.current.content;
     if (!c.subject.trim()) return "Kies of schrijf eerst een onderwerpregel.";
     if (!c.body.trim()) return "De e-mail heeft nog geen tekst.";
-    if (latest.current.cta.trim() && !/^https:\/\/\S+\.\S+/i.test(withScheme(latest.current.ctaUrl))) return "De knop heeft een link nodig die met https:// begint (stap 4). Of maak de knoptekst leeg.";
+    if (latest.current.cta.trim() && !/^https:\/\/\S+\.\S+/i.test(withScheme(latest.current.ctaUrl))) return "De knop heeft een link nodig die met https:// begint (stap 5, Afronding). Of maak de knoptekst leeg.";
     return "";
   }
 
@@ -586,13 +650,13 @@ export function EmailWizard({
   return (
     <>
       {fromCalendar && <PlanningNotice action="Versturen" dateTime={scheduleAt} returnDate={returnDate} existing={!!initial} />}
-      <section className={"pw ew" + (step === 5 ? " ew-wide" : "")} aria-labelledby="ew-title">
+      <section className={"pw ew" + (step === RESULT_STEP ? " ew-wide" : "")} aria-labelledby="ew-title">
         <div className="pw-top">
-          <div className="pw-progress" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step} aria-label={`Stap ${step} van 5`}>
-            <i style={{ width: (step / 5) * 100 + "%" }} />
+          <div className="pw-progress" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={Math.min(step, 5)} aria-label={step === RESULT_STEP ? "Alle 5 stappen gedaan" : `Stap ${step} van 5`}>
+            <i style={{ width: (Math.min(step, 5) / 5) * 100 + "%" }} />
           </div>
           <p className="pw-stepnr">
-            Stap {step} van 5 · {WIZARD_STEPS[step - 1]}
+            {step === RESULT_STEP ? <>Klaar · Controleren en versturen</> : <>Stap {step} van 5 · {WIZARD_STEPS[step - 1]}</>}
             <span className="pw-saved" aria-live="polite">
               {saved === "saving" ? "Opslaan…" : saved === "saved" && w.type ? (record?.status === "scheduled" ? "Ingepland" : record?.status === "approved" ? "Goedgekeurd" : "Concept opgeslagen") : ""}
             </span>
@@ -740,14 +804,14 @@ export function EmailWizard({
             <p className="ew-hint">
               {w.manual ? (
                 <>
-                  Je schrijft de tekst zelf in stap 5.{" "}
+                  Je schrijft de tekst zelf, na de laatste stap.{" "}
                   <button type="button" className="ew-inline" onClick={() => updateW({ manual: false })}>
                     Toch Mavix laten schrijven
                   </button>
                 </>
               ) : (
                 <>
-                  Mavix schrijft de e-mail in stap 5. Prijzen en acties verzint Mavix niet.{" "}
+                  Mavix schrijft de e-mail pas als je na de laatste stap op “Genereer e-mail” klikt. Prijzen en acties verzint Mavix niet.{" "}
                   <button type="button" className="ew-inline" onClick={() => updateW({ manual: true })}>
                     Liever zelf schrijven?
                   </button>
@@ -757,8 +821,15 @@ export function EmailWizard({
           </div>
         )}
 
-        {step === 4 && (
+        {step === 3 && (
           <div className="pw-form ew-details">
+            {fields.event && (
+              <label className="pw-field">
+                Wanneer en waar
+                <input value={w.eventInfo || ""} maxLength={300} placeholder="Bijv. 14 december, 15.00 uur, in onze winkel" onChange={(e) => updateW({ eventInfo: e.target.value })} />
+              </label>
+            )}
+            {fields.product && (
             <label className="pw-field">
               Product of dienst
               <select value={w.product} onChange={(e) => updateW({ product: e.target.value })}>
@@ -773,7 +844,10 @@ export function EmailWizard({
                 </small>
               )}
             </label>
+            )}
+            {(fields.offer || fields.code) && (
             <div className="ew-row">
+              {fields.offer && (
               <label className="pw-field">
                 Aanbieding
                 <input value={w.offer} maxLength={300} list="ew-offers" placeholder="Bijv. 2 halen, 1 betalen" onChange={(e) => updateW({ offer: e.target.value })} />
@@ -783,22 +857,16 @@ export function EmailWizard({
                   ))}
                 </datalist>
               </label>
+              )}
+              {fields.code && (
               <label className="pw-field">
                 Kortingscode
                 <input value={w.code} maxLength={40} placeholder="Bijv. WINTER10" autoCapitalize="characters" onChange={(e) => updateW({ code: e.target.value.replace(/\s+/g, "") })} />
               </label>
+              )}
             </div>
-            <p className="ew-hint">Vul een aanbieding of code alleen in als je die echt hebt. Mavix verzint er nooit zelf een.</p>
-            <div className="ew-row">
-              <label className="pw-field">
-                Knoptekst
-                <input value={cta} maxLength={40} placeholder={type?.cta} onChange={(e) => change(setCta)(e.target.value)} />
-              </label>
-              <label className="pw-field">
-                Link van de knop
-                <input type="url" inputMode="url" value={ctaUrl} placeholder="https://jouwwebsite.nl" onChange={(e) => change(setCtaUrl)(e.target.value)} onBlur={() => setCtaUrl(withScheme(ctaUrl))} />
-              </label>
-            </div>
+            )}
+            {(fields.offer || fields.code) && <p className="ew-hint">Vul een aanbieding of code alleen in als je die echt hebt. Mavix verzint er nooit zelf een.</p>}
 
             <fieldset className="ew-image">
               <legend>Afbeelding</legend>
@@ -868,7 +936,118 @@ export function EmailWizard({
           </div>
         )}
 
-        {step === 5 &&
+        {step === 4 && (
+          <div className="pw-form ew-style">
+            <fieldset className="ew-group">
+              <legend>Toon</legend>
+              <div className="pw-chips" role="radiogroup" aria-label="Toon">
+                {EMAIL_TONES.map((t) => (
+                  <button key={t.id} type="button" role="radio" aria-checked={style.tone === t.id} className="pw-chip" onClick={() => setStyle({ tone: t.id })}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="ew-group">
+              <legend>Lengte</legend>
+              <div className="pw-chips" role="radiogroup" aria-label="Lengte">
+                {EMAIL_LENGTHS.map((l) => (
+                  <button key={l.id} type="button" role="radio" aria-checked={style.length === l.id} className="pw-chip" onClick={() => setStyle({ length: l.id })}>
+                    {l.label} <small>· {l.hint}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="ew-row">
+              <fieldset className="ew-group">
+                <legend>Taal</legend>
+                <div className="pw-chips" role="radiogroup" aria-label="Taal">
+                  {(["nl", "en"] as const).map((l) => (
+                    <button key={l} type="button" role="radio" aria-checked={style.language === l} className="pw-chip" onClick={() => setStyle({ language: l })}>
+                      {LANG_LABEL[l]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="ew-group">
+                <legend>Aanspreekvorm</legend>
+                <div className="pw-chips" role="radiogroup" aria-label="Aanspreekvorm">
+                  {(["je", "u"] as const).map((a) => (
+                    <button key={a} type="button" role="radio" aria-checked={style.address === a} className="pw-chip" onClick={() => setStyle({ address: a })}>
+                      {a === "je" ? "Je en jij" : "U"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <fieldset className="ew-group">
+              <legend>Emoji</legend>
+              <div className="pw-chips" role="radiogroup" aria-label="Emoji">
+                {(["geen", "weinig"] as const).map((e) => (
+                  <button key={e} type="button" role="radio" aria-checked={style.emoji === e} className="pw-chip" onClick={() => setStyle({ emoji: e })}>
+                    {e === "geen" ? "Geen emoji" : "Een paar emoji"}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <p className="ew-hint">
+              {profile.voice?.trim() ? <>Je merkstem in de Brand Hub: “{profile.voice.trim().slice(0, 120)}”.</> : <>Nog geen merkstem in je <Link href="/brand-hub">Brand Hub</Link>; Mavix begint met vriendelijk en je-vorm.</>}
+            </p>
+          </div>
+        )}
+
+        {step === 5 && (
+          <div className="pw-form ew-finish">
+            <div className="ew-row">
+              <label className="pw-field">
+                Knoptekst
+                <input value={cta} maxLength={40} placeholder={type?.cta} onChange={(e) => change(setCta)(e.target.value)} />
+              </label>
+              <label className="pw-field">
+                Link van de knop
+                <input type="url" inputMode="url" value={ctaUrl} placeholder="https://jouwwebsite.nl" onChange={(e) => change(setCtaUrl)(e.target.value)} onBlur={() => setCtaUrl(withScheme(ctaUrl))} />
+              </label>
+            </div>
+            <div className="ew-row">
+              <label className="pw-field">
+                Contactgegevens <small>Optioneel</small>
+                <input value={finish.contact} maxLength={200} placeholder={profile.phone ? "Bijv. bel ons op " + profile.phone : "Bijv. telefoon of e-mailadres"} onChange={(e) => setFinish({ contact: e.target.value })} />
+              </label>
+              <label className="pw-field">
+                Deadline <small>Optioneel</small>
+                <input type="date" value={finish.deadline} onChange={(e) => setFinish({ deadline: e.target.value })} />
+              </label>
+            </div>
+            <label className="pw-field">
+              Afzender
+              <input value={finish.sender} maxLength={80} placeholder={profile.name || "Je bedrijfsnaam"} onChange={(e) => setFinish({ sender: e.target.value })} />
+            </label>
+            <label className="pw-field">
+              Extra instructies <small>Optioneel</small>
+              <textarea rows={3} maxLength={600} value={finish.extra} placeholder="Bijv. noem dat we op zondag ook open zijn" onChange={(e) => setFinish({ extra: e.target.value })} />
+            </label>
+            <section className="ew-summary" aria-labelledby="ew-summary-title">
+              <h2 id="ew-summary-title">Samenvatting</h2>
+              <dl>
+                <dt>Doel</dt>
+                <dd>{type?.label || "Nog niet gekozen"}</dd>
+                <dt>Doelgroep</dt>
+                <dd>
+                  {audienceLabel(audience)} · {counts.optIn} met opt-in
+                </dd>
+                <dt>Inhoud</dt>
+                <dd>{[topic.trim() || "Nog niets ingevuld", fields.event && w.eventInfo?.trim(), fields.product && w.product, fields.offer && w.offer.trim(), fields.code && w.code.trim() && "code " + w.code.trim()].filter(Boolean).join(" · ")}</dd>
+                <dt>Schrijfstijl</dt>
+                <dd>{[EMAIL_TONES.find((t) => t.id === style.tone)?.label, EMAIL_LENGTHS.find((l) => l.id === style.length)?.label.toLowerCase(), LANG_LABEL[style.language], style.address === "u" ? "u-vorm" : "je-vorm", style.emoji === "geen" ? "geen emoji" : "een paar emoji"].join(", ")}</dd>
+                <dt>Afronding</dt>
+                <dd>{[cta.trim() ? "knop “" + cta.trim() + "”" : "geen knop", finish.deadline && "deadline " + niceDate(finish.deadline), finish.contact.trim() && "met contactgegevens", "afzender " + (finish.sender.trim() || profile.name || "je bedrijf")].filter(Boolean).join(" · ")}</dd>
+              </dl>
+            </section>
+            {!w.manual && <p className="ew-hint">Mavix schrijft je e-mail in één keer; dat telt mee voor je AI-gebruik. Daarna kun je alles nog aanpassen. Er wordt niets verstuurd tot je dat zelf bevestigt.</p>}
+          </div>
+        )}
+
+        {step === RESULT_STEP &&
           (busy === "generate" && !content.body.trim() ? (
             <div className="pw-generating" role="status">
               <Loader2 className="pw-spin" size={22} aria-hidden="true" />
@@ -878,6 +1057,11 @@ export function EmailWizard({
             <>
               <div className="ew-review">
                 <div className="ew-edit">
+                  {warnings.length > 0 && (
+                    <p className="ew-note" role="status">
+                      Controleer dit voor je verstuurt: de tekst noemt {warnings.map((x) => "“" + x + "”").join(", ")}, wat je niet zelf hebt opgegeven. Klopt het niet, pas de tekst dan aan.
+                    </p>
+                  )}
                   {stale && !w.manual && (
                     <p className="ew-note">
                       Je hebt in een eerdere stap iets aangepast.{" "}
@@ -911,7 +1095,7 @@ export function EmailWizard({
                     <input value={content.subject} maxLength={120} onChange={(e) => change(setContent)({ ...content, subject: e.target.value })} />
                   </label>
                   <label className="pw-field">
-                    Voorbeeldtekst <small>Staat naast het onderwerp in de inbox.</small>
+                    Preheader <small>De korte tekst naast het onderwerp in de inbox.</small>
                     <input value={content.preview} maxLength={150} onChange={(e) => change(setContent)({ ...content, preview: e.target.value })} />
                   </label>
                   <label className="pw-field">
@@ -919,6 +1103,12 @@ export function EmailWizard({
                     <textarea rows={12} maxLength={10000} value={content.body} placeholder={w.manual ? "Schrijf hier je e-mail. Begin met een begroeting, bijvoorbeeld: Hoi [voornaam]," : ""} onChange={(e) => change(setContent)({ ...content, body: e.target.value })} />
                   </label>
                   <div className="pw-chips" role="toolbar" aria-label="Tekst aanpassen met Mavix">
+                    <button type="button" className="pw-chip" disabled={!!busy || !content.body.trim()} onClick={() => void tweak("subject")}>
+                      Alleen onderwerp
+                    </button>
+                    <button type="button" className="pw-chip" disabled={!!busy || !content.body.trim()} onClick={() => void tweak("button")}>
+                      Alleen knoptekst
+                    </button>
                     {QUICK_EDITS.map(([action, label]) => (
                       <button key={action} type="button" className="pw-chip" disabled={!!busy || !content.body.trim()} onClick={() => void quickEdit(action)}>
                         {label}
@@ -934,6 +1124,26 @@ export function EmailWizard({
                       {content.body.trim() ? "Opnieuw schrijven" : "Laat Mavix schrijven"}
                     </button>
                   </div>
+                  {ctaOptions.length > 0 && (
+                    <fieldset className="ew-subjects">
+                      <legend>Kies een knoptekst</legend>
+                      {ctaOptions.map((o) => (
+                        <button
+                          key={o}
+                          type="button"
+                          role="radio"
+                          aria-checked={cta === o}
+                          className="pw-variant"
+                          onClick={() => {
+                            setCta(o);
+                            touch();
+                          }}
+                        >
+                          {o}
+                        </button>
+                      ))}
+                    </fieldset>
+                  )}
                   {busy === "edit" && (
                     <p className="ew-hint" role="status">
                       Mavix past je tekst aan…
@@ -1021,14 +1231,14 @@ export function EmailWizard({
         <div className="pw-nav">
           {step > 1 ? (
             <button type="button" className="pw-back" disabled={working} onClick={() => go(step - 1)}>
-              <ArrowLeft size={18} aria-hidden="true" /> Terug
+              <ArrowLeft size={18} aria-hidden="true" /> Vorige
             </button>
           ) : (
             <span />
           )}
-          {step < 5 && (
+          {step < RESULT_STEP && (
             <button type="button" className="pw-next" disabled={!!busy && busy !== "ideas"} onClick={() => go(step + 1)}>
-              {step === 4 && !w.manual ? "Maak mijn e-mail" : "Volgende"} <ArrowRight size={18} aria-hidden="true" />
+              {step === 5 ? (w.manual ? "Naar je e-mail" : content.body.trim() ? "Naar je e-mail" : "Genereer e-mail") : "Volgende"} {step === 5 && !w.manual && !content.body.trim() ? <Sparkles size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
             </button>
           )}
         </div>

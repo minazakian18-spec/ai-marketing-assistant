@@ -588,3 +588,107 @@
 .pw-edit-form input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid #d6cce8; border-radius: 10px; font: inherit; background: #fff; }
 .pw-edit-form .pw-next { min-width: 48px; padding: 0 14px; }
 .pw-edit-status { margin: 8px 0 0; font-size: .85rem; }
+
+/* Post or Story per platform */
+.pw-formats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pw-formats legend {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pw-format-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pw-format-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 108px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pw-ink);
+}
+.pw-format-row .pw-chip {
+  min-height: 36px;
+  font-size: 14px;
+}
+.pw-chip[aria-checked="true"] {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+  color: var(--pw-accent);
+}
+.pw-format-hint {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #425466;
+}
+/* Story preview: vertical 9:16, no caption */
+.pv-story {
+  max-width: 240px;
+  border: 0;
+  background: transparent;
+}
+.pv-story-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #1a1f36;
+  overflow: hidden;
+}
+.pv-story-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pv-story-frame .pv-noimg {
+  color: #e3e8ee;
+}
+.pv-story-bar {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.pv-story-bar span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+}
+.pv-story .pv-story-frame header {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  padding: 6px 10px;
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.pv-story .pv-story-frame header small {
+  opacity: 0.85;
+}
+.pv-story-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #425466;
+  text-align: center;
+}

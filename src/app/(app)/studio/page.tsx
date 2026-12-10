@@ -100,6 +100,7 @@ function Studio() {
             {!!count[t.id] && <span className="st2-count">{count[t.id]}</span>}
           </Link>
         ))}
+        <Link href="/media">Video Studio</Link>
       </nav>
       {!ready ? <p role="status">Content Studio laden…</p> : tab === "ideeen" ? <IdeasBoard /> : tab === "notities" ? <NotesBoard /> : tab === "campagne" ? <Campaigns /> : <AllContent />}
     </PageLayout>
