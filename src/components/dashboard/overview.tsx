@@ -5,7 +5,7 @@ import type { Workspace } from "@/lib/types";
 import { campaignSummary, type Campaign } from "@/lib/campaigns";
 import type { MarketingCopy } from "@/lib/studio";
 import type { SourceBlock } from "@/lib/insights";
-import { monthToDate, unavailableState } from "@/lib/dashboard-overview";
+import { monthToDate, unavailableState, type ServerDashboard } from "@/lib/dashboard-overview";
 
 // Dashboard "Overzicht": four key figures. Label, number, change against the
 // previous period and a sparkline. Only measured data: Mavix's own records
@@ -71,6 +71,7 @@ type OverviewWorkspace = Pick<Workspace, "posts" | "email"> & { copies?: Marketi
 
 export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
+  const [server, setServer] = useState<ServerDashboard>({});
   const [fetchedAt, setFetchedAt] = useState<string>("");
   useEffect(() => {
     let live = true;
@@ -79,6 +80,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       .then((d) => {
         if (!live) return;
         setBlocks(d?.blocks || []);
+        setServer(d?.dashboard || {});
         setFetchedAt(d?.generatedAt || new Date().toISOString());
       })
       .catch(() => live && setBlocks([]));
@@ -130,14 +132,17 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       state: month.value === 0 && month.previous === 0 ? "zero" : "ok",
     };
 
-    // 3. Campaigns that are still running: Content Studio campaigns with
-    // open items (or none yet) plus loose e-mails that are scheduled.
+    // 3. Campaigns that are still running: Content Studio campaigns with an
+    // open social or e-mail item plus loose e-mails that are scheduled (the
+    // definition of /api/insights `dashboard.activeCampaigns`). The server's
+    // own count wins once it arrives; the local count covers demo mode and
+    // the first render.
     const openCampaigns = campaigns.filter((c) => {
       const s = campaignSummary(workspace, c);
-      return s.total === 0 || s.done < s.total;
+      return s.total > 0 && s.done < s.total;
     }).length;
     const scheduledMails = mails.filter((m) => m.status === "scheduled" && !m.campaignId).length;
-    const active = openCampaigns + scheduledMails;
+    const active = server.activeCampaigns?.value ?? openCampaigns + scheduledMails;
     const activeCard: Card = {
       id: "campaigns",
       label: "Actieve campagnes",
@@ -146,7 +151,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       series: null,
       source: "Content Studio-campagnes die nog lopen en ingeplande e-mails",
       zeroNote: "Er loopt nu geen campagne en er staat geen e-mail ingepland.",
-      compare: active ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledMails ? `${scheduledMails} ingeplande ${scheduledMails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
+      compare: active && active === openCampaigns + scheduledMails ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledMails ? `${scheduledMails} ingeplande ${scheduledMails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
       state: active === 0 ? "zero" : "ok",
     };
 
@@ -165,10 +170,15 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       zeroNote: "Verstuurde mails zijn nog niet geopend of aangeklikt.",
       compare: interactions != null ? [opened ? `${nl.format(opened.value || 0)} geopend` : "", clicked ? `${nl.format(clicked.value || 0)} geklikt` : ""].filter(Boolean).join(" · ") : undefined,
       state: loading ? "loading" : interactions != null ? (interactions === 0 ? "zero" : "ok") : "unavailable",
-      ...(!loading && interactions == null ? { stateTitle: "Nog niets verstuurd", reason: email?.reason || "Nog geen campagne verstuurd via Mavix in de afgelopen 30 dagen.", href: email?.href || "/email?tab=assist", cta: "E-mail maken" } : {}),
+      // No sends yet is a different message than a source that cannot be read right now.
+      ...(!loading && interactions == null
+        ? email?.reasonCode === "temporary"
+          ? { stateTitle: "Tijdelijk niet beschikbaar", reason: email.reason || "E-mailresultaten konden niet volledig worden geladen.", href: email.href || "/email", cta: "Bekijken" }
+          : { stateTitle: "Nog niets verstuurd", reason: email?.reason || "Nog geen campagne verstuurd via Mavix in de afgelopen 30 dagen.", href: email?.href || "/email?tab=assist", cta: "E-mail maken" }
+        : {}),
     };
     return [reachCard, postsCard, activeCard, mailCard];
-  }, [workspace, blocks]);
+  }, [workspace, blocks, server]);
 
   const fetched = fetchedAt ? new Date(fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
 

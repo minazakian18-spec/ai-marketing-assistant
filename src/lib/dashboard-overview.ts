@@ -17,10 +17,22 @@ export function monthToDate(times: number[], now = new Date()) {
   };
 }
 
-/** How the source explains a missing number: not connected, a choice to make, or a hiccup. */
+/**
+ * How the source explains a missing number. The typed reasonCode from
+ * /api/insights is leading; the reason text is only a fallback for an older
+ * server that does not send one yet.
+ */
 export function unavailableState(block: SourceBlock | undefined): { stateTitle: string; cta: string } {
+  const code = block?.reasonCode;
   const reason = block?.reason || "";
-  if (!block || /^koppel/i.test(reason)) return { stateTitle: "Niet gekoppeld", cta: "Koppelen" };
-  if (/^kies/i.test(reason)) return { stateTitle: "Keuze nodig", cta: "Kiezen" };
+  if (!block || code === "not_connected" || (!code && /^koppel/i.test(reason))) return { stateTitle: "Niet gekoppeld", cta: "Koppelen" };
+  if (code === "selection_required" || (!code && /^kies/i.test(reason))) return { stateTitle: "Keuze nodig", cta: "Kiezen" };
+  if (code === "permission_missing") return { stateTitle: "Toestemming nodig", cta: "Toestemming geven" };
+  if (code === "expired" || code === "access_lost") return { stateTitle: "Opnieuw verbinden", cta: "Opnieuw verbinden" };
+  if (code === "approval_required") return { stateTitle: "Wacht op goedkeuring", cta: "Bekijken" };
+  if (code === "quota") return { stateTitle: "Limiet bereikt", cta: "Bekijken" };
   return { stateTitle: "Tijdelijk niet beschikbaar", cta: "Bekijken" };
 }
+
+/** The dashboard metric the server computes itself, if this server already sends it. */
+export type ServerDashboard = { activeCampaigns?: { value: number; previous: number | null; asOf: string; source: string } };

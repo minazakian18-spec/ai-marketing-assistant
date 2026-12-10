@@ -37,3 +37,15 @@ test("progress covers regular steps only, brand progress is clamped", () => {
   assert.equal(todos.find((t) => t.id === "week").detail, "2 items staan ingepland voor de komende 7 dagen.");
   assert.deepEqual(todoProgress(todos), { done: 3, total: 4, urgent: 1 });
 });
+
+test("a temporary provider problem or quota asks for patience, not for a new connection", () => {
+  const todos = buildTodos(base({ status: statuses({ gmail: "temporary", google_calendar: "quota", google_search_console: "expired", google_business: "permission_missing" }) }));
+  const byId = (id) => todos.find((t) => t.id === id);
+  assert.equal(byId("reconnect-gmail").title, "Gmail tijdelijk niet beschikbaar");
+  assert.equal(byId("reconnect-gmail").cta, "Status bekijken");
+  assert.match(byId("reconnect-google_calendar").detail, /limiet/i);
+  assert.equal(byId("reconnect-google_search_console").cta, "Opnieuw verbinden");
+  assert.match(byId("reconnect-google_search_console").detail, /verlopen/);
+  assert.equal(byId("reconnect-google_business").cta, "Toestemming geven");
+  for (const id of ["reconnect-gmail", "reconnect-google_calendar", "reconnect-google_search_console", "reconnect-google_business"]) assert.equal(byId(id).href, "/account/integraties?beheer=google");
+});
