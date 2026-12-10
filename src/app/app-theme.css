@@ -23,16 +23,6 @@
   --app-nav: #f9fafb;
   --app-line: #e5e8ec;
   --app-line-strong: #d5dbe1;
-  /* Older names still used by module sheets: they resolve to the same
-     greys, so one border colour exists in the app (workspace.css and
-     polish.css set these to a warmer purple-grey at :root). */
-  --app-border: var(--app-line);
-  --app-border-strong: var(--app-line-strong);
-  --app-text-2: var(--app-text);
-  --app-surface: var(--app-bg);
-  --app-radius-lg: var(--app-r-lg);
-  --app-shadow-sm: var(--app-shadow-control);
-  --app-shadow-md: var(--app-shadow-overlay);
   /* Colour: accent (Mavix indigo, from the logo) */
   --app-accent: #5a3fd9;
   --app-accent-hover: #4a31c2;
@@ -961,8 +951,7 @@ html:has(.app-shell) body::before {
   padding-top: 12px;
   border-top: 1px solid var(--app-line);
 }
-/* Below 900px (tablet with sidebar) the status and button drop under the text. */
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .app-shell .int-row {
     grid-template-columns: 40px minmax(0, 1fr);
   }

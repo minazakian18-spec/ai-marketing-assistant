@@ -215,7 +215,9 @@ export function AdsDashboard() {
       <section className="ads-card ads-advice" aria-labelledby="ads-advice">
         <div className="ads-section-head">
           <div>
-            <h2 id="ads-advice">Analyse en voorstellen van Mavix</h2>
+            <h2 id="ads-advice">
+              <Sparkles size={17} aria-hidden="true" /> Analyse en voorstellen van Mavix
+            </h2>
             <p>Mavix bekijkt je cijfers van de gekozen periode als een Google Ads-specialist: wat werkt, wat geld kost zonder resultaat, waarom, en wat je nu het beste kunt doen. Het blijven voorstellen; Mavix wijzigt niets in Google Ads.</p>
           </div>
           <button type="button" className="button primary" disabled={thinking} onClick={() => void ask()}>

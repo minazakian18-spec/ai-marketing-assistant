@@ -498,6 +498,7 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
             <OptimizationList r={r} />
             {!advice && (
               <div className="adx-empty is-inline">
+                <Sparkles size={20} aria-hidden="true" />
                 <h3>Diepere analyse van {shortDate(r.period.from)} t/m {shortDate(r.period.to)}</h3>
                 <p>Optioneel: Mavix bekijkt je cijfers en Brand Hub als een Google Ads-specialist, met budgetadvies. Een analyse kost 1 credit.</p>
                 <button type="button" className="button primary" disabled={thinking} onClick={() => void ask()}>
