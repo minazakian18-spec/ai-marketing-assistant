@@ -30,14 +30,14 @@ function InsightsPage() {
   const { ready } = useWorkspace();
   const raw = useSearchParams().get("tab");
   const tab: Tab = (TABS.find(([id]) => id === raw)?.[0] || "algemeen") as Tab;
-  const { blocks, error } = useInsightBlocks();
+  const { blocks, error, generatedAt } = useInsightBlocks();
   if (!ready)
     return (
       <PageLayout title="Inzichten" subtitle="Ontdek hoe je marketing presteert en waar je kunt groeien.">
         <p role="status">Inzichten laden…</p>
       </PageLayout>
     );
-  const props = { blocks, error };
+  const props = { blocks, error, generatedAt };
   return (
     <PageLayout title="Inzichten" subtitle="Ontdek hoe je marketing presteert en waar je kunt groeien." className="ins">
       <nav className="ws-tabs ins-tabs" aria-label="Inzichten onderdelen">

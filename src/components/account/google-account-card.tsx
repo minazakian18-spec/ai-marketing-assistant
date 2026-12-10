@@ -100,6 +100,11 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
                     <Link href={s.href} className="text-link">
                       {s.status === "selection_required" ? "Locatie kiezen" : "Bekijken"}
                     </Link>
+                  ) : ["reconnect_required", "permission_missing", "error"].includes(s.status) ? (
+                    // The repair is always the same: one new Google consent for the whole account.
+                    <button type="button" className="text-link int-google-fix" disabled={demo || !!busy} onClick={() => void connect()}>
+                      {s.status === "permission_missing" ? "Toestemming geven" : "Opnieuw verbinden"}
+                    </button>
                   ) : null}
                 </li>
               );

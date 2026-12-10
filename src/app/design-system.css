@@ -177,6 +177,7 @@
 .ig-pub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; font-weight: 600; }
 .ig-pub.is-live { color: var(--ds-success, #067647); }
 .ig-pub.is-sim { color: var(--ds-muted); font-weight: 500; }
+.ig-pub.is-failed { color: var(--ds-danger, #b42318); font-weight: 500; }
 .ig-pub a { display: inline-flex; align-items: center; gap: 3px; }
 /* E-mail: pre-flight, test e-mail and real send. */
 .em-send { display: grid; gap: 10px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--ds-border, #e7e4ef); border-radius: 12px; background: #fff; }

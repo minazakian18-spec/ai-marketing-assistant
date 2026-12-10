@@ -6,7 +6,7 @@ import { ExternalLink, Send } from "lucide-react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
 import { publishStatusText } from "@/lib/instagram-publish";
-import { platformsLabel, postPlatforms, socialProblems, type SocialPlatform } from "@/lib/social-platforms";
+import { PLATFORM_LABEL, platformsLabel, postPlatforms, socialProblems, type SocialPlatform } from "@/lib/social-platforms";
 import type { Post } from "@/lib/types";
 
 // Real Instagram publishing (POST /api/social/publish). The button is only
@@ -144,29 +144,51 @@ export function FacebookPublishBar() {
   );
 }
 
-/** Status line for a post: real publication per platform, or the earlier simulation. */
+/** Platforms of a post that really went out, and those whose last attempt failed. */
+export function platformOutcome(post: Pick<Post, "instagram" | "facebook" | "publishResults" | "platforms">) {
+  const done: SocialPlatform[] = [];
+  if (post.instagram?.mediaId) done.push("instagram");
+  if (post.facebook?.postId) done.push("facebook");
+  const failed = (Object.entries(post.publishResults || {}) as [SocialPlatform, { status: string; error?: string }][])
+    .filter(([p, r]) => r.status === "failed" && !done.includes(p))
+    .map(([p, r]) => ({ platform: p, error: r.error || "niet gelukt" }));
+  const pending = postPlatforms(post).filter((p) => !done.includes(p));
+  return { done, failed, pending };
+}
+
+/** Status line for a post: real publication per platform, what failed, or the earlier simulation. */
 export function PublishStatus({ post }: { post: Post }) {
+  const { failed } = platformOutcome(post);
   const live = [
-    post.status === "published" && post.instagram?.mediaId ? { label: "Instagram", href: post.instagram.permalink } : null,
+    post.instagram?.mediaId ? { label: "Instagram", href: post.instagram.permalink } : null,
     post.facebook?.postId ? { label: "Facebook", href: post.facebook.permalink } : null,
   ].filter((x): x is { label: string; href: string | undefined } => !!x);
+  const failedLine = failed.length > 0 && (
+    <span className="ig-pub is-failed" role={live.length ? undefined : "status"}>
+      {failed.map((f) => PLATFORM_LABEL[f.platform] + ": niet gelukt (" + f.error + ")").join(" · ")}
+    </span>
+  );
   if (live.length)
     return (
-      <span className="ig-pub is-live">
-        Gepubliceerd op {live.map((l, i) => (
-          <span key={l.label}>
-            {i > 0 && " en "}
-            {l.label}
-            {l.href && (
-              <a href={l.href} target="_blank" rel="noreferrer" aria-label={"Bekijk op " + l.label}>
-                {" "}
-                Bekijk <ExternalLink size={12} aria-hidden="true" />
-              </a>
-            )}
-          </span>
-        ))}
-      </span>
+      <>
+        <span className="ig-pub is-live">
+          Gepubliceerd op {live.map((l, i) => (
+            <span key={l.label}>
+              {i > 0 && " en "}
+              {l.label}
+              {l.href && (
+                <a href={l.href} target="_blank" rel="noreferrer" aria-label={"Bekijk op " + l.label}>
+                  {" "}
+                  Bekijk <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
+            </span>
+          ))}
+        </span>
+        {failedLine}
+      </>
     );
+  if (failedLine) return failedLine;
   if (post.status === "published") return <span className="ig-pub is-sim">Gepubliceerd (simulatie, niet echt geplaatst)</span>;
   return null;
 }
@@ -179,9 +201,14 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
   const [error, setError] = useState("");
   const own = postPlatforms(post);
   const [where, setWhere] = useState<"instagram" | "facebook" | "both">(own.length === 2 ? "both" : own[0]);
-  const platforms: SocialPlatform[] = !choose ? own : where === "both" ? ["instagram", "facebook"] : [where];
+  // After a partial publish only the platforms that are still open can be
+  // (re)published; what already went out is never posted twice.
+  const outcome = platformOutcome(post);
+  const partial = outcome.done.length > 0 && outcome.pending.length > 0;
+  const platforms: SocialPlatform[] = partial ? outcome.pending : !choose ? own : where === "both" ? ["instagram", "facebook"] : [where];
   const whereLabel = platformsLabel(platforms);
   if (post.status !== "approved" && post.status !== "scheduled") return null;
+  if (partial && !platforms.length) return null;
   const problems = socialProblems({ ...post, platforms });
   const ig = capability ?? caps?.instagram ?? null;
   const fb = caps?.facebook ?? null;
@@ -205,7 +232,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
 
   return (
     <div className="ig-publish">
-      {choose && <div className="ig-where" role="radiogroup" aria-label="Waar plaatsen?">
+      {choose && !partial && <div className="ig-where" role="radiogroup" aria-label="Waar plaatsen?">
         <span>Plaatsen op</span>
         {([
           ["instagram", "Instagram", ["instagram"]],
@@ -222,7 +249,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
       </div>}
       <button type="button" className="button primary" disabled={blocked || busy} onClick={() => setOpen(true)} aria-describedby={blocked ? "pub-" + post.id : undefined}>
         <Send size={14} aria-hidden="true" />
-        {busy ? "Publiceren…" : choose ? "Nu publiceren" : "Nu publiceren op " + whereLabel}
+        {busy ? "Publiceren…" : partial ? "Opnieuw plaatsen op " + whereLabel : choose ? "Nu publiceren" : "Nu publiceren op " + whereLabel}
       </button>
       {blocked && reason && (
         <small id={"pub-" + post.id} className="field-note">
@@ -234,8 +261,8 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
           {error}
         </small>
       )}
-      <ConfirmDialog open={open} onClose={() => setOpen(false)} title={"Nu publiceren op " + whereLabel + "?"} confirmLabel="Publiceren" onConfirm={() => void publish()}>
-        {`Deze post wordt direct op ${where === "instagram" ? ig?.account || "je Instagram-account" : where === "facebook" ? fb?.account || "je Facebook-pagina" : (ig?.account || "Instagram") + " en " + (fb?.account || "je Facebook-pagina")} geplaatst, met ${(post.media || []).length === 1 ? "1 foto" : (post.media || []).length + " foto's"}. Verwijderen of aanpassen doe je daarna in ${whereLabel} zelf.`}
+      <ConfirmDialog open={open} onClose={() => setOpen(false)} title={(partial ? "Opnieuw plaatsen op " : "Nu publiceren op ") + whereLabel + "?"} confirmLabel={partial ? "Opnieuw plaatsen" : "Publiceren"} onConfirm={() => void publish()}>
+        {`Deze post wordt direct op ${platforms.length === 2 ? (ig?.account || "Instagram") + " en " + (fb?.account || "je Facebook-pagina") : platforms[0] === "instagram" ? ig?.account || "je Instagram-account" : fb?.account || "je Facebook-pagina"} geplaatst, met ${(post.media || []).length === 1 ? "1 foto" : (post.media || []).length + " foto's"}.${partial ? " Wat al geplaatst is (" + outcome.done.map((p) => PLATFORM_LABEL[p]).join(" en ") + ") wordt niet opnieuw geplaatst." : ""} Verwijderen of aanpassen doe je daarna in ${whereLabel} zelf.`}
       </ConfirmDialog>
     </div>
   );

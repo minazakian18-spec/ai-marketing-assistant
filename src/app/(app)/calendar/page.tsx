@@ -18,7 +18,7 @@ import { matchesChannel, toCalendarItems, type CalendarItem, type CalendarStatus
 import type { Post } from "@/lib/types";
 import { campaignError, type EmailCampaign } from "@/lib/email-model";
 import { isBrowserDemo } from "@/lib/demo";
-import { MAVIX_TZ, addDays, zonedParts, type ClientEvent, type EventInput } from "@/lib/calendar/core";
+import { MAVIX_TZ, addDays, zonedParts, zonedToUtc, type ClientEvent, type EventInput } from "@/lib/calendar/core";
 import { CalendarDetailPanel } from "@/components/calendar/detail-panel";
 import { TimeGrid } from "@/components/calendar/time-grid";
 import { MonthGrid } from "@/components/calendar/month-grid";
@@ -399,8 +399,9 @@ export default function CalendarPage() {
   async function moveItem(item: CalendarItem, dateKey: string, timeStr: string) {
     const time = timeStr || DEFAULT_TIME[item.channel];
     const dateValue = dateKey + "T" + time;
-    // Planned content keeps the existing rule: a scheduled item needs a future moment.
-    if (item.status === "scheduled" && new Date(dateValue) <= new Date()) {
+    // Planned content keeps the existing rule: a scheduled item needs a future
+    // moment, judged in Dutch time (the time Mavix publishes in), not the browser's.
+    if (item.status === "scheduled" && zonedToUtc(dateKey, time, MAVIX_TZ) <= Date.now()) {
       setToast("Ingeplande content moet een moment in de toekomst hebben. Kies een latere datum of tijd.");
       return;
     }
@@ -419,7 +420,7 @@ export default function CalendarPage() {
     mirrorAfterChange();
   }
   async function approveItem(item: CalendarItem) {
-    const future = !!item.date && new Date(item.date + "T" + (item.time || "00:00")) > new Date();
+    const future = !!item.date && zonedToUtc(item.date, item.time || "00:00", MAVIX_TZ) > Date.now();
     if (item.source.kind === "post") {
       const post = data.posts.find((p) => p.id === item.source.id);
       if (!post) return;
