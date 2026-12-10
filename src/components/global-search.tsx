@@ -14,7 +14,7 @@ type Entry = { href: string; label: string; group: string; hint?: string; keywor
 const KEYWORDS: Record<string, string> = {
   "/dashboard": "overzicht start home vandaag",
   "/agent": "ai assistent chat vraag",
-  "/inbox": "berichten gesprekken whatsapp gmail instagram facebook messenger dm",
+  "/inbox": "berichten gesprekken instagram facebook messenger dm e-mail",
   "/contacten": "klanten lijst adressen import",
   "/studio": "content maken posts teksten afbeeldingen concepten",
   "/media": "video studio reel commercial film cinema higgsfield ai video",
