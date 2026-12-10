@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Target } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { isBrowserDemo } from "@/lib/demo";
-import { readiness } from "@/lib/instagram-model";
+import { completion } from "@/lib/brand-strategy";
 import { GOALS, change, goalProgress, nextActions, type Goal, type GoalKind, type SourceBlock } from "@/lib/insights";
 import { PlatformLogo, sourceBrand } from "@/components/platform-logo";
 import type { Brand } from "@/components/brand-icon";
@@ -31,6 +31,7 @@ function Change({ value, previous }: { value: number | null; previous: number | 
 export function useInsightBlocks() {
   const demo = isBrowserDemo();
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
+  const [generatedAt, setGeneratedAt] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
     if (demo) {
@@ -42,13 +43,14 @@ export function useInsightBlocks() {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De resultaten konden niet worden geladen.");
         setBlocks(d.blocks);
+        setGeneratedAt(d.generatedAt || new Date().toISOString());
       })
       .catch((e) => setError((e as Error).message));
   }, [demo]);
-  return { blocks, error };
+  return { blocks, error, generatedAt };
 }
 
-type Props = { blocks: SourceBlock[] | null; error: string };
+type Props = { blocks: SourceBlock[] | null; error: string; generatedAt?: string };
 
 export function NextActions({ blocks }: Props) {
   const { data } = useWorkspace();
@@ -60,7 +62,7 @@ export function NextActions({ blocks }: Props) {
     return {
       drafts: items.filter((i) => i.status === "draft").length,
       scheduledNext7: items.filter((i) => i.status === "scheduled" && i.date && Date.parse(i.date) <= week && Date.parse(i.date) >= Date.now()).length,
-      brandScore: readiness(data.profile).score,
+      brandScore: completion(data.profile).percent,
     };
   }, [data]);
   const actions = blocks ? nextActions(blocks, counts) : [];
@@ -90,15 +92,19 @@ export function NextActions({ blocks }: Props) {
 }
 
 /** Measured results; `only` limits them to the blocks of one tab. */
-export function ResultBlocks({ blocks, error, only, title = "Marketingresultaten", brand = null }: Props & { only?: string[]; title?: string; brand?: Brand | null }) {
+export function ResultBlocks({ blocks, error, generatedAt, only, title = "Marketingresultaten", brand = null }: Props & { only?: string[]; title?: string; brand?: Brand | null }) {
   const list = blocks && (only ? blocks.filter((b) => only.includes(b.id)) : blocks);
+  const fetched = generatedAt ? new Date(generatedAt).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   return (
       <section className="ins-section" aria-labelledby="ins-performance">
         <h2 id="ins-performance" className="has-logo">
           <PlatformLogo brand={brand} size={20} />
           {title}
         </h2>
-        <p className="ins-sub">Alleen gemeten cijfers, met de bron erbij. Waar een koppeling geen gegevens levert, staat waarom.</p>
+        <p className="ins-sub">
+          Alleen gemeten cijfers, met de bron erbij. Waar een koppeling geen gegevens levert, staat waarom.
+          {fetched && list?.some((b) => b.available) ? ` Opgehaald op ${fetched}.` : ""}
+        </p>
         {error && !blocks ? (
           <p className="ins-error" role="alert">
             {error}

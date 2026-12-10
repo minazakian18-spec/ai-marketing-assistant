@@ -131,6 +131,19 @@ export function segmentForGroup(group?: string): Segment {
   return "Alle contacten";
 }
 
+/**
+ * The audience id the e-mail wizard understands for a Contacts filter: a
+ * built-in segment by its stored name, an own segment by its group name, a
+ * tag as "tag:Naam". "Alle contacten" only when nothing was chosen.
+ */
+export function audienceForFilter(filter?: string): string {
+  const f = (filter || "").trim();
+  if (!f || f === "all" || f === "none") return "Alle contacten";
+  if (f.startsWith("tag:")) return f;
+  if (groupToSegment[f]) return groupToSegment[f];
+  return f;
+}
+
 export function recipients(audience: string): typeof liveContacts {
   const parts = audience.split(" + ").map((x) => x.trim()).filter(Boolean);
   if (parts.length > 1) {

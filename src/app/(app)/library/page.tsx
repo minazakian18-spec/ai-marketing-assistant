@@ -83,6 +83,8 @@ export default function LibraryPage() {
   const [failedUploads, setFailedUploads] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const [viewer, setViewer] = useState<LibraryFile | null>(null);
+  // Pixel size of the image in the viewer, read from the image itself (not stored on the file).
+  const [dims, setDims] = useState<{ id: string; w: number; h: number } | null>(null);
   const [rename, setRename] = useState<{ file: LibraryFile; name: string } | null>(null);
   const [move, setMove] = useState<{ ids: string[]; albumId: string } | null>(null);
   const [remove, setRemove] = useState<string[] | null>(null);
@@ -548,6 +550,7 @@ export default function LibraryPage() {
                 <strong>{viewer.name}</strong>
                 <small>
                   {KIND_LABEL[viewer.kind]} · {formatBytes(viewer.size)}
+                  {dims?.id === viewer.id ? ` · ${dims.w} × ${dims.h} px` : ""}
                   {albumName(viewer.albumId) ? " · " + albumName(viewer.albumId) : ""}
                 </small>
               </div>
@@ -568,7 +571,7 @@ export default function LibraryPage() {
                 </div>
               ) : viewer.mimeType.startsWith("image/") && viewer.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={viewer.url} alt={viewer.name} referrerPolicy="no-referrer" />
+                <img src={viewer.url} alt={viewer.name} referrerPolicy="no-referrer" onLoad={(e) => setDims({ id: viewer.id, w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
               ) : viewer.mimeType === "application/pdf" && viewer.url ? (
                 <iframe src={viewer.url} title={viewer.name} sandbox="" />
               ) : (

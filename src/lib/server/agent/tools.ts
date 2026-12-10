@@ -97,9 +97,10 @@ const brandContext: AgentTool<Record<string, never>> = {
       ["industry", "branche"],
       ["description", "omschrijving"],
       ["audience", "doelgroep"],
-      ["toneOfVoice", "tone of voice"],
+      ["voice", "tone of voice"],
     ]
-      .filter(([k]) => !cut(p[k], 1))
+      // Tone of voice lives in profile.voice, the Brand Hub preset, or the older toneOfVoice field.
+      .filter(([k]) => !cut(p[k], 1) && !(k === "voice" && (cut(p.toneOfVoice, 1) || cut((p.strategy as Record<string, unknown> | undefined)?.tonePreset, 1))))
       .map(([, label]) => label);
     return { brand_hub: context, missing_fields: missing, complete: missing.length === 0 };
   },

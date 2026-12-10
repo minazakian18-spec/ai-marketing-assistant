@@ -6,7 +6,7 @@ import { ChannelSnapshots } from "@/components/dashboard/channel-snapshots";
 import { DashboardTodos } from "@/components/dashboard/todos";
 import { UpcomingPlanning, type PlanItem } from "@/components/dashboard/upcoming-planning";
 import { useWorkspace } from "@/components/workspace-provider";
-import { readiness } from "@/lib/instagram-model";
+import { completion } from "@/lib/brand-strategy";
 import { useConnections } from "@/lib/use-connections";
 import { DASHBOARD_INTRO, dashboardGreeting, emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
@@ -45,7 +45,8 @@ export default function Dashboard() {
   const review = items.filter((i) => i.status === "review");
 
   const todos = buildTodos({
-    brandScore: readiness(data.profile).score,
+    // The same score as Brand Hub shows, so both places agree.
+    brandScore: completion(data.profile).percent,
     review: { count: review.length, href: review[0]?.href || "/social?tab=assist" },
     failed: { count: failed.length, href: failed[0]?.href || "/calendar" },
     campaigns: campaigns.length,
@@ -57,7 +58,7 @@ export default function Dashboard() {
     // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
     <PageLayout title={dashboardGreeting(data.profile.name, data.account.firstName)} subtitle={today + " · " + DASHBOARD_INTRO} className="dash">
       <AgentSurface />
-      <Overview posts={data.posts || []} mails={campaigns} campaigns={data.campaigns || []} />
+      <Overview workspace={data} />
       <DashboardTodos todos={todos} />
       <ChannelSnapshots posts={data.posts || []} reviewsConnected={status("google_business") === "connected"} />
       <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />

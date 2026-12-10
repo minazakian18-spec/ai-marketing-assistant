@@ -23,7 +23,7 @@ import {
 import { PageLayout } from "@/components/page-layout";
 import { Mavi } from "@/components/mavi";
 import { useWorkspace } from "@/components/workspace-provider";
-import { readiness } from "@/lib/instagram-model";
+import { completion } from "@/lib/brand-strategy";
 import { isBrowserDemo } from "@/lib/demo";
 import { GoogleAdsConnect } from "./google-ads-connect";
 import { AdsAnalysis, type AdsAdvice } from "./ads-analysis";
@@ -717,7 +717,7 @@ function Connect({ state, onLinked }: { state: AdsState; onLinked: () => void })
   const { data, ready } = useWorkspace();
   // Stable: GoogleAdsConnect reloads its status when this changes.
   const changed = useCallback((linked: boolean) => linked && onLinked(), [onLinked]);
-  const brand = ready ? readiness(data.profile).score : 0;
+  const brand = ready ? completion(data.profile).percent : 0;
   const website = !!data.profile.website?.trim();
   const steps = [
     { title: "Brand Hub voor minstens 80% compleet", text: `Nu ${Math.round(brand)}%. Mavix gebruikt je Brand Hub voor ideeën en analyses.`, done: brand >= 80, href: "/brand-hub", cta: "Brand Hub aanvullen" },

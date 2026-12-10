@@ -637,6 +637,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
             onRewrite={rewrite}
             templates={templates}
             onLoadTemplates={loadTemplates}
+            account={channels?.find((ch) => ch.channel === shown.conversation.channel)?.account || ""}
           />
         ) : (
           <section className="ib-thread ib-thread-empty" aria-live="polite">

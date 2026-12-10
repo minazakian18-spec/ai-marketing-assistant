@@ -121,9 +121,12 @@ export function Thread({
   onRewrite,
   templates,
   onLoadTemplates,
+  account = "",
 }: {
   detail: Detail;
   userId: string;
+  /** Name of the connected account or page this conversation runs through. */
+  account?: string;
   draft: string;
   onDraft: (v: string) => void;
   onSend: (p: SendPayload) => void;
@@ -292,6 +295,7 @@ export function Thread({
           <p>
             <ChannelIcon channel={c.channel} size={12} label />
             {c.contact.handle && c.contact.handle !== c.contact.name && <span>{c.contact.handle}</span>}
+            {account && <span className="ib-via">via {account}</span>}
             {c.subject && <span className="ib-subject">{c.subject}</span>}
             {assignee && <span className="ib-assignee">· {assignee.userId === userId ? "Toegewezen aan jou" : assignee.name}</span>}
           </p>

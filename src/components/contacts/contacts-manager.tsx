@@ -13,7 +13,7 @@ import { SourcesPanel } from "./sources-panel";
 import { CtDialog } from "./ct-dialog";
 import { normalizeOrigin, originOf, OTHER_SOURCE, sourceFolders, sourceLabel } from "@/lib/contact-sources";
 import { NEWSLETTER_GROUP } from "@/lib/newsletter";
-import { contactName, distinctGroups, segmentForGroup } from "@/lib/contact-data";
+import { audienceForFilter, contactName, distinctGroups } from "@/lib/contact-data";
 import { CONSENT_LABEL, consentOf, type Consent } from "@/lib/contact-segments";
 import { addTag, cleanTag, contactsCsv, distinctTags, lastActivity, sortContacts, type SortKey } from "@/lib/contact-analysis";
 import { parseContactFile, type ParsedSheet } from "@/lib/contact-import";
@@ -179,12 +179,21 @@ export function ContactsManager() {
     window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setMessage(`${plural(list.length, "contact", "contacten")} geëxporteerd.`);
   }
+  // Hand a segment or tag to the e-mail wizard; the wizard shows the same
+  // selection and the live number of contacts that may receive the mail.
+  function startCampaign(filter: string) {
+    router.push("/email?tab=assist&audience=" + encodeURIComponent(audienceForFilter(filter)));
+  }
   function useInCampaign() {
     const chosen = contacts.filter((c) => selected.has(c.id));
     const g = new Set(chosen.map((c) => c.group || ""));
     if (g.size > 1) return setMessage("Je selectie bevat meerdere segmenten. Filter eerst op één segment, of kies de doelgroep zelf bij E-mailmarketing.");
-    router.push("/email?tab=assist&audience=" + encodeURIComponent(segmentForGroup(chosen[0]?.group)));
+    if (!chosen[0]?.group) return setMessage("Deze contacten hebben nog geen segment. Geef ze eerst een segment, dan kun je er een e-mail naar sturen.");
+    startCampaign(chosen[0].group);
   }
+  // How many of the contacts in view may really receive a campaign (one per e-mail address).
+  const mailable = useMemo(() => new Set(filtered.filter((c) => consentOf(c) === "proven").map((c) => c.email.trim().toLowerCase())).size, [filtered]);
+  const segmentChosen = segment !== "all" && segment !== "none";
   const allOnPage = rows.length > 0 && rows.every((c) => selected.has(c.id));
   function togglePage() {
     setSelected((prev) => {
@@ -380,6 +389,11 @@ export function ContactsManager() {
                   {only ? "Toon alle contacten" : "Filters wissen"}
                 </button>
               )}
+              {segmentChosen && (
+                <button type="button" className="button secondary ct-export ct-campaign" onClick={() => startCampaign(segment)} disabled={!mailable} title={mailable ? undefined : "Niemand in deze selectie heeft aantoonbare marketingtoestemming."}>
+                  <Mail size={14} aria-hidden="true" /> E-mail naar dit segment
+                </button>
+              )}
               <button type="button" className="button secondary ct-export" onClick={() => exportCsv(filtered)} disabled={!filtered.length}>
                 <Download size={14} aria-hidden="true" /> Exporteren
               </button>
@@ -485,6 +499,8 @@ export function ContactsManager() {
               <span className="ct-muted">
                 {current * pageSize + 1}–{Math.min(filtered.length, (current + 1) * pageSize)} van {filtered.length}
                 {filtered.length !== contacts.length && ` (van ${contacts.length} totaal)`}
+                {" · "}
+                {mailable === 0 ? "niemand" : mailable === 1 ? "1 contact" : `${mailable} contacten`} met aantoonbare toestemming voor campagnes
               </span>
               <div className="ct-pager-controls">
                 <label className="ct-select is-small">

@@ -150,6 +150,8 @@ export default function IntegrationsPage() {
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
   const [manage, setManage] = useState<Integration | null>(null);
+  /** Card to open for management right after loading (from ?beheer=). */
+  const [focus, setFocus] = useState("");
   // After OAuth with several locations: open the Google Bedrijfsprofiel picker.
   const [gbpPicker, setGbpPicker] = useState(false);
   const [fbPicker, setFbPicker] = useState(false);
@@ -181,6 +183,9 @@ export default function IntegrationsPage() {
     if (key) setNotice(NOTICES[key] + (key === "error=permission" && missing.length ? " Ontbrekende Meta-toestemming: " + missing.join(", ") + "." : "") + (key === "connected=instagram" ? (q.get("messaging") === "off" ? " Let op: berichten in de Inbox zijn nog niet ingeschakeld. Daarvoor is extra Meta-toestemming nodig; bij Instagram zie je welke. Je account blijft gewoon gekoppeld." : " Nieuwe berichten verschijnen in de Inbox.") : ""));
     if (q.get("select") === "google_business") setGbpPicker(true);
     if (q.get("select") === "facebook") setFbPicker(true);
+    // The dashboard links straight to the card that needs attention.
+    const beheer = q.get("beheer");
+    if (beheer && /^[a-z_]{3,40}$/.test(beheer)) setFocus(beheer);
     if (q.toString()) window.history.replaceState(null, "", "/account/integraties");
     if (isDemo) {
       setLoaded(true);
@@ -188,6 +193,8 @@ export default function IntegrationsPage() {
     }
     void load()
       .then((list) => {
+        const beheerItem = INTEGRATIONS.find((i) => i.id === q.get("beheer"));
+        if (beheerItem && !beheerItem.planned && list.some((c) => c.provider === beheerItem.provider)) setManage(beheerItem);
         if (list.some((c) => c.provider === "instagram" && c.status === "selection_required") && q.get("select") === "instagram")
         {
           setManage(INTEGRATIONS.find((i) => i.id === "instagram")!);
@@ -278,7 +285,7 @@ export default function IntegrationsPage() {
       )}
       <ul className="int-list int-one ui-card">
         {INTEGRATIONS.map((item) => {
-          if (item.id === "google") return <GoogleAccountCard key="google" onNotice={setNotice} />;
+          if (item.id === "google") return <GoogleAccountCard key="google" onNotice={setNotice} openManage={focus === "google"} />;
           if (item.id === "facebook") return <FacebookPageCard key="facebook" onNotice={(t) => (setNoticeError(false), setNotice(t))} openPicker={fbPicker} />;
           const c = conn(item);
           const pageLinked = item.href ? linkedPages[item.id] : null;

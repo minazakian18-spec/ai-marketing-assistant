@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, FileText, Megaphone, Search, Smartphone, Trash2 } from "lucide-react";
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -30,8 +31,10 @@ const planned = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "n
 
 export function AllContent() {
   const { data, save } = useWorkspace();
+  // ?status=review opens the list filtered (the dashboard links here when several concepts wait).
+  const wanted = useSearchParams().get("status");
   const [kind, setKind] = useState<"all" | ContentKind>("all");
-  const [status, setStatus] = useState<"all" | ContentStatus>("all");
+  const [status, setStatus] = useState<"all" | ContentStatus>(CONTENT_STATUSES.some((s) => s.id === wanted) ? (wanted as ContentStatus) : "all");
   const [range, setRange] = useState<DateRange>("all");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE);

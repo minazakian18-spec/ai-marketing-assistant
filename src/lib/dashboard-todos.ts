@@ -33,6 +33,19 @@ const PROVIDERS: [string, string][] = [
 ];
 const BROKEN = ["reconnect_required", "permission_missing", "error"];
 
+/** Where a connection is repaired: Google services share one account card. */
+export function integrationHref(provider: string) {
+  const card = provider === "gmail" || provider.startsWith("google_") ? "google" : provider;
+  return "/account/integraties?beheer=" + card;
+}
+
+/** The real problem per backend status, in plain words. */
+function brokenDetail(status: string, label: string) {
+  if (status === "permission_missing") return `${label} is gekoppeld, maar Mavix mist een toestemming. Verbind opnieuw en vink alles aan.`;
+  if (status === "error") return `De koppeling met ${label} geeft een fout. Opnieuw verbinden lost dit meestal op.`;
+  return `De toegang tot ${label} is verlopen. Eén keer opnieuw verbinden en alles loopt weer.`;
+}
+
 export function buildTodos(i: TodoInput): Todo[] {
   const urgent: Todo[] = [];
   if (i.failed.count)
@@ -46,17 +59,19 @@ export function buildTodos(i: TodoInput): Todo[] {
       urgent: true,
     });
   if (i.status) {
-    for (const [provider, label] of PROVIDERS)
-      if (BROKEN.includes(i.status(provider)))
+    for (const [provider, label] of PROVIDERS) {
+      const status = i.status(provider);
+      if (BROKEN.includes(status))
         urgent.push({
           id: "reconnect-" + provider,
           title: `${label} opnieuw koppelen`,
-          detail: "De koppeling is verlopen. Eén keer opnieuw verbinden en alles loopt weer.",
-          href: "/account/integraties",
+          detail: brokenDetail(status, label),
+          href: integrationHref(provider),
           cta: "Opnieuw verbinden",
           done: false,
           urgent: true,
         });
+    }
     if (i.status("google_business") === "selection_required")
       urgent.push({
         id: "gbp-location",
@@ -74,10 +89,13 @@ export function buildTodos(i: TodoInput): Todo[] {
       id: "review",
       title: "Wacht op goedkeuring",
       detail: i.review.count
-        ? `${i.review.count} ${i.review.count === 1 ? "concept staat" : "concepten staan"} klaar voor jouw akkoord.`
+        ? i.review.count === 1
+          ? "1 concept staat klaar voor jouw akkoord."
+          : `${i.review.count} concepten staan klaar voor jouw akkoord.`
         : "Niets wacht op je akkoord. Nieuwe concepten verschijnen hier.",
-      href: i.review.count ? i.review.href : "/social?tab=assist",
-      cta: "Beoordelen",
+      // One concept opens directly; several open the filtered list in Content Studio.
+      href: i.review.count === 1 ? i.review.href : i.review.count > 1 ? "/studio?tab=alles&status=review" : "/social?tab=assist",
+      cta: i.review.count > 1 ? "Alles beoordelen" : "Beoordelen",
       done: i.review.count === 0,
     },
     {
@@ -136,8 +154,21 @@ export function buildTodos(i: TodoInput): Todo[] {
   return [...urgent, ...steps.filter((s) => !s.done), ...steps.filter((s) => s.done)];
 }
 
-/** Progress over the regular steps (urgent fixes are not "progress"). */
+/**
+ * Progress over the regular steps. Urgent fixes are counted apart: they are
+ * not "progress", but the user should see how many need attention.
+ */
 export function todoProgress(todos: Todo[]) {
   const steps = todos.filter((t) => !t.urgent);
-  return { done: steps.filter((t) => t.done).length, total: steps.length };
+  return { done: steps.filter((t) => t.done).length, total: steps.length, urgent: todos.filter((t) => t.urgent).length };
+}
+
+/** One line under the title: the step count and, apart, what needs attention. */
+export function todoSummary(todos: Todo[]) {
+  const { done, total, urgent } = todoProgress(todos);
+  const open = total - done;
+  const parts: string[] = [];
+  if (urgent) parts.push(urgent === 1 ? "1 koppeling heeft aandacht nodig" : `${urgent} koppelingen of items hebben aandacht nodig`);
+  parts.push(open === 0 ? "Alle stappen zijn afgerond" : `${done} van ${total} stappen afgerond`);
+  return parts.join(" · ");
 }

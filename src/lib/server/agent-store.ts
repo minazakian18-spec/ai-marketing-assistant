@@ -1,7 +1,7 @@
 import "server-only";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
-import { readiness } from "../instagram-model";
+import { completion } from "../brand-strategy";
 import { emptyWorkspace } from "../storage";
 import type { Profile } from "../types";
 
@@ -248,7 +248,7 @@ export async function workspaceContext(workspaceId: string) {
   return {
     profile: w.profile || {},
     state: {
-      brand_hub_complete_percent: readiness({ ...emptyWorkspace.profile, ...(w.profile || {}) } as Profile).score,
+      brand_hub_complete_percent: completion({ ...emptyWorkspace.profile, ...(w.profile || {}) } as Profile).percent,
       drafts_waiting_for_approval: posts.filter((p) => p.status === "draft").length + campaigns.filter((c) => c.status === "draft").length,
       scheduled_posts: posts.filter((p) => p.status === "scheduled").length,
       scheduled_emails: campaigns.filter((c) => c.status === "scheduled").length,

@@ -696,6 +696,7 @@ export function EmailWizard({
                     {counts.withoutOptIn} {counts.withoutOptIn === 1 ? "contact gaf" : "contacten gaven"} geen toestemming via een aanmeldformulier en {counts.withoutOptIn === 1 ? "krijgt" : "krijgen"} deze e-mail niet.
                   </small>
                 )}
+                {!initial && initialAudience && audience === initialAudience && <small>Doelgroep overgenomen uit Contacten. Je kunt de keuze hieronder nog aanpassen.</small>}
               </p>
             </div>
             {counts.optIn === 0 && (

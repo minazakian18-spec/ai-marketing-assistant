@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTodos, todoProgress } from "../src/lib/dashboard-todos.ts";
+import { buildTodos, integrationHref, todoProgress, todoSummary } from "../src/lib/dashboard-todos.ts";
 
 const base = (over = {}) => ({
   brandScore: 40,
@@ -35,5 +35,5 @@ test("progress covers regular steps only, brand progress is clamped", () => {
   const todos = buildTodos(base({ brandScore: 140, plannedThisWeek: 2, failed: { count: 1, href: "/x" } }));
   assert.equal(todos.find((t) => t.id === "brand").progress, 100);
   assert.equal(todos.find((t) => t.id === "week").detail, "2 items staan ingepland voor de komende 7 dagen.");
-  assert.deepEqual(todoProgress(todos), { done: 3, total: 4 });
+  assert.deepEqual(todoProgress(todos), { done: 3, total: 4, urgent: 1 });
 });
