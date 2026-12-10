@@ -278,7 +278,7 @@ test("media search uses library metadata of the own workspace only", (t) =>
     assert.ok(!JSON.stringify(out).includes("secret-path"), "no storage paths");
   }));
 
-test("provider error after a tool step: failed answer stored, tokens of the first step still on the ledger", (t) =>
+test("provider error after a tool step: known usage plus the ambiguous step stay on the ledger", (t) =>
   withKey(async () => {
     quiet(t);
     const env = setup();
@@ -291,7 +291,7 @@ test("provider error after a tool step: failed answer stored, tokens of the firs
     assert.match(r.body.error, /tijdelijk niet bereikbaar/);
     assert.ok(!JSON.stringify(env.tables.agent_messages).includes(KEY));
     const row = env.tables.ai_usage[0];
-    assert.deepEqual([row.status, row.input_tokens, row.output_tokens], ["failed", 1000, 50]);
+    assert.deepEqual([row.status, row.input_tokens, row.output_tokens], ["failed", 13000, 1850]);
   }));
 
 test("conversation persistence: a tool-based answer is stored and becomes history for the next turn", (t) =>

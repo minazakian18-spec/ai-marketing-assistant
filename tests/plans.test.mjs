@@ -65,7 +65,6 @@ function env({ plan = null, status = "active", user = "u1", tables = {} } = {}) 
   tables.library_files ??= [];
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }) };
-  db.rpc = async () => ({ data: true, error: null });
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     "next/headers": { cookies: async () => ({ get: () => undefined }) },
