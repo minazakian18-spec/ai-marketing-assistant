@@ -24,7 +24,7 @@ const LABEL: Record<string, string> = {
   disconnected: "Niet verbonden",
 };
 
-export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) => void }) {
+export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: (message: string) => void; openManage?: boolean }) {
   const demo = isBrowserDemo();
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState("");
@@ -67,6 +67,12 @@ export function GoogleAccountCard({ onNotice }: { onNotice: (message: string) =>
   }
 
   const [manage, setManage] = useState(false);
+  // Opened from the dashboard ("Opnieuw verbinden"): show the actions at once.
+  useEffect(() => {
+    if (!openManage || !status?.connected) return;
+    setManage(true);
+    document.querySelector(".int-google")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [openManage, status?.connected]);
   const needsAttention = status?.services.some((s) => ["reconnect_required", "permission_missing", "error"].includes(s.status));
   return (
     <li className="int-row int-google">

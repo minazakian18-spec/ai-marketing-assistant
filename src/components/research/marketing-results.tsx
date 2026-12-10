@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Target } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { isBrowserDemo } from "@/lib/demo";
-import { readiness } from "@/lib/instagram-model";
+import { completion } from "@/lib/brand-strategy";
 import { GOALS, change, goalProgress, nextActions, type Goal, type GoalKind, type SourceBlock } from "@/lib/insights";
 import { PlatformLogo, sourceBrand } from "@/components/platform-logo";
 import type { Brand } from "@/components/brand-icon";
@@ -60,7 +60,7 @@ export function NextActions({ blocks }: Props) {
     return {
       drafts: items.filter((i) => i.status === "draft").length,
       scheduledNext7: items.filter((i) => i.status === "scheduled" && i.date && Date.parse(i.date) <= week && Date.parse(i.date) >= Date.now()).length,
-      brandScore: readiness(data.profile).score,
+      brandScore: completion(data.profile).percent,
     };
   }, [data]);
   const actions = blocks ? nextActions(blocks, counts) : [];

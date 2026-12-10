@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AlertTriangle, ArrowRight, Check, ChevronDown, ListChecks, PartyPopper } from "lucide-react";
 import { Card, SectionHeader } from "@/components/ui";
-import { todoProgress, type Todo } from "@/lib/dashboard-todos";
+import { todoProgress, todoSummary, type Todo } from "@/lib/dashboard-todos";
 
 function ProgressRing({ done, total }: { done: number; total: number }) {
   const r = 15;
@@ -33,12 +33,13 @@ export function DashboardTodos({ todos }: { todos: Todo[] }) {
   const hidden = allOpen.length - open.length;
   const done = todos.filter((t) => t.done);
   const { done: doneSteps, total } = todoProgress(todos);
+  const hiddenUrgent = open.filter((t) => t.urgent).length;
 
   return (
     <Card className="dash-card todo-card">
       <SectionHeader
         title="Jouw to-do's"
-        description={allOpen.length ? "De drie belangrijkste eerst." : "Alles staat klaar."}
+        description={todoSummary(todos)}
         icon={<ListChecks size={16} />}
         action={<ProgressRing done={doneSteps} total={total} />}
       />
@@ -84,7 +85,7 @@ export function DashboardTodos({ todos }: { todos: Todo[] }) {
       {(hidden > 0 || showAll) && allOpen.length > 3 && (
         <div className="todo-more">
           <button type="button" className="todo-done-toggle" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-            {showAll ? "Alleen de belangrijkste tonen" : `Nog ${hidden} ${hidden === 1 ? "stap" : "stappen"}`}
+            {showAll ? "Alleen de belangrijkste tonen" : `Nog ${hidden} ${hidden === 1 ? "stap" : "stappen"} bekijken`}
             <ChevronDown size={14} aria-hidden="true" />
           </button>
         </div>
