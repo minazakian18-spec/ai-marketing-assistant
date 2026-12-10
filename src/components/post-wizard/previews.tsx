@@ -75,3 +75,25 @@ export function FacebookPreview({ name, photo, caption, hashtags }: Props) {
     </figure>
   );
 }
+
+/** A story: vertical 9:16, one photo, no caption (Instagram and Facebook stories show no post text). */
+export function StoryPreview({ name, photo, platform }: { name: string; photo?: string; platform: "instagram" | "facebook" }) {
+  const label = platform === "instagram" ? "Instagram" : "Facebook";
+  return (
+    <figure className={"pv pv-story pv-story-" + platform} aria-label={"Voorbeeld van een story op " + label}>
+      <div className="pv-story-frame">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the customer's photo */}
+        {photo ? <img src={photo} alt="" /> : <span className="pv-noimg">Je foto (staand, 9:16)</span>}
+        <div className="pv-story-bar" aria-hidden="true">
+          <span />
+        </div>
+        <header>
+          <span className={"pv-avatar " + (platform === "instagram" ? "pv-avatar-ig" : "pv-avatar-fb")}>{initial(name)}</span>
+          <strong>{platform === "instagram" ? handle(name) : name || "Jouw zaak"}</strong>
+          <small>Nu</small>
+        </header>
+      </div>
+      <figcaption className="pv-story-note">{label}-story · 9:16 · 24 uur zichtbaar</figcaption>
+    </figure>
+  );
+}

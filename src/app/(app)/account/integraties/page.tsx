@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { IconButton } from "@/components/ui";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
@@ -24,6 +24,8 @@ type Integration = {
   brand: Brand;
   name: string;
   description: string;
+  /** Plain-language reasons for the access Mavix asks, shown before connecting. */
+  access?: string[];
   group: Group;
   provider?: string; // backend provider (aliases share one connection)
   planned?: boolean;
@@ -33,11 +35,11 @@ type Integration = {
 
 // One list, in the order people need them.
 const INTEGRATIONS: Integration[] = [
-  { id: "instagram", brand: "instagram", name: "Instagram", description: "Instagram-berichten (DM's) in de Inbox. Vereist een professioneel account.", group: "recommended", provider: "instagram" },
+  { id: "instagram", brand: "instagram", name: "Instagram", description: "Posts en stories publiceren en Instagram-berichten (DM's) in de Inbox. Vereist een professioneel of creator-account.", access: ["Je Instagram-account herkennen", "Posts en stories plaatsen die jij goedkeurt", "Berichten lezen en beantwoorden in de Inbox"], group: "recommended", provider: "instagram" },
   { id: "facebook", brand: "facebook", name: "Facebook-pagina", description: "Posts op je Facebook-pagina.", group: "recommended", provider: "facebook" },
   { id: "google", brand: "google_business", name: "Google-account", description: "Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen, met één koppeling.", group: "recommended", provider: "google" },
-  { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mavix.", group: "recommended", href: "/ads" },
-  { id: "google_analytics", brand: "google_business", name: "Google Analytics", description: "Websitebezoekers en waar ze vandaan komen.", group: "productivity", href: "/inzichten" },
+  { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mavix.", access: ["Campagnes en resultaten lezen (Mavix wijzigt niets en geeft geen geld uit)"], group: "recommended", href: "/ads" },
+  { id: "google_analytics", brand: "google_analytics", name: "Google Analytics", description: "Websitebezoekers en waar ze vandaan komen.", access: ["Bezoekersrapporten lezen (alleen lezen)"], group: "productivity", href: "/inzichten" },
   { id: "meta_ads", brand: "meta_ads", name: "Meta Ads", description: "Resultaten van Facebook- en Instagram-advertenties.", group: "other", planned: true },
 ];
 const SCOPE_LABEL: Record<string, string> = {
@@ -78,7 +80,8 @@ const NOTICES: Record<string, string> = {
   "error=meta": "Meta heeft de koppeling afgebroken. Controleer of je de juiste Facebook-pagina en het Instagram-account hebt geselecteerd en probeer het opnieuw. Blijft dit gebeuren, neem dan contact op met de beheerder.",
   "connected=facebook": "Je Facebook-pagina is gekoppeld. Je kunt nu per post kiezen voor Instagram, Facebook of allebei.",
   "select=facebook": "Kies hieronder welke Facebook-pagina Mavix gebruikt.",
-  "pending=facebook": "Wacht op goedkeuring van Meta. Meta heeft Mavix nog geen toestemming gegeven om op Facebook-pagina's te plaatsen. Er is niets misgegaan; zodra Meta akkoord geeft, koppel je hier je pagina.",
+  "pending=facebook": "Goedkeuring van Meta vereist. Meta gaf de machtigingen voor Facebook-pagina's niet vrij, omdat Mavix daarvoor nog geen goedkeuring heeft (App Review). Er is niets gekoppeld en er is niets misgegaan.",
+  "error=permission&provider=facebook": "Niet alle gevraagde machtigingen voor je Facebook-pagina zijn gegeven. Koppel opnieuw en sta alle toegang toe.",
   "error=no_pages&provider=facebook": "Er is geen Facebook-pagina gevonden waarop je mag publiceren. Je hebt de rol Beheerder of Redacteur van de pagina nodig.",
   "error=facebook_taken&provider=facebook": "Deze Facebook-pagina is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel hem daar eerst.",
   "error=setup&provider=facebook": "De Facebook-koppeling wordt nog ingericht in Mavix. Probeer het later opnieuw.",
@@ -102,15 +105,15 @@ const STATE_TEXT: Record<State, string> = {
   connected: "Verbonden",
   disconnected: "Niet verbonden",
   reconnect: "Opnieuw verbinden",
-  permission: "Actie vereist",
-  selection: "Actie vereist",
+  permission: "Onvoldoende machtigingen",
+  selection: "Kies een account",
   error: "Actie vereist",
   planned: "Binnenkort",
 };
 const STATE_DETAIL: Record<State, string> = {
   ...STATE_TEXT,
-  permission: "Actie vereist: geef opnieuw toestemming",
-  selection: "Actie vereist: kies een account of locatie",
+  permission: "Onvoldoende machtigingen: geef opnieuw toestemming",
+  selection: "Kies een account of locatie",
   error: "Actie vereist: de koppeling geeft een fout",
 };
 
@@ -154,9 +157,7 @@ export default function IntegrationsPage() {
   const [fbPicker, setFbPicker] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [locations, setLocations] = useState<{ id: string; account: string; name: string }[] | null>(null);
   const [igAccounts, setIgAccounts] = useState<{ id: string; username: string; name: string; pageName: string }[] | null>(null);
-  const [test, setTest] = useState({ to: "", subject: "", body: "", result: "" });
 
   const load = useCallback(async () => {
     const r = await fetch("/api/integrations");
@@ -229,30 +230,10 @@ export default function IntegrationsPage() {
 
   function open(item: Integration) {
     setError("");
-    setLocations(null);
     setIgAccounts(null);
     setManage(item);
     const c = conn(item);
     if (item.provider === "instagram" && c?.status === "selection_required") void call("instagram", "accounts").then((d) => d && setIgAccounts(d.accounts));
-  }
-
-  async function sendTest(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const r = await fetch("/api/integrations/gmail/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: test.to, subject: test.subject, body: test.body }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw Error(d.error);
-      setTest({ ...test, result: "Verzonden via Gmail." });
-    } catch (err) {
-      setTest({ ...test, result: err instanceof Error ? err.message : "Versturen is niet gelukt." });
-    } finally {
-      setBusy(false);
-    }
   }
 
   const m = manage;
@@ -292,6 +273,13 @@ export default function IntegrationsPage() {
                 <strong>{item.name}</strong>
                 <p>{item.description}</p>
                 {linked && c?.display_name && <small>{c.display_name}</small>}
+                {!linked && !item.planned && item.access?.length && !(item.href && pageLinked) ? (
+                  <ul className="int-why" aria-label="Waarvoor Mavix toegang vraagt">
+                    {item.access.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                ) : null}
                 {item.provider === "instagram" && state === "connected" && c?.metadata?.messaging === false && (
                   <small className="int-limited">
                     Berichten in de Inbox: nog niet ingeschakeld (
@@ -380,32 +368,6 @@ export default function IntegrationsPage() {
                   </dd>
                 </dl>
               )}
-              {m.provider === "gmail" && ms === "permission" && (
-                <p className="int-hint">Mavix heeft leestoegang nodig om klantmails in de Inbox te tonen. Versturen blijft werken.</p>
-              )}
-              {m.provider === "gmail" && ms === "connected" && <p className="int-hint">De Inbox haalt e-mail ongeveer elke minuut op (geen realtime).</p>}
-
-              {m.provider === "google_business" && mc && (
-                <div className="int-section">
-                  <h3>Bedrijfslocatie</h3>
-                  {locations === null ? (
-                    <button type="button" className="button secondary" disabled={busy} onClick={() => void call("google_business", "locations").then((d) => d && setLocations(d.locations))}>
-                      Locatie kiezen
-                    </button>
-                  ) : locations.length ? (
-                    <div className="int-choices">
-                      {locations.map((l) => (
-                        <button key={l.account + l.id} type="button" className="button secondary" disabled={busy} onClick={() => void call("google_business", "select", { location: l.id, account: l.account }).then(() => setLocations(null))}>
-                          {l.name}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="int-hint">Geen locaties gevonden voor dit Google-account.</p>
-                  )}
-                </div>
-              )}
-
               {m.provider === "instagram" && mc?.metadata?.authMode === "facebook" && (
                 <div className="int-section">
                   <h3>Instagram-account</h3>
@@ -434,29 +396,6 @@ export default function IntegrationsPage() {
                 </div>
               )}
 
-              {m.provider === "gmail" && mc?.status === "connected" && (
-                <details className="int-section">
-                  <summary>Testmail versturen</summary>
-                  <form className="int-form" onSubmit={(e) => void sendTest(e)}>
-                    <label>
-                      Aan
-                      <input type="email" required value={test.to} onChange={(e) => setTest({ ...test, to: e.target.value })} />
-                    </label>
-                    <label>
-                      Onderwerp
-                      <input required maxLength={200} value={test.subject} onChange={(e) => setTest({ ...test, subject: e.target.value })} />
-                    </label>
-                    <label>
-                      Bericht
-                      <textarea required maxLength={5000} rows={3} value={test.body} onChange={(e) => setTest({ ...test, body: e.target.value })} />
-                    </label>
-                    <button type="submit" className="button secondary" disabled={busy}>
-                      Verstuur testmail
-                    </button>
-                    {test.result && <p role="status">{test.result}</p>}
-                  </form>
-                </details>
-              )}
             </div>
             <footer>
               {mc && ms !== "disconnected" && (

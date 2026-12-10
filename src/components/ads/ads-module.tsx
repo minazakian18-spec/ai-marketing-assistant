@@ -28,6 +28,7 @@ import { isBrowserDemo } from "@/lib/demo";
 import { GoogleAdsConnect } from "./google-ads-connect";
 import { AdsAnalysis, type AdsAdvice } from "./ads-analysis";
 import { AdsIdeas } from "./ads-ideas";
+import { adsOptimizations } from "@/lib/ads-optimizations";
 import { ColumnChart, type Point } from "./ads-chart";
 import {
   ADS_BASE,
@@ -48,18 +49,18 @@ import {
 } from "./ads-data";
 import "@/app/ads-module.css";
 
-// Google Ads as one module with tabs: Overzicht, Campagnes, Ideeën, Analyse
-// and Historie. Numbers come from Google Ads itself (read-only; Mavix never
-// creates or changes campaigns). Without a working connection every tab that
-// needs numbers shows a plain empty state; Ideeën works from the Brand Hub.
+// Google Ads as one module with four tabs: Overzicht (with Historie behind a
+// link), Advertentie-ideeën, Campagnes and Optimalisaties. Numbers come from
+// Google Ads itself (read-only; Mavix never creates or changes campaigns or
+// spends money). Without a working connection every tab that needs numbers
+// shows a plain empty state; Advertentie-ideeën works from the Brand Hub.
 
 type Tab = "overview" | "campaigns" | "ideas" | "analysis" | "history";
 const TABS: [Tab, string, typeof LayoutDashboard][] = [
   ["overview", "Overzicht", LayoutDashboard],
+  ["ideas", "Advertentie-ideeën", Lightbulb],
   ["campaigns", "Campagnes", Megaphone],
-  ["ideas", "Ideeën", Lightbulb],
-  ["analysis", "Analyse", Gauge],
-  ["history", "Historie", History],
+  ["analysis", "Optimalisaties", Gauge],
 ];
 
 export function AdsModule() {
@@ -73,7 +74,9 @@ export function AdsModule() {
 function Module() {
   const params = useSearchParams();
   const raw = params.get("tab");
-  const tab: Tab = TABS.some(([k]) => k === raw) ? (raw as Tab) : "overview";
+  // Historie is reached from Overzicht (?tab=history) and keeps Overzicht marked.
+  const tab: Tab = raw === "history" || TABS.some(([k]) => k === raw) ? (raw as Tab) : "overview";
+  const shown: Tab = tab === "history" ? "overview" : tab;
   const [demo, setDemo] = useState<boolean | null>(null);
   useEffect(() => setDemo(isBrowserDemo()), []);
   const { status, error: statusError, reload: reloadStatus } = useAdsStatus(demo);
@@ -103,7 +106,7 @@ function Module() {
     >
       <nav className="ws-tabs" aria-label="Google Ads onderdelen">
         {TABS.map(([key, label, Icon]) => (
-          <Link key={key} href={"/ads?tab=" + key} aria-current={tab === key ? "page" : undefined} scroll={false}>
+          <Link key={key} href={"/ads?tab=" + key} aria-current={shown === key ? "page" : undefined} scroll={false}>
             <Icon size={16} aria-hidden="true" />
             {label}
           </Link>
@@ -119,7 +122,21 @@ function Module() {
       )}
       <div className="workspace-tab-enter" key={tab}>
         {tab === "overview" && (connected ? <Overview data={mainReport} period={main} setPeriod={setMain} /> : <Connect state={state} onLinked={reloadStatus} />)}
+        {tab === "overview" && connected && (
+          <p className="adx-history-link">
+            <Link href="/ads?tab=history" scroll={false}>
+              <History size={14} aria-hidden="true" /> Resultaten door de tijd bekijken (historie)
+            </Link>
+          </p>
+        )}
         {tab === "overview" && connected && <ConnectionCard onLinked={reloadStatus} />}
+        {tab === "history" && (
+          <p className="adx-history-link">
+            <Link href="/ads" scroll={false}>
+              ← Terug naar het overzicht
+            </Link>
+          </p>
+        )}
         {tab === "campaigns" && (connected ? <Campaigns data={mainReport} period={main} setPeriod={setMain} /> : <Empty state={state} what="je campagnes met status en resultaten" />)}
         {tab === "ideas" && <AdsIdeas />}
         {tab === "analysis" &&
@@ -472,17 +489,17 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
         {(r) => (
           <>
             <Head
-              title="Analyse"
-              text="Mavix bekijkt je cijfers als een Google Ads-specialist: wat werkt, wat geld kost zonder resultaat en waarom, met concrete verbeteringen en budgetadvies. Het blijven voorstellen; Mavix wijzigt niets in Google Ads."
+              title="Optimalisaties"
+              text="Vaste controles op je eigen Google Ads-cijfers van deze periode. Per punt zie je waar het over gaat, op welke cijfers het is gebaseerd, waarom het telt, wat je kunt doen en wat Mavix niet kan zien. Mavix wijzigt niets in Google Ads."
               period={period}
               setPeriod={setPeriod}
               data={data}
             />
+            <OptimizationList r={r} />
             {!advice && (
               <div className="adx-empty is-inline">
-                <Sparkles size={20} aria-hidden="true" />
-                <h3>Analyse van {shortDate(r.period.from)} t/m {shortDate(r.period.to)}</h3>
-                <p>Mavix gebruikt je cijfers van deze periode en je Brand Hub. Een analyse kost 1 credit.</p>
+                <h3>Diepere analyse van {shortDate(r.period.from)} t/m {shortDate(r.period.to)}</h3>
+                <p>Optioneel: Mavix bekijkt je cijfers en Brand Hub als een Google Ads-specialist, met budgetadvies. Een analyse kost 1 credit.</p>
                 <button type="button" className="button primary" disabled={thinking} onClick={() => void ask()}>
                   {thinking ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
                   {thinking ? "Mavix analyseert je account…" : "Analyseer met Mavix"}
@@ -506,6 +523,36 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
         )}
       </ReportGate>
     </section>
+  );
+}
+
+/** Deterministic checks on this period's numbers (src/lib/ads-optimizations.ts). */
+function OptimizationList({ r }: { r: AdsReport }) {
+  const items = adsOptimizations(r, r.account.currency || "EUR");
+  if (!items.length)
+    return (
+      <p className="adx-opt-none">
+        <Check size={16} aria-hidden="true" /> Geen duidelijke verbeterpunten gevonden in deze periode. Mavix kijkt naar campagnes zonder conversies, lage klikratio, duurder geworden conversies en zoektermen zonder resultaat.
+      </p>
+    );
+  return (
+    <ol className="adx-opts">
+      {items.map((o) => (
+        <li key={o.id} className={"adx-opt is-" + o.level}>
+          <h3>{o.title}</h3>
+          <dl>
+            <dt>Databasis</dt>
+            <dd>{o.basis}</dd>
+            <dt>Waarom</dt>
+            <dd>{o.why}</dd>
+            <dt>Wat je kunt doen</dt>
+            <dd>{o.action}</dd>
+            <dt>Beperking</dt>
+            <dd>{o.limitation}</dd>
+          </dl>
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -23,7 +23,7 @@ export function ApprovalQueue({
       <div className="ig-section-title">
         <div>
           <h2>Wacht op goedkeuring</h2>
-          <p>Auto Create-concepten komen hier terecht. Jij houdt de regie.</p>
+          <p>Concepten die nog niet zijn goedgekeurd. Jij houdt de regie: niets wordt geplaatst zonder jouw akkoord.</p>
         </div>
         <span className="badge draft">{drafts.length} concepten</span>
       </div>
@@ -97,7 +97,7 @@ export function ApprovalQueue({
           <Check size={28} />
           <h2>Alles is bijgewerkt</h2>
           <p>
-            Maak een concept in Create of simuleer een week met Auto Create.
+            Maak een nieuwe post onder Maken; concepten wachten hier op je goedkeuring.
           </p>
           <button className="button secondary" onClick={onExamples}>
             Voorbeeldcontent toevoegen

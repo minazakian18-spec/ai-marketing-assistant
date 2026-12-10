@@ -92,7 +92,7 @@ export const STEPS = [
   { id: 3, title: "Je doelgroep", short: "Doelgroep", intro: "Voor wie je werkt en waar die klanten om geven." },
   { id: 4, title: "Tone of voice", short: "Toon", intro: "Hoe Mavix namens jou klinkt in posts, e-mails en antwoorden." },
   { id: 5, title: "Huisstijl", short: "Huisstijl", intro: "Logo, kleuren, lettertypes en de sfeer van je beelden." },
-  { id: 6, title: "Foto's van je zaak", short: "Locatie", intro: "20 foto's vanuit verschillende hoeken, zodat Mavix weet hoe je zaak eruitziet." },
+  { id: 6, title: "Foto's van je zaak", short: "Locatie", intro: "Minstens 5 foto's vanuit verschillende hoeken (20 is ideaal), zodat Mavix weet hoe je zaak eruitziet." },
   { id: 7, title: "Marketingdoelen", short: "Doelen", intro: "Wat je met je marketing wilt bereiken." },
 ] as const;
 /** The summary comes after the last step. */

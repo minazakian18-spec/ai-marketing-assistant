@@ -62,6 +62,9 @@ export function providerBody(input: VideoInput, urls: { image?: string; images?:
   if (m.resolutions) body.resolution = input.resolution;
   if (m.aspectRatios) body.aspect_ratio = input.aspectRatio;
   if (m.audio) body.generate_audio = !!input.audio;
+  if (m.camera && input.cameraMovement) body.camera_movement = input.cameraMovement;
+  if (m.camera && input.cameraLens) body.camera_lens = input.cameraLens;
+  if (m.camera && input.pacing) body.pacing = input.pacing;
   return body;
 }
 

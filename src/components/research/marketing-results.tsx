@@ -6,6 +6,8 @@ import { useWorkspace } from "@/components/workspace-provider";
 import { isBrowserDemo } from "@/lib/demo";
 import { readiness } from "@/lib/instagram-model";
 import { GOALS, change, goalProgress, nextActions, type Goal, type GoalKind, type SourceBlock } from "@/lib/insights";
+import { PlatformLogo, sourceBrand } from "@/components/platform-logo";
+import type { Brand } from "@/components/brand-icon";
 
 // Measured results per source, the next three actions (rules over measured
 // facts, labelled as suggestions) and simple monthly goals. Business research
@@ -88,11 +90,14 @@ export function NextActions({ blocks }: Props) {
 }
 
 /** Measured results; `only` limits them to the blocks of one tab. */
-export function ResultBlocks({ blocks, error, only, title = "Marketingresultaten" }: Props & { only?: string[]; title?: string }) {
+export function ResultBlocks({ blocks, error, only, title = "Marketingresultaten", brand = null }: Props & { only?: string[]; title?: string; brand?: Brand | null }) {
   const list = blocks && (only ? blocks.filter((b) => only.includes(b.id)) : blocks);
   return (
       <section className="ins-section" aria-labelledby="ins-performance">
-        <h2 id="ins-performance">{title}</h2>
+        <h2 id="ins-performance" className="has-logo">
+          <PlatformLogo brand={brand} size={20} />
+          {title}
+        </h2>
         <p className="ins-sub">Alleen gemeten cijfers, met de bron erbij. Waar een koppeling geen gegevens levert, staat waarom.</p>
         {error && !blocks ? (
           <p className="ins-error" role="alert">
@@ -110,7 +115,10 @@ export function ResultBlocks({ blocks, error, only, title = "Marketingresultaten
             {list.map((b) => (
               <article key={b.id} className={"ins-block" + (b.available ? "" : " is-empty")}>
                 <header>
-                  <h3>{b.title}</h3>
+                  <h3 className="has-logo">
+                    <PlatformLogo brand={sourceBrand(b.id)} size={16} />
+                    {b.title}
+                  </h3>
                   <span className={"ins-badge" + (b.available ? " is-measured" : "")}>{b.available ? "Gemeten · " + b.source : b.source}</span>
                 </header>
                 {b.available ? (

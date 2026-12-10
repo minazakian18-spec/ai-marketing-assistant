@@ -87,9 +87,7 @@ export function AiPreferences() {
         <section className="panel account-panel">
           <div className="section-heading">
             <div>
-              <h2>
-                <Sparkles size={18} aria-hidden="true" /> De stem van je merk
-              </h2>
+              <h2>De stem van je merk</h2>
               <p>Deze voorkeuren worden ook in Brand Hub bijgewerkt.</p>
             </div>
           </div>

@@ -2,12 +2,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Film, ImagePlus } from "lucide-react";
-import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { InstagramLogo as Instagram, GmailLogo as Mail, FacebookLogo as Facebook } from "@/components/brand-logos";
 import { PLAN_OPTIONS, planningHref, type PlanKind, type PlanSlot } from "@/lib/calendar/planning";
 
 export const PLAN_ICONS: Record<PlanKind, typeof Mail> = {
   event: CalendarPlus,
   "instagram-post": Instagram,
+  "facebook-post": Facebook,
   email: Mail,
   "instagram-story": ImagePlus,
   "instagram-reel": Film,

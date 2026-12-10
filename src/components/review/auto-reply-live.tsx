@@ -54,9 +54,6 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
     <section className="rvl-auto" aria-labelledby="rvl-auto-title">
       <div className="ui-card rvl-auto-card">
         <div className="rvl-auto-head">
-          <span className="rvl-auto-icon" aria-hidden="true">
-            <Sparkles size={20} />
-          </span>
           <div>
             <h2 id="rvl-auto-title">Reviews automatisch beantwoorden</h2>
             <p>Mavix beantwoordt nieuwe reviews in jouw toon. Per sterrenaantal kies je of het antwoord direct op Google komt of eerst bij jou ter goedkeuring klaarstaat.</p>

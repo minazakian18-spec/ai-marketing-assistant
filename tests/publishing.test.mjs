@@ -145,6 +145,7 @@ test("Instagram: an interrupted publication does not block the post forever and 
   // The user checked and clicks again: now it publishes.
   assert.equal((await publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1")).mediaId, "179900");
   // A publication that is still running is left alone.
+  env.tables.business_profiles[0].data.posts.push(post({ id: "p9" }));
   env.tables.instagram_publications.push({ id: "pub-live", workspace_id: "w1", post_id: "p9", status: "publishing", created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
   await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p9"), /wordt al gepubliceerd/);
 });
@@ -372,4 +373,53 @@ test("reviews: urgent first, monthly trend only from loaded data; calendar marks
   const items = c.toCalendarItems({ posts: [post({ status: "published" }), post({ id: "p2", status: "published", instagram: { mediaId: "1", publishedAt: "x" } })], email: { campaigns: [] } });
   assert.equal(c.statusMeta(items[0].status, items[0].simulated).label, "Gepubliceerd (simulatie)");
   assert.equal(c.statusMeta(items[1].status, items[1].simulated).label, "Gepubliceerd");
+});
+
+test("Instagram + Facebook: per-platform result; a failed Facebook part is retried without posting to Instagram again", async (t) => {
+  quiet(t);
+  const saved = { ...process.env };
+  Object.assign(process.env, { META_CLIENT_ID: "1", META_CLIENT_SECRET: "x", META_FACEBOOK_PAGES_APPROVED: "1" });
+  try {
+    const env = setup({ posts: [post({ platforms: ["instagram", "facebook"] })] });
+    const { encrypt } = env.load("src/lib/server/crypto.ts");
+    env.tables.integration_connections.push({ id: "f1", workspace_id: "w1", provider: "facebook", status: "connected", provider_account_id: "555", display_name: "Telepizza", scopes: [], metadata: {}, encrypted_credentials: encrypt({ access_token: "page-token", page_id: "555" }, "w1:facebook") });
+    let facebookUp = false;
+    const calls = [];
+    t.mock.method(globalThis, "fetch", async (url, init = {}) => {
+      const u = String(url);
+      calls.push({ url: u, method: init.method || "GET" });
+      const ok = (d) => new Response(JSON.stringify(d), { status: 200 });
+      if (u.includes("graph.facebook.com") && u.includes("/555/")) return facebookUp ? ok({ id: "555_9", post_id: "555_9" }) : new Response(JSON.stringify({ error: { message: "x", code: 2 } }), { status: 500 });
+      if (u.endsWith("/media") && init.method === "POST") return ok({ id: "container" + calls.length });
+      if (u.includes("fields=status_code")) return ok({ status_code: "FINISHED" });
+      if (u.endsWith("/media_publish")) return ok({ id: "179900" });
+      if (u.includes("fields=permalink")) return ok({ permalink: "https://www.instagram.com/p/abc/" });
+      return new Response("{}", { status: 404 });
+    });
+    const { publishPost } = env.load("src/lib/server/instagram-publish.ts");
+    const first = await publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1");
+    assert.equal(first.status, "partial");
+    assert.equal(first.results.instagram.status, "published");
+    assert.equal(first.results.facebook.status, "failed");
+    let p = env.tables.business_profiles[0].data.posts[0];
+    assert.notEqual(p.status, "published", "not marked fully published");
+    assert.equal(p.instagram.mediaId, "179900");
+    assert.equal(p.publishResults.facebook.status, "failed");
+    assert.match(p.failureReason, /niet op Facebook/);
+    // Retry: only Facebook is sent.
+    facebookUp = true;
+    const igCalls = calls.filter((c) => c.url.includes("media_publish")).length;
+    const second = await publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1");
+    assert.equal(second.status, "published");
+    assert.equal(second.results.instagram.status, "already");
+    assert.equal(second.results.facebook.status, "published");
+    assert.equal(calls.filter((c) => c.url.includes("media_publish")).length, igCalls, "Instagram not posted twice");
+    p = env.tables.business_profiles[0].data.posts[0];
+    assert.equal(p.status, "published");
+    assert.equal(p.facebook.postId, "555_9");
+    // A third click changes nothing.
+    assert.equal((await publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1")).repeated, true);
+  } finally {
+    process.env = saved;
+  }
 });

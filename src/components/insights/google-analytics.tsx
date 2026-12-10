@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, Plug } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
+import { PlatformLogo } from "@/components/platform-logo";
 
 // "Websitebezoekers" on /inzichten: connect Google Analytics 4, choose the
 // property, then show the last 28 days next to the 28 before.
@@ -104,7 +105,10 @@ export function GoogleAnalytics() {
   return (
     <section className="ga card" aria-labelledby="ga-title">
       <div className="ga-head">
-        <h2 id="ga-title">Websitebezoekers</h2>
+        <h2 id="ga-title" className="has-logo">
+          <PlatformLogo brand="google_analytics" size={20} />
+          Websitebezoekers
+        </h2>
         <span className="ga-source">Bron: Google Analytics, laatste 28 dagen</span>
       </div>
 

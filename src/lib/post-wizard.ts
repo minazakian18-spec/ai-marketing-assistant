@@ -90,6 +90,8 @@ export type WizardData = {
   finalCaption: string;
   finalHashtags: string;
   platforms: Platform[];
+  /** Post or Story per platform; missing = Post. Any combination is allowed. */
+  formats?: Partial<Record<Platform, "Post" | "Story">>;
   /** Local date-time "YYYY-MM-DDTHH:mm" when the post is planned. */
   scheduledAt?: string;
   createdAt: string;

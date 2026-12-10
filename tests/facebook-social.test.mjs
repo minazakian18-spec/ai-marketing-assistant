@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { postPlatforms, platformsLabel, facebookText, facebookProblems, socialProblems, socialFieldsValid, FACEBOOK_TEXT_LIMIT } from "../src/lib/social-platforms.ts";
+import path from "node:path";
+import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
+import { postPlatforms, platformsLabel, facebookText, facebookProblems, socialProblems, socialFieldsValid, FACEBOOK_TEXT_LIMIT, formatFor, forPlatform } from "../src/lib/social-platforms.ts";
 import { toCalendarItems, matchesChannel, channelLabel } from "../src/lib/calendar-data.ts";
 import { reallyPublished } from "../src/lib/instagram-publish.ts";
 
@@ -74,4 +76,52 @@ test("server: Page permissions, waiting state and an unapplied migration are han
   assert.match(src, /map\(\(p\) => \(\{ id: p\.id, name: p\.name, category: p\.category \|\| "" \}\)\)/);
   const sql = fs.readFileSync("supabase/migrations/20261209150000_facebook_page_provider.sql", "utf8");
   for (const p of ["google_business", "gmail", "instagram", "google_calendar", "messenger", "whatsapp", "google_search_console", "google_ads", "google_analytics", "facebook"]) assert.ok(sql.includes(`'${p}'`), p);
+});
+
+test("Facebook status: 'Goedkeuring vereist' only after a real attempt without approval; expiry and missing permissions are named", async () => {
+  const env = { ...process.env };
+  Object.assign(process.env, { META_CLIENT_ID: "1", META_CLIENT_SECRET: "x", OAUTH_ENCRYPTION_KEY: "k".repeat(44) });
+  delete process.env.META_FACEBOOK_PAGES_APPROVED;
+  try {
+    const WS = "11111111-1111-4111-8111-111111111111";
+    const tables = { integration_connections: [] };
+    const db = memoryDb(tables);
+    const load = serverLoader({ [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => "https://mavix.test" } });
+    const { facebookStatus } = load("src/lib/server/facebook-page.ts");
+    // Never tried: not connected, not "waiting for Meta".
+    assert.equal((await facebookStatus(WS)).status, "disconnected");
+    // A login came back without the permissions while approval is not confirmed.
+    tables.integration_connections.push({ id: "c1", workspace_id: WS, provider: "facebook", status: "awaiting_meta", metadata: { missing: ["pages_manage_posts"] } });
+    assert.equal((await facebookStatus(WS)).status, "awaiting_meta");
+    // Approval confirmed: the same situation means the person did not grant everything.
+    process.env.META_FACEBOOK_PAGES_APPROVED = "1";
+    const st = await facebookStatus(WS);
+    assert.equal(st.status, "missing_permissions");
+    assert.deepEqual(st.missing, ["pages_manage_posts"]);
+    // Connected, but the access ran out.
+    tables.integration_connections[0] = { id: "c1", workspace_id: WS, provider: "facebook", status: "connected", provider_account_id: "123", display_name: "Bakkerij", metadata: {}, expires_at: "2020-01-01T00:00:00Z" };
+    assert.equal((await facebookStatus(WS)).status, "expired");
+    tables.integration_connections[0].expires_at = null;
+    const ok = await facebookStatus(WS);
+    assert.equal(ok.status, "connected");
+    assert.equal(ok.page.name, "Bakkerij");
+  } finally {
+    process.env = env;
+  }
+});
+
+test("formats: Post or Story per platform, any combination, checked per platform", () => {
+  const p = { ...base, media: [photo, photo], platforms: ["instagram", "facebook"], formats: { instagram: "Story", facebook: "Post" } };
+  assert.equal(formatFor(p, "instagram"), "Story");
+  assert.equal(formatFor(p, "facebook"), "Post");
+  assert.equal(forPlatform(p, "instagram").contentType, "Story");
+  assert.equal(formatFor({ contentType: "Post" }, "facebook"), "Post", "without formats the content type counts");
+  // Two photos: fine for the Facebook post, not for the Instagram story.
+  const problems = socialProblems(p);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^Instagram: .*story/i);
+  assert.deepEqual(socialProblems({ ...p, media: [photo] }), []);
+  assert.ok(socialFieldsValid({ formats: { instagram: "Story", facebook: "Post" } }));
+  assert.equal(socialFieldsValid({ formats: { instagram: "Reel" } }), false);
+  assert.equal(socialFieldsValid({ formats: { tiktok: "Post" } }), false);
 });

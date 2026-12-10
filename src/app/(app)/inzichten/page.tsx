@@ -58,7 +58,7 @@ function InsightsPage() {
         {tab === "website" && (
           <>
             <GoogleAnalytics />
-            <ResultBlocks {...props} only={["search"]} title="Zoekresultaten in Google" />
+            <ResultBlocks {...props} only={["search"]} title="Zoekresultaten in Google" brand="search_console" />
           </>
         )}
         {tab === "email" && (

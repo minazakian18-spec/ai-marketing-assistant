@@ -191,7 +191,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
         <div className="rvl-draft">
           <div className="rvl-reply-head">
             <span>
-              <Sparkles size={13} aria-hidden="true" /> Voorstel van Mavix · wacht op jouw goedkeuring
+              Voorstel van Mavix · wacht op jouw goedkeuring
             </span>
           </div>
           <p>{review.draft.comment}</p>
@@ -277,10 +277,6 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             <button type="button" className="button ai" onClick={() => (open(), void suggest())} disabled={!!busy}>
               <Mavi size={14} />
               Voorstel van Mavix
-            </button>
-            <button type="button" className="button ai" onClick={() => open()}>
-              <Mavi size={14} />
-              Verbeter met Mavix
             </button>
           </div>
         )

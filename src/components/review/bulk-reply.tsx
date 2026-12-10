@@ -184,9 +184,7 @@ export function BulkReply({
       <aside ref={panel} className="rvb" role="dialog" aria-modal="true" aria-labelledby="rvb-title">
         <header className="rvb-head">
           <div>
-            <h2 id="rvb-title">
-              <Sparkles size={18} aria-hidden="true" /> Beantwoord met Mavix
-            </h2>
+            <h2 id="rvb-title">Beantwoord met Mavix</h2>
             <p>{location ? location + " · " : ""}Google-reviews zonder antwoord</p>
           </div>
           <button ref={closeBtn} type="button" className="ui-icon-button" aria-label="Sluiten" onClick={close} disabled={posting}>

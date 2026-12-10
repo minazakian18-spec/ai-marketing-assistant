@@ -93,7 +93,7 @@ export function AccountMenu() {
           {credits && (
             <Link href="/account/ai" className="menu-credits" onClick={() => setOpen(false)}>
               <span className="menu-credits-head">
-                <Sparkles size={15} aria-hidden="true" /> AI-tegoed
+                AI-tegoed
                 <strong>
                   {credits.remaining} / {credits.total}
                 </strong>

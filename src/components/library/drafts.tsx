@@ -1,23 +1,30 @@
 "use client";
 import Link from "next/link";
 
-import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { InstagramLogo as Instagram, GmailLogo as Mail, FacebookLogo as Facebook } from "@/components/brand-logos";
 import { EmptyState } from "@/components/ui";
 import type { Workspace } from "@/lib/types";
 
-// Saved marketing drafts (Instagram posts and e-mail campaigns that are not
+// Saved marketing drafts (social posts and e-mail campaigns that are not
 // approved, scheduled or sent yet). They stay where they are stored; this view
 // only lists them and opens them in their own editor.
 
-export type Draft = { id: string; channel: "instagram" | "email"; title: string; text: string; date: string; href: string; image?: string };
+export type Draft = { id: string; channel: "instagram" | "facebook" | "email"; title: string; text: string; date: string; href: string; image?: string };
+
+/** Title and channel of a saved post: which platforms it goes to and whether it is a story. */
+function postTitle(p: Workspace["posts"][number]): { channel: Draft["channel"]; title: string } {
+  const platforms = p.platforms?.length ? p.platforms : ["instagram"];
+  const story = p.contentType === "Story" || Object.values(p.formats || {}).includes("Story");
+  const names = platforms.map((x) => (x === "facebook" ? "Facebook" : "Instagram"));
+  return { channel: platforms.includes("instagram") ? "instagram" : "facebook", title: names.join(" en ") + (story ? "-story" : "-post") };
+}
 
 export function workspaceDrafts(w: Workspace): Draft[] {
   const posts: Draft[] = w.posts
     .filter((p) => p.status === "draft")
     .map((p) => ({
       id: "post-" + p.id,
-      channel: "instagram",
-      title: p.contentType || "Instagram-post",
+      ...postTitle(p),
       text: (p.caption || p.prompt || "").slice(0, 200),
       date: p.createdAt || p.date,
       href: "/social?tab=assist&post=" + encodeURIComponent(p.id),
@@ -58,6 +65,8 @@ export function Drafts({ drafts, query }: { drafts: Draft[]; query: string }) {
                 <img src={d.image} alt="" />
               ) : d.channel === "instagram" ? (
                 <Instagram size={16} />
+              ) : d.channel === "facebook" ? (
+                <Facebook size={16} />
               ) : (
                 <Mail size={16} />
               )}
@@ -67,7 +76,7 @@ export function Drafts({ drafts, query }: { drafts: Draft[]; query: string }) {
               <span>{d.text || "Nog geen tekst"}</span>
             </span>
             <span className="lb-draft-meta">
-              {d.channel === "instagram" ? "Social" : "E-mail"}
+              {d.channel === "email" ? "E-mail" : "Social"}
               {d.date && <small>{new Date(d.date).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}</small>}
             </span>
           </Link>

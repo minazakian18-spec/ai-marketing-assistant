@@ -555,6 +555,15 @@ export type EmailBrief = {
   code?: string;
   useDescription: boolean;
   variant: number;
+  /** Schrijfstijl and Afronding from the e-mail wizard (all optional). */
+  language?: "nl" | "en";
+  address?: "je" | "u";
+  emoji?: "geen" | "weinig";
+  eventInfo?: string;
+  contact?: string;
+  deadline?: string;
+  sender?: string;
+  extra?: string;
 };
 
 export async function generateEmailText(brief: EmailBrief, profile: Record<string, unknown>) {
@@ -580,6 +589,14 @@ export async function generateEmailText(brief: EmailBrief, profile: Record<strin
                 tone: brief.tone || undefined,
                 length: brief.length || undefined,
                 call_to_action: brief.cta || undefined,
+                language: brief.language === "en" ? "English" : "Dutch",
+                form_of_address: brief.address === "u" ? "formal Dutch u" : brief.address === "je" ? "informal Dutch je" : undefined,
+                emoji: brief.emoji === "weinig" ? "at most 2 fitting emoji" : brief.emoji === "geen" ? "no emoji" : undefined,
+                event_when_where: brief.eventInfo?.slice(0, 300) || undefined,
+                contact_details: brief.contact?.slice(0, 200) || undefined,
+                deadline: brief.deadline?.slice(0, 40) || undefined,
+                sender_name: brief.sender?.slice(0, 80) || undefined,
+                extra_instructions: brief.extra?.slice(0, 600) || undefined,
                 use_business_description: brief.useDescription,
                 variation: brief.variant > 0 ? "Write a clearly different variation (number " + (brief.variant + 1) + ")." : undefined,
               }) +
@@ -587,19 +604,28 @@ export async function generateEmailText(brief: EmailBrief, profile: Record<strin
           },
           {
             type: "text",
-            text: "Write a marketing e-mail in exactly this format:\nSUBJECT: <subject, max 80 characters>\nSUBJECT_2: <a clearly different subject, max 80 characters>\nSUBJECT_3: <a third different subject, max 80 characters>\nPREVIEW: <preview text, max 140 characters>\nCTA: <button text, max 30 characters>\nBODY:\n<the e-mail body in plain text with a greeting, short paragraphs and a sign-off with the business name. If a discount_code is given, mention it exactly once, unchanged. Do not add an unsubscribe line: Mavix adds one below every e-mail.>",
+            text: "Write a marketing e-mail in exactly this format:\nSUBJECT: <subject, max 80 characters>\nSUBJECT_2: <a clearly different subject, max 80 characters>\nSUBJECT_3: <a third different subject, max 80 characters>\nPREVIEW: <preheader text, max 140 characters>\nCTA: <button text, max 30 characters>\nGREETING: <one greeting line>\nCLOSING:\n<sign-off, one or two lines, with sender_name or the business name>\nBODY:\n<only the main paragraphs in plain text, without greeting and sign-off. If a discount_code is given, mention it exactly once, unchanged. Mention only offers, prices, percentages and deadlines that are in the brief or business context; never invent them. If contact_details or a deadline are given, include them. Do not add an unsubscribe line: Mavix adds one below every e-mail.>",
           },
         ],
       },
     ],
     "medium",
   );
-  const field = (name: string) => (text.match(new RegExp("^" + name + ":\\s*(.+)$", "m"))?.[1] || "").trim();
-  const body = (text.split(/^BODY:\s*$/m)[1] || "").trim();
-  if (!body) throw new HttpError(502, "Mavix gaf geen bruikbare e-mail terug. Probeer het opnieuw.");
+  return parseEmailOutput(text);
+}
+
+/** The structured answer: subject, preheader, greeting, body, CTA and closing; validated, body composed. */
+export function parseEmailOutput(text: string) {
+  const field = (name: string) => (text.match(new RegExp("^" + name + ":[ \\t]*(.+)$", "m"))?.[1] || "").trim();
+  const main = (text.split(/^BODY:\s*$/m)[1] || "").trim();
+  const closing = ((text.split(/^CLOSING:\s*$/m)[1] || "").split(/^BODY:\s*$/m)[0] || "").trim().slice(0, 300);
+  const greeting = field("GREETING").slice(0, 120);
+  if (!main) throw new HttpError(502, "Mavix gaf geen bruikbare e-mail terug. Probeer het opnieuw.");
+  const body = [greeting, main, closing].filter(Boolean).join("\n\n");
   const subject = field("SUBJECT").slice(0, 120);
+  if (!subject) throw new HttpError(502, "Mavix gaf geen onderwerpregel terug. Probeer het opnieuw.");
   const subjects = [subject, field("SUBJECT_2"), field("SUBJECT_3")].map((x) => x.slice(0, 120)).filter((x, i, all) => x && all.indexOf(x) === i);
-  return { subject, subjects, preview: field("PREVIEW").slice(0, 150), cta: field("CTA").slice(0, 40), body: body.slice(0, 10000) };
+  return { subject, subjects, preview: field("PREVIEW").slice(0, 150), cta: field("CTA").slice(0, 40), body: body.slice(0, 10000), greeting, closing };
 }
 
 export const CONTENT_EDITS = {
@@ -616,6 +642,8 @@ export const CONTENT_EDITS = {
   translate_en: "Translate the text into natural English, keeping tone, emoji and line breaks.",
   translate_nl: "Translate the text into natural Dutch, keeping tone, emoji and line breaks.",
   headline: "Write 3 alternative headlines or opening lines for this text, separated by a line with only ---.",
+  subject: "The text is an e-mail. Write 3 alternative subject lines for it (max 80 characters each, no quotes), separated by a line with only ---. Change nothing else.",
+  button: "The text is an e-mail. Write 3 alternative button texts for its call to action (max 30 characters each, no quotes), separated by a line with only ---. Change nothing else.",
 } as const;
 export type ContentEdit = keyof typeof CONTENT_EDITS;
 
@@ -636,7 +664,7 @@ export async function editContent(action: ContentEdit, text: string, channel: "i
     ],
     "low",
   );
-  return action === "alternatives" || action === "headline"
+  return action === "alternatives" || action === "headline" || action === "subject" || action === "button"
     ? out
         .split(/\n\s*-{3,}\s*\n/)
         .map((s) => s.trim())

@@ -451,3 +451,89 @@
 .app-shell .main-shell .adx-sort span {
   white-space: nowrap;
 }
+
+/* Optimalisaties: fixed checks, each with basis, why, action and limitation */
+.app-shell .main-shell .adx-opts {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .main-shell .adx-opt {
+  padding: 14px 16px;
+  border: 1px solid var(--app-border, #e3e8ee);
+  border-left: 4px solid var(--app-border, #e3e8ee);
+  border-radius: 10px;
+  background: #fff;
+}
+.app-shell .main-shell .adx-opt.is-high {
+  border-left-color: #c2410c;
+}
+.app-shell .main-shell .adx-opt.is-medium {
+  border-left-color: #b45309;
+}
+.app-shell .main-shell .adx-opt.is-info {
+  border-left-color: #15803d;
+}
+.app-shell .main-shell .adx-opt h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.app-shell .main-shell .adx-opt dl {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.app-shell .main-shell .adx-opt dt {
+  font-weight: 600;
+  color: var(--app-text-muted, #425466);
+}
+.app-shell .main-shell .adx-opt dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .main-shell .adx-opt-none {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  color: var(--app-text-muted, #425466);
+}
+.app-shell .main-shell .adx-history-link {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.app-shell .main-shell .adx-history-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-shell .main-shell .adi-brief {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0 0 12px;
+}
+.app-shell .main-shell .adi-brief label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.app-shell .main-shell .adi-brief small,
+.app-shell .main-shell .adi-count {
+  font-weight: 400;
+  color: var(--app-text-muted, #425466);
+}
+.app-shell .main-shell .adi-count.is-over {
+  color: #b91c1c;
+}
+@media (max-width: 640px) {
+  .app-shell .main-shell .adi-brief,
+  .app-shell .main-shell .adx-opt dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

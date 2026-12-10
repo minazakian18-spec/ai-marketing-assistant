@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clapperboard, ShieldCheck } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { navigationGroups, navigationPath, systemNavigation, type NavItem } from "@/lib/navigation";
 
@@ -18,7 +18,10 @@ const MODULE_LOGOS: Record<string, Brand[]> = {
   "/reviews": ["google_reviews"],
   "/ads": ["google_ads"],
 };
-const EXTRA_MODULES: NavItem[] = [{ href: "/beheer", label: "Beheer", icon: ShieldCheck }];
+const EXTRA_MODULES: NavItem[] = [
+  { href: "/beheer", label: "Beheer", icon: ShieldCheck },
+  { href: "/media", label: "Video Studio", icon: Clapperboard },
+];
 
 /** The menu item a path belongs to: the most specific match. */
 export function moduleFor(path: string): NavItem | undefined {

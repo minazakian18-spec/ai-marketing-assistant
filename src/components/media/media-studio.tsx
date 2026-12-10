@@ -12,10 +12,11 @@ import { VideoStudio } from "./video-studio";
 import { VoiceStudio } from "./voice-studio";
 import "@/app/media-studio.css";
 
-// Video & Voice: video (Higgsfield) and voice-overs (ElevenLabs) with media
-// credits, a combined workflow (script -> video -> voice-over -> merge ->
-// Bibliotheek -> calendar) and the history. Everything paid runs on the
-// server; this page shows what the server reports and never invents results.
+// Video Studio (part of Content Studio, powered by Higgsfield): video with
+// media credits and the history. Voice-overs (ElevenLabs) and "Samenvoegen"
+// stay in the code but are only shown when the server enables them
+// (MEDIA_VOICE=on). Everything paid runs on the server; this page shows what
+// the server reports and never invents results.
 
 const TABS = [
   ["video", "Video", Clapperboard],
@@ -37,7 +38,7 @@ function Studio() {
   const params = useSearchParams();
   const router = useRouter();
   const raw = params.get("tab");
-  const tab: Tab = TABS.some(([k]) => k === raw) ? (raw as Tab) : "video";
+  const requested: Tab = TABS.some(([k]) => k === raw) ? (raw as Tab) : "video";
   const [demo, setDemo] = useState<boolean | null>(null);
   const [status, setStatus] = useState<MediaStatus | null>(null);
   const [statusError, setStatusError] = useState("");
@@ -98,6 +99,10 @@ function Studio() {
     return () => clearTimeout(t);
   }, [open, upsert]);
 
+  // Voice-over and Samenvoegen only when the server offers voice.
+  const voiceOn = !!status?.voice;
+  const tabs = TABS.filter(([k]) => voiceOn || (k !== "voice" && k !== "combine"));
+  const tab: Tab = tabs.some(([k]) => k === requested) ? requested : "video";
   const c = status?.credits || null;
   const blocked = demo
     ? "Niet beschikbaar in de testmodus."
@@ -106,9 +111,9 @@ function Studio() {
       : !status
         ? "Laden…"
         : !c?.ready
-          ? "Video en voice worden nog ingericht."
+          ? "Video Studio wordt nog ingericht."
           : !c.enabled
-            ? "Video en voice staan nog uit."
+            ? "Video Studio staat nog uit."
             : c.level === "empty"
               ? "Je media-credits zijn op."
               : "";
@@ -116,9 +121,19 @@ function Studio() {
   const voiceBlocked = blocked || (status && !status.voice ? "De stemprovider is nog niet gekoppeld." : "");
 
   return (
-    <PageLayout title="Video & Voice" subtitle="Maak korte video's en voice-overs met AI, voeg ze samen en zet ze in je kalender. Je betaalt met media-credits." className="mdx" actions={<CreditMeter c={c} />}>
-      <nav className="ws-tabs" aria-label="Video & Voice onderdelen">
-        {TABS.map(([key, label, Icon]) => (
+    <PageLayout
+      title="Video Studio"
+      back={{ href: "/studio", label: "Content Studio" }}
+      subtitle={
+        <>
+          Maak korte video&apos;s met AI en zet ze in je kalender. Je betaalt met media-credits. <span className="mdx-powered">Powered by Higgsfield</span>
+        </>
+      }
+      className="mdx"
+      actions={<CreditMeter c={c} />}
+    >
+      <nav className="ws-tabs" aria-label="Video Studio onderdelen">
+        {tabs.map(([key, label, Icon]) => (
           <Link key={key} href={"/media?tab=" + key} aria-current={tab === key ? "page" : undefined} scroll={false}>
             <Icon size={16} aria-hidden="true" />
             {label}
@@ -128,7 +143,7 @@ function Studio() {
 
       {demo && (
         <Notice tone="info">
-          <strong>Niet beschikbaar in de testmodus.</strong> Met een echt account maak je hier video&apos;s en voice-overs. Mavix laat geen voorbeeldresultaten zien die niet echt gemaakt zijn.
+          <strong>Niet beschikbaar in de testmodus.</strong> Met een echt account maak je hier video&apos;s. Mavix laat geen voorbeeldresultaten zien die niet echt gemaakt zijn.
         </Notice>
       )}
       {!demo && statusError && (
@@ -145,12 +160,12 @@ function Studio() {
       )}
       {!demo && status && !c?.ready && (
         <Notice tone="warn">
-          <strong>Video en voice worden nog ingericht.</strong> De database-update voor media-credits is nog niet uitgevoerd. Er wordt niets afgeschreven.
+          <strong>Video Studio wordt nog ingericht.</strong> De database-update voor media-credits is nog niet uitgevoerd. Er wordt niets afgeschreven.
         </Notice>
       )}
       {!demo && c?.ready && !c.enabled && (
         <Notice tone="info">
-          <strong>Video en voice staan nog uit.</strong> Een beheerder van Mavix zet ze aan zodra de koppelingen zijn getest. Je kunt alvast rondkijken.
+          <strong>Video Studio staat nog uit.</strong> Een beheerder van Mavix zet het aan zodra de koppeling met Higgsfield is getest. Je kunt alvast rondkijken.
         </Notice>
       )}
       {!demo && c?.enabled && creditNotice(c)}
@@ -161,10 +176,14 @@ function Studio() {
             jobs={jobs || []}
             onJob={upsert}
             blocked={videoBlocked}
-            onVoiceOver={(j) => {
-              setForVideo(j);
-              router.push("/media?tab=voice", { scroll: false });
-            }}
+            onVoiceOver={
+              voiceOn
+                ? (j) => {
+                    setForVideo(j);
+                    router.push("/media?tab=voice", { scroll: false });
+                  }
+                : undefined
+            }
           />
         )}
         {tab === "voice" && <VoiceStudio jobs={jobs || []} onJob={upsert} forVideo={forVideo} clearVideo={() => setForVideo(null)} blocked={voiceBlocked} voicesReady={!demo && !!status?.voice && !!c?.ready} />}

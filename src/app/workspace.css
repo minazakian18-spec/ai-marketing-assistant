@@ -36,7 +36,7 @@ body:has(.app-shell) {
 .app-shell .main-shell {
   margin-left: 240px;
 }
-.app-shell .sidebar > .brand {
+.app-shell .sidebar .sidebar-top > .brand {
   padding: 2px 10px 0;
   margin-bottom: 18px;
 }

@@ -11,9 +11,12 @@ const data = fs.readFileSync("src/components/ads/ads-data.tsx", "utf8");
 const chart = fs.readFileSync("src/components/ads/ads-chart.tsx", "utf8");
 const css = fs.readFileSync("src/app/ads-module.css", "utf8");
 
-test("Google Ads: five tabs on /ads, the old ideas page redirects to its tab", () => {
-  for (const [key, label] of [["overview", "Overzicht"], ["campaigns", "Campagnes"], ["ideas", "Ideeën"], ["analysis", "Analyse"], ["history", "Historie"]])
+test("Google Ads: four tabs on /ads (Historie behind a link on Overzicht), the old ideas page redirects to its tab", () => {
+  for (const [key, label] of [["overview", "Overzicht"], ["ideas", "Advertentie-ideeën"], ["campaigns", "Campagnes"], ["analysis", "Optimalisaties"]])
     assert.ok(mod.includes(`["${key}", "${label}"`), label);
+  assert.ok(!mod.includes(`["history", "Historie"`), "Historie is no longer a tab");
+  assert.ok(mod.includes(`href="/ads?tab=history"`), "Historie is reachable from Overzicht");
+  assert.ok(mod.includes(`const shown: Tab = tab === "history" ? "overview" : tab;`), "Overzicht stays marked on Historie");
   assert.match(fs.readFileSync("src/app/(app)/ads/page.tsx", "utf8"), /<AdsModule \/>/);
   assert.match(fs.readFileSync("src/app/(app)/ads/ideeen/page.tsx", "utf8"), /redirect\("\/ads\?tab=ideas"\)/);
   assert.match(mod, /PageLayout/);

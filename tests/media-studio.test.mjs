@@ -454,3 +454,51 @@ test("merge: FFmpeg runs with fixed arguments, no shell, the video length decide
   delete process.env.FFMPEG_PATH;
   assert.equal(mergeAvailable(), false);
 });
+
+test("Video Studio: Cinema Studio 4.0 sends only documented camera values; other models refuse them", () => {
+  const access = { HttpError: class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } } };
+  const hf = serverLoader({ "./access": access })("src/lib/server/higgsfield.ts");
+  const ok = { model: "cinema-studio-4", prompt: "Een barista schenkt koffie", duration: 5, resolution: "720p", aspectRatio: "9:16", audio: false, cameraMovement: "dolly-in", cameraLens: "anamorphic", pacing: "calm" };
+  assert.equal(videoInputError(ok), null);
+  assert.deepEqual(hf.providerBody(ok, {}), { prompt: "Een barista schenkt koffie", duration: 5, resolution: "720p", aspect_ratio: "9:16", generate_audio: false, camera_movement: "dolly-in", camera_lens: "anamorphic", pacing: "calm" });
+  // Left out = the model chooses; nothing invented.
+  const { cameraMovement, cameraLens, pacing, ...plain } = ok;
+  assert.ok(!("camera_movement" in hf.providerBody(plain, {})));
+  assert.match(videoInputError({ ...ok, cameraMovement: "auto" }), /camerabeweging/);
+  assert.match(videoInputError({ ...ok, resolution: "1080p" }), /480p, 720p/);
+  assert.match(videoInputError({ model: "kling-2.5-turbo-t2v", prompt: "Een zaak", duration: 5, cameraMovement: "dolly-in" }), /camerabeweging/);
+  assert.equal(VIDEO_MODELS.find((m) => m.id === "cinema-studio-4").validatedByEstimate, true, "price and settings checked by Higgsfield first");
+});
+
+test("Video Studio: ElevenLabs stays off unless MEDIA_VOICE=on; voice tabs only when the server offers voice", () => {
+  const access = { HttpError: class HttpError extends Error {} };
+  const saved = { ...process.env };
+  try {
+    process.env.ELEVENLABS_API_KEY = "fixture-key";
+    delete process.env.MEDIA_VOICE;
+    assert.equal(serverLoader({ "./access": access })("src/lib/server/elevenlabs.ts").elevenConfigured(), false);
+    process.env.MEDIA_VOICE = "on";
+    assert.equal(serverLoader({ "./access": access })("src/lib/server/elevenlabs.ts").elevenConfigured(), true);
+  } finally {
+    process.env = saved;
+  }
+  const ui = fs.readFileSync("src/components/media/media-studio.tsx", "utf8");
+  assert.match(ui, /title="Video Studio"/);
+  assert.match(ui, /Powered by Higgsfield/);
+  assert.match(ui, /voiceOn \|\| \(k !== "voice" && k !== "combine"\)/);
+  const video = fs.readFileSync("src/components/media/video-studio.tsx", "utf8");
+  for (const w of ["AI Video Generator", "Image to Video", "AI Video Editor", "AI Commercials", "Cinema Studio", "Social Media Reels"]) assert.ok(video.includes(w), w);
+  assert.match(video, /<ConfirmDialog/, "explicit confirmation before a paid generation");
+  assert.match(video, /binnenkort/);
+});
+
+test("navigation: Video Studio lives in Content Studio", async () => {
+  const icon = () => null;
+  const path = await import("node:path");
+  const nav = serverLoader({ "lucide-react": new Proxy({}, { get: () => icon }), [path.resolve("src/components/mavi.ts")]: { Mavi: icon } })("src/lib/navigation.ts");
+  assert.ok(!nav.navigationGroups.flatMap((g) => g.items).some((i) => i.href === "/media"), "no separate sidebar item");
+  assert.equal(nav.isActive("/studio", "/media"), true);
+  assert.equal(nav.isActive("/studio", "/mediabibliotheek"), false);
+  assert.equal(nav.pageLabel("/media"), "Video Studio");
+  assert.match(fs.readFileSync("src/app/(app)/studio/page.tsx", "utf8"), /href="\/media">Video Studio</);
+});

@@ -102,7 +102,7 @@ export function ChannelRail({
                   className={"ib-rail-item is-" + tone(s)}
                   aria-current={!all && channel === c ? "true" : undefined}
                   onClick={() => onChannel(c)}
-                  title={CHANNEL_NAME[c] + " · " + stateLabel(s)}
+                  title={CHANNEL_NAME[c] + " · " + (c === "gmail" ? "E-mail lezen komt later; versturen werkt via E-mailmarketing" : stateLabel(s))}
                 >
                   <span className="ib-rail-icon">
                     <BrandIcon brand={c} size={18} />
@@ -110,7 +110,7 @@ export function ChannelRail({
                   </span>
                   <span className="ib-rail-label">
                     {CHANNEL_NAME[c]}
-                    <small>{stateLabel(s)}</small>
+                    <small>{c === "gmail" ? "Lezen komt later" : stateLabel(s)}</small>
                   </span>
                   <Count n={unreadByChannel[c] || 0} label="ongelezen" />
                 </button>

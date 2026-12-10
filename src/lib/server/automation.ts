@@ -220,7 +220,8 @@ export async function runScheduled(now = Date.now(), max = 5) {
         if (done++ >= max) break;
         try {
           const res = await publishPost({ workspaceId, userId: null, trigger: "automation" }, p.id);
-          await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", p.id, res.repeated ? "Was al gepubliceerd." : "Gepubliceerd op " + platformsLabel(postPlatforms(p)) + ".");
+          if (res.status === "partial") await record(workspaceId, r.workflow, "failed", p.id, "Deels gepubliceerd: " + Object.entries(res.results).filter(([, v]) => v?.status === "failed").map(([k, v]) => k + " (" + v?.error + ")").join(", "));
+          else await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", p.id, res.repeated ? "Was al gepubliceerd." : "Gepubliceerd op " + platformsLabel(postPlatforms(p)) + ".");
         } catch (e) {
           await record(workspaceId, r.workflow, "failed", p.id, e instanceof HttpError ? e.message : "Publiceren mislukt.");
         }

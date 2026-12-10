@@ -22,6 +22,8 @@ export async function PUT(request:Request){try{sameOrigin(request);const {db,wor
  // Instagram confirmations (media id, permalink) are written by the server only.
  const igOf=(p:unknown)=>JSON.stringify((p as {instagram?:unknown}).instagram??null);
  const fbOf=(p:unknown)=>JSON.stringify((p as {facebook?:unknown}).facebook??null);
+ const prOf=(p:unknown)=>JSON.stringify((p as {publishResults?:unknown}).publishResults??null);
+ if(data.posts.some(p=>(p as {publishResults?:unknown}).publishResults!==undefined&&prOf(p)!==prOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een publicatieresultaat kan alleen door Mavix zelf worden vastgelegd.');
  if(data.posts.some(p=>(p as {facebook?:unknown}).facebook!==undefined&&fbOf(p)!==fbOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Facebook-publicatie kan alleen door Mavix zelf worden vastgelegd.');
  if(data.posts.some(p=>!socialFieldsValid(p as {platforms?:unknown;facebookCaption?:unknown})))throw new HttpError(400,'Ongeldige platformkeuze of Facebook-tekst.');
  if(data.posts.some(p=>p.instagram!==undefined&&igOf(p)!==igOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Instagram-publicatie kan alleen door Mavix zelf worden vastgelegd.');

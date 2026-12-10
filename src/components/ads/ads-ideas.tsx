@@ -126,9 +126,16 @@ function IdeaCard({ idea, onSave, saved }: { idea: AdsIdea; onSave?: () => void;
               </button>
             </h4>
             <ul>
-              {(items as string[]).map((x) => (
-                <li key={x}>{x}</li>
-              ))}
+              {(items as string[]).map((x) => {
+                // Google's limits: headline 30, description 90 characters (the server already drops longer ones).
+                const max = label === "Koppen" ? 30 : label === "Beschrijvingen" ? 90 : 0;
+                return (
+                  <li key={x}>
+                    {x}
+                    {max > 0 && <small className={"adi-count" + (x.length > max ? " is-over" : "")}> {x.length}/{max}</small>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null,
@@ -172,16 +179,20 @@ export function AdsIdeas() {
   const values = data.adsConversionValues || {};
   const [rows, setRows] = useState<[string, string][]>(() => Object.entries(values).map(([k, v]) => [k, String(v)]));
   const savedIdeas = data.adsIdeas || [];
+  // Asked before the AI call, so the ideas fit; all optional, prefilled from the Brand Hub.
+  const [brief, setBrief] = useState(() => ({ product: "", goal: "", landingPage: /^https:\/\//i.test(data.profile.website || "") ? data.profile.website : data.profile.website ? "https://" + data.profile.website : "", region: data.profile.city || "" }));
+  const pageOk = !brief.landingPage.trim() || /^https:\/\/[^\s/]+\.[^\s]+$/i.test(brief.landingPage.trim());
 
   async function run(focus: IdeaFocus) {
     setError("");
+    if (!pageOk) return setError("De landingspagina moet een volledig adres zijn dat met https:// begint.");
     if (demo) return setError("In de testmodus maakt Mavix geen advertentie-ideeën. Met een echt account werkt dit wel.");
     setBusy(focus);
     try {
       const r = await fetch("/api/integrations/google_ads/ideas", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ focus, values }),
+        body: JSON.stringify({ focus, values, brief }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Mavix kon nu geen ideeën maken. Probeer het opnieuw.");
@@ -222,6 +233,25 @@ export function AdsIdeas() {
       <section className="ads-card" aria-labelledby="adi-actions">
         <h2 id="adi-actions">Wat moet Mavix doen?</h2>
         <p className="adi-lead">Mavix combineert je echte Google Ads-gegevens (als je account gekoppeld is), je Brand Hub en gecontroleerde Google Ads-richtlijnen. Mavix wijzigt niets in Google Ads en geeft geen geld uit.</p>
+        <div className="adi-brief">
+          <label>
+            Product of dienst <small>optioneel</small>
+            <input value={brief.product} maxLength={120} placeholder="Bijv. lunch op kantoor bezorgd" onChange={(e) => setBrief({ ...brief, product: e.target.value })} />
+          </label>
+          <label>
+            Doel <small>optioneel</small>
+            <input value={brief.goal} maxLength={120} placeholder="Bijv. meer reserveringen doordeweeks" onChange={(e) => setBrief({ ...brief, goal: e.target.value })} />
+          </label>
+          <label>
+            Landingspagina <small>optioneel</small>
+            <input type="url" inputMode="url" value={brief.landingPage} maxLength={300} placeholder="https://" aria-invalid={!pageOk} onChange={(e) => setBrief({ ...brief, landingPage: e.target.value })} />
+          </label>
+          <label>
+            Regio <small>optioneel</small>
+            <input value={brief.region} maxLength={80} placeholder="Bijv. Amsterdam en omgeving" onChange={(e) => setBrief({ ...brief, region: e.target.value })} />
+          </label>
+        </div>
+        <p className="adi-lead">Koppen zijn maximaal 30 en beschrijvingen maximaal 90 tekens; te lange teksten laat Mavix weg.</p>
         <div className="adi-focus">
           {(Object.keys(IDEA_FOCUS) as IdeaFocus[]).map((f) => (
             <button key={f} type="button" className={f === "analyse" ? "button primary" : "button secondary"} onClick={() => void run(f)} disabled={!!busy}>

@@ -1,33 +1,45 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Clapperboard, Film, ImageIcon, Loader2, Plus, Repeat2, Type, X } from "lucide-react";
+import { Clapperboard, Film, ImageIcon, Loader2, Megaphone, Plus, Repeat2, Smartphone, Type, X } from "lucide-react";
 import { LibraryPicker } from "@/components/library/library-picker";
+import { ConfirmDialog } from "@/components/account/confirm-dialog";
+import { Mavi } from "@/components/mavi";
 import { mediaIdOf } from "@/lib/media-ref";
-import { VIDEO_MODELS, videoInputError, videoModel, type AspectRatio, type VideoInput, type VideoMode } from "@/lib/media-models";
+import { CAMERA_LABELS, VIDEO_MODELS, videoInputError, videoModel, type AspectRatio, type VideoInput } from "@/lib/media-models";
 import { credits, mediaApi, newKey, type Estimate, type Job } from "./media-api";
 import { EstimateLine, JobCard, ScriptHelper, Segmented, Switch } from "./media-shared";
 
-const MODES: { id: VideoMode; label: string; text: string; Icon: typeof Type }[] = [
-  { id: "text-to-video", label: "Tekst naar video", text: "Beschrijf de scène", Icon: Type },
-  { id: "image-to-video", label: "Foto naar video", text: "Laat een foto bewegen", Icon: ImageIcon },
-  { id: "motion-transfer", label: "Video naar video", text: "Beweging overnemen", Icon: Repeat2 },
-];
-
-// Starting points for common uses; they only fill in the form.
-const PRESETS: { id: string; label: string; mode: VideoMode; model: string; aspect?: AspectRatio; prompt: string }[] = [
-  { id: "product", label: "Productreclame", mode: "image-to-video", model: "kling-2.5-turbo-i2v", prompt: "Langzame camerabeweging rond het product, zacht studiolicht, subtiele reflecties, premium uitstraling, rustige achtergrond." },
-  { id: "reel", label: "Reel (9:16)", mode: "text-to-video", model: "seedance-2.0-t2v", aspect: "9:16", prompt: "Staande video voor social media: " },
-  { id: "dish", label: "Gerecht in beeld", mode: "image-to-video", model: "hailuo-2.3-i2v", prompt: "Close-up van het gerecht, lichte stoom, de camera schuift langzaam naar voren, warm restaurantlicht." },
-  { id: "venue", label: "Sfeer van je zaak", mode: "text-to-video", model: "kling-2.5-turbo-t2v", prompt: "Een gezellige, lichte zaak in de ochtend, mensen aan tafeltjes onscherp op de achtergrond, langzame zijwaartse camerabeweging." },
+// The workflows of Video Studio. Each one only chooses which documented
+// models and settings are shown; nothing here talks to the provider. What is
+// not built and tested yet says so ("binnenkort") instead of pretending.
+type FlowId = "generator" | "image" | "reels" | "commercial" | "cinema" | "editor";
+const WORKFLOWS: { id: FlowId; label: string; text: string; Icon: typeof Type; models: string[]; aspect?: AspectRatio; soon?: string }[] = [
+  { id: "generator", label: "AI Video Generator", text: "Video vanuit een beschrijving", Icon: Type, models: ["kling-2.5-turbo-t2v", "hailuo-2.3-t2v", "seedance-2.0-t2v"] },
+  { id: "image", label: "Image to Video", text: "Laat een foto bewegen", Icon: ImageIcon, models: ["kling-2.5-turbo-i2v", "hailuo-2.3-i2v"] },
+  { id: "reels", label: "Social Media Reels", text: "Staand 9:16 voor Reels en Stories", Icon: Smartphone, models: ["seedance-2.0-t2v", "cinema-studio-4"], aspect: "9:16" },
+  { id: "commercial", label: "AI Commercials", text: "Van korte brief naar reclamevideo", Icon: Megaphone, models: ["kling-2.5-turbo-t2v", "seedance-2.0-t2v", "cinema-studio-4"] },
+  { id: "cinema", label: "Cinema Studio", text: "Filmische shots met camerabeweging", Icon: Clapperboard, models: ["cinema-studio-4"] },
+  {
+    id: "editor",
+    label: "AI Video Editor",
+    text: "Beweging overnemen; bewerken binnenkort",
+    Icon: Repeat2,
+    models: ["genjutsu-motion-transfer"],
+    soon: "Video's bewerken en verlengen komt binnenkort. Nu al beschikbaar: de beweging uit een video overnemen op je eigen foto's.",
+  },
 ];
 
 type Ref = { id: string; src: string };
-const defaultFor = (mode: VideoMode) => VIDEO_MODELS.find((m) => m.mode === mode)!;
 
-export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]; onJob: (j: Job) => void; onVoiceOver: (j: Job) => void; blocked: string }) {
-  const [mode, setMode] = useState<VideoMode>("text-to-video");
-  const [modelId, setModelId] = useState(defaultFor("text-to-video").id);
+export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]; onJob: (j: Job) => void; onVoiceOver?: (j: Job) => void; blocked: string }) {
+  const [flow, setFlow] = useState<FlowId>("generator");
+  const flowDef = WORKFLOWS.find((f) => f.id === flow)!;
+  const [modelId, setModelId] = useState(WORKFLOWS[0].models[0]);
+  const [camera, setCamera] = useState("");
+  const [lens, setLens] = useState("");
+  const [pacing, setPacing] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const m = videoModel(modelId)!;
   const [prompt, setPrompt] = useState("");
   const [title, setTitle] = useState("");
@@ -52,13 +64,14 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
   function pickModel(id: string) {
     const next = videoModel(id)!;
     setModelId(id);
-    setMode(next.mode);
     if (next.durations.length && !next.durations.includes(duration)) setDuration(next.durations[0]);
     if (next.resolutions && !next.resolutions.includes(resolution)) setResolution(next.resolutions.includes("720p") ? "720p" : next.resolutions[0]);
   }
-  function pickMode(next: VideoMode) {
-    setMode(next);
-    if (videoModel(modelId)?.mode !== next) pickModel(defaultFor(next).id);
+  function pickFlow(id: FlowId) {
+    const f = WORKFLOWS.find((x) => x.id === id)!;
+    setFlow(id);
+    if (!f.models.includes(modelId)) pickModel(f.models[0]);
+    if (f.aspect) setAspect(f.aspect);
   }
 
   const input = useMemo<VideoInput>(() => {
@@ -73,8 +86,11 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
     if (m.needsImage && image) i.imageFileId = image.id;
     if (m.needsImages && images.length) i.imageFileIds = images.map((x) => x.id);
     if (m.needsVideo && source) i.videoFileId = source.id;
+    if (m.camera && camera) i.cameraMovement = camera;
+    if (m.camera && lens) i.cameraLens = lens;
+    if (m.camera && pacing) i.pacing = pacing;
     return i;
-  }, [m, prompt, duration, resolution, aspect, audio, cfg, negative, optimizer, image, images, source]);
+  }, [m, prompt, duration, resolution, aspect, audio, cfg, negative, optimizer, image, images, source, camera, lens, pacing]);
   const invalid = videoInputError(input);
 
   // Estimate (free: the provider's price for these settings), debounced.
@@ -119,40 +135,27 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
   }
 
   const recent = jobs.filter((j) => j.kind === "video" || j.kind === "merge").slice(0, 4);
-  const models = VIDEO_MODELS.filter((x) => x.mode === mode);
+  const models = flowDef.models.map((id) => VIDEO_MODELS.find((x) => x.id === id)).filter((x): x is (typeof VIDEO_MODELS)[number] => !!x);
 
   return (
     <div className="mdx-split">
       <section className="mdx-panel" aria-labelledby="mdx-video-title">
         <header className="mdx-panel-head">
           <h2 id="mdx-video-title">Nieuwe video</h2>
-          <div className="mdx-presets" aria-label="Snel beginnen">
-            {PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="mdx-chip"
-                onClick={() => {
-                  pickModel(p.model);
-                  if (p.aspect) setAspect(p.aspect);
-                  setPrompt(p.prompt);
-                }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
         </header>
 
-        <div className="mdx-modes" role="radiogroup" aria-label="Soort video">
-          {MODES.map(({ id, label, text, Icon }) => (
-            <button key={id} type="button" role="radio" aria-checked={mode === id} className="mdx-mode" onClick={() => pickMode(id)}>
+        <div className="mdx-modes mdx-flows" role="radiogroup" aria-label="Workflow">
+          {WORKFLOWS.map(({ id, label, text, Icon }) => (
+            <button key={id} type="button" role="radio" aria-checked={flow === id} className="mdx-mode" onClick={() => pickFlow(id)}>
               <Icon size={18} aria-hidden="true" />
               <strong>{label}</strong>
               <small>{text}</small>
             </button>
           ))}
         </div>
+        {flowDef.soon && <p className="mdx-hint mdx-hint-box">{flowDef.soon}</p>}
+
+        {flow === "commercial" && <CommercialBrief seconds={duration || 5} disabled={!!blocked} onPrompt={setPrompt} />}
 
         <fieldset className="mdx-field">
           <legend>Model</legend>
@@ -168,7 +171,6 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
               </label>
             ))}
           </div>
-          <small className="mdx-hint">Video bewerken en verlengen bieden we nog niet aan: de provider publiceert daarvoor nog geen gecontroleerde instellingen.</small>
         </fieldset>
 
         {m.needsImage && (
@@ -243,17 +245,60 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
               <Segmented
                 label="Formaat"
                 value={aspect}
-                options={m.aspectRatios.map((a) => ({ value: a, label: <AspectLabel a={a} />, hint: a === "9:16" ? "Reels, stories, TikTok" : a === "16:9" ? "YouTube, website" : "Feed" }))}
+                options={(flowDef.aspect ? [flowDef.aspect] : m.aspectRatios).map((a) => ({ value: a, label: <AspectLabel a={a} />, hint: a === "9:16" ? "Reels, stories, TikTok" : a === "16:9" ? "YouTube, website" : "Feed" }))}
                 onChange={setAspect}
               />
             </div>
           ) : (
             <div className="mdx-field">
               <span className="mdx-label">Formaat</span>
-              <small className="mdx-hint mdx-hint-box">{m.mode === "text-to-video" ? "Dit model heeft geen keuze voor formaat. Kies Seedance 2.0 voor 9:16, 16:9 of 1:1." : "Het formaat volgt je foto of bronvideo."}</small>
+              <small className="mdx-hint mdx-hint-box">{m.mode === "text-to-video" ? "Dit model heeft geen keuze voor formaat. Kies Seedance 2.0 of Cinema Studio voor 9:16, 16:9 of 1:1." : "Het formaat volgt je foto of bronvideo."}</small>
             </div>
           )}
         </div>
+        {m.camera && (
+          <div className="mdx-grid2">
+            <div className="mdx-field">
+              <label htmlFor="mdx-camera" className="mdx-label">
+                Camerabeweging
+              </label>
+              <select id="mdx-camera" value={camera} onChange={(e) => setCamera(e.target.value)}>
+                <option value="">Laat het model kiezen</option>
+                {m.camera.movements.map((c) => (
+                  <option key={c} value={c}>
+                    {CAMERA_LABELS[c] || c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mdx-field">
+              <label htmlFor="mdx-lens" className="mdx-label">
+                Lens
+              </label>
+              <select id="mdx-lens" value={lens} onChange={(e) => setLens(e.target.value)}>
+                <option value="">Laat het model kiezen</option>
+                {m.camera.lenses.map((c) => (
+                  <option key={c} value={c}>
+                    {CAMERA_LABELS[c] || c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mdx-field">
+              <label htmlFor="mdx-pacing" className="mdx-label">
+                Tempo
+              </label>
+              <select id="mdx-pacing" value={pacing} onChange={(e) => setPacing(e.target.value)}>
+                <option value="">Laat het model kiezen</option>
+                {m.camera.pacing.map((c) => (
+                  <option key={c} value={c}>
+                    {CAMERA_LABELS[c] || c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
         {m.audio && (
           <Switch checked={audio} onChange={setAudio} hint="Het model maakt passend geluid bij de beelden. Een voice-over voeg je later toe.">
             Geluid genereren
@@ -301,7 +346,7 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
               {error}
             </p>
           )}
-          <button type="button" className="button primary" disabled={!!invalid || !!blocked || busy || !estimate} onClick={() => void start()} title={blocked || invalid || undefined}>
+          <button type="button" className="button primary" disabled={!!invalid || !!blocked || busy || !estimate} onClick={() => setConfirmOpen(true)} title={blocked || invalid || undefined}>
             {busy ? <Loader2 size={15} className="mdx-spin" aria-hidden="true" /> : <Clapperboard size={15} aria-hidden="true" />}
             {busy ? "Starten…" : estimate ? `Maak video · ${credits(estimate.reserve)}` : "Maak video"}
           </button>
@@ -323,6 +368,22 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
           </div>
         )}
       </aside>
+
+      {/* A paid generation always needs an explicit confirmation with the credits. */}
+      <ConfirmDialog
+        open={confirmOpen && !!estimate}
+        onClose={() => setConfirmOpen(false)}
+        title={"Video maken voor " + (estimate ? credits(estimate.reserve) : "") + "?"}
+        confirmLabel="Ja, maak de video"
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void start();
+        }}
+      >
+        {estimate
+          ? `${m.label}${m.durations.length ? ", " + duration + " seconden" : ""}${m.resolutions ? ", " + resolution : ""}. Mavix reserveert ${credits(estimate.reserve)} en rekent na afloop af. Mislukt de video of wordt hij geweigerd, dan krijg je de credits terug. Starten kun je niet ongedaan maken.`
+          : ""}
+      </ConfirmDialog>
 
       <LibraryPicker
         open={picker !== null}
@@ -363,5 +424,73 @@ function RefTile({ r, video = false, onRemove }: { r: Ref; video?: boolean; onRe
         <X size={12} />
       </button>
     </span>
+  );
+}
+
+/**
+ * AI Commercials: a short guided brief becomes a video prompt (one metered
+ * AI text, no media credits). The owner edits the prompt before anything paid
+ * is generated.
+ */
+function CommercialBrief({ seconds, disabled, onPrompt }: { seconds: number; disabled: boolean; onPrompt: (p: string) => void }) {
+  const [f, setF] = useState({ product: "", audience: "", message: "", style: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const ready = f.product.trim().length >= 2 && f.message.trim().length >= 3;
+  async function write() {
+    setBusy(true);
+    setError("");
+    try {
+      const brief = [
+        "Reclamevideo van " + seconds + " seconden.",
+        "Product of dienst: " + f.product.trim() + ".",
+        f.audience.trim() && "Doelgroep: " + f.audience.trim() + ".",
+        "Kernboodschap: " + f.message.trim() + ".",
+        f.style.trim() && "Stijl: " + f.style.trim() + ".",
+        "Beschrijf de beelden, camera en sfeer; geen tekst in beeld, geen echte personen of merken van anderen, geen prijzen of beloftes.",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      onPrompt(await mediaApi.script("video", brief.slice(0, 1000), seconds, "nl", newKey()));
+      setDone(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Schrijven is niet gelukt.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  return (
+    <fieldset className="mdx-field mdx-brief">
+      <legend>Korte brief</legend>
+      <div className="mdx-grid2">
+        <label className="mdx-field">
+          <span className="mdx-label">Product of dienst</span>
+          <input type="text" maxLength={120} value={f.product} onChange={set("product")} placeholder="Bijv. onze nieuwe lunchkaart" />
+        </label>
+        <label className="mdx-field">
+          <span className="mdx-label">Doelgroep (optioneel)</span>
+          <input type="text" maxLength={120} value={f.audience} onChange={set("audience")} placeholder="Bijv. kantoormensen in de buurt" />
+        </label>
+        <label className="mdx-field">
+          <span className="mdx-label">Kernboodschap</span>
+          <input type="text" maxLength={200} value={f.message} onChange={set("message")} placeholder="Bijv. vers, snel en om de hoek" />
+        </label>
+        <label className="mdx-field">
+          <span className="mdx-label">Stijl (optioneel)</span>
+          <input type="text" maxLength={120} value={f.style} onChange={set("style")} placeholder="Bijv. warm, rustig, premium" />
+        </label>
+      </div>
+      <button type="button" className="button secondary small mdx-ai" disabled={disabled || !ready || busy} onClick={() => void write()}>
+        {busy ? <Loader2 size={14} className="mdx-spin" aria-hidden="true" /> : <Mavi size={14} />} {busy ? "Schrijven…" : "Schrijf de videoprompt"}
+      </button>
+      <small className="mdx-hint">{done ? "De prompt staat hieronder. Pas hem gerust aan; er wordt pas een video gemaakt als je dat bevestigt." : "Kost 1 AI-tekst, geen media-credits. Je past de prompt daarna zelf aan."}</small>
+      {error && (
+        <p className="mdx-field-error" role="alert">
+          {error}
+        </p>
+      )}
+    </fieldset>
   );
 }

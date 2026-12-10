@@ -11,7 +11,7 @@ import type { Post } from "@/lib/types";
 import { POST_GOALS, PHOTO_TIPS, brandReady, emptyWizard, goalById, missingDetails, wizardTitle, type Platform, type PostGoal, type PostVariant, type WizardData } from "@/lib/post-wizard";
 import { PublishButton, usePublishCapability } from "@/components/instagram/publish";
 import { BrandOnboarding } from "./brand-onboarding";
-import { FacebookPreview, InstagramPreview } from "./previews";
+import { FacebookPreview, InstagramPreview, StoryPreview } from "./previews";
 import { LibraryPicker } from "@/components/library/library-picker";
 import { LOCATION_SHOTS } from "@/lib/locations";
 
@@ -38,7 +38,10 @@ function demoVariants(goal: PostGoal, details: Record<string, string>, name: str
   ];
 }
 
-export function PostWizard({ postId }: { postId?: string | null }) {
+// A photo handed over from the Library ("Gebruiken in een post"): only our own media refs.
+const libraryPhoto = (ref?: string) => (ref && ref.startsWith("/api/library/media/") ? ref : "");
+
+export function PostWizard({ postId, initialPhoto }: { postId?: string | null; initialPhoto?: string }) {
   const { data, save, ready } = useWorkspace();
   const demo = isBrowserDemo();
   const capability = usePublishCapability();
@@ -46,7 +49,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
   const existing = useMemo(() => (postId ? (data.posts || []).find((p) => p.id === postId) : undefined), [data.posts, postId]);
   const [id, setId] = useState<string>(() => existing?.id || "");
   const [w, setW] = useState<WizardData>(() => existing?.wizard || emptyWizard());
-  const [photo, setPhoto] = useState<string>(existing?.media?.[0] || "");
+  const [photo, setPhoto] = useState<string>(existing?.media?.[0] || libraryPhoto(initialPhoto));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editText, setEditText] = useState("");
   const [edits, setEdits] = useState<string[]>([]);
@@ -80,7 +83,9 @@ export function PostWizard({ postId }: { postId?: string | null }) {
       caption: wiz.finalCaption,
       hashtags: wiz.finalHashtags,
       status,
-      contentType: "Post",
+      // One shared text and photo; per platform a Post or a Story.
+      contentType: wiz.platforms.length && wiz.platforms.every((pl) => wiz.formats?.[pl] === "Story") ? "Story" : "Post",
+      formats: wiz.platforms.some((pl) => wiz.formats?.[pl] === "Story") ? Object.fromEntries(wiz.platforms.map((pl) => [pl, wiz.formats?.[pl] || "Post"])) : undefined,
       source: "manual",
       media: media ? [media] : [],
       platforms: wiz.platforms,
@@ -496,9 +501,40 @@ export function PostWizard({ postId }: { postId?: string | null }) {
                     })}
                   </fieldset>
 
+                  {w.platforms.length > 0 && (
+                    <fieldset className="pw-formats">
+                      <legend>Soort bericht</legend>
+                      {w.platforms.map((pl) => {
+                        const label = pl === "instagram" ? "Instagram" : "Facebook";
+                        const current = w.formats?.[pl] || "Post";
+                        return (
+                          <div key={pl} className="pw-format-row" role="radiogroup" aria-label={"Soort bericht op " + label}>
+                            <span className="pw-format-name">
+                              <BrandIcon brand={pl} size={14} />
+                              {label}
+                            </span>
+                            {(["Post", "Story"] as const).map((f) => (
+                              <button key={f} type="button" role="radio" aria-checked={current === f} className="pw-chip" onClick={() => update({ formats: { ...w.formats, [pl]: f } })}>
+                                {f === "Post" ? "Post" : "Story"}
+                              </button>
+                            ))}
+                          </div>
+                        );
+                      })}
+                      {w.platforms.some((pl) => w.formats?.[pl] === "Story") && <p className="pw-format-hint">Een story is staand (9:16), heeft precies één foto en is 24 uur zichtbaar. De tekst komt niet in de story; zet belangrijke informatie in de foto zelf.</p>}
+                    </fieldset>
+                  )}
+
                   <div className="pw-previews">
-                    {w.platforms.includes("instagram") && <InstagramPreview name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />}
-                    {w.platforms.includes("facebook") && <FacebookPreview name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />}
+                    {w.platforms.map((pl) =>
+                      w.formats?.[pl] === "Story" ? (
+                        <StoryPreview key={pl} platform={pl} name={data.profile.name} photo={photo} />
+                      ) : pl === "instagram" ? (
+                        <InstagramPreview key={pl} name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />
+                      ) : (
+                        <FacebookPreview key={pl} name={data.profile.name} photo={photo} caption={w.finalCaption} hashtags={w.finalHashtags} />
+                      ),
+                    )}
                   </div>
 
                   <div className="pw-actions">

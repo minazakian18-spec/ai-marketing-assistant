@@ -126,7 +126,7 @@ export function InstagramPublishPanel({ capability }: { capability: Capability |
   );
 }
 
-/** Facebook next to Instagram: ready, waiting for Meta, or the one next step. */
+/** Facebook next to Instagram: ready, Meta approval required, or the one next step. */
 export function FacebookPublishBar() {
   const fb = usePublishCapabilities()?.facebook;
   if (!fb || fb.code === "demo") return null;
@@ -134,8 +134,8 @@ export function FacebookPublishBar() {
   return (
     <div className={"ig-pubbar" + (fb.ready ? " is-ready" : waiting ? " is-waiting" : " is-blocked")}>
       <BrandIcon brand="facebook" size={14} />
-      <span>{fb.ready ? <><strong>Publiceren naar {fb.account || "je Facebook-pagina"} staat klaar.</strong> Kies per post Instagram, Facebook of allebei.</> : waiting ? <><strong>Facebook: wacht op goedkeuring van Meta.</strong> Je kunt Facebook-posts al maken en inplannen; publiceren kan zodra Meta de toestemming heeft gegeven.</> : fb.message}</span>
-      {!fb.ready && !waiting && ["not_connected", "reconnect"].includes(fb.code) && (
+      <span>{fb.ready ? <><strong>Publiceren naar {fb.account || "je Facebook-pagina"} staat klaar.</strong> Kies per post Instagram, Facebook of allebei.</> : waiting ? <><strong>Facebook: goedkeuring van Meta vereist.</strong> Meta heeft de machtigingen voor Facebook-pagina&apos;s nog niet aan Mavix gegeven. Je kunt Facebook-posts al voorbereiden en inplannen.</> : fb.message}</span>
+      {!fb.ready && !waiting && ["not_connected", "reconnect", "permission"].includes(fb.code) && (
         <Link className="button secondary" href="/account/integraties#facebook">
           {fb.code === "not_connected" ? "Facebook koppelen" : "Opnieuw verbinden"}
         </Link>
@@ -198,6 +198,8 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) return setError(d.error || "Publiceren is niet gelukt. Er is niets gepubliceerd.");
+    // Partly published: say per platform what did not work; the open one can be retried.
+    if (d.status === "partial") setError(Object.entries((d.results || {}) as Record<string, { status: string; error?: string }>).filter(([, v]) => v.status === "failed").map(([k, v]) => (k === "facebook" ? "Facebook" : "Instagram") + ": " + (v.error || "niet gelukt")).join(" ") || "Niet op alle platformen geplaatst.");
     window.dispatchEvent(new Event("mavix:workspace-reload"));
   }
 
