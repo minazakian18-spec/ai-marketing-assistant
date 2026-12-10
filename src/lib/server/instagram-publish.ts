@@ -118,6 +118,21 @@ async function waitFinished(g: Graph, container: string) {
 }
 
 /** Publishes the photos and caption; returns Instagram's media id and permalink. */
+class UnconfirmedPublication extends HttpError {
+  constructor() {
+    super(502, "De provider bevestigde de publicatie niet. Controleer het kanaal voordat je opnieuw publiceert.");
+  }
+}
+
+async function finalPublish(url: string, init: RequestInit) {
+  try {
+    return await call(url, init);
+  } catch (e) {
+    if (!(e instanceof HttpError) || e.status >= 500) throw new UnconfirmedPublication();
+    throw e;
+  }
+}
+
 async function publishToInstagram(workspaceId: string, post: Post) {
   const { creds, c } = await metaConnection(workspaceId, "instagram");
   const viaFacebook = (c.metadata as { authMode?: string } | null)?.authMode === "facebook";
@@ -155,8 +170,8 @@ async function publishToInstagram(workspaceId: string, post: Post) {
       container = String((await call(g.base + "/media", { method: "POST", headers: g.headers, body: JSON.stringify({ media_type: "CAROUSEL", children: children.join(","), caption }) })).id);
     }
     await waitFinished(g, container);
-    const mediaId = String((await call(g.base + "/media_publish", { method: "POST", headers: g.headers, body: JSON.stringify({ creation_id: container }) })).id || "");
-    if (!/^\d{1,40}$/.test(mediaId)) throw new HttpError(502, "Instagram gaf geen bevestiging terug. Controleer je Instagram-account voordat je het opnieuw probeert.");
+    const mediaId = String((await finalPublish(g.base + "/media_publish", { method: "POST", headers: g.headers, body: JSON.stringify({ creation_id: container }) })).id || "");
+    if (!/^\d{1,40}$/.test(mediaId)) throw new UnconfirmedPublication();
     const link = await call(host("/" + mediaId + "?fields=permalink"), { headers: g.headers }).catch(() => ({}) as Record<string, unknown>);
     const permalink = typeof link.permalink === "string" && link.permalink.startsWith("https://www.instagram.com/") ? link.permalink : undefined;
     return { mediaId, permalink };
@@ -171,6 +186,7 @@ async function publishToInstagram(workspaceId: string, post: Post) {
 
 /** Meta error on a Facebook Page call, in Dutch; permission errors before App Review are "waiting", not a failure. */
 function facebookError(e: unknown) {
+  if (e instanceof UnconfirmedPublication) return e;
   if (!(e instanceof HttpError)) return e;
   if (e.status === 403) return new HttpError(403, facebookApproved() ? "Meta staat Mavix niet toe om op deze Facebook-pagina te plaatsen. Controleer of je beheerder van de pagina bent en koppel de pagina opnieuw." : "Wacht op goedkeuring van Meta: Mavix mag nog niet op Facebook-pagina's plaatsen. Er is niets gepubliceerd.");
   return new HttpError(e.status, e.message.replace(/Instagram/g, "Facebook"));
@@ -225,22 +241,22 @@ async function postToPage(workspaceId: string, post: Post, pageId: string, token
       // Page photo story: upload the photo unpublished, then post it as a story.
       if (!urls.length) throw new HttpError(400, "Een story heeft een foto nodig.");
       const photoId = String((await call(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url: urls[0], published: false }) })).id || "");
-      const d = await call(graph("/" + pageId + "/photo_stories"), { method: "POST", headers, body: JSON.stringify({ photo_id: photoId }) });
+      const d = await finalPublish(graph("/" + pageId + "/photo_stories"), { method: "POST", headers, body: JSON.stringify({ photo_id: photoId }) });
       id = String(d.post_id || d.id || "");
-      if (!/^[\d_]{1,80}$/.test(id)) throw new HttpError(502, "Facebook gaf geen bevestiging terug. Controleer je Facebook-pagina.");
+      if (!/^[\d_]{1,80}$/.test(id)) throw new UnconfirmedPublication();
       return { postId: id, permalink: "https://www.facebook.com/" + pageId };
     } else if (urls.length <= 1) {
       const d = urls.length
-        ? await call(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url: urls[0], caption: message }) })
-        : await call(graph("/" + pageId + "/feed"), { method: "POST", headers, body: JSON.stringify({ message }) });
+        ? await finalPublish(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url: urls[0], caption: message }) })
+        : await finalPublish(graph("/" + pageId + "/feed"), { method: "POST", headers, body: JSON.stringify({ message }) });
       id = String(d.post_id || d.id || "");
     } else {
       // Several photos: upload them unpublished, then one post with all of them.
       const media: { media_fbid: string }[] = [];
       for (const url of urls) media.push({ media_fbid: String((await call(graph("/" + pageId + "/photos"), { method: "POST", headers, body: JSON.stringify({ url, published: false }) })).id) });
-      id = String((await call(graph("/" + pageId + "/feed"), { method: "POST", headers, body: JSON.stringify({ message, attached_media: media }) })).id || "");
+      id = String((await finalPublish(graph("/" + pageId + "/feed"), { method: "POST", headers, body: JSON.stringify({ message, attached_media: media }) })).id || "");
     }
-    if (!/^[\d_]{1,80}$/.test(id)) throw new HttpError(502, "Facebook gaf geen bevestiging terug. Controleer je Facebook-pagina.");
+    if (!/^[\d_]{1,80}$/.test(id)) throw new UnconfirmedPublication();
     return { postId: id, permalink: "https://www.facebook.com/" + id };
   } finally {
     if (uploaded.length) await db().storage.from(BUCKET).remove(uploaded).catch(() => {});
@@ -286,7 +302,8 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
   // Instagram, Facebook or both: the choice made now, else the post's own.
   const targets: SocialPlatform[] = o.platforms?.length ? [...new Set(o.platforms)] : postPlatforms(post);
 
-  const { data: rows } = await db().from("instagram_publications").select("id,post_id,status,media_id,permalink,updated_at").eq("workspace_id", o.workspaceId).in("post_id", [...new Set(targets.map((t) => claimKey(postId, t)))]).in("status", ["publishing", "published"]);
+  const { data: rows, error: readError } = await db().from("instagram_publications").select("id,post_id,status,media_id,permalink,updated_at").eq("workspace_id", o.workspaceId).in("post_id", [...new Set(targets.map((t) => claimKey(postId, t)))]).in("status", ["publishing", "published"]);
+  if (readError) throw new HttpError(503, "Mavix kan de publicatiestatus niet controleren.");
   const rowOf = (t: SocialPlatform) => (rows || []).find((r) => r.post_id === claimKey(postId, t));
   // Done: recorded on the post, or a published claim whose record write failed.
   const done = (t: SocialPlatform) => (t === "instagram" ? !!post.instagram?.mediaId || (rowOf(t)?.status === "published" && !post.facebook?.postId) : !!post.facebook?.postId || rowOf(t)?.status === "published");
@@ -303,6 +320,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
     // received it. Release the claim with a warning instead of publishing
     // again on its own; the user checks and decides.
     const message = `Het publiceren op ${PLATFORM_NAME[t]} is onderbroken. Controleer op ${PLATFORM_NAME[t]} of de post er al staat voordat je opnieuw publiceert.`;
+    if (o.trigger === "automation") throw new HttpError(409, message);
     await db().from("instagram_publications").update({ status: "failed", error: message, updated_at: new Date().toISOString() }).eq("id", r.id).eq("status", "publishing");
     await mutateWorkspace(o.workspaceId, (data) => ({ data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message } : p)) }, result: null })).catch(() => null);
     console.error(JSON.stringify({ event: "instagram_publish_interrupted", platform: t }));
@@ -355,7 +373,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
       results[t] = { status: "published" };
     } catch (e) {
       const message = e instanceof HttpError ? e.message : `${PLATFORM_NAME[t]} gaf een fout.`;
-      await db().from("instagram_publications").update({ status: "failed", error: message.slice(0, 300), updated_at: now }).eq("id", claims[t]!);
+      await db().from("instagram_publications").update({ ...(e instanceof UnconfirmedPublication ? {} : { status: "failed" }), error: message.slice(0, 300), updated_at: now }).eq("id", claims[t]!);
       results[t] = { status: "failed", error: message };
     }
   }
