@@ -33,7 +33,7 @@ async function call(path: string, init: RequestInit & { idempotencyKey?: string 
   const data = (await r.json().catch(() => ({}))) as Record<string, unknown>;
   if (!r.ok) {
     const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail ?? "").slice(0, 300);
-    console.error(JSON.stringify({ event: "higgsfield_error", status: r.status, correlation: r.headers.get("x-correlation-id"), detail: detail.slice(0, 200) }));
+    console.error(JSON.stringify({ event: "higgsfield_error", status: r.status }));
     return { ok: false, error: { status: r.status, detail } };
   }
   return { ok: true, data };

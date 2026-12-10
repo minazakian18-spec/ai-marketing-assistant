@@ -111,20 +111,29 @@ export async function mediaAdminOverview() {
   if (!settings.ready) return { ready: false as const, settings };
   const db = adminClient();
   const since = new Date(Math.min(Date.parse(monthStart()), Date.now() - 30 * 86400_000)).toISOString();
-  const [{ data: jobs, error }, { data: workspaces }, { data: subs }, { data: usage }] = await Promise.all([
-    db.from("media_jobs").select("id,workspace_id,kind,provider,model,status,reserved_credits,charged_credits,actual_usd,estimate_usd,max_usd,error,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(20000),
-    db.from("workspaces").select("*").is("deleted_at", null).limit(1000),
-    db.from("subscriptions").select("workspace_id,plan,status,billing_interval,current_period_end"),
-    db.from("ai_usage").select("workspace_id,cost_micro_usd").gte("created_at", monthStart()).limit(50000),
+  const [jobs, workspaces, subscriptions, usage, reservations] = await Promise.all([
+    db.from("media_jobs").select("id,workspace_id,kind,provider,model,status,reserved_credits,charged_credits,actual_usd,estimate_usd,max_usd,error,created_at", { count: "exact" }).gte("created_at", since).order("created_at", { ascending: false }),
+    db.from("workspaces").select("id,name,monthly_price_cents", { count: "exact" }).is("deleted_at", null),
+    db.from("subscriptions").select("workspace_id,plan,status,billing_interval,current_period_end", { count: "exact" }),
+    db.from("ai_usage").select("workspace_id,cost_micro_usd", { count: "exact" }).gte("created_at", monthStart()),
+    db.from("media_jobs").select("reserved_credits,max_usd,created_at", { count: "exact" }).in("status", ["queued", "processing"]).gt("reserved_credits", 0).order("created_at").limit(1000),
   ]);
-  if (error) throw new HttpError(503, "Het overzicht kon niet worden geladen.");
+  if ([jobs, workspaces, subscriptions, usage, reservations].some((r) => r.error || (r.count ?? 0) > (r.data?.length ?? 0))) {
+    throw new HttpError(503, "Het kostenoverzicht kon niet volledig worden geladen.");
+  }
   const text = new Map<string, number>();
-  for (const u of usage || []) text.set(u.workspace_id as string, (text.get(u.workspace_id as string) || 0) + Number(u.cost_micro_usd || 0));
+  for (const u of usage.data || []) text.set(u.workspace_id as string, (text.get(u.workspace_id as string) || 0) + Number(u.cost_micro_usd || 0));
   // Month figures for the totals and customers; the daily chart uses 30 days.
-  const all = (jobs || []) as Job[];
+  const all = (jobs.data || []) as Job[];
   const month = all.filter((j) => j.created_at >= monthStart());
-  const result = overview({ jobs: month, workspaces: (workspaces || []) as Ws[], subs: (subs || []) as Sub[], textCostMicroUsd: text, settings });
+  const result = overview({ jobs: month, workspaces: (workspaces.data || []) as Ws[], subs: (subscriptions.data || []) as Sub[], textCostMicroUsd: text, settings });
   result.days = overview({ jobs: all, workspaces: [], subs: [], textCostMicroUsd: new Map(), settings }).days;
-  // Open reservations regardless of month.
+  const open = reservations.data || [];
+  result.open = {
+    count: open.length,
+    credits: open.reduce((sum, j) => sum + Number(j.reserved_credits), 0),
+    maxUsd: round(open.reduce((sum, j) => sum + Number(j.max_usd), 0), 4),
+    oldest: open[0]?.created_at || null,
+  };
   return { ready: true as const, settings, ...result };
 }

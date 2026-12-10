@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { Mavi } from "@/components/mavi";
 import { mediaIdOf } from "@/lib/media-ref";
 import { CAMERA_LABELS, VIDEO_MODELS, videoInputError, videoModel, type AspectRatio, type VideoInput } from "@/lib/media-models";
-import { credits, mediaApi, newKey, type Estimate, type Job } from "./media-api";
+import { credits, mediaApi, MediaError, newKey, type Estimate, type Job } from "./media-api";
 import { EstimateLine, JobCard, ScriptHelper, Segmented, Switch } from "./media-shared";
 
 // The workflows of Video Studio. Each one only chooses which documented
@@ -92,10 +92,12 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
     return i;
   }, [m, prompt, duration, resolution, aspect, audio, cfg, negative, optimizer, image, images, source, camera, lens, pacing]);
   const invalid = videoInputError(input);
+  const [quoteRefresh, refreshQuote] = useState(0);
 
   // Estimate (free: the provider's price for these settings), debounced.
   useEffect(() => {
     setEstimateError("");
+    setEstimate(null);
     if (invalid || blocked) {
       setEstimate(null);
       return;
@@ -114,20 +116,20 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
       live = false;
       clearTimeout(t);
     };
-  }, [input, invalid, blocked]);
+  }, [input, invalid, blocked, quoteRefresh]);
 
   async function start() {
-    if (invalid || busy) return;
+    if (invalid || busy || estimating || !estimate?.quote) return;
     setBusy(true);
     setError("");
     key.current ||= newKey();
     try {
-      const job = await mediaApi.create("video", input, key.current, title.trim() || undefined);
+      const job = await mediaApi.create("video", input, key.current, title.trim() || undefined, estimate.quote);
       key.current = null;
       onJob(job);
     } catch (e) {
-      // A refused request (credits, limits, settings) gets a new key next time.
-      key.current = null;
+      if (e instanceof MediaError && e.status > 0 && e.status < 500) key.current = null;
+      if (e instanceof MediaError && e.status === 409) refreshQuote((n) => n + 1);
       setError(e instanceof Error ? e.message : "Starten is niet gelukt.");
     } finally {
       setBusy(false);
@@ -346,7 +348,7 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
               {error}
             </p>
           )}
-          <button type="button" className="button primary" disabled={!!invalid || !!blocked || busy || !estimate} onClick={() => setConfirmOpen(true)} title={blocked || invalid || undefined}>
+          <button type="button" className="button primary" disabled={!!invalid || !!blocked || busy || estimating || !estimate?.quote} onClick={() => setConfirmOpen(true)} title={blocked || invalid || undefined}>
             {busy ? <Loader2 size={15} className="mdx-spin" aria-hidden="true" /> : <Clapperboard size={15} aria-hidden="true" />}
             {busy ? "Starten…" : estimate ? `Maak video · ${credits(estimate.reserve)}` : "Maak video"}
           </button>
@@ -381,7 +383,7 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
         }}
       >
         {estimate
-          ? `${m.label}${m.durations.length ? ", " + duration + " seconden" : ""}${m.resolutions ? ", " + resolution : ""}. Mavix reserveert ${credits(estimate.reserve)} en rekent na afloop af. Mislukt de video of wordt hij geweigerd, dan krijg je de credits terug. Starten kun je niet ongedaan maken.`
+          ? `${m.label}${m.durations.length ? ", " + duration + " seconden" : ""}${m.resolutions ? ", " + resolution : ""}. Mavix reserveert ${credits(estimate.reserve)} en rekent na afloop af. Bij een onzekere uitkomst blijft de reservering staan terwijl Mavix de kosten controleert.`
           : ""}
       </ConfirmDialog>
 
