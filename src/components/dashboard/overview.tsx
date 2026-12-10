@@ -5,6 +5,7 @@ import type { Workspace } from "@/lib/types";
 import { campaignSummary, type Campaign } from "@/lib/campaigns";
 import type { MarketingCopy } from "@/lib/studio";
 import type { SourceBlock } from "@/lib/insights";
+import { isBrowserDemo } from "@/lib/demo";
 import { monthToDate, unavailableState, type ServerDashboard } from "@/lib/dashboard-overview";
 
 // Dashboard "Overzicht": four key figures. Label, number, change against the
@@ -75,13 +76,18 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
   const [fetchedAt, setFetchedAt] = useState<string>("");
   useEffect(() => {
     let live = true;
+    // Demo mode has no measured sources; the API would refuse the request.
+    if (isBrowserDemo()) {
+      setBlocks([]);
+      return;
+    }
     fetch("/api/insights", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return;
         setBlocks(d?.blocks || []);
         setServer(d?.dashboard || {});
-        setFetchedAt(d?.generatedAt || new Date().toISOString());
+        setFetchedAt(d?.generatedAt || "");
       })
       .catch(() => live && setBlocks([]));
     return () => {
