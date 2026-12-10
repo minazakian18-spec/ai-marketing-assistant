@@ -1,8 +1,7 @@
 "use client";
-import { AudioLines, Check, Download, Eye, FileText, FolderInput, MoreHorizontal, Pencil, Play, Send, Sparkles, Trash2 } from "lucide-react";
+import { AudioLines, Check, Download, Eye, FileText, FolderInput, MoreHorizontal, Pencil, Play, Sparkles, Trash2 } from "lucide-react";
 import { Menu } from "@/components/menu";
 import { formatBytes, KIND_LABEL, type LibraryFile } from "@/lib/library/shared";
-import { mediaRef } from "@/lib/media-ref";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
 
@@ -57,9 +56,6 @@ export function FileTile({
       items={[
         { label: "Bekijken", icon: <Eye size={15} />, onSelect: onOpen },
         { label: "Downloaden", icon: <Download size={15} />, onSelect: () => window.location.assign(`/api/library/files/${file.id}/download`) },
-        ...(file.mimeType.startsWith("image/")
-          ? [{ label: "Gebruiken in een post", icon: <Send size={15} />, onSelect: () => window.location.assign("/social?tab=assist&media=" + encodeURIComponent(mediaRef(file.id))) }]
-          : []),
         ...(canEdit
           ? [
               { label: "Hernoemen", icon: <Pencil size={15} />, onSelect: onRename },

@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { LayoutDashboard, Inbox, Sparkles, Settings } from "lucide-react";
+import { LayoutDashboard, Inbox, Sparkles, Settings, Plug } from "lucide-react";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
@@ -26,7 +26,7 @@ import { isBrowserDemo } from "@/lib/demo";
 type ReviewTab = "overview" | "inbox" | "auto-reply" | "settings";
 const tabs: [ReviewTab, string, typeof LayoutDashboard][] = [
   ["overview", "Overzicht", LayoutDashboard],
-  ["inbox", "Alle reviews", Inbox],
+  ["inbox", "Reviews", Inbox],
   ["auto-reply", "Automatisch", Sparkles],
   ["settings", "Instellingen", Settings],
 ];
@@ -186,6 +186,12 @@ function Workspace() {
       title="Reviews"
       subtitle="Lees en beantwoord je Google-reviews vanuit één plek."
       className="rv-workspace"
+      actions={
+        <Link className="button secondary" href="/account/integraties">
+          <Plug size={15} />
+          Integraties
+        </Link>
+      }
     >
       {demo && (
         <p className="ws-notice">
@@ -233,13 +239,11 @@ function Workspace() {
           <ReviewSettings settings={settings} onChange={updateSettings} />
         )}
       </div>
-      {(active === "inbox" || active === "auto-reply") && (
-        <div className="ig-workspace-footer">
-          <span>
-            Antwoorden volgen de toon uit je <Link href="/brand-hub">Brand Hub</Link>.
-          </span>
-        </div>
-      )}
+      <div className="ig-workspace-footer">
+        <span>
+          Antwoorden volgen de toon uit je <Link href="/brand-hub">Brand Hub</Link>.
+        </span>
+      </div>
     </PageLayout>
   );
 }
