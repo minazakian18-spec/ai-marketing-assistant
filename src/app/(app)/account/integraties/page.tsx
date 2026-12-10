@@ -1,4 +1,5 @@
 "use client";
+import { invalidateConnections } from "@/lib/connections-client";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -181,6 +182,7 @@ export default function IntegrationsPage() {
     if (key) setNotice(NOTICES[key] + (key === "error=permission" && missing.length ? " Ontbrekende Meta-toestemming: " + missing.join(", ") + "." : "") + (key === "connected=instagram" ? (q.get("messaging") === "off" ? " Let op: berichten in de Inbox zijn nog niet ingeschakeld. Daarvoor is extra Meta-toestemming nodig; bij Instagram zie je welke. Je account blijft gewoon gekoppeld." : " Nieuwe berichten verschijnen in de Inbox.") : ""));
     if (q.get("select") === "google_business") setGbpPicker(true);
     if (q.get("select") === "facebook") setFbPicker(true);
+    if (key || q.get("select")) invalidateConnections();
     if (q.toString()) window.history.replaceState(null, "", "/account/integraties");
     if (isDemo) {
       setLoaded(true);
@@ -218,6 +220,7 @@ export default function IntegrationsPage() {
       const d = await r.json();
       if (!r.ok) throw Error(d.error);
       if (d.url) window.location.assign(d.url);
+      if (!get && !d.url) invalidateConnections();
       await load();
       return d;
     } catch (e) {

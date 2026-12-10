@@ -1,40 +1,52 @@
 "use client";
 import { useEffect, useState } from "react";
 import { isBrowserDemo } from "@/lib/demo";
+import { useWorkspace } from "@/components/workspace-provider";
+import type { Connection } from "./connection-cache";
+import { connectionChange, connectionsCache, invalidateConnections } from "./connections-client";
 
-export type Connection = { provider: string; status: string; display_name?: string };
+export type { Connection } from "./connection-cache";
 
-// Real integration status from the server. In demo mode (or on any error) the
-// API refuses the request and everything is treated as not connected.
-// One request at a time is shared; a list younger than 30 seconds is reused.
-let shared: { at: number; value: Promise<Connection[]> } | null = null;
-function loadConnections(): Promise<Connection[]> {
-  if (shared && Date.now() - shared.at < 30_000) return shared.value;
-  const value = fetch("/api/integrations")
-    .then(async (r) => (r.ok ? (await r.json()).connections || [] : []))
-    .catch(() => []);
-  shared = { at: Date.now(), value };
-  return value;
-}
 export function useConnections() {
-  const [connections, setConnections] = useState<Connection[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const { draftScope, ready } = useWorkspace();
+  const [view, setView] = useState<{ scope: string; list?: Connection[]; error?: string }>();
   useEffect(() => {
-    let cancelled = false;
+    if (!ready || !draftScope) return;
     if (isBrowserDemo()) {
-      setLoaded(true);
+      setView({ scope: draftScope, list: [] });
       return;
     }
-    void loadConnections().then((list: Connection[]) => {
-        if (cancelled) return;
-        setConnections(list);
-        setLoaded(true);
-      });
-    return () => {
-      cancelled = true;
+    let active = true;
+    let request = 0;
+    const refresh = (reset = false) => {
+      const id = ++request;
+      if (reset) setView(undefined);
+      void connectionsCache.load(draftScope).then(
+        (list) => { if (active && request === id) setView({ scope: draftScope, list }); },
+        (error: Error) => { if (active && request === id) setView({ scope: draftScope, error: error.message }); },
+      );
     };
-  }, []);
+    const invalidate = () => refresh(true);
+    const focus = () => refresh();
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) invalidateConnections(false); };
+    const storage = (event: StorageEvent) => { if (event.key === connectionChange) invalidateConnections(false); };
+    refresh();
+    window.addEventListener(connectionChange, invalidate);
+    window.addEventListener("storage", storage);
+    window.addEventListener("focus", focus);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      active = false;
+      window.removeEventListener(connectionChange, invalidate);
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("focus", focus);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, [draftScope, ready]);
+  const current = view?.scope === draftScope ? view : undefined;
+  const connections = current?.list ?? [];
+  const loaded = current?.list !== undefined;
   const status = (provider: string) =>
-    connections.find((c) => c.provider === provider)?.status || "disconnected";
-  return { connections, loaded, status };
+    connections.find((c) => c.provider === provider)?.status ?? (loaded ? "disconnected" : "unknown");
+  return { connections, loaded, status, error: current?.error };
 }

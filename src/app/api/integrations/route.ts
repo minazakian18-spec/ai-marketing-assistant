@@ -1,5 +1,6 @@
+import {integrationIssue} from '@/lib/integration-status';
 import {NextResponse} from 'next/server';
-import {workspace,failure} from '@/lib/server/access';
+import {workspace,failure,HttpError} from '@/lib/server/access';
 import {adminClient} from '@/lib/server/supabase';
-export async function GET(){try{const auth=await workspace();const {data,error}=await adminClient().from('integration_connections').select('provider,display_name,status,scopes,expires_at,last_synced_at,metadata').eq('workspace_id',auth.workspaceId);if(error)throw error;// A parked Instagram authorization (encrypted) never goes to the browser.
-const connections=(data||[]).map(c=>{const m=c.metadata as Record<string,unknown>|null;if(!m||!('pendingAuth' in m))return c;const rest={...m};delete rest.pendingAuth;return {...c,metadata:rest};});return NextResponse.json({connections},{headers:{'Cache-Control':'no-store'}});}catch(e){return failure(e);}}
+export async function GET(request:Request){try{const auth=await workspace();const scope=auth.workspaceId+":"+auth.user.id;const expected=request.headers.get("X-Mavix-Scope");if(expected&&expected!==scope)throw new HttpError(409,"De werkruimte is gewijzigd.");const {data,error}=await adminClient().from('integration_connections').select('provider,display_name,status,scopes,expires_at,last_synced_at,metadata').eq('workspace_id',auth.workspaceId);if(error)throw error;// A parked Instagram authorization (encrypted) never goes to the browser.
+const connections=(data||[]).map(c=>{const m=c.metadata as Record<string,unknown>|null;const check=m?.check as {reason?:unknown}|undefined;const issue=integrationIssue(c.status,check?.reason);if(!m||!('pendingAuth' in m))return {...c,issue};const rest={...m};delete rest.pendingAuth;return {...c,issue,metadata:rest};});return NextResponse.json({connections,scope},{headers:{'Cache-Control':'private, no-store'}});}catch(e){return failure(e);}}

@@ -31,7 +31,7 @@ const PROVIDERS: [string, string][] = [
   ["google_calendar", "Google Agenda"],
   ["google_search_console", "Google Search Console"],
 ];
-const BROKEN = ["reconnect_required", "permission_missing", "error"];
+const BROKEN = ["reconnect_required", "expired", "permission_missing", "error", "temporary", "quota"];
 
 export function buildTodos(i: TodoInput): Todo[] {
   const urgent: Todo[] = [];
@@ -46,17 +46,23 @@ export function buildTodos(i: TodoInput): Todo[] {
       urgent: true,
     });
   if (i.status) {
-    for (const [provider, label] of PROVIDERS)
-      if (BROKEN.includes(i.status(provider)))
+    for (const [provider, label] of PROVIDERS) {
+      const state = i.status(provider);
+      if (BROKEN.includes(state)) {
+        const temporary = ["error", "temporary", "quota"].includes(state);
+        const permission = state === "permission_missing";
         urgent.push({
           id: "reconnect-" + provider,
-          title: `${label} opnieuw koppelen`,
-          detail: "De koppeling is verlopen. Eén keer opnieuw verbinden en alles loopt weer.",
+          title: temporary ? `${label} tijdelijk niet beschikbaar` : permission ? `Toestemming voor ${label} controleren` : `${label} opnieuw koppelen`,
+          detail: temporary ? "Probeer het later opnieuw." : permission ? "Een voor deze dienst vereiste machtiging ontbreekt." :
+            state === "expired" ? "De toegang is verlopen." : "De provider accepteert de opgeslagen toegang niet meer.",
           href: "/account/integraties",
-          cta: "Opnieuw verbinden",
+          cta: temporary ? "Status bekijken" : permission ? "Toestemming bekijken" : "Opnieuw verbinden",
           done: false,
           urgent: true,
         });
+      }
+    }
     if (i.status("google_business") === "selection_required")
       urgent.push({
         id: "gbp-location",
