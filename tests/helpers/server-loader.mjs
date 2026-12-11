@@ -41,7 +41,7 @@ export function serverLoader(mocks) {
   return load;
 }
 
-export function memoryDb(tables, { uuid = false } = {}) {
+export function memoryDb(tables, { uuid = false, maxRows } = {}) {
   function from(table) {
     let operation = "read",
       values,
@@ -221,7 +221,7 @@ export function memoryDb(tables, { uuid = false } = {}) {
         });
       return {
         data:
-          head ? null : operation === "read" || returning ? structuredClone(selected) : null,
+          head ? null : operation === "read" || returning ? structuredClone(selected.slice(0, maxRows)) : null,
         ...(countMode ? { count: selected.length } : {}),
         error: null,
       };

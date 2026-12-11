@@ -172,7 +172,8 @@ export function priceFor(model: string) {
 export function costMicroUsd(model: string, input: number, output: number) {
   const p = priceFor(model);
   return p ? Math.round(input * p.input + output * p.output) : 0; // per-MTok price * tokens = micro-USD
-}const monthStart = () => {
+}
+const monthStart = () => {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
 };
@@ -207,8 +208,9 @@ export function reservationMicroUsd(feature: AiFeature) {
  */
 export async function creditSummary(workspaceId: string) {
   const wp = await workspacePlan(workspaceId);
-  const { data, error } = await adminClient().from("ai_usage").select("feature,status,created_at").eq("workspace_id", workspaceId).gte("created_at", wp.period.start.toISOString()).in("status", ["succeeded", "pending"]).limit(20000);
+  const { data, error, count } = await adminClient().from("ai_usage").select("feature,status,created_at", { count: "exact" }).eq("workspace_id", workspaceId).gte("created_at", wp.period.start.toISOString()).in("status", ["succeeded", "pending"]).limit(20000);
   if (error) throw new HttpError(503, notReady(error) ? "AI-gebruik wordt nog ingericht." : "AI-gebruik kon niet worden geladen.");
+  if (!data || count !== data.length) throw new HttpError(503, "Het creditoverzicht kon niet volledig worden geladen.");
   const recent = new Date(Date.now() - PENDING_TTL_MS).toISOString();
   const rows = (data || []).filter((r) => r.status === "succeeded" || (r.created_at as string) >= recent);
   const used = rows.reduce((s, r) => s + creditsOf(r.feature as string), 0);
@@ -228,9 +230,9 @@ export async function creditSummary(workspaceId: string) {
 
 export async function usageSummary(workspaceId: string) {
   const db = adminClient();
-  const { data, error } = await db
+  const { data, error, count } = await db
     .from("ai_usage")
-    .select("feature,status,input_tokens,output_tokens,cost_micro_usd,user_id,created_at")
+    .select("feature,status,input_tokens,output_tokens,cost_micro_usd,user_id,created_at", { count: "exact" })
     .eq("workspace_id", workspaceId)
     .gte("created_at", monthStart())
     .order("created_at", { ascending: false })
@@ -239,7 +241,9 @@ export async function usageSummary(workspaceId: string) {
     if (notReady(error)) throw new HttpError(503, "AI-gebruik wordt nog ingericht.");
     throw new HttpError(503, "AI-gebruik kon niet worden geladen.");
   }
-  const { data: ws } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", workspaceId).maybeSingle();
+  if (!data || count !== data.length) throw new HttpError(503, "Het gebruiksoverzicht kon niet volledig worden geladen.");
+  const { data: ws, error: workspaceError } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", workspaceId).maybeSingle();
+  if (workspaceError || !ws) throw new HttpError(503, "De AI-limiet kon niet worden geladen.");
   const rows = data || [];
   const tokens = rows.reduce((s, r) => s + (r.input_tokens as number) + (r.output_tokens as number), 0);
   const byFeature: Record<string, { requests: number; tokens: number }> = {};

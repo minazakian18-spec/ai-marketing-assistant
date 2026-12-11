@@ -80,6 +80,16 @@ test("budget includes more than 1,000 historical rows and concurrent reservation
   assert.ok(calls <= 1);
 });
 
+test("usage and credit reports reject incomplete database pages", async () => {
+  const row = { workspace_id: "a", status: "succeeded", feature: "inbox_reply", created_at: new Date().toISOString() };
+  const db = memoryDb({ workspaces: [{ id: "a" }], ai_usage: [row, { ...row }] }, { maxRows: 1 });
+  const { usageSummary, creditSummary } = serverLoader({
+    [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db },
+  })("src/lib/server/ai-usage.ts");
+  await assert.rejects(usageSummary("a"), /niet volledig/);
+  await assert.rejects(creditSummary("a"), /niet volledig/);
+});
+
 test("video quote is bound to the workspace, user, exact parameters and expiration", (t) => {
   const old = process.env.OAUTH_ENCRYPTION_KEY;
   process.env.OAUTH_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
