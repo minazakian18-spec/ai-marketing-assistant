@@ -35,7 +35,7 @@ begin
   assert (public.ai_budget_snapshot(b, null, month_start, created - interval '1 day', month_start, created - interval '15 minutes')->>'workspaceTokens')::bigint = 0;
   assert not has_function_privilege('authenticated', 'public.ai_budget_snapshot(uuid,uuid,timestamptz,timestamptz,timestamptz,timestamptz)', 'execute');
 
-  perform public.media_grant(a, current_date, 100);
+  perform public.media_grant(a, to_char(month_start, 'YYYY-MM-DD'), 100);
   insert into public.media_jobs (workspace_id, kind, provider, model, idempotency_key, created_at)
     values (a, 'video', 'higgsfield', 'fixture', 'fixture-held', month_start - interval '1 day') returning id into held;
   perform public.media_reserve(a, held, 10, 4, 0, 1000000, 5);
