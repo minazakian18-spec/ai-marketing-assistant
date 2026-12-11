@@ -46,5 +46,3 @@ begin
   return a.balance - p_credits;
 end;
 $$;
-
-
