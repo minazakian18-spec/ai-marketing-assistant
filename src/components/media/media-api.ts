@@ -33,7 +33,7 @@ export type Credits = {
   dailyLimit: number;
 };
 export type MediaStatus = { credits: Credits; video: boolean; voice: boolean; merge: boolean };
-export type Estimate = { credits: number; reserve: number; basis: "provider_estimate" | "price_table" | "ceiling"; final: false };
+export type Estimate = { credits: number; reserve: number; basis: "provider_estimate" | "price_table" | "ceiling"; final: false; quote?: string; expiresAt?: string };
 export type Voice = { id: string; name: string; description: string; gender: string; accent: string; age: string; useCase: string; languages: string[]; preview: string | null };
 
 export class MediaError extends Error {
@@ -62,7 +62,7 @@ export const mediaApi = {
   job: (id: string) => call<{ job: Job }>("/api/media/jobs/" + encodeURIComponent(id)).then((r) => r.job),
   cancel: (id: string) => call<{ job: Job }>("/api/media/jobs/" + encodeURIComponent(id) + "/cancel", { method: "POST" }).then((r) => r.job),
   estimate: (kind: "video" | "voice", input: unknown) => call<Estimate>("/api/media/estimate", { method: "POST", body: JSON.stringify({ kind, input }) }),
-  create: (kind: Job["kind"], input: unknown, key: string, title?: string) => call<{ job: Job }>("/api/media/jobs", { method: "POST", body: JSON.stringify({ kind, input, idempotencyKey: key, title }) }).then((r) => r.job),
+  create: (kind: Job["kind"], input: unknown, key: string, title?: string, quote?: string) => call<{ job: Job }>("/api/media/jobs", { method: "POST", body: JSON.stringify({ kind, input, idempotencyKey: key, title, quote }) }).then((r) => r.job),
   voices: () => call<{ voices: Voice[] }>("/api/media/voices").then((r) => r.voices),
   script: (kind: "voiceover" | "video", brief: string, seconds: number, language: "nl" | "en", key: string) =>
     call<{ text: string }>("/api/media/script", { method: "POST", body: JSON.stringify({ kind, brief, seconds, language }), key }).then((r) => r.text),

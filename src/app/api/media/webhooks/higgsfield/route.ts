@@ -24,8 +24,8 @@ export async function POST(request: Request) {
   }
   const job = /^[\w-]{1,200}$/.test(requestId) ? await jobForProviderRequest(requestId) : null;
   if (job) {
-    await adminClient().from("media_jobs").update({ next_poll_at: new Date().toISOString() }).eq("id", job.id).in("status", ["queued", "processing"]);
-    after(() => advanceVideo({ ...job, next_poll_at: null }).catch(() => {}));
+    // The existing poll slot may be another worker's lease. Never reset it.
+    after(() => advanceVideo(job).catch(() => {}));
   }
   return NextResponse.json({ ok: true });
 }

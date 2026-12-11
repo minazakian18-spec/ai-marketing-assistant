@@ -28,7 +28,6 @@ function env({ plan = null, user = "u1" } = {}) {
   };
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user } : null }, error: null }) };
-  db.rpc = async () => ({ data: true, error: null });
   const objects = new Map();
   db.storage = { from: () => ({ upload: async (p, b) => (objects.set(p, Buffer.from(b)), { error: null }), download: async (p) => ({ data: objects.has(p) ? new Blob([objects.get(p)]) : null, error: objects.has(p) ? null : { message: "nf" } }), createSignedUrl: async (p) => ({ data: { signedUrl: "https://storage.test/" + p }, error: null }), remove: async () => ({ error: null }) }) };
   const load = serverLoader({

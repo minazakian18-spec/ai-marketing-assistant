@@ -63,6 +63,7 @@ export function WorkspaceProvider({
   const [conflict, setConflict] = useState(false);
   const version = useRef(0),
     busy = useRef(false),
+    scope = useRef(""),
     role = useRef("MEMBER");
   const close = useCallback(() => setToast(""), []);
   syncContacts(data.contacts);
@@ -96,6 +97,7 @@ export function WorkspaceProvider({
         if (active) {
           setData(result.data);
           setDraftScope(result.draftScope);
+          scope.current = result.draftScope;
           version.current = result.version;
           role.current = result.role;
           setReady(true);
@@ -111,7 +113,7 @@ export function WorkspaceProvider({
       fetch("/api/workspace", { cache: "no-store" })
         .then(async (r) => {
           const result = await r.json();
-          if (!r.ok || !active || busy.current) return;
+          if (!r.ok || !active || busy.current || result.draftScope !== scope.current || result.version < version.current) return;
           setData(result.data);
           version.current = result.version;
           role.current = result.role;
@@ -147,7 +149,7 @@ export function WorkspaceProvider({
       }
       const response = await fetch("/api/workspace", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Mavix-Scope": draftScope },
         body: JSON.stringify({ data: next, version: version.current }),
       });
       const result = await response.json().catch(() => ({}));

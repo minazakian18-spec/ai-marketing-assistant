@@ -314,7 +314,7 @@ test("several accounts next to a working connection: it keeps working until the 
   assert.ok(!c.metadata.pendingAuth.includes(USER_TOKEN), "parked authorization is encrypted");
   const list = await (await f.action("accounts")).json();
   assert.deepEqual(list.accounts.map((a) => a.id), ["178001", "178002"]);
-  const overview = await (await f.load("src/app/api/integrations/route.ts").GET()).json();
+  const overview = await (await f.load("src/app/api/integrations/route.ts").GET(new Request("https://mavix.test/api/integrations"))).json();
   const ig = overview.connections.find((c) => c.provider === "instagram");
   assert.equal(ig.status, "connected");
   assert.ok(!("pendingAuth" in ig.metadata), "the parked authorization never reaches the browser");

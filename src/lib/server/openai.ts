@@ -26,12 +26,13 @@ export function modelFor(tier: AiTier) {
 
 let client: OpenAI | null = null;
 let clientFor: unknown = null;
+let usingTestClient = false;
 function openai() {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new HttpError(503, "AI is nog niet geconfigureerd. Er is niets gegenereerd.");
-  // One retry at most: a retry is a second paid request.
+  // An automatic retry can repeat a billed operation after a timeout.
   if (!client || clientFor !== key) {
-    client = new OpenAI({ apiKey: key, timeout: 45_000, maxRetries: 1 });
+    client = new OpenAI({ apiKey: key, timeout: 45_000, maxRetries: 0 });
     clientFor = key;
   }
   return client;
@@ -40,10 +41,19 @@ function openai() {
 export function __setOpenAIClient(fake: unknown) {
   client = fake as OpenAI;
   clientFor = process.env.OPENAI_API_KEY;
+  usingTestClient = true;
 }
+
+const beginStep = () => takeStep(usingTestClient);
 
 const toInput = (messages: AiMessage[]) =>
   messages.map((m) => ({ role: m.role, content: m.content.map((c) => ({ type: "input_text" as const, text: c.text })) }));
+
+function recordAmbiguousCost(model: string, error: unknown) {
+  if (error instanceof OpenAI.APIConnectionError || (error instanceof OpenAI.APIError && (error.status ?? 0) >= 500)) {
+    recordTokens(model, currentInputLimit(), currentOutputLimit());
+  }
+}
 
 /** One text generation. Records tokens for the current metered request. */
 export async function aiText(instructions: string, messages: AiMessage[], tier: AiTier = "standard"): Promise<string> {
@@ -52,7 +62,7 @@ export async function aiText(instructions: string, messages: AiMessage[], tier: 
   // a request can never cost more than the budget reservation assumed.
   const chars = instructions.length + messages.reduce((s, m) => s + m.content.reduce((t, c) => t + c.text.length, 0), 0);
   if (chars > currentInputLimit() * 3) throw new HttpError(413, "Deze opdracht is te lang voor Mavix. Maak hem korter.");
-  takeStep();
+  beginStep();
   try {
     const response = await openai().responses.create({
       model,
@@ -63,7 +73,7 @@ export async function aiText(instructions: string, messages: AiMessage[], tier: 
       store: false,
     });
     const usage = response.usage;
-    if (usage) recordTokens(model, usage.input_tokens || 0, usage.output_tokens || 0);
+    recordTokens(model, usage?.input_tokens ?? currentInputLimit(), usage?.output_tokens ?? currentOutputLimit());
     const text = (response.output_text || "").trim();
     if (response.status === "incomplete" && !text) throw new HttpError(502, "Mavix kreeg geen volledig antwoord. Probeer een kortere opdracht.");
     if (!text) throw new HttpError(502, "Mavix gaf geen voorstel terug. Probeer het opnieuw.");
@@ -71,6 +81,7 @@ export async function aiText(instructions: string, messages: AiMessage[], tier: 
     console.info(JSON.stringify({ event: "ai_generated", model, input: usage?.input_tokens || 0, output: usage?.output_tokens || 0, reasoning: usage?.output_tokens_details?.reasoning_tokens || 0 }));
     return text;
   } catch (e) {
+    recordAmbiguousCost(model, e);
     throw aiError(e);
   }
 }
@@ -85,7 +96,7 @@ export async function aiJson<T>(instructions: string, messages: AiMessage[], sch
   const model = modelFor(tier);
   const chars = instructions.length + messages.reduce((s, m) => s + m.content.reduce((t, c) => t + c.text.length, 0), 0);
   if (chars > currentInputLimit() * 3) throw new HttpError(413, "Deze opdracht is te lang voor Mavix. Maak hem korter.");
-  takeStep();
+  beginStep();
   try {
     const response = await openai().responses.create({
       model,
@@ -97,7 +108,7 @@ export async function aiJson<T>(instructions: string, messages: AiMessage[], sch
       store: false,
     });
     const usage = response.usage;
-    if (usage) recordTokens(model, usage.input_tokens || 0, usage.output_tokens || 0);
+    recordTokens(model, usage?.input_tokens ?? currentInputLimit(), usage?.output_tokens ?? currentOutputLimit());
     const text = (response.output_text || "").trim();
     if (response.status === "incomplete" || !text) throw new HttpError(502, "Mavix kreeg geen volledig antwoord. Probeer een kortere opdracht.");
     console.info(JSON.stringify({ event: "ai_generated", model, input: usage?.input_tokens || 0, output: usage?.output_tokens || 0, format: schema.name }));
@@ -107,6 +118,7 @@ export async function aiJson<T>(instructions: string, messages: AiMessage[], sch
       throw new HttpError(502, "Mavix gaf een onbruikbaar antwoord. Probeer het opnieuw.");
     }
   } catch (e) {
+    recordAmbiguousCost(model, e);
     throw aiError(e);
   }
 }
@@ -129,7 +141,7 @@ export async function aiStep(instructions: string, input: ResponseInputItem[], t
   const model = modelFor(tier);
   const chars = instructions.length + JSON.stringify(input).length;
   if (chars > currentInputLimit() * 3) throw new HttpError(413, "Deze vraag heeft te veel gegevens nodig voor één antwoord. Maak hem kleiner.");
-  takeStep();
+  beginStep();
   try {
     const response = await openai().responses.create({
       model,
@@ -145,7 +157,7 @@ export async function aiStep(instructions: string, input: ResponseInputItem[], t
       store: false,
     });
     const usage = response.usage;
-    if (usage) recordTokens(model, usage.input_tokens || 0, usage.output_tokens || 0);
+    recordTokens(model, usage?.input_tokens ?? currentInputLimit(), usage?.output_tokens ?? currentOutputLimit());
     const output = response.output || [];
     const calls = output.filter((o): o is ResponseFunctionToolCall => o.type === "function_call");
     const carry = output.filter((o) => o.type === "function_call" || o.type === "reasoning") as ResponseInputItem[];
@@ -157,6 +169,7 @@ export async function aiStep(instructions: string, input: ResponseInputItem[], t
     console.info(JSON.stringify({ event: "ai_step", model, input: usage?.input_tokens || 0, output: usage?.output_tokens || 0, tools: calls.map((c) => c.name) }));
     return { text, calls, carry };
   } catch (e) {
+    recordAmbiguousCost(model, e);
     throw aiError(e);
   }
 }
@@ -187,7 +200,7 @@ export function imagePlan(format: "square" | "portrait" | "story", model = image
 export async function aiImage(o: { prompt: string; size: string; photo?: { data: Buffer; mime: string }; references?: { data: Buffer; mime: string }[] }): Promise<Buffer> {
   const model = imageModel();
   if (o.prompt.length > currentInputLimit() * 3) throw new HttpError(413, "Deze beschrijving is te lang. Maak hem korter.");
-  takeStep();
+  beginStep();
   // Worst case of this request, recorded when the outcome (and bill) is unknown.
   const worstCase = () => recordTokens(model, currentInputLimit(), currentOutputLimit());
   try {
@@ -201,7 +214,7 @@ export async function aiImage(o: { prompt: string; size: string; photo?: { data:
         const sharp = (await import("sharp")).default;
         return { data: await sharp(img.data).resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer(), mime: "image/jpeg" };
       } catch {
-        return img; // without sharp the validated original (max 8 MB) is sent
+        throw new HttpError(422, "Het referentiebeeld kon niet worden verwerkt. Kies een ander bestand.");
       }
     };
     const inputs = await Promise.all((o.photo ? [o.photo] : o.references || []).map(shrink));
@@ -225,6 +238,7 @@ export async function aiImage(o: { prompt: string; size: string; photo?: { data:
     }
     // Refused by the provider's safety system: say so plainly.
     if (e instanceof OpenAI.BadRequestError && /safety|moderation/i.test(String((e as { code?: string }).code || e.message))) return Promise.reject(new HttpError(400, "Deze beschrijving kan Mavix niet als afbeelding maken. Pas de beschrijving aan."));
+    recordAmbiguousCost(model, e);
     throw aiError(e);
   }
 }

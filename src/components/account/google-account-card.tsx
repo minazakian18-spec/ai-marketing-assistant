@@ -1,4 +1,5 @@
 "use client";
+import { invalidateConnections } from "@/lib/connections-client";
 import { GoogleMark } from "@/components/auth/google-button";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -62,6 +63,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
     const d = await r.json().catch(() => ({}));
     setBusy("");
     if (!r.ok) return setError(d.error || "Ontkoppelen is niet gelukt.");
+    invalidateConnections();
     onNotice("Google is ontkoppeld. Mavix heeft de toegang ook bij Google ingetrokken.");
     void load();
   }

@@ -64,9 +64,9 @@ async function exchange(body: Record<string, string>): Promise<Token> {
 
 /** The refresh token Mavix already holds for this workspace and Google account (any service row). */
 async function storedRefreshToken(workspaceId: string, sub?: string) {
-  const { data } = await db().from("integration_connections").select("provider,provider_account_id,encrypted_credentials").eq("workspace_id", workspaceId).in("provider", providers);
+  const { data } = await db().from("integration_connections").select("provider,provider_account_id,encrypted_credentials,status").eq("workspace_id", workspaceId).in("provider", providers);
   for (const row of data || []) {
-    if (!row.encrypted_credentials || (sub && row.provider_account_id !== sub)) continue;
+    if (!row.encrypted_credentials || ["reconnect_required", "disconnected"].includes(row.status) || (sub && row.provider_account_id !== sub)) continue;
     try {
       const t = decrypt<Token>(row.encrypted_credentials, workspaceId + ":" + row.provider);
       if (t.refresh_token) return t.refresh_token;
@@ -126,7 +126,10 @@ export async function handleGoogleAccount(request: Request, action: string) {
       if (error) throw error;
       (await cookies()).set(COOKIE, state, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/", maxAge: 600 });
       // Consent (and a new refresh token) only when Mavix holds none yet.
-      const first = !(await storedRefreshToken(auth.workspaceId));
+      const { data: reconnect, error: stateError } = await db().from("integration_connections").select("provider")
+        .eq("workspace_id", auth.workspaceId).in("provider", providers).eq("status", "reconnect_required").limit(1);
+      if (stateError) throw new HttpError(503, "De Google-koppeling kon niet worden gecontroleerd.");
+      const first = !!reconnect?.length || !(await storedRefreshToken(auth.workspaceId));
       const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       url.search = new URLSearchParams({
         client_id: process.env.GOOGLE_CLIENT_ID,

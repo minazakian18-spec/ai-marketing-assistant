@@ -1,6 +1,7 @@
 import "server-only";
 import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
+import { createHash } from "node:crypto";
 import { ensureGrant, mediaSettings, reserveCredits, settleCredits } from "./media-credits";
 import { cancelVideo, estimateUsd, higgsfieldConfigured, providerBody, submitVideo, uploadReference, videoStatus } from "./higgsfield";
 import { DEFAULT_SPEECH, elevenConfigured, speechSettingsError, synthesize, type SpeechSettings } from "./elevenlabs";
@@ -57,9 +58,18 @@ const IDEMPOTENCY = /^[\w-]{8,120}$/;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const REF_IMAGE_BYTES = 10 * 1024 * 1024;
 const REF_VIDEO_BYTES = 50 * 1024 * 1024;
-const STALE_SUBMIT_MS = 10 * 60_000;
+const STALE_SUBMIT_MS = 20 * 60_000;
+const DAY_MS = 24 * 3600_000;
 const MAX_VIDEO_AGE_MS = 6 * 3600_000;
 const LEASE_MS = 3 * 60_000;
+
+export async function videoForKey(workspaceId: string, key: string): Promise<JobRow | null> {
+  if (!IDEMPOTENCY.test(key)) throw new HttpError(400, "Ongeldige aanvraag.");
+  const { data, error } = await db().from("media_jobs").select("*").eq("workspace_id", workspaceId).eq("idempotency_key", key).maybeSingle();
+  if (error) throw new HttpError(503, "De video-opdracht kon niet worden gecontroleerd.");
+  if (data && data.kind !== "video") throw new HttpError(409, "Deze aanvraagcode is al gebruikt.");
+  return (data as JobRow) || null;
+}
 
 async function ready(kind: "video" | "voice") {
   const s = await mediaSettings();
@@ -131,6 +141,9 @@ export function cleanVideoInput(raw: Record<string, unknown>): VideoInput {
   if (raw.imageFileId) out.imageFileId = str(raw.imageFileId, 36);
   if (ids?.length) out.imageFileIds = ids;
   if (raw.videoFileId) out.videoFileId = str(raw.videoFileId, 36);
+  if (raw.cameraMovement) out.cameraMovement = str(raw.cameraMovement, 80) as VideoInput["cameraMovement"];
+  if (raw.cameraLens) out.cameraLens = str(raw.cameraLens, 80) as VideoInput["cameraLens"];
+  if (raw.pacing) out.pacing = str(raw.pacing, 80) as VideoInput["pacing"];
   return out;
 }
 
@@ -146,12 +159,12 @@ export async function estimateVideo(input: VideoInput) {
   const body = providerBody(input, { image: placeholder, images: (input.imageFileIds || []).map(() => placeholder), video: placeholder });
   const r = await estimateUsd(m.path, body);
   if (r.refused) throw new HttpError(422, r.refused);
-  const e = videoEstimate(input, r.usd, s);
+  const e = r.usd === null ? null : videoEstimate(input, r.usd, s);
   if (!e) throw new HttpError(503, "De prijs van dit model kan nu niet worden opgevraagd. Probeer het zo opnieuw of kies een ander model.");
   return e;
 }
 
-export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: string, title?: string) {
+export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: string, title?: string, confirmedCredits?: number) {
   const s = await ready("video");
   const err = videoInputError(input);
   if (err) throw new HttpError(400, err);
@@ -163,6 +176,7 @@ export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: st
     model: m.id,
     title: (title || input.prompt).trim().slice(0, 120) || m.label,
     input: { ...input },
+    next_poll_at: new Date(Date.now() + STALE_SUBMIT_MS).toISOString(),
     idempotency_key: idempotencyKey,
   });
   if (existing) return job;
@@ -179,17 +193,24 @@ export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: st
     await failUnreserved(job.id, quote.refused);
     throw new HttpError(422, quote.refused);
   }
-  const estimate = videoEstimate(input, quote.usd, s);
+  const estimate = quote.usd === null ? null : videoEstimate(input, quote.usd, s);
   if (!estimate) {
     await failUnreserved(job.id, "Prijs niet op te vragen.");
     throw new HttpError(503, "De prijs van dit model kan nu niet worden opgevraagd. Er is niets afgeschreven.");
   }
-  // The provider body is kept for a re-estimate after a ceiling reservation
-  // (reference URLs at Higgsfield expire after 7 days).
-  await db()
+  if (confirmedCredits !== undefined && estimate.reserveCredits > confirmedCredits) {
+    await failUnreserved(job.id, "De providerprijs is gewijzigd.");
+    throw new HttpError(409, "De prijs is gestegen. Vraag een nieuwe prijsopgave aan en bevestig die opnieuw.");
+  }
+  // Persist the accepted estimate before the irreversible provider call.
+  const saved = await db()
     .from("media_jobs")
-    .update({ estimate, estimate_usd: estimate.usd, max_usd: estimate.maxUsd, input: { ...input, request: body } })
-    .eq("id", job.id);
+    .update({ estimate, estimate_usd: estimate.usd, max_usd: estimate.maxUsd })
+    .eq("id", job.id)
+    .eq("status", "queued")
+    .select("id")
+    .maybeSingle();
+  if (saved.error || !saved.data) throw new HttpError(503, "De prijsopgave kon niet worden opgeslagen. De video is niet gestart.");
   try {
     await reserveCredits({ workspaceId: ctx.workspaceId, jobId: job.id, credits: estimate.reserveCredits, maxUsd: estimate.maxUsd }, s);
   } catch (e) {
@@ -197,10 +218,20 @@ export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: st
     throw e;
   }
   const hook = process.env.HF_WEBHOOK_SECRET && appUrl().startsWith("https://") ? appUrl() + "/api/media/webhooks/higgsfield" : undefined;
-  const sent = await submitVideo(m.path, body, job.idempotency_key, hook);
+  const providerKey = createHash("sha256").update(ctx.workspaceId + ":" + job.idempotency_key).digest("hex");
+  const sent = await submitVideo(m.path, body, providerKey, hook).catch(() => ({
+    ok: false as const, status: 503, message: "Het is nog onbekend of de videoprovider de opdracht heeft ontvangen.",
+  }));
+  const pending = async () => {
+    const message = "Ontvangst bij de videoprovider is onzeker. Mavix controleert de kosten voordat credits worden vrijgegeven.";
+    const { data } = await db().from("media_jobs").update({ status: "processing", error: message })
+      .eq("id", job.id).in("status", ["queued", "processing"]).select("*").maybeSingle();
+    return (data as JobRow) || { ...job, estimate, reserved_credits: estimate.reserveCredits, status: "processing" as const, error: message };
+  };
   if (!sent.ok) {
+    if (sent.status >= 500 || [408, 409].includes(sent.status)) return pending();
     await settleCredits({ jobId: job.id, status: "failed", charge: 0, actualUsd: 0, basis: null, error: sent.message });
-    throw new HttpError(sent.status === 429 ? 429 : sent.status >= 500 ? 503 : 422, sent.message + " Je credits zijn teruggezet.");
+    throw new HttpError(sent.status === 429 ? 429 : 422, sent.message + " Je credits zijn teruggezet.");
   }
   const { data } = await db()
     .from("media_jobs")
@@ -208,7 +239,7 @@ export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: st
     .eq("id", job.id)
     .select("*")
     .single();
-  return (data as JobRow) || job;
+  return (data as JobRow) || pending();
 }
 
 /** Takes the job for this process for a few minutes; false when another process has it. */
@@ -250,20 +281,28 @@ export async function advanceVideo(job: JobRow, now = Date.now()): Promise<void>
   if (!(await lease(job, now))) return;
   const s = await mediaSettings();
   if (!job.provider_request_id) {
-    // Credits were reserved but the request never reached the provider (crash or timeout).
-    if (now - Date.parse(job.created_at) > STALE_SUBMIT_MS) await settleCredits({ jobId: job.id, status: "failed", charge: 0, actualUsd: 0, basis: null, error: "De video is niet gestart. Er is niets afgeschreven." });
+    if (now - Date.parse(job.created_at) >= STALE_SUBMIT_MS) {
+      if (!job.reserved_credits) {
+        await settleCredits({ jobId: job.id, status: "failed", charge: 0, actualUsd: 0, basis: null, error: "De video is niet gestart." });
+      } else {
+        await db().from("media_jobs").update({
+          status: "processing",
+          next_poll_at: new Date(now + DAY_MS).toISOString(),
+          error: "Provideropdracht niet bevestigd. Kosten en reservering worden gecontroleerd.",
+        }).eq("id", job.id).in("status", ["queued", "processing"]);
+      }
+    }
     return;
   }
   const st = await videoStatus(job.provider_request_id);
-  const reschedule = (status?: string) =>
+  const reschedule = (status?: string, delay = backoff(job.polls), error?: string) =>
     db()
       .from("media_jobs")
-      .update({ ...(status ? { status } : {}), polls: job.polls + 1, next_poll_at: new Date(now + backoff(job.polls)).toISOString(), updated_at: new Date(now).toISOString() })
-      .eq("id", job.id);
+      .update({ ...(status ? { status } : {}), ...(error ? { error } : {}), polls: job.polls + 1, next_poll_at: new Date(now + delay).toISOString(), updated_at: new Date(now).toISOString() })
+      .eq("id", job.id).in("status", ["queued", "processing"]);
   if (!st || st.status === "queued" || st.status === "in_progress") {
     if (now - Date.parse(job.created_at) > MAX_VIDEO_AGE_MS) {
-      await cancelVideo(job.provider_request_id).catch(() => false);
-      await settleCredits({ jobId: job.id, status: "failed", charge: 0, actualUsd: null, basis: null, error: "De videoprovider deed er te lang over. Er is niets afgeschreven." });
+      await reschedule("processing", 3600_000, "De providerstatus is onzeker. Mavix controleert opnieuw en houdt de waarde gereserveerd.");
       console.error(JSON.stringify({ event: "media_job_timeout", job: job.id }));
       return;
     }
@@ -480,8 +519,8 @@ export async function advanceDueJobs(max = 5) {
     .select("*")
     .eq("kind", "video")
     .in("status", ["queued", "processing"])
-    .lte("next_poll_at", new Date().toISOString())
-    .order("next_poll_at")
+    .or(`next_poll_at.is.null,next_poll_at.lte.${new Date().toISOString()}`)
+    .order("next_poll_at", { nullsFirst: true })
     .limit(max);
   if (error) return 0;
   let n = 0;

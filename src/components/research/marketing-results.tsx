@@ -138,7 +138,12 @@ export function ResultBlocks({ blocks, error, generatedAt, only, title = "Market
                         </div>
                       ))}
                     </dl>
-                    {b.period && <p className="ins-period">{b.period}</p>}
+                    {(b.period || b.syncedAt) && (
+                      <p className="ins-period">
+                        {b.period}
+                        {b.syncedAt ? `${b.period ? " · " : ""}Opgehaald ${new Date(b.syncedAt).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <p className="ins-reason">{b.reason}</p>

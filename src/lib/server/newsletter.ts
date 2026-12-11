@@ -348,16 +348,14 @@ export async function contactConsentGuard(workspaceId: string, before: Contact[]
       "Een of meer contacten hebben zich afgemeld voor de nieuwsbrief. Zet ze niet terug op Ingeschreven; ze kunnen zich zelf opnieuw aanmelden via je formulier.",
     );
 }
-export async function applyContactUnsubscribes(workspaceId: string, before: Contact[], after: Contact[]) {
+export function contactUnsubscribes(workspaceId: string, before: Contact[], after: Contact[]) {
   const previous = new Map(before.map((c) => [c.id, c]));
-  for (const c of after) {
-    if (c.status !== "Uitgeschreven" || previous.get(c.id)?.status === "Uitgeschreven" || !previous.has(c.id)) continue;
-    try {
-      if (c.newsletter?.subscriberId) await unsubscribe(c.newsletter.subscriberId, "mavix_user", { ip: "", userAgent: "", pageUrl: null }, workspaceId);
-      else await suppress(workspaceId, c.email, "manual");
-    } catch (e) {
-      if (missingTable(e)) return;
-      throw e;
-    }
-  }
+  // Use the canonical address previously stored for this record. The submitted
+  // newsletter ID and an address edited in the same form cannot redirect consent.
+  const emails = new Set(after.flatMap((c) => {
+    const old = previous.get(c.id);
+    return c.status === "Uitgeschreven" && old?.status !== "Uitgeschreven" && typeof old?.email === "string"
+      ? [normalizeEmail(old.email)] : [];
+  }));
+  return [...emails].map((email) => ({ email, hash: emailHash(workspaceId, email) }));
 }

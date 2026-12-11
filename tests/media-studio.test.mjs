@@ -37,8 +37,8 @@ function setup({ settings = {}, hfConfigured = true, noSettings = false } = {}) 
       higgsfieldConfigured: () => hfConfigured,
       estimateUsd: async () => ({ usd: hf.estimates.length > 1 ? hf.estimates.shift() : hf.estimates[0] }),
       submitVideo: async (path, body, key) => {
-        if (hf.submitThrows) throw new Error("network down");
         hf.submits.push({ path, body, key });
+        if (hf.submitThrows) throw new Error("network down");
         return hf.submitResult || { ok: true, requestId: "req-" + hf.submits.length };
       },
       videoStatus: async () => hf.status,
@@ -119,7 +119,7 @@ test("video: estimate, reserve, start, complete, store in the library, settle", 
   const t = setup();
   const job = await t.jobs.startVideo(ctx, video(), "click-0000001");
   assert.equal(t.hf.submits.length, 1);
-  assert.equal(t.hf.submits[0].key, "click-0000001", "provider idempotency key = job key");
+  assert.match(t.hf.submits[0].key, /^[a-f0-9]{64}$/, "provider key is scoped to the workspace");
   assert.deepEqual(t.hf.submits[0].body, { prompt: video().prompt, duration: 5 });
   assert.equal(job.provider_request_id, "req-1");
   assert.equal(t.balance(), 141, "150 granted, 9 reserved");
@@ -145,17 +145,13 @@ test("video: estimate, reserve, start, complete, store in the library, settle", 
   assert.equal("providerRequestId" in done, false);
 });
 
-test("video: unknown price reserves a safe ceiling and refunds the difference", async () => {
+test("video: an unknown or increased price blocks submission before reserve", async () => {
   const t = setup();
   t.hf.estimates = [null, 0.35];
-  const job = await t.jobs.startVideo(ctx, video(), "click-0000002");
-  assert.equal(t.jobRow(job.id).estimate.basis, "ceiling");
-  assert.equal(t.balance(), 150 - 47, "5 s x $0.40 ceiling = 47 credits");
-  t.hf.status = { status: "completed", videoUrl: "https://cdn.example.com/out.mp4" };
-  t.jobRow(job.id).next_poll_at = null;
-  await t.jobs.readJob(WS, job.id);
-  assert.equal(t.jobRow(job.id).charged_credits, 9, "charged the provider price after a re-estimate");
-  assert.equal(t.balance(), 141);
+  await rejects(t.jobs.startVideo(ctx, video(), "click-0000002"), 503, /prijs/);
+  await rejects(t.jobs.startVideo(ctx, video(), "click-0000004", undefined, 8), 409, /gestegen/);
+  assert.equal(t.hf.submits.length, 0);
+  assert.equal(t.balance(), 150);
 });
 
 test("video: a model only the provider can validate does not start without a price", async () => {
@@ -210,10 +206,10 @@ test("credits: daily limit, global budget and concurrent jobs", async () => {
   await rejects(t.jobs.startVideo(ctx, video(), "click-act-02"), 429, /tegelijk/);
 });
 
-test("failures: provider refusal, failed or blocked video and a crash all refund in full", async () => {
+test("failures: explicit refusal refunds, ambiguous submission retains the reservation", async () => {
   let t = setup();
-  t.hf.submitResult = { ok: false, status: 503, message: "De videoprovider is tijdelijk niet bereikbaar." };
-  await rejects(t.jobs.startVideo(ctx, video(), "click-fail-1"), 503, /teruggezet/);
+  t.hf.submitResult = { ok: false, status: 422, message: "De videoprovider weigert deze instellingen." };
+  await rejects(t.jobs.startVideo(ctx, video(), "click-fail-1"), 422, /teruggezet/);
   assert.equal(t.balance(), 150);
   assert.deepEqual(t.tables.media_credit_ledger.map((l) => l.kind), ["grant", "reserve", "refund"]);
 
@@ -228,26 +224,31 @@ test("failures: provider refusal, failed or blocked video and a crash all refund
 
   t = setup();
   t.hf.submitThrows = true;
-  await assert.rejects(t.jobs.startVideo(ctx, video(), "click-fail-3"));
+  const ambiguous = await t.jobs.startVideo(ctx, video(), "click-fail-3");
+  assert.equal(ambiguous.status, "processing");
+  assert.equal((await t.jobs.startVideo(ctx, video(), "click-fail-3")).id, ambiguous.id);
+  assert.equal(t.hf.submits.length, 1);
   const stuck = t.tables.media_jobs[0];
   assert.equal(stuck.reserved_credits, 9);
   assert.equal(t.balance(), 141);
-  stuck.created_at = new Date(Date.now() - 11 * 60_000).toISOString();
+  stuck.created_at = new Date(Date.now() - 21 * 60_000).toISOString();
+  stuck.next_poll_at = null;
   await t.jobs.advanceDueJobs();
-  await t.jobs.advanceVideo(stuck);
-  assert.equal(stuck.status, "failed", "never reached the provider: refunded after 10 minutes");
-  assert.equal(t.balance(), 150);
+  assert.equal(stuck.status, "processing");
+  assert.match(stuck.error, /niet bevestigd/);
+  assert.equal(t.balance(), 141);
 });
 
-test("timeouts: a video that takes too long is cancelled and refunded", async () => {
+test("timeouts: an unconfirmed terminal state retains exposure and schedules recovery", async () => {
   const t = setup();
   const job = await t.jobs.startVideo(ctx, video(), "click-time-1");
   t.hf.status = { status: "in_progress" };
   Object.assign(t.jobRow(job.id), { created_at: new Date(Date.now() - 7 * 3600_000).toISOString(), next_poll_at: null });
   await t.jobs.advanceVideo(t.jobRow(job.id));
-  assert.equal(t.jobRow(job.id).status, "failed");
-  assert.deepEqual(t.hf.cancels, ["req-1"]);
-  assert.equal(t.balance(), 150);
+  assert.equal(t.jobRow(job.id).status, "processing");
+  assert.deepEqual(t.hf.cancels, []);
+  assert.equal(t.balance(), 141);
+  assert.ok(Date.parse(t.jobRow(job.id).next_poll_at) > Date.now());
 });
 
 test("cancel: only before the provider starts; credits go back", async () => {
@@ -374,6 +375,9 @@ test("webhooks: route verifies, processes once and checks the status API", async
   assert.equal((await route.POST(req({ ...h, signature: "v1,AAAA" }))).status, 401);
   assert.equal((await route.POST(req(h))).status, 200);
   await Promise.all(queue.map((fn) => fn()));
+  assert.equal(t.jobRow(job.id).status, "queued", "webhook does not clear a poll slot held by another worker");
+  t.jobRow(job.id).next_poll_at = null;
+  await t.jobs.advanceDueJobs();
   assert.equal(t.jobRow(job.id).status, "completed");
   const dup = await route.POST(req(h));
   assert.equal(dup.body.duplicate, true);

@@ -8,6 +8,11 @@ export type SourceBlock = {
   available: boolean;
   /** Why a source has no numbers (shown instead of zeros). */
   reason?: string;
+  reasonCode?: import("./integration-status").IntegrationIssue | "unavailable" | "no_measurements";
+  /** Source retrieval timestamp; generatedAt describes the full response instead. */
+  syncedAt?: string;
+  stale?: boolean;
+  range?: { start: string; end: string; previousStart?: string; previousEnd?: string };
   period?: string;
   href: string;
   metrics?: Metric[];
