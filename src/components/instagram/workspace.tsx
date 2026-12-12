@@ -1,7 +1,7 @@
 "use client";
 import { ComingSoon } from "@/components/channel/coming-soon";
 import { postCounts, postTitle } from "@/lib/instagram-publish";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   WorkspaceNav,
@@ -16,7 +16,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Sparkles, PenLine, Orbit, CheckCheck, CalendarDays, Plug, Plus } from "lucide-react";
 import { InstagramLogo as Instagram } from "@/components/brand-logos";
 import { PageLayout } from "@/components/page-layout";
-import { InboxView } from "@/components/inbox/inbox-view";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
   defaultInstagram,
@@ -49,6 +48,11 @@ function Workspace() {
   const wizardMode = !advancedParams && (!editPost || !!editPost.wizard);
   const settings = data.instagram || defaultInstagram;
   const tab = workspaceView(search.get("tab"), !!search.get("post"));
+  // Messages live in the Inbox (one place for every channel); old links to
+  // /social?tab=inbox go there instead of showing a second, hidden inbox.
+  useEffect(() => {
+    if (tab === "inbox") router.replace("/inbox");
+  }, [tab, router]);
   // Date/time handed over from the calendar; all-day picks use the default
   // posting time for that weekday from the Instagram settings.
   const planning = readPlanningContext(
@@ -221,7 +225,7 @@ function Workspace() {
       </p>
       <div className="workspace-tab-enter" key={tab}>
         {tab === "inbox" ? (
-          <InboxView fixed="instagram" />
+          <p role="status">Naar de Inbox…</p>
         ) : tab === "overview" ? (
           <InstagramOverview posts={data.posts} settings={settings} />
         ) : tab === "assist" ? (

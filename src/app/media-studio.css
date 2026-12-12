@@ -471,13 +471,14 @@
   color: var(--app-muted);
 }
 .app-shell .main-shell .mdx-advanced {
-  display: grid;
-  gap: 14px;
+  display: block;
   padding: 0 14px;
   border: 1px solid var(--app-line);
   border-radius: var(--app-r-md);
 }
 .app-shell .main-shell .mdx-advanced[open] {
+  display: grid;
+  gap: 14px;
   padding-bottom: 14px;
 }
 .app-shell .main-shell .mdx-advanced > summary {
@@ -488,6 +489,22 @@
   font-weight: 600;
   color: var(--app-ink);
   cursor: pointer;
+  list-style: none;
+}
+.app-shell .main-shell .mdx-advanced > summary::-webkit-details-marker { display: none; }
+/* Chevron, so the closed block reads as something to open. */
+.app-shell .main-shell .mdx-advanced > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+.app-shell .main-shell .mdx-advanced[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .main-shell .mdx-advanced > summary::after { transition: transform 0.15s ease; }
 }
 
 /* ---------- References (library files) ---------- */

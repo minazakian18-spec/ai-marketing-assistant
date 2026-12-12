@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   Menu,
   PanelLeftClose,
-  PanelLeftOpen,
   UserRound,
   X,
 } from "lucide-react";
@@ -29,6 +28,18 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
   // logo, or Ctrl/Cmd+B). The choice is kept in a cookie, so the server
   // renders the right width and nothing jumps on reload.
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  // Folded on a desktop screen (on a phone the menu is a drawer instead).
+  const folded = collapsed && !mobile;
+  // The fold control swaps between the logo (folded) and the fold button
+  // (open); keep keyboard focus on whichever one is shown now.
+  const foldButton = useRef<HTMLButtonElement>(null);
+  const unfoldButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (folded ? unfoldButton : foldButton).current?.focus();
+  }, [folded]);
   const drawer = useRef<HTMLElement>(null);
   const rememberSidebar = (next: boolean) => {
     document.cookie = SIDEBAR_COOKIE + "=" + (next ? "collapsed" : "open") + "; path=/; max-age=31536000; samesite=lax";
@@ -177,37 +188,61 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             <X size={20} />
           </button>
           <div className="sidebar-top">
-            <Link
-              href="/dashboard"
-              className="brand sidebar-head"
-              aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
-            >
-              <img
-                className="mavix-mark"
-                src="/mavix-mark.svg"
-                width={28}
-                height={28}
-                alt=""
-                aria-hidden="true"
-              />
-              <span className="sidebar-head-text">
-                <strong>{workspaceName || "Mavix"}</strong>
-                {workspaceName && <small>Mavix</small>}
-              </span>
-            </Link>
+            {folded ? (
+              // Folded: the logo itself unfolds the menu (no separate icon).
+              <button
+                type="button"
+                className="brand sidebar-head sidebar-unfold"
+                aria-controls="main-sidebar"
+                aria-expanded={false}
+                aria-label="Menu uitklappen"
+                aria-keyshortcuts="Control+B Meta+B"
+                data-tip="Menu uitklappen · Ctrl+B"
+                ref={unfoldButton}
+                onClick={() => {
+                  moveFocus.current = true;
+                  setSidebarCollapsed(false);
+                }}
+              >
+                <img className="mavix-mark" src="/mavix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
+              </button>
+            ) : (
+              <Link
+                href="/dashboard"
+                className="brand sidebar-head"
+                aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
+              >
+                <img
+                  className="mavix-mark"
+                  src="/mavix-mark.svg"
+                  width={28}
+                  height={28}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span className="sidebar-head-text">
+                  <strong>{workspaceName || "Mavix"}</strong>
+                  {workspaceName && <small>Mavix</small>}
+                </span>
+              </Link>
+            )}
             {/* Desktop only (hidden by CSS below 651px, where the menu is a drawer). */}
-            <button
+            {!folded && <button
               type="button"
               className="sidebar-fold"
               aria-controls="main-sidebar"
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"}
+              aria-expanded={true}
+              aria-label="Menu inklappen"
               aria-keyshortcuts="Control+B Meta+B"
-              data-tip={(collapsed ? "Menu uitklappen" : "Menu inklappen") + " · Ctrl+B"}
-              onClick={() => setSidebarCollapsed(!collapsed)}
+              data-tip="Menu inklappen · Ctrl+B"
+              ref={foldButton}
+              onClick={() => {
+                moveFocus.current = true;
+                setSidebarCollapsed(true);
+              }}
             >
-              {collapsed ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" /> : <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />}
-            </button>
+              <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>}
           </div>
           <SidebarNavigation onNavigate={() => setOpen(false)} />
           <div className="sidebar-bottom">

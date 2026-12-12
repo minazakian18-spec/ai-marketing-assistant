@@ -8,6 +8,7 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
+- **Databasestatus (gecontroleerd 12 december 2026, alleen gelezen):** alle 16 migraties tot en met `20261211102000_media_budget_exposure` staan in productie, ook contactbronnen, Facebook-pagina, review-cache en media-credits. Oudere regels hieronder die zeggen dat deze migraties "niet toegepast" zijn, zijn achterhaald. Alle tabellen hebben RLS; tabellen zonder policy zijn bewust alleen voor de server. Nog open bij de eigenaar: Supabase Auth "Leaked password protection" staat uit.
 - **Grote update (10 december 2026, na commit 2d0cd97; lokaal, niet gecommit):**
   - Zijbalk: inklapknop bovenaan naast het logo, stand in cookie `mavix-sidebar` (geen flikkering).
   - Dashboard: "Welkom, {bedrijfsnaam}" (`dashboardGreeting` in `src/lib/dashboard-data.ts`).

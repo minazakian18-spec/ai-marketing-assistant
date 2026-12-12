@@ -534,9 +534,49 @@ html:has(.app-shell) body::before {
     transform: translateY(-50%);
   }
 }
+/* Folded: the logo is the unfold button (components/app-shell.tsx). */
+.app-shell .sidebar .sidebar-unfold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.app-shell .sidebar .sidebar-unfold:hover {
+  background: var(--app-hover);
+}
+.app-shell .sidebar .sidebar-unfold:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+.app-shell .sidebar .sidebar-unfold::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  z-index: 60;
+  padding: 5px 9px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-ink);
+  font-size: var(--app-fs-xs);
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease;
+}
+.app-shell .sidebar .sidebar-unfold:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .app-shell.is-collapsed .sidebar .side-nav .nav-item::after,
-  .app-shell .sidebar .sidebar-fold::after {
+  .app-shell .sidebar .sidebar-fold::after,
+  .app-shell .sidebar .sidebar-unfold::after {
     transition: none;
   }
 }
