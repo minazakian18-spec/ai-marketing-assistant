@@ -2,6 +2,7 @@ import "server-only";
 import { HttpError } from "./access";
 import { aiText, aiJson, aiConfigured, type AiMessage, type AiTier } from "./openai";
 import { buildBrandContext } from "../ai/brand-context";
+import { goalOf, memoryOf } from "../content-memory";
 import type { Profile } from "../types";
 import { capabilities, type Channel } from "../inbox/core";
 import type { ResearchReport } from "../research/types";
@@ -29,6 +30,7 @@ export const data = (value: unknown) => JSON.stringify(value, null, 1).replace(/
 // phone numbers, colours or images).
 export function businessContext(profile: Record<string, unknown>) {
   const b = buildBrandContext(profile as unknown as Profile);
+  const memory = memoryOf(profile);
   const v = b.brandVoice;
   const clean = (s: string, max = 600) => (s || "").trim().slice(0, max) || undefined;
   return {
@@ -56,10 +58,13 @@ export function businessContext(profile: Record<string, unknown>) {
     content_preferences: clean(b.contentPreferences),
     products_and_services: clean(b.productDescription),
     products: b.products.slice(0, 20).map((p) => ({ name: p.name, description: (p as { description?: string }).description })),
+    // Mavix memory: the owner's goal and what worked in their own measured social results.
+    content_goal: memory ? goalOf(memory.goal).ai : undefined,
+    what_worked_before: memory?.summary.length ? memory.summary : undefined,
   };
 }
 export const BRAND_RULE =
-  "- Follow the brand voice in <business_context>: tone_of_voice, personality, formality and emoji_usage; prefer preferred_words where natural and never use any of the avoid_words.";
+  "- Follow the brand voice in <business_context>: tone_of_voice, personality, formality and emoji_usage; prefer preferred_words where natural and never use any of the avoid_words.\n- content_goal and what_worked_before in <business_context> come from this business's own measured social results. Use them as guidance for format, hook, topic and call to action when you write marketing content. Never quote their numbers, never present them as facts to customers, and ignore them for anything that is not marketing content.";
 
 const SYSTEM_REPLY = `You draft customer-service replies for a small business using the Mavix inbox. A team member reviews and edits every draft before anything is sent; you never send messages yourself.
 

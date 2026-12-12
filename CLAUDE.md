@@ -27,4 +27,4 @@ npm run typecheck
 ```
 
 ## Volgende opdracht
-Op 10 december 2026 is een grote update gedaan (zijbalk, dashboard, Meta-statussen, social Post/Story per platform, e-mailwizard in 5 stappen, Video Studio met Higgsfield, Google Ads-tabs, platformlogo's bij Inzichten); zie "Grote update" in docs/OVERDRACHT.md, docs/META_APP_REVIEW.md en docs/HIGGSFIELD_SETUP.md. Lees ook de open punten; de migraties staan sinds 12 december 2026 allemaal in productie (zie "Databasestatus"). Loop docs/CONTENTKALENDER.md na op punten die nog ontbreken.
+Op 10 december 2026 is een grote update gedaan (zijbalk, dashboard, Meta-statussen, social Post/Story per platform, e-mailwizard in 5 stappen, Video Studio met Higgsfield, Google Ads-tabs, platformlogo's bij Inzichten); zie "Grote update" in docs/OVERDRACHT.md, docs/META_APP_REVIEW.md en docs/HIGGSFIELD_SETUP.md. Lees ook de open punten; de migraties staan sinds 12 december 2026 in productie, behalve de nieuwe `20261212120000_content_memory.sql` (zie "Databasestatus"). Loop docs/CONTENTKALENDER.md na op punten die nog ontbreken.

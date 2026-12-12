@@ -62,3 +62,20 @@
 @media (prefers-reduced-motion: reduce) {
   .app-shell .main-shell .si-spin { animation: none; }
 }
+/* Resultaat met Mavix (src/components/social/mavix-result.tsx). */
+.app-shell .main-shell .mx-goal { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 3px; border: 1px solid var(--ds-border); border-radius: 999px; }
+.app-shell .main-shell .mx-goal > span { padding: 0 8px 0 10px; color: var(--text-muted); font-size: var(--fs-small); }
+.app-shell .main-shell .mx-goal .si-channel { min-height: 32px; font-size: var(--fs-small); }
+.app-shell .main-shell .mx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.app-shell .main-shell .mx-stat { display: grid; gap: 6px; align-content: start; padding: 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); background: var(--ds-surface-2); }
+.app-shell .main-shell .mx-stat > span { color: var(--text-secondary); font-size: var(--fs-small); font-weight: var(--fw-medium); }
+.app-shell .main-shell .mx-stat p { margin: 0; color: var(--text-body); font-size: var(--fs-small); line-height: 1.45; }
+.app-shell .main-shell .mx-stat strong { color: var(--text-heading); font-size: var(--fs-card); font-weight: var(--fw-semibold); }
+.app-shell .main-shell .mx-diff { color: var(--text-heading) !important; font-weight: var(--fw-semibold); }
+.app-shell .main-shell .mx-learned { display: grid; gap: 8px; }
+.app-shell .main-shell .mx-learned h3 { margin: 0; color: var(--text-heading); font-size: var(--fs-ui); }
+.app-shell .main-shell .mx-learned ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; color: var(--text-body); font-size: var(--fs-small); line-height: 1.45; }
+@media (max-width: 600px) {
+  .app-shell .main-shell .mx-goal { border-radius: var(--ds-radius-sm); }
+  .app-shell .main-shell .mx-goal > span { width: 100%; padding: 4px 8px 0; }
+}

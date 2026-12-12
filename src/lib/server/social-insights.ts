@@ -2,6 +2,7 @@ import "server-only";
 import { HttpError } from "./access";
 import { facebookPageId, graph, igGraph, metaConnection, metaJson } from "./meta";
 import { facebookPublishTarget } from "./facebook-page";
+import { recordPerformance } from "./content-memory";
 import type { ChannelInsights, SocialFormat, SocialInsights, SocialPost } from "../social-analysis";
 export type { ChannelInsights, SocialInsights };
 
@@ -15,7 +16,7 @@ export type { ChannelInsights, SocialInsights };
 // - Facebook Page: followers_count and posts with reactions, comments and
 //   shares (pages_read_engagement, Page token). Page Insights (read_insights)
 //   are not used.
-// Nothing is stored; nothing is estimated. A channel that cannot be read says so.
+// Nothing is estimated. The numbers are kept in content_performance for Mavix memory. A channel that cannot be read says so.
 
 
 const INSIGHTS_SCOPES = ["instagram_manage_insights", "instagram_business_manage_insights"];
@@ -140,6 +141,8 @@ export async function socialInsights(workspaceId: string, { fresh = false } = {}
   const [ig, fb] = await Promise.all([instagram(workspaceId), facebook(workspaceId)]);
   const data = { instagram: ig, facebook: fb, fetchedAt: new Date().toISOString() };
   cache.set(workspaceId, { at: Date.now(), data });
+  // Mavix memory: keep these numbers and refresh what works (best effort).
+  await recordPerformance(workspaceId, data);
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
   return data;
 }

@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowUpRight, ExternalLink, Lightbulb, Plug, RefreshCw,
 import { FacebookLogo, InstagramLogo } from "@/components/brand-logos";
 import { isBrowserDemo } from "@/lib/demo";
 import { FORMAT_LABEL, interactions, opportunities, rankPosts, trend, weekly, type ChannelInsights, type RankedPost, type SocialInsights, type SocialPlatform } from "@/lib/social-analysis";
+import { MavixResult } from "./mavix-result";
 import "@/app/social-insights.css";
 
 // Social media = results. Live numbers from Meta per channel, the best and
@@ -86,7 +87,10 @@ export function SocialInsightsDashboard() {
           <div className="ui-skeleton si-skeleton" />
         </div>
       ) : data ? (
-        <Channel key={active} platform={active} c={data[active]} fetchedAt={data.fetchedAt} />
+        <>
+          <Channel key={active} platform={active} c={data[active]} fetchedAt={data.fetchedAt} />
+          <MavixResult refreshKey={data.fetchedAt} />
+        </>
       ) : null}
     </div>
   );

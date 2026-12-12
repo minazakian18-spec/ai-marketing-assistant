@@ -87,6 +87,7 @@ class HttpError extends Error {
 }
 function load({ ig, fb, scopes = ["instagram_basic", "pages_show_list"], igFails = false }) {
   const calls = [];
+  const recorded = [];
   const meta = {
     graph: (p) => "https://graph.facebook.com/v25.0" + p,
     igGraph: (p) => "https://graph.instagram.com/v25.0" + p,
@@ -107,12 +108,12 @@ function load({ ig, fb, scopes = ["instagram_basic", "pages_show_list"], igFails
       return { creds: { access_token: "PAGE_TOKEN" }, c: { provider_account_id: "1789", scopes, metadata: { authMode: "facebook", pageId: "555" } } };
     },
   };
-  const mod = serverLoader({ "./access": { HttpError }, "./meta": meta, "./facebook-page": { facebookPublishTarget: async () => (fb ? { pageId: "555", token: "FB_TOKEN" } : null) } })("src/lib/server/social-insights.ts");
-  return { mod, calls };
+  const mod = serverLoader({ "./access": { HttpError }, "./meta": meta, "./facebook-page": { facebookPublishTarget: async () => (fb ? { pageId: "555", token: "FB_TOKEN" } : null) }, "./content-memory": { recordPerformance: async (ws, data) => recorded.push([ws, data.fetchedAt]) } })("src/lib/server/social-insights.ts");
+  return { mod, calls, recorded };
 }
 
 test("server: reads real Instagram and Facebook numbers with the stored tokens", async () => {
-  const { mod, calls } = load({ ig: true, fb: true });
+  const { mod, calls, recorded } = load({ ig: true, fb: true });
   const r = await mod.socialInsights("ws-1");
   assert.equal(r.instagram.state, "connected");
   assert.deepEqual(r.instagram.account, { name: "@bakkerij", followers: 1234, posts: 2 });
@@ -131,6 +132,8 @@ test("server: reads real Instagram and Facebook numbers with the stored tokens",
   const n = calls.length;
   await mod.socialInsights("ws-1");
   assert.equal(calls.length, n);
+  // Mavix memory is fed once per real Meta read, not from the cache.
+  assert.equal(recorded.length, 1);
   await mod.socialInsights("ws-1", { fresh: true });
   assert.ok(calls.length > n);
 });
