@@ -1,3 +1,5 @@
+import { integrationIssue, type IntegrationIssue } from "./integration-status.ts";
+
 // Connection health per provider: one clear state, who has to act (the
 // customer or the Mavix platform owner), the single next step, missing
 // required permissions and optional extras. Pure; the server supplies facts.
@@ -17,7 +19,7 @@ export type ProviderId = "gmail" | "google_calendar" | "google_business" | "goog
  * A connected account is not proof that every API call is allowed: "limited"
  * and the extras say what is missing.
  */
-export type Status = "connected" | "checking" | "limited" | "action" | "reconnect" | "waiting" | "not_configured" | "coming_soon" | "not_connected";
+export type Status = "connected" | "checking" | "limited" | "action" | "reconnect" | "waiting" | "temporary" | "not_configured" | "coming_soon" | "not_connected";
 export const STATUS_LABEL: Record<Status, string> = {
   connected: "Verbonden",
   checking: "Controleren…",
@@ -25,6 +27,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   action: "Actie vereist",
   reconnect: "Opnieuw verbinden",
   waiting: "Wacht op provider",
+  temporary: "Tijdelijk niet beschikbaar",
   not_configured: "Nog niet ingericht",
   coming_soon: "Binnenkort",
   not_connected: "Niet verbonden",
@@ -38,6 +41,7 @@ export type HealthFacts = {
   connection: { status: string; scopes: string[]; lastSyncedAt: string | null; expiresAt: string | null } | null;
   /** Google: whether a real API call succeeded in the last 24 hours (undefined = not checked by this provider). */
   verified?: boolean;
+  checkReason?: string;
 };
 export type Health = {
   provider: ProviderId;
@@ -51,6 +55,7 @@ export type Health = {
   missing: string[];
   extras: { label: string; granted: boolean; note: string }[];
   lastSyncedAt: string | null;
+  issue?: IntegrationIssue | null;
 };
 
 const LABEL: Record<ProviderId, string> = {
@@ -76,6 +81,11 @@ const REQUIRED: Partial<Record<ProviderId, [string[], string][]>> = {
 export function healthFor(f: HealthFacts): Health {
   const h = baseHealth(f);
   const conn = f.connection?.status || "";
+  const issue = integrationIssue(f.connection?.status, f.checkReason);
+  if (f.connection && (issue === "temporary" || issue === "quota")) return {
+    ...h, issue, status: "temporary", statusLabel: STATUS_LABEL.temporary, actor: "none", next: null,
+    summary: issue === "quota" ? "De providerlimiet is bereikt. Probeer het later opnieuw." : "De provider is tijdelijk niet bereikbaar. De koppeling blijft bewaard.",
+  };
   const status: Status =
     h.state === "ready"
       ? f.verified === false
@@ -89,13 +99,13 @@ export function healthFor(f: HealthFacts): Health {
             : "not_configured"
           : h.state === "not_connected"
             ? "not_connected"
-            : conn === "connected" && h.missing.length
+            : (conn === "connected" && h.missing.length) || issue === "permission_missing"
               ? "limited"
-              : ["reconnect_required", "permission_missing", "error"].includes(conn)
+              : issue === "access_lost" || issue === "expired"
                 ? "reconnect"
                 : "action";
   const summary = status === "checking" ? "Verbonden. Mavix controleert of Google de toegang nog accepteert." : h.summary;
-  return { ...h, summary, status, statusLabel: STATUS_LABEL[status] };
+  return { ...h, summary, status, statusLabel: STATUS_LABEL[status], issue };
 }
 
 function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
@@ -129,7 +139,8 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
   if (c && c.status === "connected" && missing.length) return { ...base, state: "attention", summary: "Verbonden, maar er ontbreekt toestemming: " + missing.join(", ").toLowerCase() + ".", actor: "customer", next: fix };
   if (c && c.status === "selection_required") return { ...base, state: "attention", summary: "Bijna klaar: kies welk account of welke locatie Mavix gebruikt.", actor: "customer", next: { label: "Account kiezen", href: "/account/integraties?select=" + f.provider } };
   if (c && c.status === "api_access_required") return { ...base, state: "pending_approval", summary: f.pendingApproval || "Wacht op toegang van Google voor Mavix. Jij hoeft niets te doen.", actor: "mavix", next: null };
-  if (c && ["reconnect_required", "permission_missing", "error"].includes(c.status)) return { ...base, state: "attention", summary: "De koppeling werkt niet meer (verlopen of toestemming ingetrokken).", actor: "customer", next: fix };
+  if (c && c.status === "permission_missing") return { ...base, state: "attention", summary: "De koppeling mist toestemming voor deze dienst.", actor: "customer", next: fix };
+  if (c && ["reconnect_required", "expired"].includes(c.status)) return { ...base, state: "attention", summary: "De provider accepteert de opgeslagen toegang niet meer.", actor: "customer", next: fix };
   if (!f.platformReady) return { ...base, state: "pending_platform", summary: "Mavix richt deze koppeling nog in. Je kunt nog niet koppelen; je hoeft niets te doen.", actor: "mavix", next: null };
   if (f.pendingApproval) return { ...base, state: "pending_approval", summary: f.pendingApproval, actor: "mavix", next: null };
   return { ...base, state: "not_connected", summary: "Nog niet gekoppeld.", actor: "customer", next: { label: "Koppelen", href: "/account/integraties" } };

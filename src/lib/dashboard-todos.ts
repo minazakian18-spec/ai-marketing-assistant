@@ -2,6 +2,8 @@
 // state. Urgent items (failures, broken connections) come first, then open
 // onboarding steps, then what is already done.
 
+import type { IntegrationIssue } from "./integration-status";
+
 export type Todo = {
   id: string;
   title: string;
@@ -22,6 +24,7 @@ export type TodoInput = {
   plannedThisWeek: number;
   /** Connection status per provider; undefined while still loading. */
   status?: (provider: string) => string;
+  issue?: (provider: string) => IntegrationIssue | null | undefined;
 };
 
 const PROVIDERS: [string, string][] = [
@@ -31,19 +34,12 @@ const PROVIDERS: [string, string][] = [
   ["google_calendar", "Google Agenda"],
   ["google_search_console", "Google Search Console"],
 ];
-const BROKEN = ["reconnect_required", "permission_missing", "error"];
+const BROKEN = ["reconnect_required", "expired", "permission_missing", "error", "temporary", "quota"];
 
 /** Where a connection is repaired: Google services share one account card. */
 export function integrationHref(provider: string) {
   const card = provider === "gmail" || provider.startsWith("google_") ? "google" : provider;
   return "/account/integraties?beheer=" + card;
-}
-
-/** The real problem per backend status, in plain words. */
-function brokenDetail(status: string, label: string) {
-  if (status === "permission_missing") return `${label} is gekoppeld, maar Mavix mist een toestemming. Verbind opnieuw en vink alles aan.`;
-  if (status === "error") return `De koppeling met ${label} geeft een fout. Opnieuw verbinden lost dit meestal op.`;
-  return `De toegang tot ${label} is verlopen. Eén keer opnieuw verbinden en alles loopt weer.`;
 }
 
 export function buildTodos(i: TodoInput): Todo[] {
@@ -60,17 +56,22 @@ export function buildTodos(i: TodoInput): Todo[] {
     });
   if (i.status) {
     for (const [provider, label] of PROVIDERS) {
-      const status = i.status(provider);
-      if (BROKEN.includes(status))
+      const issue = i.issue?.(provider);
+      const state = issue === "quota" || issue === "temporary" ? issue : i.status(provider);
+      if (BROKEN.includes(state)) {
+        const temporary = ["error", "temporary", "quota"].includes(state);
+        const permission = state === "permission_missing";
         urgent.push({
           id: "reconnect-" + provider,
-          title: `${label} opnieuw koppelen`,
-          detail: brokenDetail(status, label),
+          title: temporary ? `${label} tijdelijk niet beschikbaar` : permission ? `Toestemming voor ${label} controleren` : `${label} opnieuw koppelen`,
+          detail: temporary ? "Probeer het later opnieuw." : permission ? "Een voor deze dienst vereiste machtiging ontbreekt." :
+            state === "expired" ? "De toegang is verlopen." : "De provider accepteert de opgeslagen toegang niet meer.",
           href: integrationHref(provider),
-          cta: "Opnieuw verbinden",
+          cta: temporary ? "Status bekijken" : permission ? "Toestemming bekijken" : "Opnieuw verbinden",
           done: false,
           urgent: true,
         });
+      }
     }
     if (i.status("google_business") === "selection_required")
       urgent.push({

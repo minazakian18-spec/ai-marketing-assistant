@@ -41,7 +41,7 @@ export function serverLoader(mocks) {
   return load;
 }
 
-export function memoryDb(tables, { uuid = false } = {}) {
+export function memoryDb(tables, { uuid = false, maxRows } = {}) {
   function from(table) {
     let operation = "read",
       values,
@@ -221,12 +221,50 @@ export function memoryDb(tables, { uuid = false } = {}) {
         });
       return {
         data:
-          head ? null : operation === "read" || returning ? structuredClone(selected) : null,
+          head ? null : operation === "read" || returning ? structuredClone(selected.slice(0, maxRows)) : null,
         ...(countMode ? { count: selected.length } : {}),
         error: null,
       };
     }
     return q;
   }
-  return { from, rpc: async () => ({ data: true, error: null }) };
+  return { from, rpc: async (name, args) => {
+    if (name === "save_workspace_with_unsubscribes") {
+      const { p_workspace: workspace, p_version: version, p_data: data, p_unsubscribes: unsubscribes } = args;
+      const profile = tables.business_profiles.find((p) => p.workspace_id === workspace && p.version === version);
+      if (!profile) return { data: null, error: null };
+      Object.assign(profile, { data, version: version + 1 });
+      for (const { email, hash } of unsubscribes) {
+        const subscriber = tables.newsletter_subscribers.find((s) => s.workspace_id === workspace && s.email_normalized === email && s.status !== "unsubscribed");
+        if (subscriber) {
+          Object.assign(subscriber, { status: "unsubscribed", synced_at: null, confirm_token_hash: null });
+          tables.newsletter_consent_events.push({ workspace_id: workspace, subscriber_id: subscriber.id, event: "unsubscribe", method: "mavix_user" });
+        }
+        if (!tables.email_suppressions.some((s) => s.workspace_id === workspace && s.email_hash === hash)) {
+          tables.email_suppressions.push({ workspace_id: workspace, email_hash: hash, reason: subscriber ? "unsubscribed" : "manual" });
+        }
+      }
+      return { data: profile.version, error: null };
+    }
+    if (name === "ai_budget_snapshot") {
+      if (tables.failTable === "ai_usage") return { data: null, error: { code: "42P01" } };
+      const { p_workspace: workspace, p_user: user, p_month: month, p_day: day, p_period: period, p_recent: recent } = args;
+      const rows = tables.ai_usage || [];
+      const scoped = rows.filter((r) => r.workspace_id === workspace);
+      const own = rows.filter((r) => r.user_id === user);
+      const active = (r) => r.status === "pending" && r.created_at >= recent;
+      const features = {};
+      for (const r of scoped.filter((r) => r.created_at >= period && (r.status === "succeeded" || active(r)))) {
+        features[r.feature] = (features[r.feature] || 0) + 1;
+      }
+      return { data: {
+        globalCost: rows.filter((r) => r.created_at >= month || active(r)).reduce((cost, r) => cost + Number(r.cost_micro_usd || 0), 0),
+        workspaceTokens: scoped.filter((r) => r.created_at >= month).reduce((sum, r) => sum + (r.input_tokens || 0) + (r.output_tokens || 0), 0),
+        daily: own.filter((r) => r.created_at >= day && r.model !== "refused").length,
+        running: own.filter(active).length,
+        features,
+      }, error: null };
+    }
+    return { data: true, error: null };
+  } };
 }

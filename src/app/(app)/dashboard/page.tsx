@@ -14,7 +14,7 @@ import "../../dashboard-agent.css";
 
 export default function Dashboard() {
   const { data, ready } = useWorkspace();
-  const { status, loaded } = useConnections();
+  const { status, loaded, connections } = useConnections();
   if (!ready)
     return (
       // No date yet: the server renders in another time zone than the
@@ -52,6 +52,7 @@ export default function Dashboard() {
     campaigns: campaigns.length,
     plannedThisWeek: upcoming.filter((i) => new Date(i.date).getTime() <= week).length,
     status: loaded ? status : undefined,
+    issue: (provider) => connections.find((c) => c.provider === provider)?.issue,
   });
 
   return (

@@ -1,4 +1,5 @@
 "use client";
+import { invalidateConnections } from "@/lib/connections-client";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -186,6 +187,7 @@ export default function IntegrationsPage() {
     // The dashboard links straight to the card that needs attention.
     const beheer = q.get("beheer");
     if (beheer && /^[a-z_]{3,40}$/.test(beheer)) setFocus(beheer);
+    if (key || q.get("select")) invalidateConnections();
     if (q.toString()) window.history.replaceState(null, "", "/account/integraties");
     if (isDemo) {
       setLoaded(true);
@@ -225,6 +227,7 @@ export default function IntegrationsPage() {
       const d = await r.json();
       if (!r.ok) throw Error(d.error);
       if (d.url) window.location.assign(d.url);
+      if (!get && !d.url) invalidateConnections();
       await load();
       return d;
     } catch (e) {

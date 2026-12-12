@@ -19,6 +19,16 @@ export function monthToDate(times: number[], now = new Date()) {
 
 /** How the source explains a missing number: not connected, a choice to make, or a hiccup. */
 export function unavailableState(block: SourceBlock | undefined): { stateTitle: string; cta: string } {
+  switch (block?.reasonCode) {
+    case "not_connected": return { stateTitle: "Niet gekoppeld", cta: "Koppelen" };
+    case "selection_required": return { stateTitle: "Keuze nodig", cta: "Kiezen" };
+    case "access_lost": case "expired": return { stateTitle: "Opnieuw verbinden", cta: "Verbinding herstellen" };
+    case "permission_missing": return { stateTitle: "Toestemming nodig", cta: "Toestemming bekijken" };
+    case "approval_required": return { stateTitle: "Goedkeuring vereist", cta: "Status bekijken" };
+    case "no_measurements": return { stateTitle: "Nog niets gemeten", cta: "Bekijken" };
+    case "quota": case "temporary": case "unknown": case "unavailable":
+      return { stateTitle: "Tijdelijk niet beschikbaar", cta: "Bekijken" };
+  }
   const reason = block?.reason || "";
   if (!block || /^koppel/i.test(reason)) return { stateTitle: "Niet gekoppeld", cta: "Koppelen" };
   if (/^kies/i.test(reason)) return { stateTitle: "Keuze nodig", cta: "Kiezen" };

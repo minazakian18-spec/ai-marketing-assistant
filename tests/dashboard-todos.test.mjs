@@ -37,3 +37,9 @@ test("progress covers regular steps only, brand progress is clamped", () => {
   assert.equal(todos.find((t) => t.id === "week").detail, "2 items staan ingepland voor de komende 7 dagen.");
   assert.deepEqual(todoProgress(todos), { done: 3, total: 4, urgent: 1 });
 });
+
+test("a temporary Gmail issue opens the Google account card without asking for reconnection", () => {
+  const todo = buildTodos(base({ status: statuses({ gmail: "connected" }), issue: (provider) => provider === "gmail" ? "quota" : null })).find((item) => item.id === "reconnect-gmail");
+  assert.equal(todo.href, "/account/integraties?beheer=google");
+  assert.equal(todo.cta, "Status bekijken");
+});

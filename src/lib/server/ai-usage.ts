@@ -142,9 +142,12 @@ export function currentInputLimit() {
  * reservation was made for exactly that many calls; one more is refused
  * before it reaches the provider.
  */
-export function takeStep() {
+export function takeStep(allowUnmeteredTest = false) {
   const s = als.getStore();
-  if (!s) return;
+  if (!s) {
+    if (allowUnmeteredTest) return;
+    throw new HttpError(503, "Mavix kan de kosten van deze AI-aanvraag niet bewaken.");
+  }
   if (s.steps <= 0) throw new HttpError(429, "Mavix heeft te veel stappen nodig voor deze vraag. Maak de vraag kleiner.");
   s.steps--;
 }
@@ -169,7 +172,8 @@ export function priceFor(model: string) {
 export function costMicroUsd(model: string, input: number, output: number) {
   const p = priceFor(model);
   return p ? Math.round(input * p.input + output * p.output) : 0; // per-MTok price * tokens = micro-USD
-}const monthStart = () => {
+}
+const monthStart = () => {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
 };
@@ -204,8 +208,9 @@ export function reservationMicroUsd(feature: AiFeature) {
  */
 export async function creditSummary(workspaceId: string) {
   const wp = await workspacePlan(workspaceId);
-  const { data, error } = await adminClient().from("ai_usage").select("feature,status,created_at").eq("workspace_id", workspaceId).gte("created_at", wp.period.start.toISOString()).in("status", ["succeeded", "pending"]).limit(20000);
+  const { data, error, count } = await adminClient().from("ai_usage").select("feature,status,created_at", { count: "exact" }).eq("workspace_id", workspaceId).gte("created_at", wp.period.start.toISOString()).in("status", ["succeeded", "pending"]).limit(20000);
   if (error) throw new HttpError(503, notReady(error) ? "AI-gebruik wordt nog ingericht." : "AI-gebruik kon niet worden geladen.");
+  if (!data || count !== data.length) throw new HttpError(503, "Het creditoverzicht kon niet volledig worden geladen.");
   const recent = new Date(Date.now() - PENDING_TTL_MS).toISOString();
   const rows = (data || []).filter((r) => r.status === "succeeded" || (r.created_at as string) >= recent);
   const used = rows.reduce((s, r) => s + creditsOf(r.feature as string), 0);
@@ -225,9 +230,9 @@ export async function creditSummary(workspaceId: string) {
 
 export async function usageSummary(workspaceId: string) {
   const db = adminClient();
-  const { data, error } = await db
+  const { data, error, count } = await db
     .from("ai_usage")
-    .select("feature,status,input_tokens,output_tokens,cost_micro_usd,user_id,created_at")
+    .select("feature,status,input_tokens,output_tokens,cost_micro_usd,user_id,created_at", { count: "exact" })
     .eq("workspace_id", workspaceId)
     .gte("created_at", monthStart())
     .order("created_at", { ascending: false })
@@ -236,7 +241,9 @@ export async function usageSummary(workspaceId: string) {
     if (notReady(error)) throw new HttpError(503, "AI-gebruik wordt nog ingericht.");
     throw new HttpError(503, "AI-gebruik kon niet worden geladen.");
   }
-  const { data: ws } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", workspaceId).maybeSingle();
+  if (!data || count !== data.length) throw new HttpError(503, "Het gebruiksoverzicht kon niet volledig worden geladen.");
+  const { data: ws, error: workspaceError } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", workspaceId).maybeSingle();
+  if (workspaceError || !ws) throw new HttpError(503, "De AI-limiet kon niet worden geladen.");
   const rows = data || [];
   const tokens = rows.reduce((s, r) => s + (r.input_tokens as number) + (r.output_tokens as number), 0);
   const byFeature: Record<string, { requests: number; tokens: number }> = {};
@@ -276,17 +283,9 @@ export async function metered<T>(
     console.error(JSON.stringify({ event: notReady(err) ? "ai_usage_not_provisioned" : "ai_usage_failed", code: err.code || "error" }));
     return new HttpError(503, "AI is tijdelijk niet beschikbaar. Probeer het later opnieuw.");
   };
-  const [{ data: ws, error: wsError }, month, today] = await Promise.all([
-    db.from("workspaces").select("ai_monthly_token_limit").eq("id", auth.workspaceId).maybeSingle(),
-    db.from("ai_usage").select("input_tokens,output_tokens").eq("workspace_id", auth.workspaceId).gte("created_at", monthStart()).limit(20000),
-    db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).neq("model", "refused").gte("created_at", day),
-  ]);
-  const err = wsError || month.error || today.error;
-  if (err) throw fail(err);
+  const { data: ws, error: wsError } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", auth.workspaceId).maybeSingle();
+  if (wsError || !ws) throw fail(wsError || {});
   const limit = (ws?.ai_monthly_token_limit as number | null) ?? l.monthlyTokens;
-  const used = (month.data || []).reduce((s, r) => s + (r.input_tokens as number) + (r.output_tokens as number), 0);
-  if (used >= limit) throw new HttpError(429, "Het AI-tegoed van deze maand is op. Neem contact op met Mavix om het te verhogen.");
-  if ((today.count || 0) >= l.dailyRequestsPerUser) throw new HttpError(429, "Je hebt vandaag het maximale aantal AI-verzoeken gebruikt. Morgen kun je verder.");
 
   // 0. Plan: is this action part of the workspace's subscription at all?
   const action = FEATURE_ACTION[feature];
@@ -307,6 +306,8 @@ export async function metered<T>(
   // 1. Reserve first: the row carries the worst-case cost of this request
   //    (longest allowed input, full output limit, priciest configured model).
   const key = requestKey && /^[\w-]{8,100}$/.test(requestKey) ? feature + ":" + requestKey : null;
+  const models = IMAGE_FEATURES.includes(feature) ? [imageModel()] : configuredModels();
+  if (models.some((model) => !priceFor(model))) throw new HttpError(503, "De kosten van het ingestelde AI-model zijn nog niet geconfigureerd.");
   const reserved = reservationMicroUsd(feature);
   const startedAt = new Date().toISOString();
   const { data: row, error: insertError } = await db
@@ -325,34 +326,33 @@ export async function metered<T>(
   //    reservations, so simultaneous requests can never spend past the
   //    budget together; at worst they are all refused.
   const recent = new Date(Date.now() - PENDING_TTL_MS).toISOString();
-  const [settled, pending, running, period] = await Promise.all([
-    db.from("ai_usage").select("cost_micro_usd").in("status", ["succeeded", "failed"]).gte("created_at", monthStart()).limit(100000),
-    db.from("ai_usage").select("cost_micro_usd").eq("status", "pending").gte("created_at", recent).limit(10000),
-    db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("status", "pending").gte("created_at", recent),
-    // This workspace's credit period, including this request's own reservation
-    // and every concurrent one: whoever checks last sees them all.
-    db.from("ai_usage").select("feature,status,created_at").eq("workspace_id", auth.workspaceId).gte("created_at", wp.period.start.toISOString()).in("status", ["succeeded", "pending"]).limit(20000),
-  ]);
-  const checkError = settled.error || pending.error || running.error || period.error;
-  const sum = (rows: { cost_micro_usd: unknown }[] | null) => (rows || []).reduce((s, r) => s + Number(r.cost_micro_usd || 0), 0);
-  // Failed and refused requests use no credits; stale reservations stop counting.
-  const counted = (period.data || []).filter((r) => r.status === "succeeded" || (r.created_at as string) >= recent);
-  const creditsUsed = counted.reduce((s, r) => s + creditsOf(r.feature as string), 0);
-  const actionUsed = counted.filter((r) => FEATURE_ACTION[r.feature as string] === action).length;
+  const { data: snapshot, error } = await db.rpc("ai_budget_snapshot", {
+    p_workspace: auth.workspaceId, p_user: auth.user.id, p_month: monthStart(),
+    p_day: day, p_period: wp.period.start.toISOString(), p_recent: recent,
+  });
+  const checkError = error || (!snapshot?.features || !["globalCost", "workspaceTokens", "daily", "running"].every((key) => Number.isSafeInteger(snapshot[key]) && snapshot[key] >= 0) ? {} : null);
+  const counts = Object.entries<number>(snapshot?.features || {});
+  const creditsUsed = counts.reduce((sum, [name, count]) => sum + creditsOf(name) * count, 0);
+  const actionUsed = counts.reduce((sum, [name, count]) => sum + (FEATURE_ACTION[name] === action ? count : 0), 0);
   const max = wp.plan.limits[action];
-  const refusal = checkError
-    ? fail(checkError)
-    : sum(settled.data) + sum(pending.data) > l.globalMonthlyMicroUsd
-      ? new HttpError(503, "Het AI-budget van Mavix voor deze maand is bereikt. Er is niets gegenereerd.")
-      : (running.count || 0) > l.concurrentPerUser
-        ? new HttpError(429, "Mavix is nog bezig met je vorige verzoek. Even geduld.")
-        : creditsUsed > wp.plan.credits
-          ? new PlanError(`Je AI-tegoed is op: er ${Math.max(0, wp.plan.credits - (creditsUsed - cost)) === 1 ? "is" : "zijn"} nog ${Math.max(0, wp.plan.credits - (creditsUsed - cost))} van de ${wp.plan.credits} credits over en deze actie kost ${cost}. Je tegoed vernieuwt op ${renews}.${hint}`, upgradeFor(wp.planId, action)?.id || null)
-          : max !== undefined && actionUsed > max
-            ? new PlanError(`Je hebt deze periode alle ${max} ${label} van je ${wp.plan.name}-abonnement gebruikt. Je tegoed vernieuwt op ${renews}.${hint}`, upgradeFor(wp.planId, action)?.id || null)
-            : null;
+  let refusal: HttpError | null = null;
+  if (checkError) refusal = fail(checkError);
+  else if (snapshot.globalCost > l.globalMonthlyMicroUsd) {
+    console.error(JSON.stringify({ event: "ai_global_budget_reached" }));
+    refusal = new HttpError(503, "Het AI-budget van Mavix voor deze maand is bereikt. Er is niets gegenereerd.");
+  } else if (snapshot.workspaceTokens >= limit) {
+    refusal = new HttpError(429, "Het AI-tegoed van deze maand is op. Neem contact op met Mavix om het te verhogen.");
+  } else if (snapshot.daily > l.dailyRequestsPerUser) {
+    refusal = new HttpError(429, "Je hebt vandaag het maximale aantal AI-verzoeken gebruikt. Morgen kun je verder.");
+  } else if (snapshot.running > l.concurrentPerUser) {
+    refusal = new HttpError(429, "Mavix is nog bezig met je vorige verzoek. Even geduld.");
+  } else if (creditsUsed > wp.plan.credits) {
+    const remaining = Math.max(0, wp.plan.credits - (creditsUsed - cost));
+    refusal = new PlanError(`Je AI-tegoed is op: er ${remaining === 1 ? "is" : "zijn"} nog ${remaining} van de ${wp.plan.credits} credits over en deze actie kost ${cost}. Je tegoed vernieuwt op ${renews}.${hint}`, upgradeFor(wp.planId, action)?.id || null);
+  } else if (max !== undefined && actionUsed > max) {
+    refusal = new PlanError(`Je hebt deze periode alle ${max} ${label} van je ${wp.plan.name}-abonnement gebruikt. Je tegoed vernieuwt op ${renews}.${hint}`, upgradeFor(wp.planId, action)?.id || null);
+  }
   if (refusal) {
-    if (refusal.status === 503 && !checkError) console.error(JSON.stringify({ event: "ai_global_budget_reached" }));
     await settle({ status: "failed", model: "refused", cost_micro_usd: 0 });
     throw refusal;
   }
@@ -374,7 +374,7 @@ export async function metered<T>(
       model: u?.model || "none",
       input_tokens: u?.input || 0,
       output_tokens: u?.output || 0,
-      cost_micro_usd: costMicroUsd(u?.model || "", u?.input || 0, u?.output || 0),
+      cost_micro_usd: real,
     });
     if (error) console.error(JSON.stringify({ event: "ai_usage_update_failed", code: error.code || "error" }));
   }

@@ -8,11 +8,11 @@ Tijdens de ontwikkeling is geen betaalde generatie gestart. Alle tests gebruiken
 
 1. **Account en API-sleutel.** Maak op `cloud.higgsfield.ai` een account aan en kies onder API keys "Create". Je krijgt een Key ID en een Secret; het Secret zie je maar één keer.
 2. **Tegoed.** Higgsfield werkt met vooraf gekocht tegoed. Zet bij Higgsfield een laag tegoed en, als dat kan, een automatische aanvulling uit, zodat een fout nooit veel kost.
-3. **Variabelen in Vercel** (alleen server, nooit `NEXT_PUBLIC_`):
+3. **Variabelen op de Node-host (Hostinger volgens de overdracht)** (alleen server, nooit `NEXT_PUBLIC_`):
    - `HF_API_KEY_ID`: de Key ID.
    - `HF_API_KEY_SECRET`: het Secret.
    - `HF_WEBHOOK_SECRET` (optioneel): begint met `whsec_`. Zonder dit vraagt Mavix zelf elke paar seconden de status op. Webhooks gebruikt Mavix alleen als `APP_URL` met https begint. Webhook-adres: `https://<APP_URL>/api/media/webhooks/higgsfield`.
-4. **Migratie.** Voer `supabase/migrations/20261211090000_media_credits.sql` uit op productie. Die maakt de tabellen voor credits, jobs en het grootboek. Zonder deze migratie toont Video Studio "Video Studio wordt nog ingericht." Test daarna met `supabase/tests/media_credits_selftest.sql`.
+4. **Migratie.** Valideer `supabase/migrations/20261211090000_media_credits.sql` en de opvolgende engineeringmigratie eerst in staging. Die maakt de tabellen voor credits, jobs en het grootboek. Zonder deze migratie toont Video Studio "Video Studio wordt nog ingericht." Test daarna met `supabase/tests/media_credits_selftest.sql`.
 5. **Aanzetten in Beheer.** Zet bij `/beheer` (Video & Voice) betaalde generatie aan en controleer de instellingen (zie §3). Standaard staat alles uit.
 6. **Eerste test door de eigenaar zelf.** Kies het kortste en goedkoopste model (bijv. Hailuo 2.3, 6 sec, 768p). Controleer daarna in Beheer of de gerekende credits overeenkomen met wat Higgsfield in rekening bracht.
 
@@ -26,7 +26,7 @@ Bron: de officiële API-documentatie van Higgsfield (`docs.higgsfield.ai`).
 - **Status:** `GET /requests/{id}/status` (queued, in_progress, completed, failed, nsfw, canceled), of via de webhook.
 - **Annuleren:** `POST /requests/{id}/cancel` (alleen zolang de job in de wachtrij staat).
 - **Eigen foto of video:** `POST /files/generate-upload-url` geeft een upload-adres. Mavix zet het bestand daar neer en geeft het openbare adres aan het model.
-- Mislukte, afgekeurde (nsfw) en geannuleerde jobs rekent Higgsfield niet. Mavix zet de gereserveerde credits dan ook terug.
+- Bij een bevestigde mislukte, afgekeurde of geannuleerde job gebruikt Mavix de bestaande terugbetaalregel. Verifieer die per model tegen de providerfactuur. Time-outs of ontbrekende aanvraag-ID kunnen nog kosten hebben. De reservering blijft dan open.
 - Het resultaat wordt in de Mediabibliotheek van de workspace opgeslagen. Het adres van Higgsfield verloopt, dus Mavix bewaart een eigen kopie.
 
 ## 3. Werkstromen in Video Studio

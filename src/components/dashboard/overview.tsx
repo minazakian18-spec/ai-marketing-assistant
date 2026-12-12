@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Workspace } from "@/lib/types";
-import { campaignSummary, type Campaign } from "@/lib/campaigns";
+import type { Campaign } from "@/lib/campaigns";
 import type { MarketingCopy } from "@/lib/studio";
-import type { SourceBlock } from "@/lib/insights";
+import { activeCampaignCounts, type SourceBlock } from "@/lib/insights";
 import { monthToDate, unavailableState } from "@/lib/dashboard-overview";
 
 // Dashboard "Overzicht": four key figures. Label, number, change against the
@@ -79,7 +79,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       .then((d) => {
         if (!live) return;
         setBlocks(d?.blocks || []);
-        setFetchedAt(d?.generatedAt || new Date().toISOString());
+        setFetchedAt(d?.generatedAt || "");
       })
       .catch(() => live && setBlocks([]));
     return () => {
@@ -89,8 +89,6 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
 
   const cards = useMemo<Card[]>(() => {
     const posts = workspace.posts || [];
-    const mails = workspace.email?.campaigns || [];
-    const campaigns = workspace.campaigns || [];
     const ms = (s?: string) => (s ? Date.parse(s) : NaN);
     const loading = blocks === null;
     const block = (id: string) => blocks?.find((b) => b.id === id);
@@ -99,6 +97,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
     // 1. Reach: impressions in Google search, via Search Console.
     const search = block("search");
     const reach = metric("search", "Vertoningen");
+    const hasReach = reach?.value != null;
     const reachCard: Card = {
       id: "reach",
       label: "Bereik in Google",
@@ -108,8 +107,8 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       source: "Google Search Console · laatste 28 dagen",
       zeroNote: "Nog geen vertoningen gemeten in deze periode.",
       compare: reach && reach.previous == null ? "Nog geen vorige periode om mee te vergelijken" : "t.o.v. de 28 dagen ervoor",
-      state: loading ? "loading" : reach ? (reach.value === 0 ? "zero" : "ok") : "unavailable",
-      ...(!loading && !reach ? { ...unavailableState(search), reason: search?.reason || "Koppel Google Search Console om vertoningen in Google te zien.", href: search?.href || "/account/integraties" } : {}),
+      state: loading ? "loading" : hasReach ? (reach.value === 0 ? "zero" : "ok") : "unavailable",
+      ...(!loading && !hasReach ? { ...(search ? unavailableState(search) : { stateTitle: "Tijdelijk niet beschikbaar", cta: "Bekijken" }), reason: search?.reason || "De zoekresultaten konden niet worden geladen.", href: search?.href || "/account/integraties" } : {}),
     };
 
     // 2. Posts really published through Mavix (Instagram or Facebook).
@@ -130,14 +129,8 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       state: month.value === 0 && month.previous === 0 ? "zero" : "ok",
     };
 
-    // 3. Campaigns that are still running: Content Studio campaigns with
-    // open items (or none yet) plus loose e-mails that are scheduled.
-    const openCampaigns = campaigns.filter((c) => {
-      const s = campaignSummary(workspace, c);
-      return s.total === 0 || s.done < s.total;
-    }).length;
-    const scheduledMails = mails.filter((m) => m.status === "scheduled" && !m.campaignId).length;
-    const active = openCampaigns + scheduledMails;
+    // The API counts campaigns with open items and independently scheduled emails.
+    const { total: active, openCampaigns, scheduledEmails } = activeCampaignCounts(workspace.campaigns || [], posts, workspace.email?.campaigns || []);
     const activeCard: Card = {
       id: "campaigns",
       label: "Actieve campagnes",
@@ -146,7 +139,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       series: null,
       source: "Content Studio-campagnes die nog lopen en ingeplande e-mails",
       zeroNote: "Er loopt nu geen campagne en er staat geen e-mail ingepland.",
-      compare: active ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledMails ? `${scheduledMails} ingeplande ${scheduledMails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
+      compare: active ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledEmails ? `${scheduledEmails} ingeplande ${scheduledEmails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
       state: active === 0 ? "zero" : "ok",
     };
 
@@ -154,7 +147,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
     const email = block("email");
     const opened = metric("email", "Geopend (indicatie)");
     const clicked = metric("email", "Geklikt");
-    const interactions = opened || clicked ? (opened?.value || 0) + (clicked?.value || 0) : null;
+    const interactions = opened?.value != null && clicked?.value != null ? opened.value + clicked.value : null;
     const mailCard: Card = {
       id: "email",
       label: "E-mailinteracties",
@@ -165,7 +158,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       zeroNote: "Verstuurde mails zijn nog niet geopend of aangeklikt.",
       compare: interactions != null ? [opened ? `${nl.format(opened.value || 0)} geopend` : "", clicked ? `${nl.format(clicked.value || 0)} geklikt` : ""].filter(Boolean).join(" · ") : undefined,
       state: loading ? "loading" : interactions != null ? (interactions === 0 ? "zero" : "ok") : "unavailable",
-      ...(!loading && interactions == null ? { stateTitle: "Nog niets verstuurd", reason: email?.reason || "Nog geen campagne verstuurd via Mavix in de afgelopen 30 dagen.", href: email?.href || "/email?tab=assist", cta: "E-mail maken" } : {}),
+      ...(!loading && interactions == null ? { stateTitle: email?.reasonCode === "no_measurements" ? "Nog niets verstuurd" : "Tijdelijk niet beschikbaar", reason: email?.reason || "E-mailresultaten konden niet worden geladen.", href: email?.href || "/email?tab=assist", cta: email?.reasonCode === "no_measurements" ? "E-mail maken" : "Bekijken" } : {}),
     };
     return [reachCard, postsCard, activeCard, mailCard];
   }, [workspace, blocks]);

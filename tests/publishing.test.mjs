@@ -36,7 +36,6 @@ function setup({ user = "u1", scopes = ["instagram_business_basic", "instagram_b
   tables.audit_logs ??= [];
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@example.test" } : null }, error: null }) };
-  db.rpc = async () => ({ data: true, error: null });
   const stored = [];
   db.storage = { from: () => ({ upload: async (p) => (stored.push(p), { error: null }), createSignedUrl: async (p) => ({ data: { signedUrl: "https://storage.test/" + p + "?sig=1" }, error: null }), remove: async (ps) => (ps.forEach((p) => stored.splice(stored.indexOf(p), 1)), { error: null }) }) };
   const load = serverLoader({
@@ -137,6 +136,8 @@ test("Instagram: an interrupted publication does not block the post forever and 
   const { publishPost } = env.load("src/lib/server/instagram-publish.ts");
   const old = new Date(Date.now() - 3600000).toISOString();
   env.tables.instagram_publications.push({ id: "pub-stuck", workspace_id: "w1", post_id: "p1", status: "publishing", created_at: old, updated_at: old });
+  await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "automation" }, "p1"), /onderbroken/);
+  assert.equal(env.tables.instagram_publications[0].status, "publishing");
   // First click after the interruption: released with a warning, nothing sent to Meta.
   await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1"), /onderbroken.*Controleer op Instagram/s);
   assert.equal(calls.length, 0);
@@ -409,6 +410,9 @@ test("Instagram + Facebook: per-platform result; a failed Facebook part is retri
     // Retry: only Facebook is sent.
     facebookUp = true;
     const igCalls = calls.filter((c) => c.url.includes("media_publish")).length;
+    await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1"), /wordt al gepubliceerd/);
+    env.tables.instagram_publications.find((r) => r.post_id === "p1:fb").updated_at = new Date(Date.now() - 3_600_000).toISOString();
+    await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1"), /Controleer op Facebook/);
     const second = await publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1");
     assert.equal(second.status, "published");
     assert.equal(second.results.instagram.status, "already");

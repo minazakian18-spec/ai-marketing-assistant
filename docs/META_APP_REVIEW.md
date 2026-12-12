@@ -60,7 +60,7 @@ Mavix vraagt geen machtigingen voor advertenties, berichten lezen of statistieke
 6. **App Review aanvragen** voor `pages_show_list`, `pages_read_engagement` en `pages_manage_posts`.
    - Meta eist dat de app elke gevraagde machtiging de afgelopen 30 dagen minstens één keer heeft gebruikt. Doe daarom eerst stap 2.
    - Lever per machtiging een schermopname aan (zie hieronder).
-7. **Na goedkeuring:** zet `META_FACEBOOK_PAGES_APPROVED=1` in Vercel en deploy opnieuw.
+7. **Na goedkeuring:** zet `META_FACEBOOK_PAGES_APPROVED=1` op de gebruikte Node-host na stagingvalidatie en releasegoedkeuring.
 
 ## 5. Schermopnames voor App Review
 

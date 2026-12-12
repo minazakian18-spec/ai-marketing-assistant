@@ -49,11 +49,14 @@ export function mediaDb(tables = {}, { now = () => new Date() } = {}) {
       const j = job(p_job);
       if (!j || j.workspace_id !== p_workspace) fail("no_job");
       if (tables.media_credit_ledger.some((l) => l.job_id === p_job && l.kind === "reserve")) return account(p_workspace)?.balance;
+      if (j.status !== "queued") fail("no_job");
       const t = now();
       const monthStart = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)).toISOString();
       const monthUsd = tables.media_jobs
-        .filter((x) => x.created_at >= monthStart && x.id !== p_job)
-        .reduce((n, x) => n + (x.status === "completed" ? Number(x.actual_usd ?? x.estimate_usd) : ["queued", "processing"].includes(x.status) && x.reserved_credits > 0 ? Number(x.max_usd) : 0), 0);
+        .filter((x) => x.id !== p_job)
+        .reduce((n, x) => n + (["queued", "processing"].includes(x.status) && x.reserved_credits > 0
+          ? Math.max(Number(x.actual_usd || 0), Number(x.max_usd))
+          : x.created_at >= monthStart ? Number(x.actual_usd ?? (x.status === "completed" ? x.estimate_usd : 0)) : 0), 0);
       if (monthUsd + p_max_usd > p_global_budget_usd) fail("global_budget");
       const a = account(p_workspace);
       if (!a) fail("insufficient_credits");

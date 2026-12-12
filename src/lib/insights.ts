@@ -1,5 +1,18 @@
 // Shapes and pure helpers for Insights (browser, server and tests).
 
+type CampaignItem = { campaignId?: string; status: string };
+/** Counts distinct campaigns with an open publication, plus independently scheduled emails. */
+export function activeCampaignCounts(campaigns: { id: string }[], posts: CampaignItem[], emails: CampaignItem[]) {
+  const open = new Set(
+    [...posts, ...emails]
+      .filter((item) => item.campaignId && ["draft", "approved", "scheduled", "blocked", "failed"].includes(item.status))
+      .map((item) => item.campaignId),
+  );
+  const openCampaigns = campaigns.filter((campaign) => open.has(campaign.id)).length;
+  const scheduledEmails = emails.filter((mail) => !mail.campaignId && mail.status === "scheduled").length;
+  return { openCampaigns, scheduledEmails, total: openCampaigns + scheduledEmails };
+}
+
 export type Metric = { label: string; value: number | null; previous: number | null };
 export type SourceBlock = {
   id: string;
@@ -8,6 +21,11 @@ export type SourceBlock = {
   available: boolean;
   /** Why a source has no numbers (shown instead of zeros). */
   reason?: string;
+  reasonCode?: import("./integration-status").IntegrationIssue | "unavailable" | "no_measurements";
+  /** Source retrieval timestamp; generatedAt describes the full response instead. */
+  syncedAt?: string;
+  stale?: boolean;
+  range?: { start: string; end: string; previousStart?: string; previousEnd?: string };
   period?: string;
   href: string;
   metrics?: Metric[];
