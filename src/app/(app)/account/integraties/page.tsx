@@ -187,6 +187,7 @@ export default function IntegrationsPage() {
     // The dashboard links straight to the card that needs attention.
     const beheer = q.get("beheer");
     if (beheer && /^[a-z_]{3,40}$/.test(beheer)) setFocus(beheer);
+    // Back from an OAuth flow: every tab reloads its connection list.
     if (key || q.get("select")) invalidateConnections();
     if (q.toString()) window.history.replaceState(null, "", "/account/integraties");
     if (isDemo) {

@@ -2,8 +2,6 @@
 // state. Urgent items (failures, broken connections) come first, then open
 // onboarding steps, then what is already done.
 
-import type { IntegrationIssue } from "./integration-status";
-
 export type Todo = {
   id: string;
   title: string;
@@ -23,8 +21,8 @@ export type TodoInput = {
   campaigns: number;
   plannedThisWeek: number;
   /** Connection status per provider; undefined while still loading. */
+  issue?: (provider: string) => import("./integration-status").IntegrationIssue | null | undefined;
   status?: (provider: string) => string;
-  issue?: (provider: string) => IntegrationIssue | null | undefined;
 };
 
 const PROVIDERS: [string, string][] = [
@@ -40,6 +38,30 @@ const BROKEN = ["reconnect_required", "expired", "permission_missing", "error", 
 export function integrationHref(provider: string) {
   const card = provider === "gmail" || provider.startsWith("google_") ? "google" : provider;
   return "/account/integraties?beheer=" + card;
+}
+
+/** The real problem per backend status, in plain words. A temporary provider
+ *  problem (error, temporary, quota) needs no action from the customer. */
+function brokenTodo(state: string, provider: string, label: string): Todo {
+  const temporary = ["error", "temporary", "quota"].includes(state);
+  const permission = state === "permission_missing";
+  return {
+    id: "reconnect-" + provider,
+    title: temporary ? `${label} tijdelijk niet beschikbaar` : permission ? `Toestemming voor ${label} controleren` : `${label} opnieuw koppelen`,
+    detail: state === "quota"
+      ? `De limiet van ${label} is bereikt. Mavix probeert het later vanzelf opnieuw; de koppeling blijft bewaard.`
+      : temporary
+        ? `${label} is tijdelijk niet bereikbaar. Probeer het later opnieuw; de koppeling blijft bewaard.`
+        : permission
+          ? `${label} is gekoppeld, maar Mavix mist een toestemming. Verbind opnieuw en vink alles aan.`
+          : state === "expired"
+            ? `De toegang tot ${label} is verlopen. Eén keer opnieuw verbinden en alles loopt weer.`
+            : `${label} accepteert de opgeslagen toegang niet meer. Eén keer opnieuw verbinden en alles loopt weer.`,
+    href: integrationHref(provider),
+    cta: temporary ? "Status bekijken" : permission ? "Toestemming geven" : "Opnieuw verbinden",
+    done: false,
+    urgent: true,
+  };
 }
 
 export function buildTodos(i: TodoInput): Todo[] {
@@ -58,20 +80,7 @@ export function buildTodos(i: TodoInput): Todo[] {
     for (const [provider, label] of PROVIDERS) {
       const issue = i.issue?.(provider);
       const state = issue === "quota" || issue === "temporary" ? issue : i.status(provider);
-      if (BROKEN.includes(state)) {
-        const temporary = ["error", "temporary", "quota"].includes(state);
-        const permission = state === "permission_missing";
-        urgent.push({
-          id: "reconnect-" + provider,
-          title: temporary ? `${label} tijdelijk niet beschikbaar` : permission ? `Toestemming voor ${label} controleren` : `${label} opnieuw koppelen`,
-          detail: temporary ? "Probeer het later opnieuw." : permission ? "Een voor deze dienst vereiste machtiging ontbreekt." :
-            state === "expired" ? "De toegang is verlopen." : "De provider accepteert de opgeslagen toegang niet meer.",
-          href: integrationHref(provider),
-          cta: temporary ? "Status bekijken" : permission ? "Toestemming bekijken" : "Opnieuw verbinden",
-          done: false,
-          urgent: true,
-        });
-      }
+      if (BROKEN.includes(state)) urgent.push(brokenTodo(state, provider, label));
     }
     if (i.status("google_business") === "selection_required")
       urgent.push({

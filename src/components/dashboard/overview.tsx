@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Workspace } from "@/lib/types";
+import { isBrowserDemo } from "@/lib/demo";
 import type { Campaign } from "@/lib/campaigns";
 import type { MarketingCopy } from "@/lib/studio";
 import { activeCampaignCounts, type SourceBlock } from "@/lib/insights";
@@ -71,14 +72,17 @@ type OverviewWorkspace = Pick<Workspace, "posts" | "email"> & { copies?: Marketi
 
 export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
+  const [serverCount, setServerCount] = useState<number | null>(null);
   const [fetchedAt, setFetchedAt] = useState<string>("");
   useEffect(() => {
     let live = true;
+    if (isBrowserDemo()) { setBlocks([]); return; }
     fetch("/api/insights", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return;
         setBlocks(d?.blocks || []);
+        setServerCount(d?.dashboard?.activeCampaigns?.value ?? null);
         setFetchedAt(d?.generatedAt || "");
       })
       .catch(() => live && setBlocks([]));
@@ -130,7 +134,8 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
     };
 
     // The API counts campaigns with open items and independently scheduled emails.
-    const { total: active, openCampaigns, scheduledEmails } = activeCampaignCounts(workspace.campaigns || [], posts, workspace.email?.campaigns || []);
+    const { total: localTotal, openCampaigns, scheduledEmails } = activeCampaignCounts(workspace.campaigns || [], posts, workspace.email?.campaigns || []);
+    const active = serverCount ?? localTotal;
     const activeCard: Card = {
       id: "campaigns",
       label: "Actieve campagnes",
@@ -139,7 +144,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       series: null,
       source: "Content Studio-campagnes die nog lopen en ingeplande e-mails",
       zeroNote: "Er loopt nu geen campagne en er staat geen e-mail ingepland.",
-      compare: active ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledEmails ? `${scheduledEmails} ingeplande ${scheduledEmails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
+      compare: active && active === localTotal ? [openCampaigns ? `${openCampaigns} ${openCampaigns === 1 ? "campagne" : "campagnes"}` : "", scheduledEmails ? `${scheduledEmails} ingeplande ${scheduledEmails === 1 ? "e-mail" : "e-mails"}` : ""].filter(Boolean).join(" · ") : undefined,
       state: active === 0 ? "zero" : "ok",
     };
 
@@ -161,7 +166,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       ...(!loading && interactions == null ? { stateTitle: email?.reasonCode === "no_measurements" ? "Nog niets verstuurd" : "Tijdelijk niet beschikbaar", reason: email?.reason || "E-mailresultaten konden niet worden geladen.", href: email?.href || "/email?tab=assist", cta: email?.reasonCode === "no_measurements" ? "E-mail maken" : "Bekijken" } : {}),
     };
     return [reachCard, postsCard, activeCard, mailCard];
-  }, [workspace, blocks]);
+  }, [workspace, blocks, serverCount]);
 
   const fetched = fetchedAt ? new Date(fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
 

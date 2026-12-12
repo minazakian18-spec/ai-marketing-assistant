@@ -1,6 +1,6 @@
+import { activeCampaignCounts } from "../src/lib/insights.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeCampaignCounts } from "../src/lib/insights.ts";
 import { monthToDate, unavailableState } from "../src/lib/dashboard-overview.ts";
 
 test("a running month is compared with the same days of last month, not the whole month", () => {
@@ -21,8 +21,19 @@ test("a missing number says why: not connected, a choice to make, or a hiccup", 
   assert.equal(unavailableState({ id: "search", source: "", title: "", available: false, href: "/x", reason: "Search Console gaf nu geen gegevens terug." }).stateTitle, "Tijdelijk niet beschikbaar");
 });
 
+test("the typed reasonCode from /api/insights wins over the reason text", () => {
+  const block = (reasonCode, reason = "") => ({ id: "search", source: "", title: "", available: false, href: "/x", reasonCode, reason });
+  assert.equal(unavailableState(block("not_connected", "Bekijk de actuele status.")).stateTitle, "Niet gekoppeld");
+  assert.equal(unavailableState(block("selection_required")).stateTitle, "Keuze nodig");
+  assert.deepEqual(unavailableState(block("permission_missing")), { stateTitle: "Toestemming nodig", cta: "Toestemming geven" });
+  assert.equal(unavailableState(block("expired")).stateTitle, "Opnieuw verbinden");
+  assert.equal(unavailableState(block("access_lost")).cta, "Opnieuw verbinden");
+  assert.equal(unavailableState(block("quota")).stateTitle, "Limiet bereikt");
+  assert.equal(unavailableState(block("temporary", "Koppel iets")).stateTitle, "Tijdelijk niet beschikbaar");
+});
+
 test("the typed source status takes precedence over legacy wording", () => {
-  const block = { available: false, reason: "Koppel opnieuw.", reasonCode: "quota" };
+  const block = { available: false, reason: "Koppel opnieuw.", reasonCode: "temporary" };
   assert.equal(unavailableState(block).stateTitle, "Tijdelijk niet beschikbaar");
   assert.equal(unavailableState({ ...block, reasonCode: "permission_missing" }).stateTitle, "Toestemming nodig");
 });
