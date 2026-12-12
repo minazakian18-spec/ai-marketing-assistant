@@ -104,7 +104,7 @@ export function buildTodos(i: TodoInput): Todo[] {
           : `${i.review.count} concepten staan klaar voor jouw akkoord.`
         : "Niets wacht op je akkoord. Nieuwe concepten verschijnen hier.",
       // One concept opens directly; several open the filtered list in Content Studio.
-      href: i.review.count === 1 ? i.review.href : i.review.count > 1 ? "/studio?tab=alles&status=review" : "/social?tab=assist",
+      href: i.review.count === 1 ? i.review.href : i.review.count > 1 ? "/studio?tab=alles&status=review" : "/studio/maken",
       cta: i.review.count > 1 ? "Alles beoordelen" : "Beoordelen",
       done: i.review.count === 0,
     },

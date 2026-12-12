@@ -87,7 +87,7 @@ export function IdeasBoard() {
     const now = new Date().toISOString();
     await save({ ...data, ideas: ideas.map((i) => (i.id === idea.id ? { ...i, usedAt: i.usedAt || now, updatedAt: now } : i)) });
     if (to === "campaign") router.push("/studio/campagne?doel=" + encodeURIComponent(brief));
-    else router.push("/studio/nieuw?" + new URLSearchParams({ kanaal: idea.channel || "instagram", brief }));
+    else router.push("/studio?" + new URLSearchParams({ kanaal: idea.channel || "instagram", brief }));
   }
 
   return (

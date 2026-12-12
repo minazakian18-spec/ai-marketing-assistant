@@ -8,7 +8,7 @@ const GoogleReviews = ({ size = 18 }: { size?: number }) => <BrandIcon brand="go
 
 // Tool shortcuts. `tone` picks a calm icon tint (see .qa-tone-* in polish.css).
 const ACTIONS = [
-  { href: "/social?tab=assist", group: "Maken", label: "Instagram-post maken", detail: "Caption, hashtags en beeldconcept in één keer.", Icon: Instagram, tone: "rose" },
+  { href: "/studio/maken", group: "Maken", label: "Instagram-post maken", detail: "Caption, hashtags en beeldconcept in één keer.", Icon: Instagram, tone: "rose" },
   { href: "/email?tab=assist", group: "Maken", label: "E-mailcampagne maken", detail: "Een nieuwsbrief of actie, klaar om in te plannen.", Icon: Mail, tone: "blue" },
   { href: "/calendar", group: "Plannen", label: "Content plannen", detail: "Zet je week klaar in de kalender.", Icon: GoogleCalendar, tone: "violet" },
   { href: "/reviews?tab=inbox", group: "Opvolgen", label: "Reviews beantwoorden", detail: "Reageer snel en persoonlijk op klanten.", Icon: GoogleReviews, tone: "amber" },

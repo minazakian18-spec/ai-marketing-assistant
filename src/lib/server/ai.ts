@@ -221,6 +221,7 @@ ${BRAND_RULE}
 - All items tell the same story with a consistent message and call to action, adapted to each channel.
 - Only fill the channels listed in <channels>; set the others to null.
 - Instagram: caption with a hook in the first line, short paragraphs, a call to action; hashtags: 3 to 8 relevant hashtags in one line; visual_brief: what the photo should show (subject, setting, mood), so the owner can take or choose it.
+- Story: one vertical photo (9:16) for an Instagram and Facebook story. text: at most 8 words to put on the photo (a story shows no caption); visual_brief: what the vertical photo should show.
 - Facebook: a post for the business's Facebook page: a little more conversational than Instagram, 40 to 120 words, a clear call to action, at most 2 hashtags inside the text.
 - E-mail: subject (max 60 characters), preview text (max 90), a body of 80 to 200 words with a clear call to action, cta: the button text.
 - Copy: a short promotional text for the website or a flyer (title and 40 to 120 words).
@@ -238,13 +239,14 @@ const CAMPAIGN_SCHEMA = (() => {
         title: s,
         instagram: nullable({ caption: s, hashtags: s, visual_brief: s }),
         facebook: nullable({ caption: s }),
+        story: nullable({ text: s, visual_brief: s }),
         email: nullable({ subject: s, preview: s, body: s, cta: s }),
         copy: nullable({ title: s, body: s }),
         ctas: { type: "array", items: s },
-        schedule: { type: "array", items: { type: "object", properties: { channel: { type: "string", enum: ["instagram", "facebook", "email", "copy"] }, day_offset: { type: "integer" }, time: s }, required: ["channel", "day_offset", "time"], additionalProperties: false } },
+        schedule: { type: "array", items: { type: "object", properties: { channel: { type: "string", enum: ["instagram", "facebook", "story", "email", "copy"] }, day_offset: { type: "integer" }, time: s }, required: ["channel", "day_offset", "time"], additionalProperties: false } },
         missing_facts: { type: "array", items: s },
       },
-      required: ["title", "instagram", "facebook", "email", "copy", "ctas", "schedule", "missing_facts"],
+      required: ["title", "instagram", "facebook", "story", "email", "copy", "ctas", "schedule", "missing_facts"],
       additionalProperties: false,
     },
   };
@@ -254,17 +256,20 @@ export type CampaignDraft = {
   title: string;
   instagram: { caption: string; hashtags: string; visual_brief: string } | null;
   facebook: { caption: string } | null;
+  story: { text: string; visual_brief: string } | null;
   email: { subject: string; preview: string; body: string; cta: string } | null;
   copy: { title: string; body: string } | null;
   ctas: string[];
-  schedule: { channel: "instagram" | "facebook" | "email" | "copy"; day_offset: number; time: string }[];
+  schedule: { channel: CampaignAiChannel; day_offset: number; time: string }[];
   missing_facts: string[];
 };
 
 const cut = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /** Drafts a coherent campaign for the requested channels. Nothing is saved here. */
-export async function generateCampaign(goal: string, channels: ("instagram" | "facebook" | "email" | "copy")[], profile: Record<string, unknown>, today: string): Promise<CampaignDraft> {
+/** What the AI writes per campaign: one story text serves both the Instagram and the Facebook story. */
+export type CampaignAiChannel = "instagram" | "facebook" | "story" | "email" | "copy";
+export async function generateCampaign(goal: string, channels: CampaignAiChannel[], profile: Record<string, unknown>, today: string): Promise<CampaignDraft> {
   const raw = await aiJson<CampaignDraft>(
     SYSTEM_CAMPAIGN,
     [
@@ -285,13 +290,14 @@ export async function generateCampaign(goal: string, channels: ("instagram" | "f
     title: cut(raw.title, 120) || "Campagne",
     instagram: want.has("instagram") && raw.instagram ? { caption: cut(raw.instagram.caption, 2200), hashtags: cut(raw.instagram.hashtags, 400), visual_brief: cut(raw.instagram.visual_brief, 1000) } : null,
     facebook: want.has("facebook") && raw.facebook ? { caption: cut(raw.facebook.caption, 5000) } : null,
+    story: want.has("story") && raw.story ? { text: cut(raw.story.text, 120), visual_brief: cut(raw.story.visual_brief, 1000) } : null,
     email: want.has("email") && raw.email ? { subject: cut(raw.email.subject, 150), preview: cut(raw.email.preview, 200), body: cut(raw.email.body, 6000), cta: cut(raw.email.cta, 60) } : null,
     copy: want.has("copy") && raw.copy ? { title: cut(raw.copy.title, 120), body: cut(raw.copy.body, 3000) } : null,
     ctas: (Array.isArray(raw.ctas) ? raw.ctas : []).map((c) => cut(c, 120)).filter(Boolean).slice(0, 4),
     schedule: (Array.isArray(raw.schedule) ? raw.schedule : [])
       .filter((s) => s && want.has(s.channel))
       .map((s) => ({ channel: s.channel, day_offset: Math.max(0, Math.min(14, Math.round(Number(s.day_offset) || 0))), time: /^\d{2}:\d{2}$/.test(s.time) ? s.time : "10:00" }))
-      .slice(0, 4),
+      .slice(0, 5),
     missing_facts: (Array.isArray(raw.missing_facts) ? raw.missing_facts : []).map((m) => cut(m, 200)).filter(Boolean).slice(0, 6),
   };
 }
@@ -676,7 +682,7 @@ export async function editContent(action: ContentEdit, text: string, channel: "i
 // ---------- Mavix Agent ----------
 export const AGENT_ROUTES: Record<string, string> = {
   "/dashboard": "Dashboard",
-  "/social?tab=assist": "Instagram-post maken",
+  "/studio/maken": "Social post maken",
   "/email?tab=assist": "E-mail maken",
   "/calendar": "Kalender",
   "/inbox": "Inbox",

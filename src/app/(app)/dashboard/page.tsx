@@ -1,4 +1,8 @@
 "use client";
+import { Fragment, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { DashboardCustomizer, useDashboardLayout } from "@/components/dashboard/customize";
+import { visibleBlocks, type DashboardBlock } from "@/lib/dashboard-layout";
 import { AgentSurface } from "@/components/agent/agent-surface";
 import { PageLayout } from "@/components/page-layout";
 import { Overview } from "@/components/dashboard/overview";
@@ -15,6 +19,8 @@ import "../../dashboard-agent.css";
 export default function Dashboard() {
   const { data, ready } = useWorkspace();
   const { status, loaded, connections } = useConnections();
+  const [layout, setLayout] = useDashboardLayout();
+  const [customizing, setCustomizing] = useState(false);
   if (!ready)
     return (
       // No date yet: the server renders in another time zone than the
@@ -47,7 +53,7 @@ export default function Dashboard() {
   const todos = buildTodos({
     // The same score as Brand Hub shows, so both places agree.
     brandScore: completion(data.profile).percent,
-    review: { count: review.length, href: review[0]?.href || "/social?tab=assist" },
+    review: { count: review.length, href: review[0]?.href || "/studio/maken" },
     failed: { count: failed.length, href: failed[0]?.href || "/calendar" },
     campaigns: campaigns.length,
     plannedThisWeek: upcoming.filter((i) => new Date(i.date).getTime() <= week).length,
@@ -55,14 +61,51 @@ export default function Dashboard() {
     issue: (provider) => connections.find((c) => c.provider === provider)?.issue,
   });
 
+  // A render function (not a component), so blocks keep their state across renders.
+  function block(id: DashboardBlock) {
+    switch (id) {
+      case "agent":
+        return <AgentSurface />;
+      case "overview":
+        return <Overview workspace={data} />;
+      case "todos":
+        return <DashboardTodos todos={todos} />;
+      case "channels":
+        return <ChannelSnapshots posts={data.posts || []} reviewsConnected={status("google_business") === "connected"} />;
+      case "planning":
+        return <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />;
+    }
+  }
+
   return (
     // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
-    <PageLayout title={dashboardGreeting(data.profile.name, data.account.firstName)} subtitle={today + " · " + DASHBOARD_INTRO} className="dash">
-      <AgentSurface />
-      <Overview workspace={data} />
-      <DashboardTodos todos={todos} />
-      <ChannelSnapshots posts={data.posts || []} reviewsConnected={status("google_business") === "connected"} />
-      <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />
+    <PageLayout
+      title={dashboardGreeting(data.profile.name, data.account.firstName)}
+      subtitle={today + " · " + DASHBOARD_INTRO}
+      className="dash"
+      actions={
+        <button type="button" className="button secondary" aria-expanded={customizing} aria-controls="dash-custom" onClick={() => setCustomizing(!customizing)}>
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          Aanpassen
+        </button>
+      }
+    >
+      {customizing && (
+        <div id="dash-custom">
+          <DashboardCustomizer layout={layout} onChange={setLayout} onClose={() => setCustomizing(false)} />
+        </div>
+      )}
+      {visibleBlocks(layout).map((id) => (
+        <Fragment key={id}>{block(id)}</Fragment>
+      ))}
+      {!visibleBlocks(layout).length && !customizing && (
+        <p className="dash-custom-empty">
+          Je hebt alle blokken verborgen.{" "}
+          <button type="button" className="text-link" onClick={() => setCustomizing(true)}>
+            Dashboard aanpassen
+          </button>
+        </p>
+      )}
     </PageLayout>
   );
 }

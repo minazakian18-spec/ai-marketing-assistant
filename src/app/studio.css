@@ -1626,3 +1626,199 @@ a.st2-channel:hover,
   height: 100%;
   object-fit: cover;
 }
+
+/* Story preview in Alles in één keer: a vertical 9:16 frame with the text on the photo. */
+.cp-story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 220px);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #3b2d5c, #1f1a2e);
+  color: #fff;
+  overflow: hidden;
+}
+.cp-story.is-facebook {
+  background: linear-gradient(180deg, #23406f, #16233b);
+}
+.cp-story-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.cp-story .cp-ig-head {
+  padding: 0;
+  color: #fff;
+}
+.cp-story-text {
+  margin: auto 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: #1f1a2e;
+  overflow-wrap: anywhere;
+}
+.cp-story-brief {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cp-story-brief svg {
+  flex: 0 0 auto;
+}
+.cp-story-note {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Snel maken (components/studio/quick-create.tsx): platform, then type, then idea. */
+.qc {
+  display: grid;
+  gap: 8px;
+}
+.qc-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.qc-platform {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.qc-platform strong {
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  color: var(--text-strong);
+}
+.qc-platform:hover,
+.qc-type:hover {
+  border-color: var(--ds-accent-line);
+}
+.qc-platform.is-on,
+.qc-type.is-on {
+  border-color: var(--ds-accent, #5b3fd0);
+  box-shadow: 0 0 0 1px var(--ds-accent, #5b3fd0);
+  background: #f8f6ff;
+}
+.qc-platform:focus-visible,
+.qc-type:focus-visible,
+.qc-other:focus-visible {
+  outline: 2px solid var(--ds-accent, #5b3fd0);
+  outline-offset: 2px;
+}
+.qc-other {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin-top: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.qc-other:hover,
+.qc-other.is-on {
+  color: var(--ds-accent, #5b3fd0);
+}
+.qc-other.is-on {
+  font-weight: var(--fw-semibold);
+}
+.qc-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qc-type {
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  padding: 12px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md, 10px);
+  background: var(--ds-surface);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.qc-type strong {
+  font-size: 14.5px;
+  color: var(--text-strong);
+}
+.qc-type span {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+}
+.qc-kind select {
+  max-width: 460px;
+}
+@media (max-width: 650px) {
+  .qc-platforms {
+    grid-template-columns: 1fr;
+  }
+  .qc-type {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  /* The tabs scroll sideways on a phone; a fade shows there is more. */
+  .app-shell .main-shell .sx-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
+    mask-image: linear-gradient(to right, #000 80%, transparent);
+    padding-right: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qc-platform,
+  .qc-type {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+}
+
+/* Alles in één keer: six parts in a calm 3 x 2 grid, checkbox centred on the row. */
+.cpb .cpb-parts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cpb .cpb-part {
+  align-items: center;
+}
+.cpb .cpb-part input[type="checkbox"] {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .cpb .cpb-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .cpb .cpb-parts {
+    grid-template-columns: 1fr;
+  }
+}
+.qc {
+  gap: 20px;
+}

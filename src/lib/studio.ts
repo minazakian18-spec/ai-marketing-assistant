@@ -119,7 +119,7 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
       statusLabel,
       updatedAt: p.updatedAt || p.createdAt,
       date: p.date || "",
-      href: "/social?tab=assist&post=" + encodeURIComponent(p.id),
+      href: "/studio/maken?post=" + encodeURIComponent(p.id),
       image: p.media?.[0],
     };
   });

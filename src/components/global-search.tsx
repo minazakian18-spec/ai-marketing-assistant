@@ -41,7 +41,8 @@ function entries(): Entry[] {
   for (const g of navigationGroups)
     for (const i of g.items) add({ href: i.href, label: i.label, group: g.label || "Algemeen", keywords: KEYWORDS[i.href] });
   add({ href: "/media", label: "Video Studio", group: "Marketing", keywords: KEYWORDS["/media"] });
-  add({ href: "/studio/nieuw", label: "Nieuwe content maken", group: "Acties", keywords: "post maken schrijven" });
+  add({ href: "/studio", label: "Snel maken", group: "Acties", keywords: "post story maken schrijven nieuwe content" });
+  add({ href: "/studio?tab=in-een", label: "Alles in één keer", group: "Acties", keywords: "campagne instagram facebook nieuwsbrief" });
   add({ href: "/ads?tab=ideas", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
   add({ href: "/media?tab=video", label: "Nieuwe video maken", group: "Acties", keywords: "video reel ai film" });
   for (const g of accountGroups)

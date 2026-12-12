@@ -14,7 +14,9 @@ import { COPY_LABEL, type MarketingCopy } from "./studio.ts";
 // Version history: before an item's text changes, its previous text is kept
 // in `history` (newest first, at most VERSION_LIMIT).
 
-export type CampaignChannel = "instagram" | "facebook" | "email" | "copy";
+/** The parts of a campaign. Stories are post records with contentType "Story" for one platform. */
+export type CampaignChannel = "instagram" | "instagram_story" | "facebook" | "facebook_story" | "email" | "copy";
+export const CAMPAIGN_CHANNEL_IDS: CampaignChannel[] = ["instagram", "instagram_story", "facebook", "facebook_story", "email", "copy"];
 export type Campaign = {
   id: string;
   title: string;
@@ -32,7 +34,9 @@ export type ContentVersion = { at: string; caption?: string; hashtags?: string; 
 export const VERSION_LIMIT = 10;
 export const CAMPAIGN_CHANNELS: { id: CampaignChannel; label: string }[] = [
   { id: "instagram", label: "Instagram-post" },
+  { id: "instagram_story", label: "Instagram-story" },
   { id: "facebook", label: "Facebook-post" },
+  { id: "facebook_story", label: "Facebook-story" },
   { id: "email", label: "E-mail" },
   { id: "copy", label: COPY_LABEL },
 ];
@@ -89,7 +93,7 @@ export function campaignValid(c: unknown): c is Campaign {
     str(v.goal, 1000) &&
     (v.visualBrief === undefined || str(v.visualBrief, 2000)) &&
     (v.ctas === undefined || (Array.isArray(v.ctas) && v.ctas.length <= 10 && v.ctas.every((x) => str(x, 200)))) &&
-    (v.schedule === undefined || (Array.isArray(v.schedule) && v.schedule.length <= 20 && v.schedule.every((s) => s && ["instagram", "facebook", "email", "copy"].includes(s.channel) && str(s.date, 30)))) &&
+    (v.schedule === undefined || (Array.isArray(v.schedule) && v.schedule.length <= 20 && v.schedule.every((s) => s && CAMPAIGN_CHANNEL_IDS.includes(s.channel) && str(s.date, 30)))) &&
     ["studio", "agent"].includes(v.source) &&
     str(v.createdAt, 40) &&
     str(v.updatedAt, 40)
@@ -108,6 +112,9 @@ export type CampaignDraftInput = {
   goal: string;
   instagram?: { caption: string; hashtags: string; visual_brief: string } | null;
   facebook?: { caption: string } | null;
+  /** Story: a few words for on the photo and what the vertical photo shows. */
+  instagram_story?: { text: string; visual_brief: string } | null;
+  facebook_story?: { text: string; visual_brief: string } | null;
   email?: { subject: string; preview: string; body: string; cta: string } | null;
   copy?: { title: string; body: string } | null;
   ctas?: string[];
@@ -183,6 +190,30 @@ export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: 
         visualBrief: draft.instagram?.visual_brief || undefined,
       }
     : null;
+  const story = (channel: "instagram_story" | "facebook_story"): Post | null => {
+    const d = draft[channel];
+    if (!d) return null;
+    return {
+      id: id(),
+      prompt: draft.goal.slice(0, 1000),
+      // A story shows no caption; the text is what goes on the photo.
+      caption: d.text,
+      hashtags: "",
+      status: "draft",
+      date: when(channel),
+      createdAt: iso,
+      updatedAt: iso,
+      variant: 0,
+      contentType: "Story",
+      platforms: [channel === "instagram_story" ? "instagram" : "facebook"],
+      source: "manual",
+      media: [],
+      campaignId,
+      visualBrief: d.visual_brief || undefined,
+    };
+  };
+  const instagramStory = story("instagram_story");
+  const facebookStory = story("facebook_story");
   const p = opts.profile;
   const email: EmailCampaign | null = draft.email
     ? {
@@ -212,7 +243,7 @@ export function buildCampaignRecords(draft: CampaignDraftInput, opts: { source: 
   const copy: MarketingCopy | null = draft.copy
     ? { id: id(), title: draft.copy.title.slice(0, 120) || campaign.title, kind: "overig", prompt: draft.goal.slice(0, 1500), body: draft.copy.body, status: "draft", createdAt: iso, updatedAt: iso, campaignId }
     : null;
-  return { campaign, post, facebook, email, copy };
+  return { campaign, post, facebook, instagramStory, facebookStory, email, copy };
 }
 
 /** Adds a built campaign and its items to a workspace (new arrays; input untouched). */
@@ -220,10 +251,22 @@ export function addCampaign<T extends WithCampaigns>(ws: T, r: ReturnType<typeof
   return {
     ...ws,
     campaigns: [r.campaign, ...(ws.campaigns || [])],
-    posts: r.post || r.facebook ? [...[r.post, r.facebook].filter((x): x is Post => !!x), ...(ws.posts || [])] : ws.posts,
+    posts: (() => {
+      const added = [r.post, r.instagramStory, r.facebook, r.facebookStory].filter((x): x is Post => !!x);
+      return added.length ? [...added, ...(ws.posts || [])] : ws.posts;
+    })(),
     email: r.email ? { settings: ws.email?.settings || structuredClone(defaultEmail), campaigns: [r.email, ...(ws.email?.campaigns || [])] } : ws.email,
     copies: r.copy ? [r.copy, ...(ws.copies || [])] : ws.copies,
   };
+}
+
+/** What the AI writes per campaign; one story text serves both story parts. */
+export type CampaignAiChannel = "instagram" | "facebook" | "story" | "email" | "copy";
+export const isStoryPart = (c: CampaignChannel): c is "instagram_story" | "facebook_story" => c === "instagram_story" || c === "facebook_story";
+export const aiChannels = (parts: CampaignChannel[]): CampaignAiChannel[] => [...new Set(parts.map((c) => (isStoryPart(c) ? "story" : c)))];
+/** The AI's suggested moments per chosen part (a "story" moment applies to each chosen story). */
+export function partSchedule(schedule: { channel: CampaignAiChannel; day_offset: number; time: string }[], parts: CampaignChannel[]) {
+  return schedule.flatMap((s) => parts.filter((c) => (isStoryPart(c) ? "story" : c) === s.channel).map((channel) => ({ channel, day_offset: s.day_offset, time: s.time })));
 }
 
 /** A campaign's suggested moments as concrete dates, starting from `from` (local date). */

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Check, Copy, ExternalLink, History, Loader2, RefreshCw } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { generateCampaignDraft } from "@/lib/api-client";
-import { campaignItems, campaignSummary, withVersion, type CampaignChannel, type ContentVersion } from "@/lib/campaigns";
+import { aiChannels, campaignItems, campaignSummary, withVersion, type CampaignChannel, type ContentVersion } from "@/lib/campaigns";
 import { postKind } from "@/lib/studio-board";
 import type { Post, Workspace } from "@/lib/types";
 import type { EmailCampaign } from "@/lib/email-model";
@@ -42,7 +42,12 @@ type Item =
   | { kind: "copy"; record: MarketingCopy };
 
 /** Which campaign part an item is: Facebook posts are post records published to Facebook only. */
-const partOf = (i: Item): CampaignChannel => (i.kind === "instagram" && postKind(i.record) === "facebook" ? "facebook" : i.kind);
+const partOf = (i: Item): CampaignChannel => {
+  if (i.kind !== "instagram") return i.kind;
+  const kind = postKind(i.record);
+  if (kind === "story") return i.record.platforms?.length && !i.record.platforms.includes("instagram") ? "facebook_story" : "instagram_story";
+  return kind === "facebook" ? "facebook" : "instagram";
+};
 
 function CampaignView({ id }: { id: string }) {
   const { data, save, ready } = useWorkspace();
@@ -58,13 +63,13 @@ function CampaignView({ id }: { id: string }) {
   }, [data, campaign]);
   if (!ready)
     return (
-      <PageLayout title="Campagne" back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
+      <PageLayout title="Campagne" back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
         <p role="status">Campagne laden…</p>
       </PageLayout>
     );
   if (!campaign)
     return (
-      <PageLayout title="Campagne niet gevonden" back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
+      <PageLayout title="Campagne niet gevonden" back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
         <p>Deze campagne bestaat niet (meer).</p>
       </PageLayout>
     );
@@ -97,9 +102,11 @@ function CampaignView({ id }: { id: string }) {
     setError("");
     try {
       const part = partOf(item);
-      const { draft } = await generateCampaignDraft(campaign!.goal, [part], data.profile.name || "");
+      const { draft } = await generateCampaignDraft(campaign!.goal, aiChannels([part]), data.profile.name || "");
       const change =
-        part === "facebook" && draft.facebook
+        (part === "instagram_story" || part === "facebook_story") && draft.story
+          ? { caption: draft.story.text, visualBrief: draft.story.visual_brief || undefined, status: "draft" }
+          : part === "facebook" && draft.facebook
           ? { caption: draft.facebook.caption, status: "draft" }
           : item.kind === "instagram" && draft.instagram
           ? { caption: draft.instagram.caption, hashtags: draft.instagram.hashtags, status: "draft" }
@@ -130,10 +137,10 @@ function CampaignView({ id }: { id: string }) {
   const mainText = (i: Item) => (i.kind === "instagram" ? i.record.caption : i.kind === "email" ? i.record.body : i.record.body);
   const restoreChange = (i: Item, v: ContentVersion) =>
     i.kind === "instagram" ? { caption: v.caption ?? i.record.caption, hashtags: v.hashtags ?? i.record.hashtags } : i.kind === "email" ? { subject: v.subject ?? i.record.subject, preview: v.preview ?? i.record.preview, body: v.body ?? i.record.body } : { title: v.title ?? i.record.title, body: v.body ?? i.record.body };
-  const href = (i: Item) => (i.kind === "instagram" ? "/social?tab=assist&post=" + i.record.id : i.kind === "email" ? "/email?tab=assist&campaign=" + i.record.id : "/studio/tekst?id=" + i.record.id);
+  const href = (i: Item) => (i.kind === "instagram" ? "/studio/maken?post=" + i.record.id : i.kind === "email" ? "/email?tab=assist&campaign=" + i.record.id : "/studio/tekst?id=" + i.record.id);
 
   return (
-    <PageLayout title={campaign.title} subtitle={campaign.goal} back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2 cp">
+    <PageLayout title={campaign.title} subtitle={campaign.goal} back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
       <p className="cp-summary">
         {sum.total} {sum.total === 1 ? "onderdeel" : "onderdelen"} · {sum.drafts} concept · {sum.approved} goedgekeurd · {sum.scheduled} ingepland
         {campaign.source === "agent" && " · gemaakt met Mavix Agent"}
@@ -161,7 +168,7 @@ function CampaignView({ id }: { id: string }) {
           return (
             <article key={i.record.id} className="st2-panel cp-item">
               <header className="cp-item-head">
-                <span className={"st2-channel-icon is-" + part}>
+                <span className={"st2-channel-icon is-" + CHANNEL[part].tone}>
                   <Icon size={16} aria-hidden="true" />
                 </span>
                 <div>
@@ -285,7 +292,7 @@ function CampaignPage() {
   const id = search.get("id");
   if (id) return <CampaignView id={id} />;
   return (
-    <PageLayout title="Campagne maken" subtitle="Eén onderwerp, alles in één keer: Instagram, Facebook, e-mail en extra teksten. Jij controleert alles." back={{ href: "/studio?tab=campagne", label: "Campagnes" }} className="st2">
+    <PageLayout title="Alles in één keer" subtitle="Eén onderwerp: Instagram- en Facebook-post en -story en een nieuwsbrief. Jij controleert alles." back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2">
       <CampaignBuilder initialGoal={search.get("doel")?.slice(0, 700) || ""} />
     </PageLayout>
   );

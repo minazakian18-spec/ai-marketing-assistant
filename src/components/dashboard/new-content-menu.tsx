@@ -56,7 +56,7 @@ export function NewContentMenu() {
           aria-label="Nieuwe content"
         >
           {[
-            ["/social?tab=assist", "Instagram content", Instagram],
+            ["/studio/maken", "Instagram content", Instagram],
             ["/email?tab=assist", "E-mail maken", Mail],
           ].map(([href, label, Icon]) => {
             const I = Icon as typeof Plus;

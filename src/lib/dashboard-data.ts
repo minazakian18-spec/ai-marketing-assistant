@@ -149,7 +149,7 @@ export function localDashboardItems(posts: Post[]): DashboardItem[] {
       status: p.status === "draft" ? "review" : p.status,
       date: p.date || p.createdAt,
       body: (p.failureReason ? p.failureReason + "\n\n" : "") + p.caption,
-      href: "/social?post=" + encodeURIComponent(p.id),
+      href: "/studio/maken?post=" + encodeURIComponent(p.id),
       variant: p.variant,
       local: true,
     }));
@@ -253,7 +253,7 @@ export function recentActivity(
         channel: "Instagram" as const,
         label: p.status === "scheduled" && p.date ? label + " voor " + shortDate(p.date) : label,
         at: when(p.status, p.date, p.createdAt),
-        href: "/social?post=" + encodeURIComponent(p.id),
+        href: "/studio/maken?post=" + encodeURIComponent(p.id),
         tone,
       };
     }),

@@ -21,7 +21,7 @@ test("overview uses the same records as the calendar: posts, campaigns and copie
   });
   assert.deepEqual(items.map((i) => i.id), ["c1", "p2", "e1", "p1"]);
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
-  assert.equal(byId.p1.href, "/social?tab=assist&post=p1", "opens the existing Instagram editor");
+  assert.equal(byId.p1.href, "/studio/maken?post=p1", "opens the existing Instagram editor");
   assert.equal(byId.e1.href, "/email?tab=assist&campaign=e1");
   assert.equal(byId.c1.href, "/studio/tekst?id=c1");
   assert.deepEqual([byId.p1.status, byId.p1.statusLabel, byId.p1.image?.slice(0, 10)], ["scheduled", "Ingepland", "data:image"]);

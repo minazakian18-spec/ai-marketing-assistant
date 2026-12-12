@@ -30,7 +30,7 @@ export function DashboardReview() {
               <div className="review-actions">
                 <Link
                   className="button secondary"
-                  href={"/social?post=" + post.id}
+                  href={"/studio/maken?post=" + post.id}
                 >
                   Bekijken
                 </Link>
@@ -81,7 +81,7 @@ export function DashboardReview() {
             .map((post) => (
               <Link
                 className="activity-row"
-                href={"/social?post=" + post.id}
+                href={"/studio/maken?post=" + post.id}
                 key={post.id}
               >
                 <div>

@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, FileText, Megaphone, Search, Smartphone, Trash2 } from "lucide-react";
+import { FileText, Search, Smartphone, Trash2 } from "lucide-react";
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { DraftMenu } from "@/components/studio/draft-menu";
-import { brandGaps, CREATE_OPTIONS, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type CreateOption, type DraftKey } from "@/lib/studio";
+import { brandGaps, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type CreateOption, type DraftKey } from "@/lib/studio";
 import { CONTENT_KINDS, CONTENT_STATUSES, DATE_RANGES, inRange, type ContentKind, type ContentStatus, type DateRange } from "@/lib/studio-board";
 
 // Content Studio → Alle content: everything made in Mavix in one list
@@ -53,39 +53,6 @@ export function AllContent() {
 
   return (
     <>
-      <section aria-labelledby="sx-create">
-        <h2 id="sx-create" className="st2-section-title">
-          Snel maken
-        </h2>
-        <ul className="st2-channels sx-create">
-          {CREATE_OPTIONS.map((c) => {
-            const Icon = KIND_ICON[c.id];
-            return (
-              <li key={c.id}>
-                <Link href={"/studio/nieuw?kanaal=" + c.id} className="st2-channel">
-                  <span className={"st2-channel-icon is-" + c.id}>
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  <strong>{c.label}</strong>
-                  <span>{c.description}</span>
-                  <ArrowRight size={15} className="st2-channel-go" aria-hidden="true" />
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            <Link href="/studio?tab=campagne" className="st2-channel">
-              <span className="st2-channel-icon is-campaign">
-                <Megaphone size={18} aria-hidden="true" />
-              </span>
-              <strong>Campagne</strong>
-              <span>Alles in één keer: Instagram, Facebook, e-mail en extra teksten.</span>
-              <ArrowRight size={15} className="st2-channel-go" aria-hidden="true" />
-            </Link>
-          </li>
-        </ul>
-      </section>
-
       {gaps.length > 0 && (
         <p className="sx-hint">
           Mavix schrijft beter met een complete Brand Hub. Nog niet ingevuld: {gaps.map((g) => g.label.toLowerCase()).join(", ")}. <Link href="/brand-hub">Brand Hub openen</Link>

@@ -283,15 +283,15 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         <h1>{done === "draft" ? "Opgeslagen als concept" : done === "scheduled" ? "Ingepland" : "Klaar om te plaatsen"}</h1>
         <p className="pw-lead">
           {done === "draft"
-            ? "Je vindt het concept terug in Social. Je kunt later verder."
+            ? "Je vindt het concept terug in Content Studio. Je kunt later verder."
             : done === "scheduled"
               ? `Je post staat in de kalender op ${new Date(w.scheduledAt!).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`
               : "Kies hieronder waar je hem plaatst en bevestig."}
         </p>
         {done === "publish" && savedPost && <PublishButton post={savedPost} capability={capability} />}
         <div className="pw-done-links">
-          <Link href="/social" className="pw-back">
-            Naar Social
+          <Link href="/studio?tab=alles" className="pw-back">
+            Naar Alle content
           </Link>
           <button
             type="button"
@@ -302,7 +302,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
               setPhoto("");
               setW(emptyWizard());
               setStep(1);
-              window.history.replaceState(null, "", "/social?tab=assist");
+              window.history.replaceState(null, "", "/studio/maken");
             }}
           >
             Nieuwe post maken

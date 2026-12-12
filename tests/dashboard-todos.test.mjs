@@ -4,7 +4,7 @@ import { buildTodos, integrationHref, todoProgress, todoSummary } from "../src/l
 
 const base = (over = {}) => ({
   brandScore: 40,
-  review: { count: 0, href: "/social?tab=assist" },
+  review: { count: 0, href: "/studio/maken" },
   failed: { count: 0, href: "/calendar" },
   campaigns: 0,
   plannedThisWeek: 0,

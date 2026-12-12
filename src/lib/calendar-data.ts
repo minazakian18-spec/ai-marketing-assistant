@@ -79,7 +79,7 @@ function postToItem(p: Post, agent: Set<string>): CalendarItem {
     caption: p.caption,
     createdBy: p.source === "autopilot" ? "mavix-ai" : "user",
     automated: p.source === "autopilot",
-    href: "/social?tab=assist&post=" + encodeURIComponent(p.id),
+    href: "/studio/maken?post=" + encodeURIComponent(p.id),
     variant: p.variant,
     source: { kind: "post", id: p.id },
     simulated: p.status === "published" && !p.instagram?.mediaId && !p.facebook?.postId,

@@ -20,7 +20,7 @@ export function workspaceDrafts(w: Workspace): Draft[] {
       title: p.contentType || "Instagram-post",
       text: (p.caption || p.prompt || "").slice(0, 200),
       date: p.createdAt || p.date,
-      href: "/social?tab=assist&post=" + encodeURIComponent(p.id),
+      href: "/studio/maken?post=" + encodeURIComponent(p.id),
       image: p.media?.[0],
     }));
   const mails: Draft[] = (w.email?.campaigns || [])

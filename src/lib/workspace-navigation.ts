@@ -13,3 +13,22 @@ export function workspaceView(
 }
 export const modeName = (mode: string) =>
   mode === "auto" ? "Auto Create" : "Assist";
+
+/**
+ * Social media only shows results. Old /social links that opened the editor,
+ * the approval list or the inbox lead to their new place; null = stay.
+ */
+export function socialRedirect(params: URLSearchParams): string | null {
+  const tab = params.get("tab");
+  if (tab === "inbox" || tab === "berichten") return "/inbox";
+  if (tab === "approvals") return "/studio?tab=alles&status=review";
+  if (tab === "autopilot" || tab === "full" || tab === "auto") return "/studio";
+  const editor = ["post", "mode", "start", "brief", "type", "date", "time", "source", "back", "view", "platform"];
+  if (tab === "assist" || tab === "create" || editor.some((k) => params.has(k))) {
+    const q = new URLSearchParams(params);
+    q.delete("tab");
+    const rest = q.toString();
+    return "/studio/maken" + (rest ? "?" + rest : "");
+  }
+  return null;
+}

@@ -1,8 +1,8 @@
 // Planning from the calendar: one configuration for the "Maken" menu and the
 // menu that opens when you click an empty slot, plus the URL contract that
-// hands a chosen date/time to the existing Social and E-mail editors.
+// hands a chosen date/time to the Content Studio and E-mail editors.
 //
-// Contract: /social?tab=assist&type=Post&date=YYYY-MM-DD[&time=HH:mm]&source=calendar
+// Contract: /studio/maken?type=Post|Story&date=YYYY-MM-DD[&time=HH:mm]&source=calendar
 //           /email?tab=assist&date=YYYY-MM-DD[&time=HH:mm]&source=calendar
 // Times are Mavix wall-clock time (Europe/Amsterdam), the same as stored on
 // posts and campaigns. Without a time the editor uses its own default.
@@ -20,7 +20,7 @@ export const PLAN_OPTIONS: PlanOption[] = [
   { kind: "event", label: "Afspraak", detail: "Normale afspraak", group: "appointment" },
   { kind: "instagram-post", label: "Instagram-post", group: "marketing" },
   { kind: "email", label: "E-mail / nieuwsbrief", group: "marketing" },
-  { kind: "instagram-story", label: "Instagram-story", group: "marketing", soon: true },
+  { kind: "instagram-story", label: "Instagram-story", group: "marketing" },
 ];
 
 export type PlanSlot = { date: string; time?: string };
@@ -30,15 +30,16 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Where a marketing option leads; null for the appointment (handled in place). */
 export function planningHref(kind: PlanKind, slot?: PlanSlot): string | null {
-  const q = new URLSearchParams({ tab: "assist" });
+  const q = new URLSearchParams(kind === "email" ? { tab: "assist" } : {});
   if (kind === "instagram-post") q.set("type", "Post");
+  else if (kind === "instagram-story") q.set("type", "Story");
   else if (kind !== "email") return null;
   if (slot && DATE.test(slot.date)) {
     q.set("date", slot.date);
     if (slot.time && TIME.test(slot.time)) q.set("time", slot.time);
   }
   q.set("source", "calendar");
-  return (kind === "email" ? "/email?" : "/social?") + q.toString();
+  return (kind === "email" ? "/email?" : "/studio/maken?") + q.toString();
 }
 
 export type PlanningContext = {

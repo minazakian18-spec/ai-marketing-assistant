@@ -1,7 +1,6 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
-import { Plus, ArrowUpRight, CalendarDays, CheckCheck, Image as ImageIcon, Film, Layers, Plug } from "lucide-react";
+import { Plus, ArrowUpRight, CalendarDays, Image as ImageIcon, Film, Layers, Plug } from "lucide-react";
 import { InstagramLogo as Instagram } from "@/components/brand-logos";
 import { modeName } from "@/lib/workspace-navigation";
 import type { Post } from "@/lib/types";
@@ -10,7 +9,7 @@ import { postTitle, scheduleState } from "@/lib/instagram-publish";
 import { usePublishCapability } from "./publish";
 import styles from "./overview.module.css";
 const href = (post: Post) =>
-  "/social?tab=assist&post=" + encodeURIComponent(post.id);
+  "/studio/maken?post=" + encodeURIComponent(post.id);
 const timestamp = (date: string) =>
   new Date(date).toLocaleString("nl-NL", {
     day: "numeric",
@@ -57,7 +56,6 @@ export function InstagramOverview({
   posts: Post[];
   settings: InstagramSettings;
 }) {
-  const [all, setAll] = useState(false);
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -84,12 +82,11 @@ export function InstagramOverview({
   const linked = !!cap && !["not_connected", "not_configured", "demo", "error"].includes(cap.code);
   const insightsNote = linked ? "Instagram is gekoppeld. Voor bereik is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om bereik te zien";
   const engagementNote = linked ? "Instagram is gekoppeld. Voor interactiecijfers is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om interactie te zien";
-  const active = settings.enabled && settings.mode !== "assist";
   return (
     <div className={styles.overview}>
       <div className={styles.kpis + " motion-kpis"}>
         {[
-          ["Wacht op goedkeuring", String(drafts.length), "Concepten die op jouw akkoord wachten"],
+          ["Concepten", String(drafts.length), "Beoordeel ze in Content Studio"],
           ["Gepland deze week", String(weekly), missed.length ? missed.length + " gemist, zie hieronder" : "Uit je planning"],
           ["Bereik deze maand", "—", insightsNote],
           ["Interactie", "—", engagementNote],
@@ -163,7 +160,7 @@ export function InstagramOverview({
           <div className={styles.empty}>
             <CalendarDays size={22} />
             <p>Je hebt nog niets gepland.</p>
-            <Link className="text-link" href="/social?tab=assist">
+            <Link className="text-link" href="/studio/maken">
               Plan je eerste content
             </Link>
           </div>
@@ -172,43 +169,8 @@ export function InstagramOverview({
           Open kalender <ArrowUpRight size={14} />
         </Link>
       </section>
-      <section className={"panel " + styles.approvals}>
-        <div className={styles.head}>
-          <h2>
-            Wacht op goedkeuring{" "}
-            <span className={styles.count}>{drafts.length}</span>
-          </h2>
-          {drafts.length > 2 && (
-            <button className="text-link" onClick={() => setAll(!all)}>
-              {all ? "Toon minder" : "Bekijk alle " + drafts.length}
-            </button>
-          )}
-        </div>
-        {drafts.length ? (
-          (all ? drafts : drafts.slice(0, 2)).map((post) => (
-            <div className={styles.row} key={post.id}>
-              <ContentIcon post={post} />
-              <span className={styles.copy}>
-                <small>Instagram {post.contentType || "Post"}</small>
-                <strong>{postTitle(post)}</strong>
-              </span>
-              <span className={"badge draft " + styles.reviewBadge}>
-                Wacht op goedkeuring
-              </span>
-              <Link className="button secondary" href={href(post)}>
-                Open
-              </Link>
-            </div>
-          ))
-        ) : (
-          <div className={styles.allDone}>
-            <CheckCheck size={20} />
-            <span>Alles is bijgewerkt.</span>
-          </div>
-        )}
-      </section>
       <div className={styles.archive}>
-        <Link href="/calendar">
+        <Link href="/studio?tab=alles">
           Alle content beheren <ArrowUpRight size={13} />
         </Link>
       </div>

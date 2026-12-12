@@ -57,6 +57,27 @@ export function FacebookPreview({ name, text, brief }: { name: string; text: str
   );
 }
 
+export function StoryPreview({ name, platform, text, brief }: { name: string; platform: "instagram" | "facebook"; text: string; brief?: string }) {
+  const label = platform === "instagram" ? "Instagram" : "Facebook";
+  return (
+    <div className={"cp-story is-" + platform} aria-label={"Voorbeeld " + label + "-story"}>
+      <div className="cp-story-bar" aria-hidden="true" />
+      <div className="cp-ig-head">
+        <span className="cp-ig-avatar" aria-hidden="true">
+          {(name || "M").charAt(0)}
+        </span>
+        <strong>{name || "jouwbedrijf"}</strong>
+      </div>
+      {text && <p className="cp-story-text">{text}</p>}
+      <p className="cp-story-brief">
+        <ImageIcon size={18} aria-hidden="true" />
+        {brief ? "Fotobriefing: " + brief : "Kies een staande foto uit je Bibliotheek."}
+      </p>
+      <small className="cp-story-note">{label}-story · 9:16 · 24 uur zichtbaar</small>
+    </div>
+  );
+}
+
 export function EmailPreview({ sender, subject, preview, body, cta }: { sender: string; subject: string; preview: string; body: string; cta: string }) {
   return (
     <div className="cp-mail" aria-label="Voorbeeld e-mail">

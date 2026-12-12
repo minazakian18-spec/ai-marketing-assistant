@@ -5,32 +5,35 @@ import { AlertTriangle, CalendarClock, Check, FileText, Loader2, RefreshCw, Spar
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { useWorkspace } from "@/components/workspace-provider";
 import { generateCampaignDraft, type CampaignDraft } from "@/lib/api-client";
-import { addCampaign, buildCampaignRecords, suggestedDate, type CampaignChannel } from "@/lib/campaigns";
-import { COPY_HELP, COPY_LABEL } from "@/lib/studio";
+import { addCampaign, aiChannels, buildCampaignRecords, isStoryPart, partSchedule, suggestedDate, type CampaignChannel } from "@/lib/campaigns";
 import type { Workspace } from "@/lib/types";
-import { Count, EmailPreview, FacebookPreview, InstagramPreview } from "./previews";
+import { Count, EmailPreview, FacebookPreview, InstagramPreview, StoryPreview } from "./previews";
 
-// One campaign, everything at once: the owner describes the subject or offer
-// once, ticks the parts they want and gets Instagram, Facebook, e-mail and
-// (optionally) extra texts together to edit and plan. Saved as drafts in
+// Alles in één keer: the owner describes the subject or offer once, ticks the
+// parts they want and gets Instagram post and story, Facebook post and story,
+// a newsletter and (optionally) extra texts together to edit and plan. Saved as drafts in
 // the modules that own them (linked by campaignId); nothing is published or
 // sent from here.
 
-export const CAMPAIGN_PARTS: Record<CampaignChannel, { label: string; help?: string; icon: typeof Instagram }> = {
-  instagram: { label: "Instagram-post", icon: Instagram },
-  facebook: { label: "Facebook-post", icon: FacebookLogo },
-  email: { label: "E-mail", icon: Mail },
-  copy: { label: COPY_LABEL, help: COPY_HELP, icon: FileText },
+export const CAMPAIGN_PARTS: Record<CampaignChannel, { label: string; help?: string; icon: typeof Instagram; tone: string }> = {
+  instagram: { label: "Instagram-post", icon: Instagram, tone: "instagram" },
+  instagram_story: { label: "Instagram-story", icon: Instagram, tone: "story" },
+  facebook: { label: "Facebook-post", icon: FacebookLogo, tone: "facebook" },
+  facebook_story: { label: "Facebook-story", icon: FacebookLogo, tone: "facebook" },
+  email: { label: "Nieuwsbrief", icon: Mail, tone: "email" },
+  copy: { label: "Extra tekst", help: "Website, advertentie of flyer (optioneel)", icon: FileText, tone: "copy" },
 };
-const ORDER: CampaignChannel[] = ["instagram", "facebook", "email", "copy"];
+const ORDER: CampaignChannel[] = ["instagram", "instagram_story", "facebook", "facebook_story", "email", "copy"];
+type Story = { text: string; visual_brief: string };
+type Draft = Omit<CampaignDraft, "story" | "schedule"> & { instagram_story: Story | null; facebook_story: Story | null };
 
 export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) {
   const { data, save } = useWorkspace();
   const router = useRouter();
   const [goal, setGoal] = useState(initialGoal);
   const [details, setDetails] = useState("");
-  const [channels, setChannels] = useState<CampaignChannel[]>(["instagram", "facebook", "email"]);
-  const [draft, setDraft] = useState<CampaignDraft | null>(null);
+  const [channels, setChannels] = useState<CampaignChannel[]>(["instagram", "instagram_story", "facebook", "facebook_story", "email"]);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [dates, setDates] = useState<Partial<Record<CampaignChannel, string>>>({});
   const [example, setExample] = useState(false);
   const [busy, setBusy] = useState<"" | "all" | CampaignChannel | "save">("");
@@ -44,13 +47,23 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
     setError("");
     setBusy(only || "all");
     try {
-      const r = await generateCampaignDraft(brief(), only ? [only] : ORDER.filter((c) => channels.includes(c)), name);
+      const wanted = only ? [only] : ORDER.filter((c) => channels.includes(c));
+      const r = await generateCampaignDraft(brief(), aiChannels(wanted), name);
       setExample(r.example);
+      const fresh: Partial<Draft> = {};
+      for (const c of wanted) {
+        if (isStoryPart(c)) fresh[c] = r.draft.story ? { ...r.draft.story } : null;
+        else (fresh as Record<string, unknown>)[c] = r.draft[c];
+      }
       // Regenerating one part replaces only that part; the chosen moments stay.
-      setDraft((d) => (only && d ? { ...d, [only]: r.draft[only], schedule: [...d.schedule.filter((s) => s.channel !== only), ...r.draft.schedule] } : r.draft));
+      setDraft((d) =>
+        only && d
+          ? { ...d, ...fresh }
+          : { title: r.draft.title, ctas: r.draft.ctas, missing_facts: r.draft.missing_facts, instagram: null, instagram_story: null, facebook: null, facebook_story: null, email: null, copy: null, ...fresh },
+      );
       setDates((cur) => {
         const next = only ? { ...cur } : {};
-        for (const s of r.draft.schedule) if (!only || s.channel === only) next[s.channel] = cur[s.channel] && only ? cur[s.channel] : suggestedDate(new Date(), s.day_offset, s.time);
+        for (const s of partSchedule(r.draft.schedule, wanted)) next[s.channel] = only && cur[s.channel] ? cur[s.channel] : suggestedDate(new Date(), s.day_offset, s.time);
         return next;
       });
     } catch (e) {
@@ -69,7 +82,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
     if (ok) router.push("/studio/campagne?id=" + records.campaign.id);
     else setError("Opslaan is niet gelukt. Er is niets bewaard; probeer het opnieuw.");
   }
-  const set = <K extends "instagram" | "facebook" | "email" | "copy">(k: K, patch: Partial<NonNullable<CampaignDraft[K]>>) => setDraft((d) => (d && d[k] ? { ...d, [k]: { ...d[k]!, ...patch } } : d));
+  const set = <K extends CampaignChannel>(k: K, patch: Partial<NonNullable<Draft[K]>>) => setDraft((d) => (d && d[k] ? { ...d, [k]: { ...d[k]!, ...patch } } : d));
   const parts = draft ? ORDER.filter((c) => draft[c]) : [];
 
   return (
@@ -98,13 +111,12 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
             return (
               <label key={c} className={"cpb-part" + (on ? " is-on" : "")}>
                 <input type="checkbox" checked={on} onChange={(e) => setChannels((cs) => (e.target.checked ? [...cs, c] : cs.filter((x) => x !== c)))} />
-                <span className={"st2-channel-icon is-" + c}>
+                <span className={"st2-channel-icon is-" + P.tone}>
                   <P.icon size={16} aria-hidden="true" />
                 </span>
                 <span className="cpb-part-text">
                   <strong>
                     {P.label}
-                    {c === "copy" && <span className="cpb-optional">Optioneel</span>}
                   </strong>
                   {P.help && <small>{P.help}</small>}
                 </span>
@@ -165,6 +177,21 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                       </label>
                     </div>
                     <InstagramPreview name={name} caption={draft.instagram.caption} hashtags={draft.instagram.hashtags} brief={draft.instagram.visual_brief} />
+                  </div>
+                )}
+                {isStoryPart(c) && draft[c] && (
+                  <div className="cp-two">
+                    <div className="cp-fields">
+                      <label>
+                        Tekst op de foto <Count value={draft[c]!.text} soft={40} />
+                        <input value={draft[c]!.text} maxLength={120} onChange={(e) => set(c, { text: e.target.value })} />
+                      </label>
+                      <label>
+                        Fotobriefing <small className="cp-count">Een staande foto (9:16). Een story toont geen bijschrift.</small>
+                        <textarea rows={3} value={draft[c]!.visual_brief} onChange={(e) => set(c, { visual_brief: e.target.value })} />
+                      </label>
+                    </div>
+                    <StoryPreview name={name} platform={c === "instagram_story" ? "instagram" : "facebook"} text={draft[c]!.text} brief={draft[c]!.visual_brief} />
                   </div>
                 )}
                 {c === "facebook" && draft.facebook && (
@@ -238,7 +265,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
             <button type="button" className="button primary" onClick={() => void keep()} disabled={!!busy}>
               {busy === "save" ? <Loader2 size={15} className="seo-spin" /> : <Check size={15} />} Opslaan en naar de campagne
             </button>
-            <small className="cp-muted">Alles wordt bewaard als concept met het gekozen moment en staat ook bij Social, E-mail en in de kalender. Er wordt niets gepubliceerd of verstuurd.</small>
+            <small className="cp-muted">Alles wordt bewaard als concept met het gekozen moment en staat ook in Alle content en in de kalender. Er wordt niets gepubliceerd of verstuurd.</small>
           </div>
         </>
       )}
@@ -250,7 +277,7 @@ function PartHead({ channel, busy, disabled, onRegenerate }: { channel: Campaign
   const P = CAMPAIGN_PARTS[channel];
   return (
     <header className="cp-item-head">
-      <span className={"st2-channel-icon is-" + channel}>
+      <span className={"st2-channel-icon is-" + P.tone}>
         <P.icon size={16} aria-hidden="true" />
       </span>
       <div>
