@@ -1,12 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Plus, ArrowUpRight, CalendarDays, Image as ImageIcon, Film, Layers, Plug } from "lucide-react";
-import { InstagramLogo as Instagram } from "@/components/brand-logos";
-import { modeName } from "@/lib/workspace-navigation";
+import { ArrowUpRight, CalendarDays, Image as ImageIcon, Film, Layers } from "lucide-react";
 import type { Post } from "@/lib/types";
-import type { InstagramSettings } from "@/lib/instagram-model";
 import { postTitle, scheduleState } from "@/lib/instagram-publish";
-import { usePublishCapability } from "./publish";
 import styles from "./overview.module.css";
 const href = (post: Post) =>
   "/studio/maken?post=" + encodeURIComponent(post.id);
@@ -30,82 +26,16 @@ function ContentIcon({ post }: { post: Post }) {
     </span>
   );
 }
-// Instagram insights require a connected Instagram account; until then the
-// overview shows a connect state instead of sample numbers.
-function ConnectInstagram({ title, text }: { title: string; text: string }) {
-  return (
-    <section className="panel ws-connect">
-      <span className="ws-connect-icon">
-        <Instagram size={18} />
-      </span>
-      <div>
-        <h2>{title}</h2>
-        <p>{text}</p>
-      </div>
-      <Link className="button secondary" href="/account/integraties">
-        <Plug size={15} />
-        Koppel Instagram
-      </Link>
-    </section>
-  );
-}
-export function InstagramOverview({
-  posts,
-  settings,
-}: {
-  posts: Post[];
-  settings: InstagramSettings;
-}) {
-  const now = new Date();
-  const start = new Date(now);
-  start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 7);
-  const drafts = posts
-    .filter((p) => p.status === "draft")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+// Planning under the social numbers: missed and upcoming posts.
+export function InstagramOverview({ posts }: { posts: Post[] }) {
   // One definition of "ingepland" (src/lib/instagram-publish.ts), the same as Content Studio.
   const upcoming = posts
     .filter((p) => scheduleState(p) === "upcoming")
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 3);
   const missed = posts.filter((p) => scheduleState(p) === "missed").sort((a, b) => b.date.localeCompare(a.date));
-  const weekly = posts.filter(
-    (p) =>
-      scheduleState(p) === "upcoming" &&
-      new Date(p.date) >= start &&
-      new Date(p.date) < end,
-  ).length;
-  // Reach and engagement need Meta's insights permission, not just a connection.
-  const cap = usePublishCapability();
-  const linked = !!cap && !["not_connected", "not_configured", "demo", "error"].includes(cap.code);
-  const insightsNote = linked ? "Instagram is gekoppeld. Voor bereik is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om bereik te zien";
-  const engagementNote = linked ? "Instagram is gekoppeld. Voor interactiecijfers is extra toestemming van Meta nodig (aanvraag loopt)." : "Koppel Instagram om interactie te zien";
   return (
     <div className={styles.overview}>
-      <div className={styles.kpis + " motion-kpis"}>
-        {[
-          ["Concepten", String(drafts.length), "Beoordeel ze in Content Studio"],
-          ["Gepland deze week", String(weekly), missed.length ? missed.length + " gemist, zie hieronder" : "Uit je planning"],
-          ["Bereik deze maand", "—", insightsNote],
-          ["Interactie", "—", engagementNote],
-        ].map(([label, value, note]) => (
-          <section className="panel" key={label}>
-            <span>{label}</span>
-            <div>
-              <strong>{value}</strong>
-            </div>
-            <p>{note}</p>
-          </section>
-        ))}
-      </div>
-      {!linked && (
-        <ConnectInstagram
-          title="Instagram-prestaties"
-          text="Bereik, engagement en je best presterende posts verschijnen hier zodra Instagram gekoppeld is."
-        />
-      )}
       {missed.length > 0 && (
         <section className={"panel " + styles.upcoming} aria-labelledby="ig-missed">
           <div className={styles.head}>

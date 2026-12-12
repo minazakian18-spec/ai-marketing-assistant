@@ -45,6 +45,12 @@ De statussen zijn nu duidelijk en eerlijk. Ze staan in `src/lib/server/facebook-
 
 Mavix vraagt geen machtigingen voor advertenties, berichten lezen of statistieken van pagina's die het niet gebruikt.
 
+**Social media-inzichten** (12 december 2026, `src/lib/server/social-insights.ts`, alleen lezen):
+- Instagram: volgers en posts met likes en reacties. Meta vraagt hiervoor `instagram_basic` plus `pages_read_engagement` (de lijst met posts werkt ook met `pages_show_list`). Zonder `pages_read_engagement` toont Mavix de posts, maar geen volgersaantal. Voeg `pages_read_engagement` toe aan de Instagram-configuratie (META_INSTAGRAM_CONFIG_ID) voor het volgersaantal.
+- Facebook-pagina: volgers en gepubliceerde posts met reacties, opmerkingen en delen (`pages_read_engagement`, pagina-token). Meta noemt bij de feed van een pagina ook `pages_read_user_content`; als Meta zonder die machtiging weigert, toont Mavix "Facebook gaf nu geen cijfers" in plaats van cijfers.
+- Bereik per post: alleen met `instagram_manage_insights` (Facebook Login) of `instagram_business_manage_insights` (Instagram Login). Mavix leest bereik pas als die machtiging bij de koppeling is verleend. Vraag hem aan in App Review als je bereik wilt tonen; screencast: Social media > Instagram > "Bereik per post".
+- `read_insights` (Page Insights) gebruikt Mavix niet.
+
 ## 4. Wat de eigenaar moet doen (volgorde)
 
 1. **Migratie uitvoeren.** Voer `20261209150000_facebook_page_provider.sql` uit op productie. Mavix doet dat niet zelf.

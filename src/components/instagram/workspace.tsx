@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plug } from "lucide-react";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
-import { defaultInstagram } from "@/lib/instagram-model";
 import { socialRedirect } from "@/lib/workspace-navigation";
 import { InstagramOverview } from "./overview";
+import { SocialInsightsDashboard } from "@/components/social/insights-dashboard";
 
 // Social media: the results of the social channels. Making content happens in
 // Content Studio (/studio/maken); old Social links that opened the editor,
@@ -40,7 +40,8 @@ function Workspace() {
         </Link>
       }
     >
-      <InstagramOverview posts={data.posts} settings={data.instagram || defaultInstagram} />
+      <SocialInsightsDashboard />
+      <InstagramOverview posts={data.posts} />
     </PageLayout>
   );
 }
