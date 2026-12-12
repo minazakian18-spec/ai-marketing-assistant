@@ -3,7 +3,7 @@ import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
 import { createHash } from "node:crypto";
 import { ensureGrant, mediaSettings, reserveCredits, settleCredits } from "./media-credits";
-import { cancelVideo, estimateUsd, higgsfieldConfigured, providerBody, submitVideo, uploadReference, videoStatus } from "./higgsfield";
+import { cancelVideo, deleteRequest, estimateUsd, higgsfieldConfigured, providerBody, submitVideo, uploadReference, videoStatus } from "./higgsfield";
 import { DEFAULT_SPEECH, elevenConfigured, speechSettingsError, synthesize, type SpeechSettings } from "./elevenlabs";
 import { downloadMedia } from "./media-download";
 import { mergeAvailable, mergeVoiceOver } from "./media-merge";
@@ -325,6 +325,8 @@ export async function advanceVideo(job: JobRow, now = Date.now()): Promise<void>
     }
     const c = await videoCharge(job, s);
     await settleCredits({ jobId: job.id, status: "completed", charge: c.charge, actualUsd: c.usd, basis: "estimate" });
+    // The video is safely in the Bibliotheek: remove the prompt and files at Higgsfield now (privacy).
+    if (job.provider_request_id && !(await deleteRequest(job.provider_request_id))) console.error(JSON.stringify({ event: "higgsfield_delete_failed", job: job.id }));
   } catch (e) {
     // Storage full or download failed: Higgsfield keeps the video 7 days, so try again later.
     console.error(JSON.stringify({ event: "media_store_failed", job: job.id, code: e instanceof HttpError ? e.status : 0 }));

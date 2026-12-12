@@ -126,7 +126,7 @@ function Studio() {
       back={{ href: "/studio", label: "Content Studio" }}
       subtitle={
         <>
-          Maak korte video&apos;s met AI en zet ze in je kalender. Je betaalt met media-credits. <span className="mdx-powered">Powered by Higgsfield</span>
+          Maak korte video&apos;s met AI en gebruik ze in Content Studio. Je betaalt met media-credits. <span className="mdx-powered">Powered by Higgsfield</span>
         </>
       }
       className="mdx"
@@ -257,7 +257,7 @@ function Combine({ jobs, onJob, mergeOn, demo }: { jobs: Job[]; onJob: (j: Job) 
             ["Video", "Maak een video van tekst, een foto of een bestaande video.", "/media?tab=video"],
             ["Voice-over", "Kies een stem en laat je script inspreken.", "/media?tab=voice"],
             ["Samenvoegen", "Leg de voice-over onder de video en bekijk het resultaat.", null],
-            ["Bibliotheek en kalender", "Alles komt in je Bibliotheek; zet de video als concept in je kalender.", "/library"],
+            ["Bibliotheek en Content Studio", "Alles komt in je Bibliotheek; met In Content Studio schrijf je de tekst en kies je een moment.", "/library"],
           ].map(([t, d, href], i) => (
             <li key={t}>
               <span className="mdx-step-n">{i + 1}</span>

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import { CreateStudio } from "@/components/instagram/create";
+import { VideoConcept } from "@/components/studio/video-concept";
 import { PostWizard } from "@/components/post-wizard/wizard";
 import { defaultInstagram } from "@/lib/instagram-model";
 import { readPlanningContext, weekdayOf } from "@/lib/calendar/planning";
@@ -31,7 +32,8 @@ function Editor() {
   const planning = readPlanningContext(new URLSearchParams(search.toString()), (d) => settings.times?.[weekdayOf(d)] || "18:00");
   const facebook = search.get("platform") === "facebook";
   const story = (editPost?.contentType || search.get("type")) === "Story";
-  const title = editPost ? "Bewerken" : (facebook ? "Facebook-" : "Instagram-") + (story ? "story" : "post");
+  const video = editPost?.videoMode === "Video Studio";
+  const title = video ? "Video" : editPost ? "Bewerken" : (facebook ? "Facebook-" : "Instagram-") + (story ? "story" : "post");
 
   async function persist(post: Post) {
     return await save({
@@ -44,6 +46,8 @@ function Editor() {
     <PageLayout title={title} back={{ href: "/studio", label: "Content Studio" }} className="instagram-workspace st2-make">
       {!ready ? (
         <p role="status">Laden…</p>
+      ) : video && editPost ? (
+        <VideoConcept key={editPost.id} post={editPost} />
       ) : wizard ? (
         <>
           <PostWizard key={editPost?.id || "new"} postId={editPost?.id} />

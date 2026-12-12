@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, AudioLines, CalendarPlus, CircleCheck, Clapperboard, Download, Loader2, Merge, Square, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, AudioLines, CircleCheck, Clapperboard, Download, Loader2, Merge, PenLine, Square, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
 import { useWorkspace } from "@/components/workspace-provider";
 import { mediaRef } from "@/lib/media-ref";
@@ -115,11 +116,14 @@ export function StatusPill({ job }: { job: Job }) {
   );
 }
 
-/** Adds a finished video to the content calendar as an unplanned concept. */
-function useToCalendar() {
+/** Adds a finished video to Content Studio as a concept (also in the calendar once it has a date). Returns its id. */
+function useToStudio() {
   const { data, save } = useWorkspace();
-  return async (job: Job) => {
-    if (!job.fileId) return false;
+  return async (job: Job): Promise<string | null> => {
+    if (!job.fileId) return null;
+    // Used before: open the same concept instead of making a second one.
+    const existing = data.posts.find((p) => p.videoMode === "Video Studio" && p.media?.[0] === mediaRef(job.fileId!));
+    if (existing) return existing.id;
     const now = new Date().toISOString();
     const post: Post = {
       id: crypto.randomUUID(),
@@ -138,7 +142,7 @@ function useToCalendar() {
       videoMode: "Video Studio",
       ...(typeof job.settings.duration === "number" ? { duration: job.settings.duration } : {}),
     };
-    return save({ ...data, posts: [post, ...data.posts] });
+    return (await save({ ...data, posts: [post, ...data.posts] })) ? post.id : null;
   };
 }
 
@@ -146,7 +150,8 @@ function useToCalendar() {
 export function JobCard({ job, onChange, onVoiceOver, compact = false }: { job: Job; onChange: (j: Job) => void; onVoiceOver?: (j: Job) => void; compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const toCalendar = useToCalendar();
+  const toStudio = useToStudio();
+  const router = useRouter();
   const Icon = job.kind === "voice" ? AudioLines : job.kind === "merge" ? Merge : Clapperboard;
   async function cancel() {
     setBusy(true);
@@ -159,11 +164,12 @@ export function JobCard({ job, onChange, onVoiceOver, compact = false }: { job: 
       setBusy(false);
     }
   }
-  async function plan() {
+  async function openInStudio() {
     setBusy(true);
-    const ok = await toCalendar(job);
+    const id = await toStudio(job);
     setBusy(false);
-    setMsg(ok ? "In de kalender gezet als ongepland concept." : "Opslaan is niet gelukt.");
+    if (id) router.push("/studio/maken?post=" + encodeURIComponent(id));
+    else setMsg("Opslaan is niet gelukt. Probeer het opnieuw.");
   }
   return (
     <article className={"mdx-job" + (compact ? " is-compact" : "")} aria-label={job.title}>
@@ -196,8 +202,7 @@ export function JobCard({ job, onChange, onVoiceOver, compact = false }: { job: 
         {job.status === "failed" && job.error && !compact && <p className="mdx-job-error">{job.error}</p>}
         {msg && (
           <p className="mdx-job-msg" role="status">
-            {msg}{" "}
-            {msg.startsWith("In de kalender") && <Link href="/calendar">Naar de kalender</Link>}
+            {msg}
           </p>
         )}
         <div className="mdx-job-actions">
@@ -207,8 +212,8 @@ export function JobCard({ job, onChange, onVoiceOver, compact = false }: { job: 
             </a>
           )}
           {job.status === "completed" && job.fileId && job.kind !== "voice" && (
-            <button type="button" className="button secondary small" disabled={busy} onClick={() => void plan()}>
-              <CalendarPlus size={14} aria-hidden="true" /> In kalender
+            <button type="button" className="button secondary small" disabled={busy} onClick={() => void openInStudio()}>
+              <PenLine size={14} aria-hidden="true" /> In Content Studio
             </button>
           )}
           {job.status === "completed" && job.kind === "video" && onVoiceOver && (

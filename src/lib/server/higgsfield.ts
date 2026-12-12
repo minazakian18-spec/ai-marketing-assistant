@@ -110,6 +110,17 @@ export async function cancelVideo(requestId: string) {
   return r.ok;
 }
 
+/**
+ * Removes a finished request (prompt and files) from Higgsfield right away
+ * instead of after their 7-day retention. Only after Mavix has its own copy
+ * in the Bibliotheek; Higgsfield refuses (409) while a request still runs.
+ * Best effort: a failure only means Higgsfield deletes it after 7 days.
+ */
+export async function deleteRequest(requestId: string) {
+  const r = await call("/requests/" + encodeURIComponent(requestId), { method: "DELETE" });
+  return r.ok;
+}
+
 /** Uploads a reference file (image or video) and returns its public URL for the request. */
 export async function uploadReference(bytes: Buffer, contentType: string) {
   const r = await call("/files/generate-upload-url", { method: "POST", body: JSON.stringify({ content_type: contentType }) });

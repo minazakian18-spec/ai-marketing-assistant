@@ -3,7 +3,7 @@
 // and only with the settings that schema documents. Prices are never final:
 // see media-pricing.ts (estimate first, reserve a safe maximum, settle after).
 //
-// Higgsfield (https://docs.higgsfield.ai, checked 9 Dec 2026):
+// Higgsfield (https://docs.higgsfield.ai, checked 9 Dec 2026, re-checked 12 Dec 2026):
 //   kling-video/v2.5-turbo/pro/text-to-video   prompt, duration 5|10, cfg_scale 0-1, negative_prompt
 //   kling-video/v2.5-turbo/pro/image-to-video  + image_url
 //   minimax/hailuo-2.3/standard/text-to-video  prompt, duration 6|10, prompt_optimizer

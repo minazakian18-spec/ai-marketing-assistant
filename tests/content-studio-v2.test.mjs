@@ -98,3 +98,21 @@ test("dashboard: blocks can be hidden and reordered; a stored layout is repaired
   const hook = fs.readFileSync("src/components/dashboard/customize.tsx", "utf8");
   assert.match(hook, /try \{\s*const raw = localStorage\.getItem/);
 });
+
+test("Video Studio: a finished video is used in Content Studio as a concept (once), never shown as an image", () => {
+  const studio = serverLoader({})("src/lib/studio.ts");
+  const ref = "/api/library/media/11111111-2222-4333-8444-555555555555";
+  const ws = { posts: [{ id: "v1", prompt: "Reel", caption: "", hashtags: "", status: "draft", date: "", createdAt: "2026-12-12T10:00:00Z", variant: 0, contentType: "Reel", source: "manual", media: [ref], videoMode: "Video Studio" }], email: { campaigns: [] }, copies: [], campaigns: [], profile: {} };
+  const item = studio.studioItems(ws).find((i) => i.id === "v1");
+  assert.equal(item.image, undefined);
+  assert.equal(item.preview, "Video uit Video Studio");
+  assert.equal(item.href, "/studio/maken?post=v1");
+  const shared = fs.readFileSync("src/components/media/media-shared.tsx", "utf8");
+  assert.match(shared, /In Content Studio/);
+  assert.match(shared, /p\.videoMode === "Video Studio" && p\.media\?\.\[0\] === mediaRef\(job\.fileId!\)/, "no second concept for the same video");
+  const editor = fs.readFileSync("src/components/studio/social-editor.tsx", "utf8");
+  assert.match(editor, /<VideoConcept /);
+  const concept = fs.readFileSync("src/components/studio/video-concept.tsx", "utf8");
+  assert.match(concept, /Mavix plaatst video nog niet zelf/, "no false promise of publishing");
+  assert.doesNotMatch(fs.readFileSync("src/components/media/video-studio.tsx", "utf8"), /text: "[^"]*binnenkort/i, "no 'coming soon' on a workflow tile");
+});

@@ -23,10 +23,10 @@ const WORKFLOWS: { id: FlowId; label: string; text: string; Icon: typeof Type; m
   {
     id: "editor",
     label: "AI Video Editor",
-    text: "Beweging overnemen; bewerken binnenkort",
+    text: "Beweging uit een video op je foto",
     Icon: Repeat2,
     models: ["genjutsu-motion-transfer"],
-    soon: "Video's bewerken en verlengen komt binnenkort. Nu al beschikbaar: de beweging uit een video overnemen op je eigen foto's.",
+    soon: "Kies een MP4-video van minstens 4 seconden en één tot acht foto's. Mavix zet de beweging uit de video op je foto's.",
   },
 ];
 

@@ -1,6 +1,6 @@
 # Video Studio: Higgsfield instellen
 
-Stand 10 december 2026. Video Studio zit in Content Studio (tab "Video Studio", adres `/media`) en draait alleen op Higgsfield. ElevenLabs (voice-overs) staat uit en blijft uit tot de eigenaar besluit het aan te bieden (`MEDIA_VOICE=on`).
+Stand 12 december 2026 (API-documentatie opnieuw nagelopen op 12 december: eindpunten, velden, statussen en terugbetaling kloppen met de code). Video Studio zit in Content Studio (tab "Video Studio", adres `/media`) en draait alleen op Higgsfield. ElevenLabs (voice-overs) staat uit en blijft uit tot de eigenaar besluit het aan te bieden (`MEDIA_VOICE=on`).
 
 Tijdens de ontwikkeling is geen betaalde generatie gestart. Alle tests gebruiken een nagebootste Higgsfield.
 
@@ -28,6 +28,8 @@ Bron: de officiële API-documentatie van Higgsfield (`docs.higgsfield.ai`).
 - **Eigen foto of video:** `POST /files/generate-upload-url` geeft een upload-adres. Mavix zet het bestand daar neer en geeft het openbare adres aan het model.
 - Bij een bevestigde mislukte, afgekeurde of geannuleerde job gebruikt Mavix de bestaande terugbetaalregel. Verifieer die per model tegen de providerfactuur. Time-outs of ontbrekende aanvraag-ID kunnen nog kosten hebben. De reservering blijft dan open.
 - Het resultaat wordt in de Mediabibliotheek van de workspace opgeslagen. Het adres van Higgsfield verloopt, dus Mavix bewaart een eigen kopie.
+- **Opruimen:** zodra de kopie in de Bibliotheek staat en de credits zijn afgerekend, verwijdert Mavix de aanvraag bij Higgsfield (`DELETE /requests/{id}`): prompt en bestanden staan dan niet meer 7 dagen bij Higgsfield. Lukt dat niet, dan verwijdert Higgsfield ze zelf na 7 dagen.
+- **In Content Studio:** bij een klare video kies je "In Content Studio". Mavix maakt er één concept van (geen dubbele bij een tweede klik). Daar schrijf je de tekst, kies je een moment (dan staat hij in de kalender) en download je de video. Mavix plaatst video nog niet zelf op Instagram of Facebook; dat staat er ook zo bij.
 
 ## 3. Werkstromen in Video Studio
 
@@ -38,12 +40,12 @@ Bron: de officiële API-documentatie van Higgsfield (`docs.higgsfield.ai`).
 | Social Media Reels | Staand 9:16 voor Reels en Stories | Seedance 2.0, Cinema Studio 4.0 (beeldverhouding vast op 9:16) |
 | AI Commercials | Korte brief → Mavix schrijft een prompt (1 AI-credit) → je past hem aan → pas daarna betaald genereren | Kling, Seedance, Cinema Studio |
 | Cinema Studio | Filmische shots met camerabeweging, lens en tempo | Cinema Studio 4.0 |
-| AI Video Editor | Beweging uit een video overnemen op een eigen foto. Video's bewerken en verlengen staat op "binnenkort". | Motion transfer (Genjutsu) |
+| AI Video Editor | Beweging uit een video (MP4, minstens 4 seconden) overnemen op één tot acht eigen foto's. | Motion transfer (Genjutsu) |
 
 - De instellingen passen zich aan het gekozen model aan: alleen de duur, resolutie, beeldverhouding en camera-opties die dat model ondersteunt.
 - Cinema Studio 4.0 accepteert geen "auto"-waarden. Mavix stuurt camera, lens en tempo daarom alleen mee als je ze kiest.
 - Vóór elke betaalde generatie verschijnt een bevestigingsvenster met het aantal credits. Zonder klik op "Bevestigen" start er niets.
-- "Video bewerken" (Seedance 2.5 video-edit) is in de documentatie van Higgsfield te vinden, maar nog niet in Mavix ingebouwd. Daarom staat het op "binnenkort".
+- "Video bewerken" en "verlengen" (Seedance 2.5, Kling O3) zijn in de documentatie van Higgsfield te vinden, maar nog niet in Mavix ingebouwd. Video Studio toont ze niet.
 
 ## 4. Credits en veiligheid
 

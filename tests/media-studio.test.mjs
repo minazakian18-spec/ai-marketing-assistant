@@ -25,7 +25,7 @@ function setup({ settings = {}, hfConfigured = true, noSettings = false } = {}) 
   const access = { HttpError };
   const realHf = serverLoader({ "./access": access })("src/lib/server/higgsfield.ts");
   const realEl = serverLoader({ "./access": access })("src/lib/server/elevenlabs.ts");
-  const hf = { estimates: [0.35], status: { status: "queued" }, submits: [], cancels: [], cancelOk: true, submitResult: null, submitThrows: false, uploads: 0 };
+  const hf = { estimates: [0.35], status: { status: "queued" }, submits: [], cancels: [], deletes: [], cancelOk: true, submitResult: null, submitThrows: false, uploads: 0 };
   const el = { result: null, calls: 0 };
   const lib = { stored: [], storeError: null, readError: null };
   const mocks = {
@@ -43,6 +43,7 @@ function setup({ settings = {}, hfConfigured = true, noSettings = false } = {}) 
       },
       videoStatus: async () => hf.status,
       cancelVideo: async (id) => (hf.cancels.push(id), hf.cancelOk),
+      deleteRequest: async (id) => (hf.deletes.push(id), true),
       uploadReference: async () => (hf.uploads++, "https://cdn.example.com/ref-" + hf.uploads),
     },
     "./elevenlabs": {

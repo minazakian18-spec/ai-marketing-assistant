@@ -114,13 +114,14 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
       kind: postKind(p),
       campaignId: p.campaignId,
       title: postTitle(p),
-      preview: clip(p.caption),
+      preview: clip(p.caption) || (p.videoMode === "Video Studio" ? "Video uit Video Studio" : ""),
       status,
       statusLabel,
       updatedAt: p.updatedAt || p.createdAt,
       date: p.date || "",
       href: "/studio/maken?post=" + encodeURIComponent(p.id),
-      image: p.media?.[0],
+      // A Video Studio video is not an image; the list shows the type icon instead.
+      image: p.videoMode === "Video Studio" ? undefined : p.media?.[0],
     };
   });
   const mails: StudioItem[] = (data.email?.campaigns || []).map((c) => {
