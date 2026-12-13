@@ -343,6 +343,9 @@ export function HomeAllInOne() {
   );
 }
 
+// Label per plan on the homepage cards.
+const PLAN_BADGE: Record<string, string> = { starter: "Voordeligst", growth: "Meest gekozen", autopilot: "Beste keuze" };
+
 const AVATAR_COLORS = ["#5b3fd6", "#0f766e", "#db2777", "#d97706", "#2563eb"];
 const AVATAR_LETTERS = "ASMJL";
 
@@ -362,7 +365,7 @@ export function HomePricing() {
                 <li key={id} className={p.recommended ? "is-recommended" : undefined}>
                   <div className="home-plan-top">
                     <h3>{p.name}</h3>
-                    {p.recommended && <span className="home-plan-badge">Aanbevolen</span>}
+                    <span className={"home-plan-badge is-" + id}>{PLAN_BADGE[id]}</span>
                   </div>
                   <p className="home-plan-for">{p.audience}</p>
                   <div className="fx-avatars" aria-label={p.users + (p.users === 1 ? " gebruiker" : " gebruikers")}>
