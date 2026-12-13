@@ -1,529 +1,160 @@
-/* Mafix motion layer (loaded last in the app layout).
-   Timings: 150ms for small interactions, 220ms for panels, 5.2s for the AI
-   input light (only while typing or thinking). Only opacity, transform and
-   stroke-dashoffset are animated; never layout. Under prefers-reduced-motion
-   all of it stops. */
+/* Motion helpers (src/components/motion.tsx). All off under reduced motion. */
 
-:root {
-  --dur-fast: 150ms;
-  --dur-panel: 220ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px rgba(109, 40, 217, 0.55);
+/* 3D tilt */
+.fx-tilt {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.fx-tilt.is-tilting {
+  transition: transform 0.08s linear;
+}
+.fx-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / 0.35), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fx-tilt.is-tilting::after {
+  opacity: 1;
 }
 
-/* ================= AI input: gliding border light =================
-   A long, soft highlight glides around the input's rounded border.
-   Component: components/glow-border.tsx (SVG on the border's centre line;
-   the light is a set of centred dashes moved by stroke-dashoffset, so it
-   follows the real perimeter at a constant speed and adapts on resize). */
-.composer,
-.glow-host {
-  isolation: isolate;
+/* Number pop-in */
+.fx-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.fx-count.is-popped {
+  animation: fx-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes fx-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Text state swap */
+.fx-swap {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+}
+.fx-swap > *,
+.fx-swap::before {
+  grid-area: 1 / 1;
+}
+/* Reserves the width of the longest word without putting it in the text. */
+.fx-swap::before {
+  content: attr(data-longest);
+  visibility: hidden;
+}
+.fx-swap-word {
+  color: var(--mkt-accent, #5b3fd6);
+  animation: fx-swap-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes fx-swap-in {
+  from { transform: translateY(70%) rotateX(-60deg); opacity: 0; filter: blur(4px); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+
+/* Confetti */
+.fx-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-confetti i {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: fx-confetti 1.3s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
+}
+@keyframes fx-confetti {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 220px)) rotate(var(--rot)); opacity: 0; }
+}
+
+/* Success rate ring */
+.fx-ring {
   position: relative;
-  --gb-share: 0.1; /* length of the light, as a share of the perimeter */
-  --gb-width: 2px; /* thickness of the line */
-  --gb-speed: 5.2s; /* one full lap (typing and thinking alike: no jump when switching) */
-  --gb-line: #8b5cf6;
-  --gb-glow: #a78bfa;
-  --gb-glow-strength: 0.11;
-  /* Neutral, barely visible edge: the light is the only accent. */
-  --gb-edge: rgba(24, 18, 43, 0.07);
-  border-color: var(--gb-edge);
+  display: inline-grid;
+  place-items: center;
 }
-.composer:focus-within,
-.glow-host:focus-within {
-  /* Focus is shown by the whole input (edge + stronger glow), so the global
-     textarea ring would only draw a second box inside it. */
-  --gb-edge: rgba(109, 40, 217, 0.26);
-  --gb-glow-strength: 0.15;
-  border-color: var(--gb-edge);
-  box-shadow: none;
+.fx-ring svg {
+  transform: rotate(-90deg);
 }
-/* !important: the global field ring (design-system.css) uses a selector with
-   four :not() parts, which outranks any reasonable composer selector. */
-.app-shell .composer textarea:focus-visible {
-  box-shadow: none !important;
+.fx-ring-track,
+.fx-ring-bar {
+  fill: none;
+  stroke-width: 7;
 }
-.composer > *,
-.glow-host > * {
-  position: relative;
+.fx-ring-track {
+  stroke: rgb(91 63 214 / 0.14);
+}
+.fx-ring-bar {
+  stroke: #10b981;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fx-ring-num {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mkt-ink, #1e1b4b);
+}
+
+/* Hero demo publish button: state swap */
+.hp-publish.is-done {
+  background: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #fff !important;
+  animation: fx-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.hp-success {
+  position: absolute;
+  right: -18px;
+  bottom: 64px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid rgb(16 185 129 / 0.3);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(30 27 75 / 0.14);
+  transform: translateZ(40px);
+  animation: fx-float 5s ease-in-out infinite;
 }
-.composer .composer-drop {
-  position: absolute;
-  z-index: 3;
-}
-.composer > .glow-border,
-.glow-host > .glow-border {
-  position: absolute;
-  z-index: 1;
-  top: -1px;
-  left: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-panel) ease;
-}
-/* The light only shows while the composer has text or a real request runs
-   (data-glow, set by AgentComposer). When it stops, the animation is paused,
-   not removed: it resumes from the same spot, so switching between typing
-   and thinking never restarts or jumps. */
-/* ... and whenever the input has focus: clicking into the chat starts the
-   light, a slow, smooth lap in the brand colour. */
-.composer[data-glow] > .glow-border[data-ready],
-.composer:focus-within > .glow-border[data-ready],
-.glow-host:focus-within > .glow-border[data-ready] {
-  opacity: 1;
-}
-/* Each dash is --gb-part of the full length and centred on the same point;
-   the pattern repeats exactly once per lap, so the loop has no seam. */
-.glow-border rect {
-  --gb-len: calc(var(--gb-perimeter, 4000px) * var(--gb-share));
-  --gb-seg: calc(var(--gb-len) * var(--gb-part));
-  --gb-shift: calc((var(--gb-seg) - var(--gb-len)) / 2);
-  fill: none;
-  stroke-linecap: butt;
-  stroke-dasharray: var(--gb-seg) calc(var(--gb-perimeter, 4000px) - var(--gb-seg));
-  stroke-dashoffset: var(--gb-shift);
-  animation: gb-glide var(--gb-speed) linear infinite;
-  animation-play-state: paused;
-}
-.composer[data-glow]:not([data-paused]) .glow-border rect,
-.composer:focus-within .glow-border rect,
-.glow-host:focus-within .glow-border rect {
-  animation-play-state: running;
-}
-/* Focus: a clearly visible, smooth lap of brand-purple light; still soft. */
-.composer:focus-within,
-.glow-host:focus-within {
-  --gb-glow-strength: 0.3;
-  --gb-share: 0.16;
-}
-.composer:focus-within .gb-line rect,
-.glow-host:focus-within .gb-line rect {
-  opacity: 0.6;
-}
-@media (prefers-reduced-motion: reduce) {
-  .composer .glow-border rect,
-  .glow-host .glow-border rect {
-    animation: none;
-  }
-  .composer:focus-within > .glow-border,
-  .glow-host:focus-within > .glow-border {
-    opacity: 0.6;
-  }
-}
-.gb-line {
-  filter: blur(1px);
-}
-.gb-line rect {
-  stroke: var(--gb-line);
-  stroke-width: var(--gb-width);
-  opacity: 0.13;
-}
-.gb-glow {
-  filter: blur(6px);
-}
-.gb-glow rect {
-  stroke: var(--gb-glow);
-  stroke-width: calc(var(--gb-width) * 4);
-  opacity: var(--gb-glow-strength);
-}
-@keyframes gb-glide {
-  from {
-    stroke-dashoffset: var(--gb-shift);
-  }
-  to {
-    stroke-dashoffset: calc(var(--gb-shift) - var(--gb-perimeter, 4000px));
-  }
-}
-/* A real request is running: same speed (a different duration would make the
-   light jump), a slightly brighter glow. */
-.composer[data-busy] {
-  --gb-glow-strength: 0.17;
-}
-.composer.is-dragging > .glow-border {
-  opacity: 0;
-}
-/* The dashboard composer is the primary action: a calm, slightly raised card. */
-.agent-surface .composer {
-  border-color: var(--gb-edge);
-  box-shadow:
-    0 1px 2px rgba(24, 18, 43, 0.04),
-    0 10px 28px -14px rgba(76, 29, 149, 0.16);
-}
-.agent-surface .composer:focus-within {
-  border-color: var(--gb-edge);
-  box-shadow:
-    0 1px 2px rgba(24, 18, 43, 0.04),
-    0 12px 30px -14px rgba(76, 29, 149, 0.2);
-}
-/* ================= Mafix logo motion =================
-   Idle float (globals.css: 4.6s, a few px), hover: slight scale and a glow
-   that follows the logo's own shape (drop-shadow), never a rotation. The
-   thinking state only runs while a real request is in progress. */
-.mavi-avatar:hover {
-  transform: none;
-}
-.mavi-avatar .mavi,
-.mafix-brand .mafix-mark {
-  transition:
-    transform var(--dur-panel) var(--ease-out),
-    filter var(--dur-panel) ease;
-}
-.mavi-avatar:hover .mavi,
-.mafix-brand:hover .mafix-mark {
-  transform: scale(1.045);
-  filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.35));
-}
-/* Sidebar and header wordmark: a barely visible breath. */
-.mafix-brand .mafix-mark {
-  animation: mx-breathe 6s ease-in-out infinite;
-  transform-origin: 50% 60%;
-}
-@keyframes mx-breathe {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -1.5px;
-  }
-}
-
-/* ================= Mavi mascot =================
-   components/mavi.tsx MaviMascot. Transform/opacity only. Every state comes
-   from real app state (see useMascotState). */
-.mavi-mascot {
+.hp-success strong {
   display: block;
-  overflow: visible;
-  flex: none;
+  font-size: 13px;
+  color: var(--mkt-ink, #1e1b4b);
 }
-.mm-shadow {
-  fill: #3b1a8f;
-  opacity: 0.16;
-  transform-box: fill-box;
-  transform-origin: center;
+.hp-success small {
+  font-size: 11.5px;
+  color: var(--mkt-muted, #64748b);
 }
-.mm-figure,
-.mm-eye,
-.mm-arm,
-.mm-face,
-.mm-pupil {
-  transform-box: fill-box;
-  transform-origin: center;
+@keyframes fx-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
 }
-.mm-figure {
-  transform-origin: 50% 100%;
-  transition: transform 320ms var(--ease-out);
-}
-.mm-highlight {
-  fill: #fff;
-  opacity: 0.45;
-}
-.mm-arm {
-  fill: none;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.mm-arm-l {
-  transform-origin: 100% 0;
-}
-.mm-arm-r {
-  transform-origin: 0 0;
-}
-.mm-cheek {
-  fill: #ff8ccf;
-  opacity: 0.35;
-}
-.mm-mouth {
-  fill: none;
-  stroke: #1d1040;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.mm-flat,
-.mm-sad,
-.mm-happy,
-.mm-dots {
-  opacity: 0;
-}
-.mm-pupil {
-  transition: transform 260ms var(--ease-out);
-}
-.mm-spark {
-  fill: #c4b5fd;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.mm-dots circle {
-  fill: #a78bfa;
-}
-
-/* Placement: only in an Agent conversation, small, bottom right on the top
-   edge of the input (above the border, never over text or buttons). */
-.ag-composer-wrap {
-  position: relative;
-}
-/* Its own strip above the input, so it never covers a message or notice;
-   only its feet rest on the composer's top edge. */
-.ag-composer-wrap.has-mascot {
-  padding-top: 36px;
-}
-.ag-composer-mascot {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  right: 22px;
-  pointer-events: none;
-}
-
-/* Idle: a slow float, a blink every few seconds, the spark twinkles. */
-.mavi-mascot.is-idle .mm-figure {
-  animation: mm-float 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.mavi-mascot.is-idle .mm-shadow {
-  animation: mm-shadow 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.mavi-mascot:is(.is-idle, .is-typing) .mm-eye {
-  animation: mm-blink 5.6s ease-in-out infinite;
-}
-.mavi-mascot.is-idle .mm-spark {
-  animation: mm-twinkle 3.2s ease-in-out infinite;
-}
-/* Typing: attentive. Leans a little towards the input and looks down at it. */
-.mavi-mascot.is-typing .mm-figure {
-  transform: rotate(-4deg) translateY(1px);
-}
-.mavi-mascot.is-typing .mm-pupil {
-  transform: translate(-0.6px, 1.4px);
-}
-.mavi-mascot.is-typing .mm-spark {
-  opacity: 0.5;
-}
-/* Thinking: looks up, breathes, three dots pulse instead of the spark. */
-.mavi-mascot.is-thinking .mm-figure {
-  animation: mm-breathe 2.2s ease-in-out infinite;
-}
-.mavi-mascot.is-thinking .mm-pupil {
-  transform: translate(1.2px, -1.6px);
-}
-.mavi-mascot.is-thinking .mm-smile {
-  opacity: 0;
-}
-.mavi-mascot.is-thinking .mm-flat {
-  opacity: 1;
-}
-.mavi-mascot.is-thinking .mm-spark {
-  opacity: 0;
-}
-.mavi-mascot.is-thinking .mm-dots {
-  opacity: 1;
-}
-.mavi-mascot.is-thinking .mm-dots circle {
-  animation: mm-dot 1.2s ease-in-out infinite;
-}
-.mavi-mascot.is-thinking .mm-dots circle:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.mavi-mascot.is-thinking .mm-dots circle:nth-child(3) {
-  animation-delay: 0.3s;
-}
-.mavi-mascot.is-thinking .mm-arm-r {
-  animation: mm-wave 2.2s ease-in-out infinite;
-}
-/* Done: one small hop with happy eyes, then back to idle (state change). */
-.mavi-mascot.is-done .mm-figure {
-  animation: mm-hop 700ms var(--ease-out) 1;
-}
-.mavi-mascot.is-done .mm-eyes {
-  opacity: 0;
-}
-.mavi-mascot.is-done .mm-happy {
-  opacity: 1;
-}
-.mavi-mascot.is-done .mm-spark {
-  animation: mm-twinkle 900ms ease-in-out 1;
-}
-/* Error: concerned, a slight droop. Never cheerful. */
-.mavi-mascot.is-error .mm-figure {
-  transform: rotate(3deg) translateY(1.5px);
-}
-.mavi-mascot.is-error .mm-smile,
-.mavi-mascot.is-error .mm-spark,
-.mavi-mascot.is-error .mm-cheek {
-  opacity: 0;
-}
-.mavi-mascot.is-error .mm-sad {
-  opacity: 1;
-}
-.mavi-mascot.is-error .mm-eye {
-  transform: scaleY(0.82);
-}
-.mm-eyes,
-.mm-happy,
-.mm-smile,
-.mm-flat,
-.mm-sad,
-.mm-dots,
-.mm-spark,
-.mm-cheek {
-  transition: opacity 200ms ease;
-}
-@keyframes mm-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-@keyframes mm-shadow {
-  0%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.16;
-  }
-  50% {
-    transform: scaleX(0.86);
-    opacity: 0.1;
-  }
-}
-@keyframes mm-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
-@keyframes mm-twinkle {
-  0%,
-  100% {
-    transform: scale(0.85) rotate(0deg);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scale(1.1) rotate(20deg);
-    opacity: 1;
-  }
-}
-@keyframes mm-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.025, 0.985) translateY(-1px);
-  }
-}
-@keyframes mm-dot {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-1.5px);
-  }
-}
-@keyframes mm-wave {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-14deg);
-  }
-}
-@keyframes mm-hop {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  35% {
-    transform: translateY(-5px) scale(1.02, 0.98);
-  }
-  70% {
-    transform: translateY(0) scale(1.03, 0.97);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* ================= Interaction polish ================= */
-/* One focus ring everywhere, keyboard only. */
-.app-shell :is(a, button, [role="button"], [role="tab"], [role="menuitem"], summary, select, input[type="checkbox"], input[type="radio"]):focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.app-shell .button {
-  transition:
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-out);
-}
-.app-shell .button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-.app-shell .button:active:not(:disabled) {
-  transform: translateY(0);
-}
-.app-shell .button[aria-busy="true"] {
-  cursor: progress;
-}
-/* Cards that are links lift a little; static cards do not move. */
-.app-shell a:is(.ui-card, .studio-option, .dash-action, .st-channel, .lb-draft) {
-  transition:
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-out);
-}
-.app-shell a:is(.ui-card, .studio-option, .dash-action):hover {
-  transform: translateY(-1px);
-}
-.app-shell :disabled {
-  cursor: not-allowed;
+@media (max-width: 860px) {
+  .hp-success { right: 8px; bottom: 56px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mafix-brand .mafix-mark {
-    animation: none;
-  }
-  /* Reduced motion: no travelling light. While typing or thinking the
-     composer shows a calm, static purple edge instead. */
-  .composer > .glow-border {
-    display: none;
-  }
-  .composer[data-glow] {
-    --gb-edge: rgba(109, 40, 217, 0.32);
-    border-color: var(--gb-edge);
-  }
-
-  /* Mavi stays still; the state still shows in the face (eyes, mouth). */
-  .mavi-mascot *,
-  .mavi-mascot .mm-figure {
-    animation: none !important;
-    transition: none !important;
-  }
-  .mavi-avatar .mavi,
-  .mafix-brand .mafix-mark,
-  .app-shell .button,
-  .app-shell a:is(.ui-card, .studio-option, .dash-action, .st-channel, .lb-draft) {
-    transition: none;
-  }
-  .mavi-avatar:hover .mavi,
-  .mafix-brand:hover .mafix-mark,
-  .app-shell .button:hover:not(:disabled),
-  .app-shell a:is(.ui-card, .studio-option, .dash-action):hover {
-    transform: none;
-  }
+  .fx-tilt, .fx-count, .fx-swap-word, .hp-success, .hp-publish { animation: none !important; transition: none !important; transform: none !important; }
 }

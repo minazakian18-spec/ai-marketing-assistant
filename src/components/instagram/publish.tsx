@@ -1,7 +1,8 @@
 "use client";
 import { BrandIcon } from "@/components/brand-icon";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { confettiBurst } from "@/components/motion";
 import { ExternalLink, Send } from "lucide-react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
@@ -199,6 +200,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const publishRef = useRef<HTMLButtonElement>(null);
   const own = postPlatforms(post);
   const [where, setWhere] = useState<"instagram" | "facebook" | "both">(own.length === 2 ? "both" : own[0]);
   // After a partial publish only the platforms that are still open can be
@@ -227,6 +229,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
     if (!r.ok) return setError(d.error || "Publiceren is niet gelukt. Er is niets gepubliceerd.");
     // Partly published: say per platform what did not work; the open one can be retried.
     if (d.status === "partial") setError(Object.entries((d.results || {}) as Record<string, { status: string; error?: string }>).filter(([, v]) => v.status === "failed").map(([k, v]) => (k === "facebook" ? "Facebook" : "Instagram") + ": " + (v.error || "niet gelukt")).join(" ") || "Niet op alle platformen geplaatst.");
+    if (d.status !== "partial") confettiBurst(publishRef.current);
     window.dispatchEvent(new Event("mafix:workspace-reload"));
   }
 
@@ -247,7 +250,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
           </button>
         ))}
       </div>}
-      <button type="button" className="button primary" disabled={blocked || busy} onClick={() => setOpen(true)} aria-describedby={blocked ? "pub-" + post.id : undefined}>
+      <button ref={publishRef} type="button" className="button primary" disabled={blocked || busy} onClick={() => setOpen(true)} aria-describedby={blocked ? "pub-" + post.id : undefined}>
         <Send size={14} aria-hidden="true" />
         {busy ? "Publiceren…" : partial ? "Opnieuw plaatsen op " + whereLabel : choose ? "Nu publiceren" : "Nu publiceren op " + whereLabel}
       </button>

@@ -3,6 +3,8 @@ import { ArrowRight, CalendarDays, ChartNoAxesCombined, Inbox, LayoutDashboard, 
 import { Reveal } from "./reveal";
 import { PromoLine } from "./promo-line";
 import { InstagramLogo, GmailLogo } from "@/components/brand-logos";
+import { CountUp, SuccessRing, Tilt, WordSwap } from "@/components/motion";
+import { HeroPublishButton } from "./hero-publish";
 
 // Homepage hero: one clear promise, two actions, and the product itself on
 // the right (built from HTML, in the app's own design), with illustrative
@@ -18,7 +20,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={60}>
             <h1 className="mkt-hero2-title">
-              Alle marketing.
+              Alle <WordSwap words={["marketing.", "content.", "reviews.", "e-mails.", "ads."]} />
               <br />
               Eén intelligent platform.
             </h1>
@@ -45,7 +47,9 @@ export function Hero() {
           </Reveal>
         </div>
         <Reveal delay={200} className="mkt-hero2-visual">
-          <HeroProduct />
+          <Tilt className="mkt-hero2-tilt" max={5}>
+            <HeroProduct />
+          </Tilt>
         </Reveal>
       </div>
     </section>
@@ -90,22 +94,22 @@ function HeroProduct() {
             <dl className="hp-kpis">
               <div>
                 <dt>Reviewscore</dt>
-                <dd>4,7</dd>
+                <dd><CountUp value={4.7} decimals={1} /></dd>
                 <small>128 reviews</small>
               </div>
               <div>
                 <dt>Gepland</dt>
-                <dd>6</dd>
+                <dd><CountUp value={6} /></dd>
                 <small>deze week</small>
               </div>
               <div>
                 <dt>Geopend</dt>
-                <dd>46%</dd>
+                <dd><CountUp value={46} suffix="%" /></dd>
                 <small>nieuwsbrief</small>
               </div>
               <div>
                 <dt>Ads-klikken</dt>
-                <dd>1.284</dd>
+                <dd><CountUp value={1284} /></dd>
                 <small>30 dagen</small>
               </div>
             </dl>
@@ -122,7 +126,7 @@ function HeroProduct() {
                 </div>
                 <div className="hp-btns">
                   <span className="hp-btn">Bewerken</span>
-                  <span className="hp-btn is-primary">Publiceren</span>
+                  <HeroPublishButton />
                 </div>
               </div>
               <div className="hp-card">
@@ -162,6 +166,13 @@ function HeroProduct() {
         <p className="hp-agent-a">
           <img src="/mafix-mark.svg" alt="" width={14} height={14} /> Ik heb 3 posts en 1 nieuwsbrief als concept klaargezet. Wil je ze bekijken?
         </p>
+      </div>
+      <div className="hp-success">
+        <SuccessRing value={98} label="Publicaties geslaagd" size={52} />
+        <span>
+          <strong>Publicaties geslaagd</strong>
+          <small>laatste 30 dagen · voorbeeld</small>
+        </span>
       </div>
       <figcaption className="hp-caption">Illustratie met voorbeeldgegevens, geen klantresultaten.</figcaption>
     </figure>

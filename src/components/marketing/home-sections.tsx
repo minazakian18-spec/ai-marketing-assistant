@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
-import { PLAN_IDS, PLANS, euro } from "@/lib/plans";
+import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { siBrevo, siBuffer, siSemrush } from "simple-icons";
 import { ALSO_IN_MAFIX, CHECKED, TOOL_PRICES, TOOLS_TOTAL_EUR, USD_TO_EUR, type ToolLogo } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
+import { CountUp, Tilt } from "@/components/motion";
 import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
 
 // Homepage sections (December 2026 redesign). Rules the copy follows:
@@ -316,10 +317,10 @@ export function HomeAllInOne() {
                 <span>
                   {TOOL_PRICES.length} abonnementen, {TOOL_PRICES.length} logins
                 </span>
-                <strong>ca. {euro(TOOLS_TOTAL_EUR)} per maand</strong>
+                <strong>ca. <CountUp value={TOOLS_TOTAL_EUR} currency /> per maand</strong>
               </p>
             </div>
-            <div className="home-aio-mafix">
+            <Tilt className="home-aio-mafix" max={4}>
               <h3>In Mafix {growth.name}</h3>
               <ul>
                 {[...TOOL_PRICES.map((t) => t.task), ...ALSO_IN_MAFIX].map((task) => (
@@ -329,12 +330,12 @@ export function HomeAllInOne() {
                 ))}
               </ul>
               <p className="home-plan-price">
-                <strong>{euro(growth.monthlyPrice)}</strong> per maand, exclusief btw
+                <strong><CountUp value={growth.monthlyPrice} currency /></strong> per maand, exclusief btw
               </p>
               <p className="home-aio-win">
                 Losse tools kosten ruim {String(times).replace(".", ",")}× zoveel. En je bent veel minder tijd kwijt: één werkruimte die je merk al kent.
               </p>
-            </div>
+            </Tilt>
           </div>
           <p className="home-aio-note">
             Goedkoopste betaalde pakket van elke tool bij maandelijkse betaling, bekeken op {CHECKED}. Dollarprijzen omgerekend tegen $1 = €{String(USD_TO_EUR).replace(".", ",")}. Prijzen kunnen wijzigen en verschillen per land; in Mafix gelden de limieten van je pakket.
@@ -365,7 +366,7 @@ export function HomePricing() {
                   </div>
                   <p className="home-plan-for">{p.audience}</p>
                   <p className="home-plan-price">
-                    <strong>{euro(p.monthlyPrice)}</strong> per maand
+                    <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
                   </p>
                   <ul>
                     {p.highlights.slice(0, 4).map((h) => (
