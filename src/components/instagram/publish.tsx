@@ -14,8 +14,8 @@ import type { Post } from "@/lib/types";
 // Nothing is published without the confirmation dialog.
 
 export type Capability = { ready: boolean; code: string; message: string; account?: string };
-const DEMO: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mavix niet naar Instagram." };
-const DEMO_FB: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mavix niet naar Facebook." };
+const DEMO: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mafix niet naar Instagram." };
+const DEMO_FB: Capability = { ready: false, code: "demo", message: "In de testmodus publiceert Mafix niet naar Facebook." };
 const FAILED: Capability = { ready: false, code: "error", message: "De publicatiestatus kon niet worden geladen." };
 
 type Both = { instagram: Capability; facebook: Capability };
@@ -93,7 +93,7 @@ export function InstagramPublishPanel({ capability }: { capability: Capability |
     return (
       <div className={"ig-pubbar" + (capability.code === "demo" ? "" : " is-blocked")}>
         <Send size={14} aria-hidden="true" />
-        <span>{capability.code === "demo" ? capability.message : capability.message + " Tot die tijd plan je posts in Mavix en plaats je ze zelf, bijvoorbeeld met Kopiëren."}</span>
+        <span>{capability.code === "demo" ? capability.message : capability.message + " Tot die tijd plan je posts in Mafix en plaats je ze zelf, bijvoorbeeld met Kopiëren."}</span>
         {["not_connected", "reconnect", "permission_missing"].includes(capability.code) && (
           <Link className="button secondary" href="/account/integraties">
             {capability.code === "not_connected" ? "Instagram koppelen" : capability.code === "reconnect" ? "Opnieuw verbinden" : "Bekijk koppeling"}
@@ -134,7 +134,7 @@ export function FacebookPublishBar() {
   return (
     <div className={"ig-pubbar" + (fb.ready ? " is-ready" : waiting ? " is-waiting" : " is-blocked")}>
       <BrandIcon brand="facebook" size={14} />
-      <span>{fb.ready ? <><strong>Publiceren naar {fb.account || "je Facebook-pagina"} staat klaar.</strong> Kies per post Instagram, Facebook of allebei.</> : waiting ? <><strong>Facebook: goedkeuring van Meta vereist.</strong> Meta heeft de machtigingen voor Facebook-pagina&apos;s nog niet aan Mavix gegeven. Je kunt Facebook-posts al voorbereiden en inplannen.</> : fb.message}</span>
+      <span>{fb.ready ? <><strong>Publiceren naar {fb.account || "je Facebook-pagina"} staat klaar.</strong> Kies per post Instagram, Facebook of allebei.</> : waiting ? <><strong>Facebook: goedkeuring van Meta vereist.</strong> Meta heeft de machtigingen voor Facebook-pagina&apos;s nog niet aan Mafix gegeven. Je kunt Facebook-posts al voorbereiden en inplannen.</> : fb.message}</span>
       {!fb.ready && !waiting && ["not_connected", "reconnect", "permission"].includes(fb.code) && (
         <Link className="button secondary" href="/account/integraties#facebook">
           {fb.code === "not_connected" ? "Facebook koppelen" : "Opnieuw verbinden"}

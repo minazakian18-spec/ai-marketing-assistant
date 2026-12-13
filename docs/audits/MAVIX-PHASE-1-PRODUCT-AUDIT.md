@@ -1,4 +1,4 @@
-# Mavix — Fase 1: productaudit, informatiearchitectuur, UX en navigatie
+# Mafix — Fase 1: productaudit, informatiearchitectuur, UX en navigatie
 
 Datum: 23 oktober 2026 · Basis: `main` = `mavix-2.0` = `2565f56` (bevestigd met `git fetch`; lokaal, `origin/main` en `origin/mavix-2.0` wijzen naar dezelfde commit).
 
@@ -26,8 +26,8 @@ Rechten: *iedereen* = elk werkruimtelid; *beheer* = OWNER/ADMIN (API-routes cont
 | `/` Home | Product begrijpen (ondernemer) | Werkt, eigen metadata | — | Belooft koppelingen eerlijk ("wacht op toegang"); behouden. |
 | `/pricing` | Pakketten vergelijken | Werkt | `pricing-content.ts` | "soon"-markeringen zijn eerlijk; behouden. |
 | `/demo` | Demo aanvragen | Werkt | e-mailprovider | — |
-| `/aanvragen`, `/aanvragen/bedankt` | Account aanvragen (besloten beta) | Werkt | `account_applications` | Titel miste "· Mavix" → **opgelost** (P3). |
-| `/login`, `/register`, `/forgot-password`, `/reset-password` | Toegang | Werkt (code + 200) | Supabase Auth | Alle vier heetten "Account \| Mavix" → **opgelost**, nu unieke titels (P3). |
+| `/aanvragen`, `/aanvragen/bedankt` | Account aanvragen (besloten beta) | Werkt | `account_applications` | Titel miste "· Mafix" → **opgelost** (P3). |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Toegang | Werkt (code + 200) | Supabase Auth | Alle vier heetten "Account \| Mafix" → **opgelost**, nu unieke titels (P3). |
 | `/privacy`, `/voorwaarden`, `/cookies`, `/gegevens-verwijderen` | Juridisch | Werkt | — | `/legal/*` redirect permanent; ok. |
 | `/nieuwsbrief/*` | Publiek aanmeldformulier | Werkt | newsletter-tabellen | — |
 
@@ -36,9 +36,9 @@ Rechten: *iedereen* = elk werkruimtelid; *beheer* = OWNER/ADMIN (API-routes cont
 | Route | Doel | Navigatie | Staat / externe afhankelijkheid | Belangrijkste frictie |
 |---|---|---|---|---|
 | `/dashboard` | Startpunt, to-do's, snelle acties | Bovenaan | Werkt | Activiteit toonde "Demo gepubliceerd" ook bij echte publicaties (**P2, opgelost**). |
-| `/agent` | Gesprek met Mavix Agent, projecten | Dagelijks werk | Werkt met AI-model; testmodus geeft eerlijke melding | — |
-| `/studio` (+ `/nieuw`, `/tekst`, `/campagne`) | Content maken | Dagelijks werk | Werkt | Geneste routes toonden kruimelpad "Werkruimte / Mavix" (**P2, opgelost**). |
-| `/inbox` | Gesprekken uit Gmail, Instagram, Messenger, WhatsApp | Dagelijks werk | Meta/Google-koppelingen | Onbekende afzender: "Geen overeenkomend Mavix-contact", zonder actie om het contact op te slaan (**P2, uitgesteld**, zie §6). |
+| `/agent` | Gesprek met Mafix Agent, projecten | Dagelijks werk | Werkt met AI-model; testmodus geeft eerlijke melding | — |
+| `/studio` (+ `/nieuw`, `/tekst`, `/campagne`) | Content maken | Dagelijks werk | Werkt | Geneste routes toonden kruimelpad "Werkruimte / Mafix" (**P2, opgelost**). |
+| `/inbox` | Gesprekken uit Gmail, Instagram, Messenger, WhatsApp | Dagelijks werk | Meta/Google-koppelingen | Onbekende afzender: "Geen overeenkomend Mafix-contact", zonder actie om het contact op te slaan (**P2, uitgesteld**, zie §6). |
 | `/calendar` | Planning + Google Agenda | Dagelijks werk | Google Calendar | — |
 | `/social` | Instagram-posts, wachtrij, publiceren | Marketing | Meta (Instagram) | Statuslabel "Demo gepubliceerd" bij echte publicatie (**P2, opgelost**). |
 | `/email` | Campagnes, verzending | Marketing | e-mailprovider, toestemming | "Demo verzonden" bij echte verzending (**P2, opgelost**). |
@@ -47,7 +47,7 @@ Rechten: *iedereen* = elk werkruimtelid; *beheer* = OWNER/ADMIN (API-routes cont
 | `/seo` (+ `/rapport/[id]`) | SEO Intelligence | Marketing | Search Console | Rapportroute toonde geen modulenaam (**opgelost**). |
 | `/contacten` | Contactendatabase, toestemming | Groei | newsletter, (contactsync: niet in deze fase) | — |
 | `/inzichten` | Interpretatie + volgende acties | Groei | gekoppelde bronnen | Volgende acties linken al naar de juiste module. |
-| `/brand-hub` | Merkidentiteit en context | Merk | — | Mavix-kant heette ook "Bedrijfsprofiel" / "merkprofiel" (**P2, opgelost**). |
+| `/brand-hub` | Merkidentiteit en context | Merk | — | Mafix-kant heette ook "Bedrijfsprofiel" / "merkprofiel" (**P2, opgelost**). |
 | `/bedrijfsprofiel` | Oud adres Brand Hub | — | — | Was een **tweede kopie** van de Brand Hub (200) → nu echte redirect 307 (**P3, opgelost**). |
 | `/library` | Bibliotheek: media en concepten | Merk | — | Links naar Studio/Social aanwezig. |
 | `/account/*` | Instellingen (persoonlijk + werkruimte) | Systeem | Supabase, Stripe (betalingen niet actief) | "Integraties" heette in de instellingennavigatie "Data en koppelingen" (**P2, opgelost**). |
@@ -62,13 +62,13 @@ Lege/laad/fout-staten: de modules gebruiken een gedeeld `panel ig-empty`-patroon
 | Groep (huidig) | Items | Voorgesteld | Waarom |
 |---|---|---|---|
 | — | Dashboard | ongewijzigd | |
-| **Werkruimte** | Mavix Agent, Content Studio, Inbox, Kalender | **Dagelijks werk** (doorgevoerd) | "Werkruimte" betekent elders het bedrijfsaccount (Team: "Wissel van werkruimte", Facturatie, Beheer, deactiveren). Eén woord, één betekenis. |
+| **Werkruimte** | Mafix Agent, Content Studio, Inbox, Kalender | **Dagelijks werk** (doorgevoerd) | "Werkruimte" betekent elders het bedrijfsaccount (Team: "Wissel van werkruimte", Facturatie, Beheer, deactiveren). Eén woord, één betekenis. |
 | Marketing | Social, E-mail, Reviews, Google Ads, SEO Intelligence | ongewijzigd | Kanalen bij elkaar; Ads is eerlijk "in ontwikkeling". |
 | Groei | Contacten, Inzichten | ongewijzigd | |
 | Merk | Brand Hub, Bibliotheek | ongewijzigd | |
 | Systeem | Integraties, Instellingen | ongewijzigd; Integraties heet nu ook in Instellingen zo | |
 
-Bovenbalk: was overal "Werkruimte / {pagina}", met "Mavix" als pagina op geneste routes. Nu staat er "{bedrijfsnaam} / {pagina}", met de module op elke geneste route (`pageLabel`). Elke module heeft nu een eigen tabbladtitel ("Contacten | Mavix"); eerst heette elke app-pagina "Werkruimte | Mavix".
+Bovenbalk: was overal "Werkruimte / {pagina}", met "Mafix" als pagina op geneste routes. Nu staat er "{bedrijfsnaam} / {pagina}", met de module op elke geneste route (`pageLabel`). Elke module heeft nu een eigen tabbladtitel ("Contacten | Mafix"); eerst heette elke app-pagina "Werkruimte | Mafix".
 
 Bewust **niet** verplaatst (geen herindeling om de sidebar korter te maken):
 - **Agent ↔ Content Studio**: verschillende taken (gesprek/opdracht vs. formulier om te maken). Agent-acties linken door naar de module.
@@ -81,10 +81,10 @@ Bewust **niet** verplaatst (geen herindeling om de sidebar korter te maken):
 | Begrip | Gekozen | Was ook | Status |
 |---|---|---|---|
 | Bedrijfsaccount (tenant) | Werkruimte | sidebargroep "Werkruimte" | Sidebargroep hernoemd |
-| Merkcontext in Mavix | Brand Hub | "Bedrijfsprofiel (Brand Hub)", "Bedrijfsprofiel in Mavix", "merkprofiel" | Opgelost; "Bedrijfsprofiel" betekent nu alleen Google Bedrijfsprofiel |
+| Merkcontext in Mafix | Brand Hub | "Bedrijfsprofiel (Brand Hub)", "Bedrijfsprofiel in Mafix", "merkprofiel" | Opgelost; "Bedrijfsprofiel" betekent nu alleen Google Bedrijfsprofiel |
 | Gekoppelde diensten | Integraties | "Data en koppelingen" | Opgelost |
-| Conversatie-AI | Mavix Agent | — | Consistent |
-| Schrijfhulp in modules | Mavix AI | — | Bewust apart: knop/label voor tekst laten (her)schrijven binnen een module; gedocumenteerd, niet gewijzigd |
+| Conversatie-AI | Mafix Agent | — | Consistent |
+| Schrijfhulp in modules | Mafix AI | — | Bewust apart: knop/label voor tekst laten (her)schrijven binnen een module; gedocumenteerd, niet gewijzigd |
 | Status `scheduled` | Ingepland | "Gepland" (dashboard) | Opgelost |
 | Status `published`/`sent` | Gepubliceerd / Verzonden **alleen met bevestiging van de provider** | "Demo gepubliceerd", "Demo verzonden" voor alles | Opgelost (`src/lib/status-labels.ts`); oude records zonder bevestiging houden "Demo …" |
 | Status `draft` | "Concept" (Studio, kaart-status) en "Wacht op goedkeuring" (kanaaloverzicht, e-mail) | — | **Open vraag**: zelfde status, twee labels. "Wacht op goedkeuring" is handelingsgericht, "Concept" beschrijft het object. Niet eenzijdig gewijzigd. |
@@ -142,11 +142,11 @@ Geen P0- of P1-bevindingen.
 ## 8. Tests en bewijs
 
 - `npm run build` ✔ · `npx tsc --noEmit` ✔ · `npm test` 438/438 ✔ (6 nieuw) · `npm run lint` 0 fouten (14 bestaande waarschuwingen, ongewijzigd).
-- Browser, routes: alle 42 routes opgevraagd. App-pagina's 200 met eigen titel (bv. "Contacten | Mavix", "Team | Mavix", "Inloggen | Mavix"); `/bedrijfsprofiel`, `/instagram-ai`, `/contentkalender` en `/legal/privacy` geven een echte redirect.
-- Browser, kruimelpad: "Mavix / Content Studio" op `/studio/nieuw`, "Mavix / Brand Hub" na `/bedrijfsprofiel`, "Mavix / Team" op `/account/team`.
+- Browser, routes: alle 42 routes opgevraagd. App-pagina's 200 met eigen titel (bv. "Contacten | Mafix", "Team | Mafix", "Inloggen | Mafix"); `/bedrijfsprofiel`, `/instagram-ai`, `/contentkalender` en `/legal/privacy` geven een echte redirect.
+- Browser, kruimelpad: "Mafix / Content Studio" op `/studio/nieuw`, "Mafix / Brand Hub" na `/bedrijfsprofiel`, "Mafix / Team" op `/account/team`.
 - Browser, focus: vóór de fix had de sidebarlink "Content Studio" `outline: none` en `box-shadow: none`. Daarna waren 0 van de 142 elementen onzichtbaar.
 - Tablet 768 px: sidebar toont "Dagelijks werk" en er is geen horizontale overloop (753 px document bij 768 px viewport, inclusief scrollbalk).
-- Schermafbeelding vóór (eerdere sessie): kruimelpad "Werkruimte / Contacten". Na: "Mavix / Contacten". In testmodus heeft het voorbeeldprofiel geen bedrijfsnaam, dus valt het terug op "Mavix".
+- Schermafbeelding vóór (eerdere sessie): kruimelpad "Werkruimte / Contacten". Na: "Mafix / Contacten". In testmodus heeft het voorbeeldprofiel geen bedrijfsnaam, dus valt het terug op "Mafix".
 
 ## 9. Open vragen die implementatie blokkeren
 

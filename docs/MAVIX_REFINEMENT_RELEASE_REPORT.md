@@ -1,4 +1,4 @@
-# Mavix — Refinement Release Report
+# Mafix — Refinement Release Report
 
 Datum: 10 december 2026 · Branch: `release/mavix-refinement` · Worktree: `C:\Documents\mavix-release`
 Auteur: Claude (integratie en kwaliteitscontrole) op basis van het werk van Claude (product) en Codex (engineering).
@@ -21,7 +21,7 @@ Inventaris van de basis (`9608218`) vergeleken met de release-branch:
 | Verwijderde bestanden | geen |
 | `package.json` / `package-lock.json` | ongewijzigd (geen nieuwe dependencies) |
 | Zijbalk (16 onderdelen), Brand Hub (7 stappen + samenvatting), Content Studio-tabs, Social Post/Story/Facebook, e-mailwizard (5 stappen), Video Studio, Google Ads-tabs, Reviews, Inbox, Contacten, Kalender, Inzichten, Integraties, Instellingen | in de browser aanwezig en werkend (§4, §9) |
-| Mavix-identiteit (kleuren, typografie, zijbalk, dashboardindeling) | ongewijzigd; geen nieuwe lay-out |
+| Mafix-identiteit (kleuren, typografie, zijbalk, dashboardindeling) | ongewijzigd; geen nieuwe lay-out |
 
 Functies die Codex bewust strenger maakte (geen verwijdering, wel ander gedrag): video's starten alleen met een verse serverprijsopgave; een onzekere providersubmissie houdt de reservering vast; de e-mailverzending stopt bij een onzekere providerfout in plaats van door te gaan; de AI-budgetcontrole faalt gesloten (503) bij een ontbrekende databasefunctie of onbekend modelprijs.
 
@@ -44,7 +44,7 @@ Functies die Codex bewust strenger maakte (geen verwijdering, wel ander gedrag):
 | E-mailwizard 5 stappen, genereren, inplannen | concept geschreven; inplannen weigert eerlijk zonder https-link voor de knop (validatie werkt); concept blijft bewaard als "Ongepland" |
 | Contentkalender | alle onderdelen zichtbaar op hun dag; tellers Concept 2 / Ingepland 1 |
 | Dashboard | begroeting met bedrijfsnaam, Agent-blok, vier statistieken (Actieve campagnes = 1), to-do's 2/6, Reviews, Instagram-posts (1 concept, 1 ingepland), Aankomende planning (Instagram morgen 17:00) |
-| Lege nieuwe werkruimte (opslag geleegd) | "Welkom bij Mavix", 0 overal, to-do's 1/6, "Je planning is nog leeg"; geen consolefouten |
+| Lege nieuwe werkruimte (opslag geleegd) | "Welkom bij Mafix", 0 overal, to-do's 1/6, "Je planning is nog leeg"; geen consolefouten |
 
 Niet in de rode draad getest (vereist echt account): echte AI-tekst, foto-upload, publiceren naar Meta, e-mail versturen, video genereren, Google-koppelingen.
 
@@ -87,7 +87,7 @@ In de testmodus zijn echte koppelingen niet te simuleren. De mapping is code-che
 | Toegang ingetrokken | `reconnect_required` → `access_lost` | idem, tekst "accepteert de opgeslagen toegang niet meer" |
 | Ontbrekende Google-toestemming | `permission_missing` | "Toestemming voor … controleren" → "Toestemming geven"; Inzichten "Toestemming nodig" |
 | Tijdelijke providerfout (5xx/netwerk) | `temporary` | "… tijdelijk niet beschikbaar" → "Status bekijken"; koppeling blijft bewaard |
-| Quota (429) | `quota` | "Limiet bereikt"; Mavix probeert later opnieuw |
+| Quota (429) | `quota` | "Limiet bereikt"; Mafix probeert later opnieuw |
 | Facebook App Review vereist | `api_access_required`/`awaiting_meta` → `approval_required` | Inzichten "Wacht op goedkeuring"; Integraties "wordt nog ingericht" |
 | Higgsfield-credentials ontbreken | 503 met duidelijke tekst | Video Studio meldt dat de dienst niet is ingericht (unit: "not set up: missing key …") |
 | Geen account/locatie gekozen | `selection_required` | "Keuze nodig" → "Kiezen" |
@@ -128,7 +128,7 @@ Commando's (release-worktree, 10 december 2026): `npx tsc --noEmit -p .` → 0; 
 **P3**
 10. Testmodus: de kaarten Google Ads en Google Analytics op Integraties roepen `/api/integrations/*/status` aan en loggen 403 in de console (gedrag van vóór deze release).
 11. Handmatig toegevoegd contact met "Ingeschreven" toont "Niet aantoonbaar" (bestaande regel: alleen bevestigde aanmelding telt). Correct, maar verwarrend; een hint bij het formulier zou helpen.
-12. `reasonCode` kan `"unknown"` of `"unavailable"` zijn; de UI valt dan terug op "Tijdelijk niet beschikbaar". Search Console `previous` is nu 0 in plaats van `null` bij te weinig historie (toont "omhoog" in plaats van "eerste periode"). `syncedAt` van Mavix/Google-blokken is de aanvraagtijd, geen echte synctijd.
+12. `reasonCode` kan `"unknown"` of `"unavailable"` zijn; de UI valt dan terug op "Tijdelijk niet beschikbaar". Search Console `previous` is nu 0 in plaats van `null` bij te weinig historie (toont "omhoog" in plaats van "eerste periode"). `syncedAt` van Mafix/Google-blokken is de aanvraagtijd, geen echte synctijd.
 13. 19 lint-waarschuwingen van vóór deze release.
 
 ## 11. Acties voor de eigenaar

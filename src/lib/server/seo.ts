@@ -85,7 +85,7 @@ export async function normalizeSiteUrl(input: string) {
   } catch (e) {
     const code = (e as { code?: string; message?: string }).code || (e as Error).message;
     if (code === "ENOTFOUND" || code === "EAI_AGAIN") throw new HttpError(400, "Deze website bestaat niet of is (nog) niet bereikbaar. Controleer het adres.");
-    throw new HttpError(400, "Dit adres kan Mavix niet analyseren. Gebruik het openbare adres van je website.");
+    throw new HttpError(400, "Dit adres kan Mafix niet analyseren. Gebruik het openbare adres van je website.");
   }
   url.hash = "";
   url.search = "";
@@ -511,7 +511,7 @@ export async function runScan(scanId: string) {
     const progress: Progress = async (stage, p) => {
       await db().from("seo_scans").update({ stage, progress: p, heartbeat_at: new Date().toISOString() }).eq("id", scanId);
     };
-    // PageSpeed Insights runs in parallel with the crawl (Google fetches the page, not Mavix).
+    // PageSpeed Insights runs in parallel with the crawl (Google fetches the page, not Mafix).
     const psiPromise = Promise.all([fetchPsi(s.url, "mobile"), fetchPsi(s.url, "desktop")]);
     const { site: facts, pages } = await crawlSite(s.url, { limit, keyword: s.focus_keyword, progress });
     await progress("pagespeed", { pages: pages.length, limit });

@@ -25,7 +25,7 @@ export function Controller({ lang = "nl" }: { lang?: "nl" | "en" }) {
   return (
     <ul className="lg-facts">
       <li>
-        <strong>Onderneming:</strong> {LEGAL.entity ?? <Pending>De juridische naam van de onderneming achter Mavix wordt hier vermeld.</Pending>}
+        <strong>Onderneming:</strong> {LEGAL.entity ?? <Pending>De juridische naam van de onderneming achter Mafix wordt hier vermeld.</Pending>}
       </li>
       <li>
         <strong>KvK-nummer:</strong> {LEGAL.kvk ?? <Pending>Volgt.</Pending>}
@@ -82,7 +82,7 @@ export function LegalDocument({
               </>
             )}
           </p>
-          {!en && <p className="lg-draft">Mavix is in besloten beta. Deze tekst is een zorgvuldig opgesteld concept en wordt vóór de commerciële lancering juridisch gecontroleerd. Waar een gegeven nog ontbreekt, staat dat er eerlijk bij.</p>}
+          {!en && <p className="lg-draft">Mafix is in besloten beta. Deze tekst is een zorgvuldig opgesteld concept en wordt vóór de commerciële lancering juridisch gecontroleerd. Waar een gegeven nog ontbreekt, staat dat er eerlijk bij.</p>}
         </header>
         <div className="lg-layout">
           <nav className="lg-toc" aria-label={en ? "Contents of this page" : "Inhoud van deze pagina"}>

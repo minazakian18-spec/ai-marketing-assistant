@@ -3,7 +3,7 @@ import { adminClient } from "./supabase";
 import { DEFAULT_GOAL, isGoal, mavixResult, nextFollowers, summarize, type ContentGoal, type FollowerMemory, type Memory, type MemoryView, type PerformancePost } from "../content-memory";
 import type { SocialFormat, SocialInsights } from "../social-analysis";
 
-// Mavix memory on the server (migration 20261213010821_content_memory.sql).
+// Mafix memory on the server (migration 20261213010821_content_memory.sql).
 // Every function is best effort: before the migration runs, or when the
 // database hiccups, Social media and AI generation keep working without it.
 
@@ -33,7 +33,7 @@ async function memoryRow(workspaceId: string) {
 
 const lines = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 300)).slice(0, 6) : []);
 
-/** Store the numbers Meta just gave, mark posts Mavix placed, and refresh the summary. */
+/** Store the numbers Meta just gave, mark posts Mafix placed, and refresh the summary. */
 export async function recordPerformance(workspaceId: string, insights: SocialInsights) {
   try {
     const posts = [...insights.instagram.posts, ...insights.facebook.posts];
@@ -70,7 +70,7 @@ export async function memoryFor(workspaceId: string): Promise<Memory | null> {
   }
 }
 
-/** Everything the "Resultaat met Mavix" panel shows. */
+/** Everything the "Resultaat met Mafix" panel shows. */
 export async function memoryView(workspaceId: string): Promise<MemoryView> {
   try {
     const [row, posts] = await Promise.all([memoryRow(workspaceId), recentRows(workspaceId)]);

@@ -66,7 +66,7 @@ export function AnalysisDialog({
     const rules = new Map(contacts.map((c) => [c.id, ruleSegment(c)]));
     const fallback = (note: string): Proposal => ({ ai: false, note, summary: "", segment: rules, tags: [] });
     if (demo) {
-      setProposal(fallback("Testmodus: de indeling is gemaakt met vaste regels, zonder AI. Met een echt account stelt Mavix AI de segmenten en tags voor."));
+      setProposal(fallback("Testmodus: de indeling is gemaakt met vaste regels, zonder AI. Met een echt account stelt Mafix AI de segmenten en tags voor."));
       return;
     }
     setBusy(true);
@@ -86,7 +86,7 @@ export function AnalysisDialog({
         if (alive)
           setProposal({
             ai: true,
-            note: "Mavix AI zag alleen geanonimiseerde gegevens (aantal dagen, bron, segment, tags), geen namen of adressen." + extra,
+            note: "Mafix AI zag alleen geanonimiseerde gegevens (aantal dagen, bron, segment, tags), geen namen of adressen." + extra,
             summary: a.summary,
             segment,
             tags: a.tags.map((t) => ({ tag: t.tag, reason: t.reason, ids: t.members.map((i) => contacts[i]?.id).filter(Boolean) as string[] })),
@@ -161,7 +161,7 @@ export function AnalysisDialog({
       {!proposal || busy ? (
         <div className="ct-analysis-loading" role="status">
           <span className="ct-spinner" aria-hidden="true" />
-          Mavix analyseert je contacten…
+          Mafix analyseert je contacten…
         </div>
       ) : (
         <div className="ct-analysis">
@@ -233,7 +233,7 @@ export function AnalysisDialog({
                 ))}
               </ul>
             ) : (
-              <p className="ct-muted">{proposal.ai ? "Geen tags die nu iets toevoegen." : "Tagvoorstellen maakt Mavix AI; in deze indeling op basis van regels zijn er geen."}</p>
+              <p className="ct-muted">{proposal.ai ? "Geen tags die nu iets toevoegen." : "Tagvoorstellen maakt Mafix AI; in deze indeling op basis van regels zijn er geen."}</p>
             )}
           </section>
 

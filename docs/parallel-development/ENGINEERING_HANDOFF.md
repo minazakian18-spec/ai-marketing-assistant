@@ -1,4 +1,4 @@
-# Mavix engineering-overdracht
+# Mafix engineering-overdracht
 
 Werkgebied `C:\Documents\AIMI\mavix-engineering`, branch `feature/mavix-engineering-refinement`. Beide trajecten starten op `96082184ff83cf719f2715d6936c3606a4d5b924`. Dit is de rollbackmerge van PR #2. De tree is gelijk aan `3a383e8`. De lokaal bekende `origin/main` stond bij start op `47f3ca3`, merge van Product PR #3. Dat bewijst geen Hostinger-release. Gebruik `git rev-parse feature/mavix-engineering-refinement` voor de definitieve handoffcommit en `git log 9608218..feature/mavix-engineering-refinement` voor de afzonderlijke wijzigingen. Er is niets gepusht of gedeployed.
 

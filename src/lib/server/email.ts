@@ -10,7 +10,7 @@ import { appUrl } from "./supabase";
 // tokens or payment details.
 //
 // Supabase Auth sends sign-up confirmation and password reset itself; the
-// matching Mavix templates for its dashboard are in docs/email-templates/.
+// matching Mafix templates for its dashboard are in docs/email-templates/.
 
 export type TemplateName =
   | "demo_received"
@@ -49,57 +49,57 @@ export function render(template: TemplateName, d: TemplateData): Rendered {
       return {
         subject: "We hebben je demo-aanvraag ontvangen",
         heading: "Bedankt voor je demo-aanvraag",
-        paragraphs: [hi, "We hebben je aanvraag voor een demo van Mavix ontvangen. We nemen binnen twee werkdagen contact met je op om een moment af te spreken.", "Er is nog niets vastgelegd of afgesproken; je hoeft nu niets te doen."],
+        paragraphs: [hi, "We hebben je aanvraag voor een demo van Mafix ontvangen. We nemen binnen twee werkdagen contact met je op om een moment af te spreken.", "Er is nog niets vastgelegd of afgesproken; je hoeft nu niets te doen."],
       };
     case "demo_confirmed":
       return {
-        subject: "Je demo van Mavix is ingepland",
+        subject: "Je demo van Mafix is ingepland",
         heading: "Je demo is ingepland",
-        paragraphs: [hi, `Je demo van Mavix staat gepland op ${d.appointment || "het afgesproken moment"}.`, "Lukt het onverhoopt niet? Beantwoord deze e-mail, dan zoeken we een ander moment."],
+        paragraphs: [hi, `Je demo van Mafix staat gepland op ${d.appointment || "het afgesproken moment"}.`, "Lukt het onverhoopt niet? Beantwoord deze e-mail, dan zoeken we een ander moment."],
       };
     case "application_received":
       return {
-        subject: "We hebben je aanvraag voor Mavix ontvangen",
+        subject: "We hebben je aanvraag voor Mafix ontvangen",
         heading: "Bedankt voor je aanvraag",
         paragraphs: [hi, `We hebben je aanvraag${plan} ontvangen. We beoordelen elke aanvraag persoonlijk en laten je per e-mail weten wanneer dat is afgerond.`, "Er is niets afgeschreven. Betalen gebeurt pas nadat je aanvraag is goedgekeurd."],
       };
     case "application_approved":
       return {
-        subject: "Je aanvraag voor Mavix is goedgekeurd",
+        subject: "Je aanvraag voor Mafix is goedgekeurd",
         heading: "Je aanvraag is goedgekeurd",
         paragraphs: [hi, `Goed nieuws: je aanvraag${plan} is goedgekeurd. Maak je account aan met dit e-mailadres (of log in als je dat al hebt gedaan).`, "We sturen je daarna de gegevens om het abonnement te betalen. Je account wordt geactiveerd zodra de betaling is bevestigd."],
         cta: { label: "Account aanmaken", href: base + "/register" },
       };
     case "application_rejected":
       return {
-        subject: "Over je aanvraag voor Mavix",
+        subject: "Over je aanvraag voor Mafix",
         heading: "Over je aanvraag",
-        paragraphs: [hi, "Bedankt voor je interesse in Mavix. Na beoordeling kunnen we je aanvraag op dit moment helaas niet goedkeuren.", ...(d.reason ? [`Toelichting: ${d.reason}`] : []), "Er is niets afgeschreven. Heb je vragen? Beantwoord dan deze e-mail."],
+        paragraphs: [hi, "Bedankt voor je interesse in Mafix. Na beoordeling kunnen we je aanvraag op dit moment helaas niet goedkeuren.", ...(d.reason ? [`Toelichting: ${d.reason}`] : []), "Er is niets afgeschreven. Heb je vragen? Beantwoord dan deze e-mail."],
       };
     case "payment_succeeded":
       return {
-        subject: "Je betaling voor Mavix is ontvangen",
+        subject: "Je betaling voor Mafix is ontvangen",
         heading: "Betaling ontvangen",
-        paragraphs: [hi, `We hebben je betaling${plan} ontvangen. Je factuur vind je in Mavix onder Account → Facturatie.`],
+        paragraphs: [hi, `We hebben je betaling${plan} ontvangen. Je factuur vind je in Mafix onder Account → Facturatie.`],
         cta: { label: "Naar facturatie", href: base + "/account/facturatie" },
       };
     case "payment_failed":
       return {
-        subject: "Je betaling voor Mavix is niet gelukt",
+        subject: "Je betaling voor Mafix is niet gelukt",
         heading: "Betaling niet gelukt",
-        paragraphs: [hi, "Je laatste betaling voor Mavix is niet gelukt. Controleer je betaalgegevens in het betaalportaal; we proberen het daarna opnieuw.", "Je gegevens blijven bewaard."],
+        paragraphs: [hi, "Je laatste betaling voor Mafix is niet gelukt. Controleer je betaalgegevens in het betaalportaal; we proberen het daarna opnieuw.", "Je gegevens blijven bewaard."],
         cta: { label: "Betaalgegevens bekijken", href: base + "/account/facturatie" },
       };
     case "account_activated":
       return {
-        subject: "Je Mavix-account is actief",
-        heading: "Welkom bij Mavix",
-        paragraphs: [hi, "Je account is geactiveerd. Je kunt nu inloggen en je werkruimte inrichten: begin met Brand Hub, zodat Mavix in jouw stem schrijft."],
+        subject: "Je Mafix-account is actief",
+        heading: "Welkom bij Mafix",
+        paragraphs: [hi, "Je account is geactiveerd. Je kunt nu inloggen en je werkruimte inrichten: begin met Brand Hub, zodat Mafix in jouw stem schrijft."],
         cta: { label: "Inloggen", href: base + "/login" },
       };
     case "security_alert":
       return {
-        subject: "Beveiligingsmelding voor je Mavix-account",
+        subject: "Beveiligingsmelding voor je Mafix-account",
         heading: "Beveiligingsmelding",
         paragraphs: [hi, d.detail || "Er is een belangrijke wijziging aan je account gedaan.", "Was jij dit niet? Wijzig dan direct je wachtwoord en neem contact met ons op."],
         cta: { label: "Wachtwoord wijzigen", href: base + "/forgot-password" },
@@ -118,14 +118,14 @@ export function toHtml(r: Rendered) {
 <body style="margin:0;background:#f6f5fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5fa;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #ece9f3">
-<tr><td style="padding:28px 28px 8px"><div style="font-size:20px;font-weight:700;color:#2e1065">Mavix</div></td></tr>
+<tr><td style="padding:28px 28px 8px"><div style="font-size:20px;font-weight:700;color:#2e1065">Mafix</div></td></tr>
 <tr><td style="padding:8px 28px 28px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#18122b">${esc(r.heading)}</h1>${paras}${cta}</td></tr>
-<tr><td style="padding:16px 28px 24px;border-top:1px solid #ece9f3;font-size:12px;line-height:1.5;color:#8a8796">Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mavix. Dit is geen marketingbericht.</td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid #ece9f3;font-size:12px;line-height:1.5;color:#8a8796">Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mafix. Dit is geen marketingbericht.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 export function toText(r: Rendered) {
-  return [r.heading, "", ...r.paragraphs.flatMap((p) => [p, ""]), ...(r.cta ? [`${r.cta.label}: ${r.cta.href}`, ""] : []), "—", "Mavix", "Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mavix."].join("\n");
+  return [r.heading, "", ...r.paragraphs.flatMap((p) => [p, ""]), ...(r.cta ? [`${r.cta.label}: ${r.cta.href}`, ""] : []), "—", "Mafix", "Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mafix."].join("\n");
 }
 
 export const emailConfigured = () => !!(process.env.EMAIL_API_KEY && process.env.EMAIL_FROM);

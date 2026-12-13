@@ -57,11 +57,11 @@ export function Performance({ psi, pagespeedKey }: { psi: { mobile: PsiResult; d
             {r.code === "quota" || (!r.code && !pagespeedKey)
               ? pagespeedKey
                 ? "Er is niets geschat: de score telt prestaties niet mee. Start later een nieuwe analyse om de snelheid alsnog te meten."
-                : "Er is niets geschat: de score telt prestaties niet mee tot Mavix een eigen PageSpeed-sleutel heeft. Dit is een instelling van Mavix, niet van je website."
+                : "Er is niets geschat: de score telt prestaties niet mee tot Mafix een eigen PageSpeed-sleutel heeft. Dit is een instelling van Mafix, niet van je website."
               : r.code === "page"
                 ? "Er is niets geschat. Open je website in een privévenster; laadt die normaal, start dan een nieuwe analyse."
                 : r.code === "config"
-                  ? "Er is niets geschat. Dit is een instelling van Mavix; neem contact op met Mavix."
+                  ? "Er is niets geschat. Dit is een instelling van Mafix; neem contact op met Mafix."
                   : "Er is niets geschat. Start later een nieuwe analyse."}
           </p>
         </div>

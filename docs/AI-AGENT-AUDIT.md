@@ -1,4 +1,4 @@
-# Mavix — AI Agent architectuur-audit
+# Mafix — AI Agent architectuur-audit
 
 Datum: 13 oktober 2026 · Branch `mavix-2.0` (gelijk aan `main`, commit `637afa2`) · Status: **voorstel, niets geïmplementeerd**
 
@@ -9,7 +9,7 @@ Legenda: **[B]** = bevestigd in de code (bestand genoemd) · **[A]** = aanname o
 ## 1. Samenvatting
 
 - **De AI-basis is sterk en herbruikbaar [B].** Er is één centrale OpenAI-laag (`src/lib/server/openai.ts`, Responses API, officiële SDK), en een kostenbewaking die verder gaat dan gebruikelijk (`src/lib/server/ai-usage.ts`). Die bewaking reserveert eerst de duurst mogelijke prijs, en houdt een globaal maandbudget, quota per werkruimte en per gebruiker, gelijktijdigheid, idempotentie en een kostenregister bij. Alle 12 AI-routes lopen via `metered()`.
-- **Mavix Agent is vandaag een chat zonder tools [B].** Het leest een samenvatting van de werkruimte en de Brand Hub, en schrijft tekst. Het kan niets lezen uit modules en niets opslaan, plannen of versturen. Dat zegt het ook eerlijk (`src/lib/agent/capabilities.ts`). Gesprekken worden opgeslagen, maar de migratie `202610130001_agent_conversations.sql` is **nog niet uitgevoerd**.
+- **Mafix Agent is vandaag een chat zonder tools [B].** Het leest een samenvatting van de werkruimte en de Brand Hub, en schrijft tekst. Het kan niets lezen uit modules en niets opslaan, plannen of versturen. Dat zegt het ook eerlijk (`src/lib/agent/capabilities.ts`). Gesprekken worden opgeslagen, maar de migratie `202610130001_agent_conversations.sql` is **nog niet uitgevoerd**.
 - **Veel modules zijn deels echt, deels gesimuleerd [B].**
   - **Echt:** Inbox (Gmail, Messenger, Instagram DM, WhatsApp), Google-reviews lezen en beantwoorden, Google Agenda, Mediabibliotheek, SEO-scans met Search Console, Bedrijfsonderzoek en de nieuwsbriefformulieren.
   - **Gesimuleerd of lokaal:** Instagram publiceren, e-mailcampagnes versturen, en de automatische modi van Social, E-mail en Reviews.
@@ -57,7 +57,7 @@ Legenda: **[B]** = bevestigd in de code (bestand genoemd) · **[A]** = aanname o
 ### 2.4 AI per module vandaag [B]
 | Functie | Route | `metered`-functie | Status |
 |---|---|---|---|
-| Mavix Agent (chat) | `POST /api/agent` | `agent` | werkt, alleen tekst; opslag vraagt de niet-uitgevoerde migratie |
+| Mafix Agent (chat) | `POST /api/agent` | `agent` | werkt, alleen tekst; opslag vraagt de niet-uitgevoerde migratie |
 | Instagram-tekst | `/api/generate/instagram` | `content_instagram` | werkt |
 | E-mailtekst | `/api/generate/email` | `content_email` | werkt |
 | Marketingtekst | `/api/generate/copy` | `content_copy` | werkt |
@@ -82,7 +82,7 @@ Per module staat hieronder:
 - **Automatiseren:** workflows die geautomatiseerd kunnen worden.
 - **Geblokkeerd:** wat niet kan omdat een externe API, integratie of toestemming ontbreekt.
 
-### Mavix Agent
+### Mafix Agent
 - **Wat werkt (B):** chat; context uit de Brand Hub en tellingen uit de werkruimte (`agent-store.ts:workspaceContext`); opslag van gesprekken en mappen; opnieuw proberen; doorlinken naar een app-pagina (`AGENT_ROUTES`).
 - **Routes:** `/api/agent`, `/api/agent/conversations[/id]`, `/api/agent/folders[/id]`.
 - **Ontbreekt:** tool-calling, streaming, acties met bevestiging, en de migratie.

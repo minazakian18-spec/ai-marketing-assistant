@@ -14,10 +14,10 @@ import { IDEA_FOCUS, type IdeaFocus } from "../ads-knowledge";
 
 // Google Ads ("Koppel Google Ads" on /ads). A separate, optional consent with
 // the adwords scope, so the verified Google account consent stays as it is.
-// Mavix only reads: it lists the ad accounts the user can access and stores
+// Mafix only reads: it lists the ad accounts the user can access and stores
 // the one the user picks. Nothing is created or changed in Google Ads.
 //
-// Calls to the Google Ads API carry Mavix's developer token when one is set
+// Calls to the Google Ads API carry Mafix's developer token when one is set
 // (GOOGLE_ADS_DEVELOPER_TOKEN); the API version can be overridden with
 // GOOGLE_ADS_API_VERSION.
 
@@ -82,7 +82,7 @@ async function accessibleAccounts(workspaceId: string) {
   if (!r.ok) {
     const msg = JSON.stringify(d);
     console.error(JSON.stringify({ event: "google_ads_accounts_failed", status: r.status, error: msg.slice(0, 300) }));
-    if (/DEVELOPER_TOKEN|developer token|not approved|NOT_ALLOWLISTED|PERMISSION/i.test(msg)) throw new HttpError(503, "Mavix wacht nog op toegang tot de Google Ads API. Je koppeling is bewaard; je accounts verschijnen zodra Google de toegang goedkeurt.");
+    if (/DEVELOPER_TOKEN|developer token|not approved|NOT_ALLOWLISTED|PERMISSION/i.test(msg)) throw new HttpError(503, "Mafix wacht nog op toegang tot de Google Ads API. Je koppeling is bewaard; je accounts verschijnen zodra Google de toegang goedkeurt.");
     throw new HttpError(r.status === 401 ? 409 : 502, r.status === 401 ? "Koppel Google Ads opnieuw." : "Je Google Ads-accounts konden niet worden geladen.");
   }
   const names: string[] = Array.isArray(d.resourceNames) ? d.resourceNames : [];
@@ -296,7 +296,7 @@ export async function handleGoogleAds(request: Request, action: string) {
     }
 
     // AI proposals from the real numbers plus the Brand Hub. Drafts only:
-    // Mavix never changes a campaign.
+    // Mafix never changes a campaign.
     if (action === "advice" && method === "POST") {
       const st = await googleAdsStatus(auth.workspaceId);
       if (st.status !== "connected" || !st.customerId) throw new HttpError(409, "Google Ads is nog niet gekoppeld.");
@@ -311,7 +311,7 @@ export async function handleGoogleAds(request: Request, action: string) {
     // (Brand Hub and knowledge only, clearly labelled). Proposals only.
     if (action === "ideas" && method === "POST") {
       const body = (await request.json().catch(() => ({}))) as { focus?: string; values?: Record<string, unknown>; brief?: unknown };
-      if (!body.focus || !(body.focus in IDEA_FOCUS)) throw new HttpError(400, "Kies wat Mavix moet doen.");
+      if (!body.focus || !(body.focus in IDEA_FOCUS)) throw new HttpError(400, "Kies wat Mafix moet doen.");
       const values = Object.fromEntries(
         Object.entries(body.values || {})
           .filter(([k, v]) => typeof k === "string" && k.length <= 80 && typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100000)

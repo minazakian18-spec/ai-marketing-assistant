@@ -8,7 +8,7 @@ export async function identity(){const db=await authClient();const {data,error}=
 // Private beta: a signed-in account alone grants nothing. The workspace must be
 // approved by a platform administrator (workspaces.access_status). Fails closed
 // when the access columns are missing (migration 202610120001 not applied).
-export class AccessPendingError extends HttpError {constructor(public access:'pending'|'suspended'){super(403,access==='suspended'?'De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mavix.':'Je account wacht op goedkeuring voor de besloten beta.');}}
+export class AccessPendingError extends HttpError {constructor(public access:'pending'|'suspended'){super(403,access==='suspended'?'De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix.':'Je account wacht op goedkeuring voor de besloten beta.');}}
 export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
  const {db,user}=await identity();
  const selected=(await cookies()).get('mavix-workspace')?.value;
@@ -16,7 +16,7 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
  if(error||!memberships?.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
  const ids=memberships.map(m=>m.workspace_id as string);
  const {data:spaces,error:workspaceError}=await db.from('workspaces').select('id,access_status').in('id',ids).is('deleted_at',null);
- if(workspaceError){if(workspaceError.code==='42703'){console.error(JSON.stringify({event:'beta_access_not_provisioned'}));throw new HttpError(503,'Mavix wordt bijgewerkt. Probeer het over enkele minuten opnieuw.');}throw new HttpError(403,'Geen toegang tot deze werkruimte.');}
+ if(workspaceError){if(workspaceError.code==='42703'){console.error(JSON.stringify({event:'beta_access_not_provisioned'}));throw new HttpError(503,'Mafix wordt bijgewerkt. Probeer het over enkele minuten opnieuw.');}throw new HttpError(403,'Geen toegang tot deze werkruimte.');}
  const status=new Map((spaces||[]).map(s=>[s.id as string,s.access_status as string]));
  const active=memberships.filter(m=>status.has(m.workspace_id));
  // A selected workspace (switcher cookie) must be one of the caller's own;
@@ -28,7 +28,7 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
  if(!hasRole(chosen.role as Role,roles))throw new HttpError(403,'Je hebt geen toestemming voor deze actie.');
  return {db,user,workspaceId:chosen.workspace_id as string,role:chosen.role as Role};
 }
-// Mavix staff (public.platform_admins), checked with the service role. Never
+// Mafix staff (public.platform_admins), checked with the service role. Never
 // derived from an e-mail address or a client-supplied flag.
 export async function platformAdmin(){const {user}=await identity();const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data)throw new HttpError(403,'Geen toegang.');return {user};}
 export function sameOrigin(request:Request){if(request.headers.get('origin')!==appUrl())throw new HttpError(403,'Ongeldige aanvraag.');}

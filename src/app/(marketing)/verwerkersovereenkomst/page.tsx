@@ -5,12 +5,12 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Verwerkersovereenkomst",
-  description: "De afspraken over persoonsgegevens die Mavix namens jouw bedrijf verwerkt, zoals contacten, reviews en berichten.",
+  description: "De afspraken over persoonsgegevens die Mafix namens jouw bedrijf verwerkt, zoals contacten, reviews en berichten.",
   path: "/verwerkersovereenkomst",
 });
 
 // Data processing agreement (art. 28 AVG) for the customer data a business
-// keeps in Mavix. Describes only what the software really does.
+// keeps in Mafix. Describes only what the software really does.
 const sections: LegalSection[] = [
   {
     id: "partijen",
@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Deze verwerkersovereenkomst hoort bij de <Link href="/voorwaarden">algemene voorwaarden</Link>. Het bedrijf dat Mavix gebruikt (&quot;jij&quot;) is verwerkingsverantwoordelijke voor de gegevens van zijn eigen klanten. Mavix is verwerker: we verwerken die gegevens alleen in jouw opdracht en volgens jouw instructies, zoals die blijken uit hoe je Mavix gebruikt.
+          Deze verwerkersovereenkomst hoort bij de <Link href="/voorwaarden">algemene voorwaarden</Link>. Het bedrijf dat Mafix gebruikt (&quot;jij&quot;) is verwerkingsverantwoordelijke voor de gegevens van zijn eigen klanten. Mafix is verwerker: we verwerken die gegevens alleen in jouw opdracht en volgens jouw instructies, zoals die blijken uit hoe je Mafix gebruikt.
         </p>
         <Controller />
       </>
@@ -47,15 +47,15 @@ const sections: LegalSection[] = [
   {
     id: "doel",
     title: "Doel van de verwerking",
-    body: <p>Mavix verwerkt deze gegevens alleen om de functies te leveren die jij gebruikt: klantgesprekken beantwoorden, reviews beantwoorden, nieuwsbrieven versturen naar wie toestemming gaf, en je marketing plannen. Mavix gebruikt ze niet voor eigen doeleinden, verkoopt ze niet en gebruikt ze niet om algemene AI-modellen te trainen.</p>,
+    body: <p>Mafix verwerkt deze gegevens alleen om de functies te leveren die jij gebruikt: klantgesprekken beantwoorden, reviews beantwoorden, nieuwsbrieven versturen naar wie toestemming gaf, en je marketing plannen. Mafix gebruikt ze niet voor eigen doeleinden, verkoopt ze niet en gebruikt ze niet om algemene AI-modellen te trainen.</p>,
   },
   {
     id: "jouw-taken",
     title: "Wat jij als bedrijf regelt",
     body: (
       <ul>
-        <li>Je hebt een geldige grondslag voor de gegevens die je in Mavix zet, zoals toestemming voor nieuwsbrieven.</li>
-        <li>Je informeert je klanten in je eigen privacyverklaring dat je Mavix gebruikt voor klantcontact en marketing.</li>
+        <li>Je hebt een geldige grondslag voor de gegevens die je in Mafix zet, zoals toestemming voor nieuwsbrieven.</li>
+        <li>Je informeert je klanten in je eigen privacyverklaring dat je Mafix gebruikt voor klantcontact en marketing.</li>
         <li>Je importeert geen gegevens waarvoor je geen toestemming of andere grondslag hebt, en geen bijzondere persoonsgegevens (zoals gezondheid).</li>
       </ul>
     ),
@@ -107,12 +107,12 @@ const sections: LegalSection[] = [
   {
     id: "rechten",
     title: "Verzoeken van betrokkenen",
-    body: <p>Vraagt een klant van jou om inzage, correctie of verwijdering, dan kun je dat zelf in Mavix doen (Contacten, Inbox) of ons vragen te helpen. Komt een verzoek direct bij ons binnen, dan sturen we het door naar jou.</p>,
+    body: <p>Vraagt een klant van jou om inzage, correctie of verwijdering, dan kun je dat zelf in Mafix doen (Contacten, Inbox) of ons vragen te helpen. Komt een verzoek direct bij ons binnen, dan sturen we het door naar jou.</p>,
   },
   {
     id: "einde",
     title: "Bewaren en einde",
-    body: <p>Gegevens blijven bewaard zolang je Mavix gebruikt of tot je ze zelf verwijdert. Stop je, dan kun je je gegevens exporteren; daarna verwijderen we ze binnen 30 dagen, behalve wat de wet ons verplicht te bewaren. Back-ups worden volgens het vaste schema van onze hostingpartij overschreven.</p>,
+    body: <p>Gegevens blijven bewaard zolang je Mafix gebruikt of tot je ze zelf verwijdert. Stop je, dan kun je je gegevens exporteren; daarna verwijderen we ze binnen 30 dagen, behalve wat de wet ons verplicht te bewaren. Back-ups worden volgens het vaste schema van onze hostingpartij overschreven.</p>,
   },
   {
     id: "audit",
@@ -126,7 +126,7 @@ export default function DpaPage() {
     <LegalDocument
       title="Verwerkersovereenkomst"
       current="/verwerkersovereenkomst"
-      intro="De afspraken over de persoonsgegevens van jouw klanten die Mavix namens jou verwerkt: contacten, berichten, reviews en nieuwsbrieven."
+      intro="De afspraken over de persoonsgegevens van jouw klanten die Mafix namens jou verwerkt: contacten, berichten, reviews en nieuwsbrieven."
       sections={sections}
     />
   );

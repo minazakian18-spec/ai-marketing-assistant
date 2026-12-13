@@ -5,7 +5,7 @@ import type { Campaign } from "./campaigns";
 import { postTitle, scheduleState } from "./instagram-publish.ts";
 import { awaitingApproval, postKind, type ContentKind, type ContentStatus } from "./studio-board.ts";
 
-// Content Studio: one overview over the content records the rest of Mavix
+// Content Studio: one overview over the content records the rest of Mafix
 // already uses. Instagram posts (workspace.posts) and e-mail campaigns
 // (workspace.email.campaigns) are the same records the calendar, approval
 // queues and autopilot read; marketing copy (workspace.copies) is the one
@@ -102,7 +102,7 @@ const clip = (s: string, n = 140) =>
     .slice(0, n);
 
 export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?: MarketingCopy[]; campaigns?: Campaign[] }): StudioItem[] {
-  // Drafts Mavix Agent prepared in a campaign also wait for the owner's approval.
+  // Drafts Mafix Agent prepared in a campaign also wait for the owner's approval.
   const agent = new Set((data.campaigns || []).filter((c) => c.source === "agent").map((c) => c.id));
   const review = (r: { status: string; source?: string; campaignId?: string }) => awaitingApproval(r, !!r.campaignId && agent.has(r.campaignId));
   const posts: StudioItem[] = (data.posts || []).map((p) => {

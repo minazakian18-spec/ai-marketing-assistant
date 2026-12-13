@@ -132,7 +132,7 @@ test("server: reads real Instagram and Facebook numbers with the stored tokens",
   const n = calls.length;
   await mod.socialInsights("ws-1");
   assert.equal(calls.length, n);
-  // Mavix memory is fed once per real Meta read, not from the cache.
+  // Mafix memory is fed once per real Meta read, not from the cache.
   assert.equal(recorded.length, 1);
   await mod.socialInsights("ws-1", { fresh: true });
   assert.ok(calls.length > n);

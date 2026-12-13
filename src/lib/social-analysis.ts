@@ -36,7 +36,7 @@ export type SocialInsights = { instagram: ChannelInsights; facebook: ChannelInsi
 export const FORMAT_LABEL: Record<SocialFormat, string> = { photo: "foto", carousel: "carrousel", video: "video", reel: "reel", text: "tekstpost" };
 const FORMAT_PLURAL: Record<SocialFormat, string> = { photo: "Foto's", carousel: "Carrousels", video: "Video's", reel: "Reels", text: "Tekstposts" };
 const DAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
-/** Minimum posts before Mavix compares anything. */
+/** Minimum posts before Mafix compares anything. */
 export const MIN_POSTS = 3;
 const DAY_MS = 86400000;
 
@@ -49,7 +49,7 @@ function median(xs: number[]) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** Wall-clock parts in Mavix time (Europe/Amsterdam). */
+/** Wall-clock parts in Mafix time (Europe/Amsterdam). */
 function local(at: string) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", weekday: "short", hour: "2-digit", hour12: false }).formatToParts(new Date(at));
   const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.find((p) => p.type === "weekday")!.value);
@@ -126,7 +126,7 @@ export function rankPosts(all: SocialPost[], now = new Date()): { best: RankedPo
 }
 
 export type Week = { start: string; posts: number; interactions: number; avg: number };
-/** Interactions per week (Monday start, Mavix time), oldest first. */
+/** Interactions per week (Monday start, Mafix time), oldest first. */
 export function weekly(all: SocialPost[], now = new Date(), weeks = 8): Week[] {
   const monday = new Date(now);
   monday.setHours(0, 0, 0, 0);

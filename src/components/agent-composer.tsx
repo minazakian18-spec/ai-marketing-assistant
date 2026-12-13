@@ -24,11 +24,11 @@ const toAttachment = (file: File): AgentAttachment => {
   return { id: "att-" + ++seq, file, kind: image ? "image" : "file", preview: image ? URL.createObjectURL(file) : undefined };
 };
 
-// The Mavix Agent input: text, files and images (picker, drag & drop or
+// The Mafix Agent input: text, files and images (picker, drag & drop or
 // paste), Enter to send and Shift+Enter for a new line.
 export function AgentComposer({
   onSubmit,
-  placeholder = "Vraag Mavix iets of geef een opdracht…",
+  placeholder = "Vraag Mafix iets of geef een opdracht…",
   size = "large",
   busy = false,
   autoFocus = false,
@@ -183,7 +183,7 @@ export function AgentComposer({
         </ul>
       )}
       <label className="sr-only" htmlFor={"composer-" + size}>
-        Bericht aan Mavix
+        Bericht aan Mafix
       </label>
       <div className="composer-field">
         <textarea

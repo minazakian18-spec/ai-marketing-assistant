@@ -26,7 +26,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
   const [draft, setDraft] = useState("");
   const api = useReviewApi();
   const [busy, setBusy] = useState<"" | "post" | "suggest" | "improve" | "delete" | "approve" | "skip">("");
-  // The owner's own text before "Verbeter met Mavix", to undo an improvement.
+  // The owner's own text before "Verbeter met Mafix", to undo an improvement.
   const [before, setBefore] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +42,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
   }
 
   async function improve(style?: string) {
-    if (draft.trim().length < 3) return setError("Schrijf eerst je eigen antwoord; Mavix verbetert het daarna.");
+    if (draft.trim().length < 3) return setError("Schrijf eerst je eigen antwoord; Mafix verbetert het daarna.");
     setBusy("improve");
     setError("");
     try {
@@ -113,7 +113,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
     }
   }
 
-  // A reply Mavix prepared under "eerst ter goedkeuring".
+  // A reply Mafix prepared under "eerst ter goedkeuring".
   async function approveDraft() {
     if (!review.draft) return;
     setBusy("approve");
@@ -191,7 +191,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
         <div className="rvl-draft">
           <div className="rvl-reply-head">
             <span>
-              <Sparkles size={13} aria-hidden="true" /> Voorstel van Mavix · wacht op jouw goedkeuring
+              <Sparkles size={13} aria-hidden="true" /> Voorstel van Mafix · wacht op jouw goedkeuring
             </span>
           </div>
           <p>{review.draft.comment}</p>
@@ -224,9 +224,9 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             placeholder="Schrijf een persoonlijk antwoord. Dit wordt openbaar getoond op Google."
             onChange={(e) => setDraft(e.target.value)}
           />
-          <div className="rvl-improve" role="group" aria-label="Verbeter met Mavix">
+          <div className="rvl-improve" role="group" aria-label="Verbeter met Mafix">
             <span>
-              <Mavi size={14} /> Verbeter met Mavix:
+              <Mavi size={14} /> Verbeter met Mafix:
             </span>
             <button type="button" className="rvl-chip" onClick={() => void improve()} disabled={!!busy || draft.trim().length < 3}>
               {busy === "improve" ? <Loader2 size={13} className="int-spin" aria-hidden="true" /> : null} Verbeteren
@@ -251,7 +251,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
           <div className="rvl-compose-bar">
             <button type="button" className="button ai" onClick={() => void suggest()} disabled={!!busy}>
               {busy === "suggest" ? <Loader2 size={14} className="int-spin" aria-hidden="true" /> : <Mavi size={14} />}
-              {busy === "suggest" ? "Mavix denkt mee…" : draft.trim() ? "Nieuwe versie van Mavix" : "Voorstel van Mavix"}
+              {busy === "suggest" ? "Mafix denkt mee…" : draft.trim() ? "Nieuwe versie van Mafix" : "Voorstel van Mafix"}
             </button>
             <button type="button" className="button secondary" onClick={() => void copy()} disabled={!draft.trim()}>
               <Copy size={14} aria-hidden="true" /> {copied ? "Gekopieerd" : "Kopiëren"}
@@ -265,7 +265,7 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
               {busy === "post" ? "Plaatsen bij Google…" : review.reply ? "Bijwerken" : "Plaatsen"}
             </button>
           </div>
-          <p className="rvl-note">Voorstellen en verbeteringen van Mavix worden nooit vanzelf geplaatst. Jij controleert en plaatst het antwoord; het is openbaar zichtbaar op Google.</p>
+          <p className="rvl-note">Voorstellen en verbeteringen van Mafix worden nooit vanzelf geplaatst. Jij controleert en plaatst het antwoord; het is openbaar zichtbaar op Google.</p>
         </div>
       ) : (
         !review.reply && !review.draft && (
@@ -276,11 +276,11 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
             </button>
             <button type="button" className="button ai" onClick={() => (open(), void suggest())} disabled={!!busy}>
               <Mavi size={14} />
-              Voorstel van Mavix
+              Voorstel van Mafix
             </button>
             <button type="button" className="button ai" onClick={() => open()}>
               <Mavi size={14} />
-              Verbeter met Mavix
+              Verbeter met Mafix
             </button>
           </div>
         )

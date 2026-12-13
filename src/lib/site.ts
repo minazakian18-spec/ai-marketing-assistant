@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { pricingPlans } from "./pricing-data";
 
-export const SITE_NAME = "Mavix";
+export const SITE_NAME = "Mafix";
 
 // Canonical origin. APP_URL is set in production (see .env.example); the
 // fallback is the production domain so canonical URLs never point to
@@ -19,7 +19,7 @@ export function siteUrl() {
 }
 
 export const SITE_DESCRIPTION =
-  "Mavix is AI-marketingsoftware voor kleine en middelgrote bedrijven: beantwoord Google-reviews, maak en plan Instagram-content en verstuur e-mailcampagnes vanuit één werkruimte.";
+  "Mafix is AI-marketingsoftware voor kleine en middelgrote bedrijven: beantwoord Google-reviews, maak en plan Instagram-content en verstuur e-mailcampagnes vanuit één werkruimte.";
 
 // Public pages that should be indexed (legal pages follow once their final
 // text is published).
@@ -85,7 +85,7 @@ export function structuredData() {
   ];
 }
 
-const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Mavix — AI-marketingsoftware voor ondernemers" };
+const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Mafix — AI-marketingsoftware voor ondernemers" };
 
 // Complete page metadata. Next.js replaces (not merges) openGraph/twitter
 // objects per page, so every public page sets the full set here.

@@ -124,7 +124,7 @@ test("sheetRef accepts only docs.google.com sheet links (no other hosts: no scra
   assert.equal(sheetRef("https://docs.google.com.evil.test/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123"), null);
 });
 
-test("server wiring: cron needs the secret, sources need a confirmation, the sheet URL is built by Mavix", () => {
+test("server wiring: cron needs the secret, sources need a confirmation, the sheet URL is built by Mafix", () => {
   const cron = readFileSync("src/app/api/cron/contacts/route.ts", "utf8");
   assert.match(cron, /cronAuthorized\(request\)/);
   const sources = readFileSync("src/app/api/contacts/sources/route.ts", "utf8");

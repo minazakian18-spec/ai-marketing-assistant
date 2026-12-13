@@ -37,7 +37,7 @@ import { useAgent } from "./agent-provider";
 import { useWorkspace } from "@/components/workspace-provider";
 import { MavixOrb } from "./mavix-orb";
 
-// Starting points in the empty state. Each one is a question Mavix can
+// Starting points in the empty state. Each one is a question Mafix can
 // answer from the workspace (Brand Hub, reviews, inbox, planning, SEO).
 const SUGGESTIONS = [
   "Schrijf een Instagram-post voor dit weekend",
@@ -49,7 +49,7 @@ const SUGGESTIONS = [
 ];
 
 
-// Mavix Agent workspace: conversation sidebar (folders, pinned, recent,
+// Mafix Agent workspace: conversation sidebar (folders, pinned, recent,
 // older, archive, search) and the conversation itself. Everything is stored
 // on the server (/api/agent/*); this component only holds what is on screen.
 
@@ -265,7 +265,7 @@ export function AgentWorkspace() {
     async (text: string, retry = false) => {
       if (sending) return;
       if (!configured) {
-        setNotice(demo ? "Mavix Agent werkt alleen met een echt account. Je vraag staat nog in het invoerveld." : "Mavix Agent is nog niet met een AI-model verbonden. Je vraag staat nog in het invoerveld.");
+        setNotice(demo ? "Mafix Agent werkt alleen met een echt account. Je vraag staat nog in het invoerveld." : "Mafix Agent is nog niet met een AI-model verbonden. Je vraag staat nog in het invoerveld.");
         if (!retry) setDraft((d) => ({ text, key: d.key + 1 }));
         return;
       }
@@ -286,7 +286,7 @@ export function AgentWorkspace() {
         setConfigured(false);
         setMessages((m) => m.filter((x) => x.id !== tempId));
         setDraft((d) => ({ text, key: d.key + 1 }));
-        setNotice("Mavix Agent is nog niet met een AI-model verbonden. Je vraag staat nog in het invoerveld.");
+        setNotice("Mafix Agent is nog niet met een AI-model verbonden. Je vraag staat nog in het invoerveld.");
         return;
       }
       if (!r.body.conversation) {
@@ -364,7 +364,7 @@ export function AgentWorkspace() {
     const r = await api<{ folder: FolderRow }>("/api/agent/folders/" + id, { method: "PATCH", json: { instructions: value } });
     if (!r.ok) return setNotice(r.body.error || "De instructies konden niet worden opgeslagen.");
     setFolders((f) => f.map((x) => (x.id === id ? r.body.folder : x)));
-    setNotice("Projectinstructies opgeslagen. Mavix gebruikt ze in de gesprekken van dit project.");
+    setNotice("Projectinstructies opgeslagen. Mafix gebruikt ze in de gesprekken van dit project.");
   }
   // Confirm or cancel a change Mavi proposed. Only this click changes the workspace.
   async function decide(messageId: string, proposal: Proposal, decision: "confirm" | "cancel") {
@@ -381,7 +381,7 @@ export function AgentWorkspace() {
       ...list.map((m) => (m.id === messageId && m.action ? { ...m, action: { ...m.action, proposal: { ...proposal, status: a.status, href: a.result?.href } } } : m)),
       ...(r.body.message ? [r.body.message] : []),
     ]);
-    // Open Mavix screens load the workspace again, so the new drafts show up.
+    // Open Mafix screens load the workspace again, so the new drafts show up.
     if (a.status === "done") window.dispatchEvent(new Event("mavix:workspace-reload"));
   }
   async function commitRename() {
@@ -609,7 +609,7 @@ export function AgentWorkspace() {
   return (
     <div className={"ag" + (collapsed ? " is-collapsed" : "") + (drawer ? " has-drawer" : "")}>
       {collapsed ? (
-        <div className="ag-rail" aria-label="Mavix Agent">
+        <div className="ag-rail" aria-label="Mafix Agent">
           <IconButton label="Zijbalk uitklappen" onClick={() => setCollapsed(false)}>
             <PanelLeftOpen size={16} />
           </IconButton>
@@ -668,12 +668,12 @@ export function AgentWorkspace() {
                 {project && (
                   <p className="ag-empty-project">
                     <Folder size={14} aria-hidden="true" /> Nieuw gesprek in <strong>{project.name}</strong>
-                    {project.instructions ? " · Mavix volgt de instructies van dit project." : ""}
+                    {project.instructions ? " · Mafix volgt de instructies van dit project." : ""}
                   </p>
                 )}
                 <MavixOrb size={48} />
                 <h2>{firstName ? `Waar kan ik mee helpen, ${firstName}?` : "Waar kan ik mee helpen?"}</h2>
-                <p>Mavix kent je Brand Hub, planning, reviews en inbox. Kies een voorbeeld of stel je eigen vraag.</p>
+                <p>Mafix kent je Brand Hub, planning, reviews en inbox. Kies een voorbeeld of stel je eigen vraag.</p>
                 <ul className="ag-suggestions" aria-label="Voorbeeldvragen">
                   {SUGGESTIONS.map((s) => (
                     <li key={s}>
@@ -709,7 +709,7 @@ export function AgentWorkspace() {
                       <div className="ag-msg-body">
                         {m.status === "failed" ? <p role="alert">{m.content}</p> : <Markdown text={m.content} />}
                         {m.action?.proposal && m.status === "ok" && (
-                          <div className="ag-proposal" role="group" aria-label="Voorstel van Mavix">
+                          <div className="ag-proposal" role="group" aria-label="Voorstel van Mafix">
                             <strong>Voorstel: concepten opslaan</strong>
                             <p>{m.action.proposal.summary}</p>
                             {m.action.proposal.status === "pending" ? (
@@ -755,7 +755,7 @@ export function AgentWorkspace() {
                   ),
                 )}
                 {sending && (
-                  <div className="ag-msg is-assistant" aria-label="Mavix schrijft een antwoord">
+                  <div className="ag-msg is-assistant" aria-label="Mafix schrijft een antwoord">
                     <MaviAvatar size={24} state="thinking" />
                     <div className="ag-msg-body">
                       <div className="ag-typing" aria-hidden="true">
@@ -764,7 +764,7 @@ export function AgentWorkspace() {
                         <span />
                       </div>
                       <p className="ag-progress" role="status">
-                        Mavix zoekt de gegevens op en schrijft een antwoord…
+                        Mafix zoekt de gegevens op en schrijft een antwoord…
                       </p>
                     </div>
                   </div>
@@ -786,13 +786,13 @@ export function AgentWorkspace() {
               <p className="ag-notice" role="status">
                 {notice ||
                   (demo
-                    ? "In de testmodus kan Mavix Agent geen AI-antwoorden geven. Log in met een echt account."
-                    : "Mavix Agent is nog niet met een AI-model verbonden. Je kunt je vraag wel klaarzetten; er wordt niets verstuurd.")}
+                    ? "In de testmodus kan Mafix Agent geen AI-antwoorden geven. Log in met een echt account."
+                    : "Mafix Agent is nog niet met een AI-model verbonden. Je kunt je vraag wel klaarzetten; er wordt niets verstuurd.")}
               </p>
             )}
             {plan && !plan.entitlements.includes("agent") ? (
-              <UpgradeNotice entitlement="agent" feature="Mavix Agent">
-                De Mavix Agent hoort bij Premium. Je eerdere gesprekken blijven leesbaar; in de andere modules gebruik je AI gewoon binnen je pakket.
+              <UpgradeNotice entitlement="agent" feature="Mafix Agent">
+                De Mafix Agent hoort bij Premium. Je eerdere gesprekken blijven leesbaar; in de andere modules gebruik je AI gewoon binnen je pakket.
               </UpgradeNotice>
             ) : (
               <div className="ag-composer-wrap">
@@ -803,11 +803,11 @@ export function AgentWorkspace() {
                   defaultText={draft.text}
                   busy={sending}
                   onSubmit={(text) => void send(text)}
-                  placeholder="Vraag Mavix om een plan, tekst of idee"
+                  placeholder="Vraag Mafix om een plan, tekst of idee"
                 />
               </div>
             )}
-            <p className="ag-disclaimer">Mavix kan fouten maken. Controleer het voor je publiceert.</p>
+            <p className="ag-disclaimer">Mafix kan fouten maken. Controleer het voor je publiceert.</p>
           </div>
         </div>
       </section>
@@ -842,7 +842,7 @@ export function AgentWorkspace() {
         }}
       >
         <label className="ag-instructions">
-          <span>Mavix volgt deze instructies in alle gesprekken van dit project, bijvoorbeeld de toon, het onderwerp of wat je wilt vermijden.</span>
+          <span>Mafix volgt deze instructies in alle gesprekken van dit project, bijvoorbeeld de toon, het onderwerp of wat je wilt vermijden.</span>
           <textarea
             value={instructions?.value || ""}
             maxLength={2000}

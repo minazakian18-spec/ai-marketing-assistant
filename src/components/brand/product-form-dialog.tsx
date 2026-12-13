@@ -177,7 +177,7 @@ export function ProductFormDialog({
       <label className="ig-toggle-row">
         <div>
           <strong>Actief</strong>
-          <small>Alleen actieve producten worden aan Mavix AI voorgesteld.</small>
+          <small>Alleen actieve producten worden aan Mafix AI voorgesteld.</small>
         </div>
         <input
           type="checkbox"

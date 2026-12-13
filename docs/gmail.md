@@ -1,6 +1,6 @@
 # Gmail integration
 
-Gmail is a separate Mavix integration (provider key `gmail`). Signing in with
+Gmail is a separate Mafix integration (provider key `gmail`). Signing in with
 Google never grants Gmail access: the customer connects Gmail explicitly under
 Integraties. Gmail threads appear in the existing unified Inbox under the
 E-mail filter; there is no separate Gmail inbox.
@@ -16,7 +16,7 @@ https://mavix.webbo-solutions.nl/api/integrations/gmail/callback
 `openid`, `email`, `https://www.googleapis.com/auth/gmail.readonly`,
 `https://www.googleapis.com/auth/gmail.send`. No Calendar scopes, no full
 mailbox access. `gmail.modify` is not requested: marking mail read/archived in
-Gmail itself is not implemented (unread state is tracked inside Mavix).
+Gmail itself is not implemented (unread state is tracked inside Mafix).
 
 ## Flow and security
 
@@ -59,7 +59,7 @@ Gmail itself is not implemented (unread state is tracked inside Mavix).
 - "Oudere e-mails laden": `POST /api/inbox/gmail/backfill` imports the next page
   (50 messages) using Gmail's `nextPageToken`, stored in the connection metadata.
 - Messages are stored as plain text: HTML mail is converted server-side, so no
-  e-mail HTML (scripts, tracking pixels) is ever rendered in Mavix.
+  e-mail HTML (scripts, tracking pixels) is ever rendered in Mafix.
 - Attachments: metadata is shown; downloads go through the authenticated proxy
   `GET /api/inbox/attachments/{messageId}/{index}`.
 

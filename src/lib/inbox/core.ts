@@ -1,4 +1,4 @@
-// Pure Mavix Inbox logic: provider payload normalisation, webhook signature
+// Pure Mafix Inbox logic: provider payload normalisation, webhook signature
 // checks, the messaging window, contact matching and Gmail message building.
 // No I/O and no server-only imports, so it can be unit-tested with mocked
 // provider payloads (tests/inbox.test.mjs).
@@ -351,7 +351,7 @@ export function mapMetaError(
     return {
       status: 403,
       message:
-        "Mavix heeft geen toestemming meer om berichten te versturen. Geef opnieuw toestemming.",
+        "Mafix heeft geen toestemming meer om berichten te versturen. Geef opnieuw toestemming.",
       connection: "permission_missing",
       retryable: false,
     };
@@ -401,7 +401,7 @@ export function mapMetaError(
 export const normalizeEmail = (e?: string | null) =>
   (e || "").trim().toLowerCase();
 // Digits in international form. Dutch national numbers (06…, 020…) are
-// rewritten to 31…, as Mavix contacts are Dutch-first; anything else must
+// rewritten to 31…, as Mafix contacts are Dutch-first; anything else must
 // already include its country code to match.
 export function normalizePhone(p?: string | null) {
   const raw = (p || "").trim();
@@ -735,7 +735,7 @@ export function normalizeGmailThread(
 }
 
 // Customer conversations only: inbox mail outside the promotions/social
-// tabs. Sent mail is only imported into threads Mavix already shows.
+// tabs. Sent mail is only imported into threads Mafix already shows.
 /**
  * Newsletters and other bulk mail (List-Unsubscribe, Precedence: bulk/list,
  * auto-generated): not a customer conversation, unless the thread is

@@ -46,7 +46,7 @@ export function AiPreferences() {
 
   return (
     <>
-      <SubpageHeader title="AI-voorkeuren" subtitle="Geef Mavix een vaste basis. Per bericht of kanaal kun je hiervan afwijken." />
+      <SubpageHeader title="AI-voorkeuren" subtitle="Geef Mafix een vaste basis. Per bericht of kanaal kun je hiervan afwijken." />
       <form
         onChange={() => setMessage("")}
         onSubmit={async (event) => {
@@ -76,7 +76,7 @@ export function AiPreferences() {
             );
             setMessage(
               ok
-                ? "Opgeslagen. Mavix gebruikt deze voorkeuren voor nieuwe content."
+                ? "Opgeslagen. Mafix gebruikt deze voorkeuren voor nieuwe content."
                 : "Opslaan is niet gelukt. Je wijzigingen staan nog in het formulier.",
             );
           } finally {
@@ -172,7 +172,7 @@ export function AiPreferences() {
         <div className="st-channel is-static">
           <span>
             <strong>Inbox</strong>
-            <small>Mavix AI stelt antwoorden voor; jij verstuurt ze altijd zelf.</small>
+            <small>Mafix AI stelt antwoorden voor; jij verstuurt ze altijd zelf.</small>
           </span>
           <span className="st-status">
             <Check size={13} />

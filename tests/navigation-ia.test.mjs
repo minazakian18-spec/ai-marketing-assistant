@@ -76,7 +76,7 @@ test("published and sent only claim a real action when the provider confirmed it
   assert.equal(sentLabel(false), "Demo verzonden");
 });
 
-test("'Bedrijfsprofiel' only names Google's Business Profile; Mavix's own profile is the Brand Hub", () => {
+test("'Bedrijfsprofiel' only names Google's Business Profile; Mafix's own profile is the Brand Hub", () => {
   const files = ["src/lib/research/types.ts", "src/lib/research/rules.ts", "src/lib/server/research.ts", "src/components/research/research-section.tsx"];
   for (const f of files) {
     const bare = fs

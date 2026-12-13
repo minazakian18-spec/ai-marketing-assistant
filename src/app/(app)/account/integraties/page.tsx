@@ -37,7 +37,7 @@ const INTEGRATIONS: Integration[] = [
   { id: "instagram", brand: "instagram", name: "Instagram", description: "Instagram-berichten (DM's) in de Inbox. Vereist een professioneel account.", group: "recommended", provider: "instagram" },
   { id: "facebook", brand: "facebook", name: "Facebook-pagina", description: "Posts op je Facebook-pagina.", group: "recommended", provider: "facebook" },
   { id: "google", brand: "google_business", name: "Google-account", description: "Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen, met één koppeling.", group: "recommended", provider: "google" },
-  { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mavix.", group: "recommended", href: "/ads" },
+  { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mafix.", group: "recommended", href: "/ads" },
   { id: "google_analytics", brand: "google_business", name: "Google Analytics", description: "Websitebezoekers en waar ze vandaan komen.", group: "productivity", href: "/inzichten" },
   { id: "meta_ads", brand: "meta_ads", name: "Meta Ads", description: "Resultaten van Facebook- en Instagram-advertenties.", group: "other", planned: true },
 ];
@@ -61,29 +61,29 @@ const SCOPE_LABEL: Record<string, string> = {
 const NOTICES: Record<string, string> = {
   "connected=instagram": "Instagram is verbonden.",
   "connected=gmail": "Gmail is gekoppeld. Je kunt nu e-mails versturen vanaf je eigen adres.",
-  "error=offline_access": "Google gaf geen blijvende toegang. Koppel opnieuw; trek zo nodig eerst de toegang van Mavix in je Google-account in.",
+  "error=offline_access": "Google gaf geen blijvende toegang. Koppel opnieuw; trek zo nodig eerst de toegang van Mafix in je Google-account in.",
   "error=expired": "De koppelpoging is verlopen of al gebruikt. Probeer het opnieuw.",
   "error=failed": "Koppelen is niet gelukt. Probeer het later opnieuw.",
   "select=instagram": "Kies welk Instagram-account je wilt koppelen.",
   "error=no_instagram_account":
     "Er is geen professioneel Instagram-account gevonden. Koppel je Instagram Business- of Creator-account aan een Facebook-pagina die je beheert en probeer opnieuw.",
-  "error=instagram_taken": "Dit Instagram-account is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel het daar eerst.",
-  "error=token_type": "Instagram kan nog niet worden gekoppeld: de Meta-configuratie van Mavix is onjuist ingesteld. Neem contact op met de beheerder.",
+  "error=instagram_taken": "Dit Instagram-account is al gekoppeld aan een andere Mafix-werkruimte. Ontkoppel het daar eerst.",
+  "error=token_type": "Instagram kan nog niet worden gekoppeld: de Meta-configuratie van Mafix is onjuist ingesteld. Neem contact op met de beheerder.",
   "error=denied": "Je hebt geen toestemming gegeven. Er is niets gekoppeld.",
   "error=permission": "Niet alle benodigde toestemmingen zijn gegeven. Verbind opnieuw en sta alle gevraagde toegang toe.",
   "error=no_pages": "Er is geen Facebook-pagina gevonden waarop je berichten mag beheren.",
   "error=state_cookie":
     "De koppeling kon niet worden afgerond: je kwam in een andere browser terug dan waar je op Koppelen klikte (bijvoorbeeld via de Facebook- of Instagram-app), of je browser blokkeerde de beveiligingscookie. Klik opnieuw op Koppelen en rond de toestemming af in hetzelfde browservenster.",
   "error=state": "Deze koppelpoging is verlopen, al gebruikt of hoort niet bij jouw sessie. Klik opnieuw op Koppelen en rond de toestemming binnen 10 minuten af.",
-  "error=session": "Je was niet meer ingelogd bij Mavix toen Meta je terugstuurde. Log in en klik opnieuw op Koppelen.",
+  "error=session": "Je was niet meer ingelogd bij Mafix toen Meta je terugstuurde. Log in en klik opnieuw op Koppelen.",
   "error=meta": "Meta heeft de koppeling afgebroken. Controleer of je de juiste Facebook-pagina en het Instagram-account hebt geselecteerd en probeer het opnieuw. Blijft dit gebeuren, neem dan contact op met de beheerder.",
   "connected=facebook": "Je Facebook-pagina is gekoppeld. Je kunt nu per post kiezen voor Instagram, Facebook of allebei.",
-  "select=facebook": "Kies hieronder welke Facebook-pagina Mavix gebruikt.",
-  "pending=facebook": "Goedkeuring van Meta vereist. Meta gaf de machtigingen voor Facebook-pagina's niet vrij, omdat Mavix daarvoor nog geen goedkeuring heeft (App Review). Er is niets gekoppeld en er is niets misgegaan.",
+  "select=facebook": "Kies hieronder welke Facebook-pagina Mafix gebruikt.",
+  "pending=facebook": "Goedkeuring van Meta vereist. Meta gaf de machtigingen voor Facebook-pagina's niet vrij, omdat Mafix daarvoor nog geen goedkeuring heeft (App Review). Er is niets gekoppeld en er is niets misgegaan.",
   "error=permission&provider=facebook": "Niet alle gevraagde machtigingen voor je Facebook-pagina zijn gegeven. Koppel opnieuw en sta alle toegang toe.",
   "error=no_pages&provider=facebook": "Er is geen Facebook-pagina gevonden waarop je mag publiceren. Je hebt de rol Beheerder of Redacteur van de pagina nodig.",
-  "error=facebook_taken&provider=facebook": "Deze Facebook-pagina is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel hem daar eerst.",
-  "error=setup&provider=facebook": "De Facebook-koppeling wordt nog ingericht in Mavix. Probeer het later opnieuw.",
+  "error=facebook_taken&provider=facebook": "Deze Facebook-pagina is al gekoppeld aan een andere Mafix-werkruimte. Ontkoppel hem daar eerst.",
+  "error=setup&provider=facebook": "De Facebook-koppeling wordt nog ingericht in Mafix. Probeer het later opnieuw.",
   "error=denied&provider=facebook": "Je hebt geen toestemming gegeven. Er is geen Facebook-pagina gekoppeld.",
   "error=state&provider=facebook": "Deze koppelpoging is verlopen of hoort niet bij jouw sessie. Klik opnieuw op Koppelen bij Facebook-pagina.",
   "error=failed&provider=facebook": "Facebook koppelen is niet gelukt. Probeer het later opnieuw.",
@@ -93,7 +93,7 @@ const NOTICES: Record<string, string> = {
   "select=google_business": "Google-account gekoppeld. Kies hieronder je bedrijfslocatie.",
   "error=location_access": "Google-account gekoppeld, maar dit account mag de reviews van de gekozen locatie niet lezen. Kies een andere locatie of koppel het account dat eigenaar of beheerder is.",
   "error=no_locations":"Google-account gekoppeld, maar er is geen bedrijfslocatie gevonden die je mag beheren.",
-  "error=api_access": "Google-account gekoppeld, maar Google geeft het project van Mavix nog geen toegang tot de Business Profile API. De reden staat hieronder bij Google Bedrijfsprofiel.",
+  "error=api_access": "Google-account gekoppeld, maar Google geeft het project van Mafix nog geen toegang tot de Business Profile API. De reden staat hieronder bij Google Bedrijfsprofiel.",
 };
 
 type State = "connected" | "disconnected" | "reconnect" | "permission" | "selection" | "error" | "planned";
@@ -393,7 +393,7 @@ export default function IntegrationsPage() {
                 </dl>
               )}
               {m.provider === "gmail" && ms === "permission" && (
-                <p className="int-hint">Mavix heeft leestoegang nodig om klantmails in de Inbox te tonen. Versturen blijft werken.</p>
+                <p className="int-hint">Mafix heeft leestoegang nodig om klantmails in de Inbox te tonen. Versturen blijft werken.</p>
               )}
               {m.provider === "gmail" && ms === "connected" && <p className="int-hint">De Inbox haalt e-mail ongeveer elke minuut op (geen realtime).</p>}
 
@@ -502,7 +502,7 @@ export default function IntegrationsPage() {
           }
         }}
       >
-        <p>Mavix verwijdert de opgeslagen toegang. Je kunt later opnieuw koppelen.</p>
+        <p>Mafix verwijdert de opgeslagen toegang. Je kunt later opnieuw koppelen.</p>
       </ConfirmDialog>
     </div>
   );

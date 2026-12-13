@@ -9,7 +9,7 @@ import type { Contact, Workspace } from "../types";
 // Newsletter signups for a workspace: forms, subscribers, consent evidence,
 // unsubscribe and suppression. Google, Meta and Gmail are not involved.
 //
-// Consent: a subscriber exists only after an explicit opt-in on a Mavix form
+// Consent: a subscriber exists only after an explicit opt-in on a Mafix form
 // (checkbox with the stored consent text). Receiving an e-mail or being a
 // customer never creates one. With double opt-in the address must also be
 // confirmed through a link. Unsubscribed and erased addresses are kept on a

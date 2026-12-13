@@ -39,10 +39,10 @@ function RegisterForm() {
 
   return (
     <AuthShell
-      title="Maak je Mavix-account"
+      title="Maak je Mafix-account"
       subtitle="Gebruik het e-mailadres van je goedgekeurde aanvraag. Je werkruimte wordt geactiveerd na goedkeuring en betaling."
       visualTitle="Van eerste idee naar gepubliceerde content, in minuten."
-      visualBody="Vertel Mavix over je bedrijf en het regelt de rest — jij houdt overal de controle."
+      visualBody="Vertel Mafix over je bedrijf en het regelt de rest — jij houdt overal de controle."
       footer={
         <p className="mkt-auth-footer-link">
           Al een account? <Link href="/login">Inloggen</Link> · Nog geen aanvraag gedaan? <Link href="/aanvragen">Account aanvragen</Link>

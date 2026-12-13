@@ -15,9 +15,9 @@ import { insights } from "../insights";
 import { campaignPayload, proposeAction, WRITE_ROLES, type CampaignPayload } from "./actions";
 import type { Workspace } from "../../types";
 
-// Mavix Agent tool registry.
+// Mafix Agent tool registry.
 //
-// Every tool is a thin, server-side adapter over existing Mavix data or
+// Every tool is a thin, server-side adapter over existing Mafix data or
 // services. The model never sees credentials or table names and never passes
 // a workspace id: the workspace and user come from the session (AgentCtx).
 // Arguments are validated twice: by OpenAI (strict JSON schema) and here (zod).
@@ -108,7 +108,7 @@ const brandContext: AgentTool<Record<string, never>> = {
 
 const integrations: AgentTool<Record<string, never>> = {
   name: "get_integrations",
-  description: "Read which external accounts are connected to Mavix (Instagram, Gmail, Google Business Profile, Google Calendar, Search Console) and their status.",
+  description: "Read which external accounts are connected to Mafix (Instagram, Gmail, Google Business Profile, Google Calendar, Search Console) and their status.",
   parameters: noArgs,
   args: z.object({}).strict(),
   roles: ALL,
@@ -128,7 +128,7 @@ type ScheduleArgs = { from: string; to: string };
 const schedule: AgentTool<ScheduleArgs> = {
   name: "get_schedule",
   description:
-    "Read what is planned in the Mavix content calendar between two dates (inclusive): Instagram posts, e-mail campaigns (with status) and events in Mavix' own calendars. Use for questions about today, tomorrow, next week or a month. Dates are YYYY-MM-DD in Europe/Amsterdam; at most 62 days.",
+    "Read what is planned in the Mafix content calendar between two dates (inclusive): Instagram posts, e-mail campaigns (with status) and events in Mafix' own calendars. Use for questions about today, tomorrow, next week or a month. Dates are YYYY-MM-DD in Europe/Amsterdam; at most 62 days.",
   parameters: {
     type: "object",
     properties: {
@@ -162,7 +162,7 @@ const schedule: AgentTool<ScheduleArgs> = {
         status: i.status,
         title: cut(i.title, 120),
         text: cut(i.caption, 240),
-        // Mavix does not publish or send yet: these statuses come from the simulation.
+        // Mafix does not publish or send yet: these statuses come from the simulation.
         simulated: i.status === "published" ? true : undefined,
       })),
       calendar_events: events.slice(0, MAX).map((e) => ({ start: e.start, end: e.end, all_day: e.allDay, title: cut(e.title, 120) })),
@@ -175,7 +175,7 @@ const schedule: AgentTool<ScheduleArgs> = {
 type ContentArgs = { channel: "instagram" | "email" | "copy" | "all"; status: "draft" | "approved" | "scheduled" | "all"; limit: number };
 const content: AgentTool<ContentArgs> = {
   name: "list_content",
-  description: "Read existing content in Mavix: Instagram posts, e-mail campaigns and marketing texts (Content Studio), newest first, optionally filtered by status. Use to avoid repeating recent content or to review drafts.",
+  description: "Read existing content in Mafix: Instagram posts, e-mail campaigns and marketing texts (Content Studio), newest first, optionally filtered by status. Use to avoid repeating recent content or to review drafts.",
   parameters: {
     type: "object",
     properties: {
@@ -290,7 +290,7 @@ const campaigns: AgentTool<Record<string, never>> = {
       total: list.length,
       campaigns: list.slice(0, 15).map((c) => {
         const s = campaignSummary(ws, c);
-        return { title: cut(c.title, 120), goal: cut(c.goal, 240), created: c.createdAt.slice(0, 10), made_by: c.source === "agent" ? "Mavix" : "Content Studio", items: s.total, drafts: s.drafts, approved: s.approved, scheduled: s.scheduled, published_simulated: s.done };
+        return { title: cut(c.title, 120), goal: cut(c.goal, 240), created: c.createdAt.slice(0, 10), made_by: c.source === "agent" ? "Mafix" : "Content Studio", items: s.total, drafts: s.drafts, approved: s.approved, scheduled: s.scheduled, published_simulated: s.done };
       }),
     };
   },
@@ -299,7 +299,7 @@ const campaigns: AgentTool<Record<string, never>> = {
 const MESSAGING = ["gmail", "instagram"];
 const inbox: AgentTool<Record<string, never>> = {
   name: "get_inbox_overview",
-  description: "Read how many conversations in the Mavix Inbox have unread messages, per channel (Instagram, Facebook). Counts only; message contents are not available to you.",
+  description: "Read how many conversations in the Mafix Inbox have unread messages, per channel (Instagram, Facebook). Counts only; message contents are not available to you.",
   parameters: noArgs,
   args: z.object({}).strict(),
   roles: ALL,
@@ -339,7 +339,7 @@ const seo: AgentTool<Record<string, never>> = {
 
 const insightTool: AgentTool<Record<string, never>> = {
   name: "get_insights",
-  description: "Read measured marketing results per source (Mavix activity, Google Search Console, Google reviews, e-mail sends) with the comparison period, and which sources have no data and why. Use for questions about results, growth or what is working.",
+  description: "Read measured marketing results per source (Mafix activity, Google Search Console, Google reviews, e-mail sends) with the comparison period, and which sources have no data and why. Use for questions about results, growth or what is working.",
   parameters: noArgs,
   args: z.object({}).strict(),
   roles: ALL,
@@ -354,7 +354,7 @@ const nullable = (props: Record<string, unknown>) => ({ anyOf: [{ type: "object"
 const prepareCampaign: AgentTool<CampaignPayload> = {
   name: "prepare_campaign_drafts",
   description:
-    "Propose to save a campaign as DRAFTS in Content Studio: an Instagram post (caption, hashtags, visual brief), an e-mail and/or a marketing text, with call-to-action ideas and suggested days. Nothing is saved yet: the user sees a confirmation card and decides. Only call this when the user asks to save, prepare or put drafts in Mavix, after you wrote the texts. Use only facts from the Brand Hub; put [placeholders] for missing facts. Use null for channels the user does not want. day_offset is days from today (0-14), time HH:MM.",
+    "Propose to save a campaign as DRAFTS in Content Studio: an Instagram post (caption, hashtags, visual brief), an e-mail and/or a marketing text, with call-to-action ideas and suggested days. Nothing is saved yet: the user sees a confirmation card and decides. Only call this when the user asks to save, prepare or put drafts in Mafix, after you wrote the texts. Use only facts from the Brand Hub; put [placeholders] for missing facts. Use null for channels the user does not want. day_offset is days from today (0-14), time HH:MM.",
   parameters: {
     type: "object",
     properties: {

@@ -1,14 +1,14 @@
-# Mavix — Eindrapport productkwaliteit (fase 1–4)
+# Mafix — Eindrapport productkwaliteit (fase 1–4)
 
 Datum: 23 oktober 2026 · Branch `mavix-2.0` · Productie: https://mavix.webbo-solutions.nl
 
 ## A. Samenvatting
 
-Mavix is in vier fasen doorgelicht en verbeterd, zonder herbouw en zonder functies te verwijderen. In totaal zijn **14 echte problemen** gevonden en opgelost (1 P1, 7 P2, 6 P3), elk met een regressietest of een herhaalde meting. Vier vermoedelijke problemen bleken bij controle geen probleem en zijn bewust niet gewijzigd.
+Mafix is in vier fasen doorgelicht en verbeterd, zonder herbouw en zonder functies te verwijderen. In totaal zijn **14 echte problemen** gevonden en opgelost (1 P1, 7 P2, 6 P3), elk met een regressietest of een herhaalde meting. Vier vermoedelijke problemen bleken bij controle geen probleem en zijn bewust niet gewijzigd.
 
 **Belangrijkste les van fase 4.** De enige P1 was een regressie die ik in fase 1 zelf had veroorzaakt: de Brand Hub was leeg (een redirect naar zichzelf). Fase 1 stond nog niet in productie, dus klanten hebben dit niet gezien. Hij is gevonden met een controle over alle routes in fase 4 en is nu vastgelegd in een test.
 
-**Oordeel: Mavix is nog niet "klaar om te verkopen" als volledig product.** De software is stabiel en eerlijk over wat werkt, maar er staan commerciële blokkades open die buiten de code liggen (§L):
+**Oordeel: Mafix is nog niet "klaar om te verkopen" als volledig product.** De software is stabiel en eerlijk over wat werkt, maar er staan commerciële blokkades open die buiten de code liggen (§L):
 - Google- en Meta-goedkeuringen;
 - verificatie van het verzenddomein;
 - echte betaaltests;
@@ -19,7 +19,7 @@ Mavix is in vier fasen doorgelicht en verbeterd, zonder herbouw en zonder functi
 | Onderwerp | Voor | Na | Bewijs |
 |---|---|---|---|
 | Sidebar-groep "Werkruimte" | twee betekenissen | "Dagelijks werk"; werkruimte = bedrijfsaccount | test `navigation-ia` |
-| Kruimelpad en tabbladtitels | "Werkruimte / Mavix", elke tab "Werkruimte" | bedrijf / pagina; eigen titel per pagina | browser, 42 routes |
+| Kruimelpad en tabbladtitels | "Werkruimte / Mafix", elke tab "Werkruimte" | bedrijf / pagina; eigen titel per pagina | browser, 42 routes |
 | "Demo gepubliceerd" bij echte publicaties | misleidend | alleen met bevestiging van de provider "Gepubliceerd" | test |
 | Brand Hub vs. Bedrijfsprofiel, Integraties vs. "Data en koppelingen" | dubbele namen | één naam per begrip | test |
 | Toetsenbordfocus in de sidebar | onzichtbaar | zichtbaar; 142 elementen gecontroleerd | browser |
@@ -37,7 +37,7 @@ Mavix is in vier fasen doorgelicht en verbeterd, zonder herbouw en zonder functi
 ## C. Navigatie (eindstand)
 
 - Dashboard
-- **Dagelijks werk:** Mavix Agent · Content Studio · Inbox · Kalender
+- **Dagelijks werk:** Mafix Agent · Content Studio · Inbox · Kalender
 - **Marketing:** Social · E-mail · Reviews · Google Ads · SEO Intelligence
 - **Groei:** Contacten · Inzichten
 - **Merk:** Brand Hub · Bibliotheek
@@ -52,8 +52,8 @@ Oude adressen blijven werken: `/instagram-ai`, `/ai-content`, `/email-ai`, `/rev
 - **Statuslabels.**
   - Integraties: Verbonden, Beperkt, Actie nodig, Opnieuw koppelen, Wacht op provider, Nog niet ingericht, Binnenkort, Niet gekoppeld.
   - Content: Concept of Wacht op goedkeuring (zie open vraag), Goedgekeurd, Ingepland, Gepubliceerd, Verzonden. "Demo …" alleen zonder bevestiging van de provider.
-- **Terminologie.** Mavix Agent = het gesprek; Mavix AI = de schrijfhulp in de modules; Brand Hub = de merkcontext; Bedrijfsprofiel = alleen Google.
-- **Beweging.** Alleen functionele en bewust gekozen Mavix-patronen: de gloed van de composer, het ademende logo, de mascotte en de cursor. Alle vier gaan uit bij `prefers-reduced-motion` (in de browser gecontroleerd).
+- **Terminologie.** Mafix Agent = het gesprek; Mafix AI = de schrijfhulp in de modules; Brand Hub = de merkcontext; Bedrijfsprofiel = alleen Google.
+- **Beweging.** Alleen functionele en bewust gekozen Mafix-patronen: de gloed van de composer, het ademende logo, de mascotte en de cursor. Alle vier gaan uit bij `prefers-reduced-motion` (in de browser gecontroleerd).
 - **Lange lijsten.** Maximaal 100 rijen tegelijk tekenen, met "Meer tonen". Filters en selectie werken altijd over alles.
 - **Aanraakdoelen.** Minimaal 22–24 px op touch.
 

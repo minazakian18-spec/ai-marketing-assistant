@@ -27,7 +27,7 @@ export function ReviewAutoReply({
       <div className="ig-section-title">
         <div>
           <h2>Welke modus gebruik je?</h2>
-          <p>Bepaal hoeveel Mavix zelfstandig mag reageren op nieuwe reviews.</p>
+          <p>Bepaal hoeveel Mafix zelfstandig mag reageren op nieuwe reviews.</p>
         </div>
       </div>
       <div className="ig-mode-selector">

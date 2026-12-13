@@ -1,4 +1,4 @@
-/* Public Mavix marketing site. Scoped with mkt-* classes; only loaded for the
+/* Public Mafix marketing site. Scoped with mkt-* classes; only loaded for the
    (marketing) route group, never inside the authenticated app. */
 
 .mkt {
@@ -1566,7 +1566,7 @@
   }
 }
 
-/* Pricing promo (homepage teaser — dark, original to Mavix) */
+/* Pricing promo (homepage teaser — dark, original to Mafix) */
 .mkt-pricing-promo {
   background: linear-gradient(150deg, #170c2e 0%, #2b1850 55%, #3b2170 100%);
   border-radius: var(--radius-xl);
@@ -2203,7 +2203,7 @@
 }
 
 /* ---------- Auth split screen: branded light panel + white form sheet ----------
-   Left: deep Mavix purple with soft light blooming toward the split. Right: a
+   Left: deep Mafix purple with soft light blooming toward the split. Right: a
    white sheet with rounded inner corners that overlaps the visual slightly,
    so the split reads as one calm surface instead of a hard seam. */
 .mkt-auth {

@@ -9,7 +9,7 @@ const query = z.object({
 });
 
 // Reviews of the workspace's selected Google location, newest activity first.
-// Google stays the source of truth; nothing is stored in Mavix.
+// Google stays the source of truth; nothing is stored in Mafix.
 export async function GET(request: Request) {
   try {
     const auth = await workspace();

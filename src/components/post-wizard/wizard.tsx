@@ -23,7 +23,7 @@ const STEPS = ["Doel", "Foto", "Details", "Tekst en controle"];
 const STEP_LEAD = [
   "Waar gaat je post over?",
   "Een eigen foto werkt het best. Tik hieronder om er een te kiezen.",
-  "Vul in wat Mavix moet weten. De rest schrijft Mavix zelf.",
+  "Vul in wat Mafix moet weten. De rest schrijft Mafix zelf.",
   "Kies de tekst die je het mooist vindt, pas hem aan en plaats of plan hem.",
 ];
 const GOAL_ICON: Record<PostGoal, typeof Store> = { product: Store, promo: Sparkles, event: PartyPopper, mood: ImageIcon, behind: Wrench };
@@ -197,14 +197,14 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         body: JSON.stringify({ mode: "edit", brief, photo, format: "square" }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.image) throw new Error(d.error || "Mavix kon de foto nu niet aanpassen. Probeer het opnieuw.");
+      if (!r.ok || !d.image) throw new Error(d.error || "Mafix kon de foto nu niet aanpassen. Probeer het opnieuw.");
       setPhotoHistory((h) => [...h, photo]);
       setEdits((e) => [...e, brief]);
       setPhoto(d.image);
       setEditText("");
       touch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mavix kon de foto nu niet aanpassen.");
+      setError(e instanceof Error ? e.message : "Mafix kon de foto nu niet aanpassen.");
     } finally {
       setBusy("");
     }
@@ -233,7 +233,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
           body: JSON.stringify({ goal: w.goal, details: w.details }),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.error || "Mavix kon nu geen tekst maken. Probeer het opnieuw.");
+        if (!r.ok) throw new Error(d.error || "Mafix kon nu geen tekst maken. Probeer het opnieuw.");
         variants = d.variants;
       }
       // Keep earlier variants too (all are stored for later learning).
@@ -241,7 +241,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
       const first = w.variants.length;
       update({ variants: all, chosenVariant: first, finalCaption: all[first].caption, finalHashtags: all[first].hashtags });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mavix kon nu geen tekst maken.");
+      setError(e instanceof Error ? e.message : "Mafix kon nu geen tekst maken.");
     } finally {
       setBusy("");
     }
@@ -358,7 +358,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
               <h2 id="pw-edit-title">
                 <Sparkles size={16} aria-hidden="true" /> Foto aanpassen
               </h2>
-              <p className="pw-edit-lead">Zeg wat er anders moet. Mavix past je foto aan.</p>
+              <p className="pw-edit-lead">Zeg wat er anders moet. Mafix past je foto aan.</p>
               {edits.length > 0 && (
                 <ul className="pw-edit-log" aria-label="Gedane aanpassingen">
                   {edits.map((e, i) => (
@@ -390,7 +390,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
               </form>
               {busy === "edit" && (
                 <p className="pw-edit-status" role="status">
-                  Mavix past je foto aan. Dit duurt ongeveer een halve minuut…
+                  Mafix past je foto aan. Dit duurt ongeveer een halve minuut…
                 </p>
               )}
               {photoHistory.length > 0 && busy !== "edit" && (
@@ -459,7 +459,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         <div className="pw-final">
           {busy === "ai" && !w.variants.length ? (
             <p className="pw-generating">
-              <Loader2 size={18} className="pw-spin" aria-hidden="true" /> Mavix schrijft drie teksten…
+              <Loader2 size={18} className="pw-spin" aria-hidden="true" /> Mafix schrijft drie teksten…
             </p>
           ) : (
             <>

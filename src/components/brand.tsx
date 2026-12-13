@@ -9,7 +9,7 @@ export function Brand({ className = "" }: { className?: string }) {
         alt=""
         aria-hidden="true"
       />
-      <span className="mavix-wordmark">Mavix</span>
+      <span className="mavix-wordmark">Mafix</span>
     </span>
   );
 }

@@ -210,4 +210,4 @@ Frontend (uses only the endpoints above; never calls Google from the browser):
 - `src/components/account/google-calendar-card.tsx` — Integrations card: loading, not connected, connecting, connected (email, Beheren, Ontkoppelen with confirmation), team member, reconnect/permission and load-error states
 - `src/app/(app)/account/integraties/page.tsx` — renders that card for Google Agenda
 - `src/app/(app)/calendar/page.tsx` — calendar loading/empty states, reconnect banner, event-load error with retry, consent-error notices
-- `src/components/calendar/event-editor.tsx` — calendar choice grouped into Mavix and the connected Google account (writable calendars only)
+- `src/components/calendar/event-editor.tsx` — calendar choice grouped into Mafix and the connected Google account (writable calendars only)

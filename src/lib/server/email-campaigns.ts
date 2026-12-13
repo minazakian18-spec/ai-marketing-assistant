@@ -23,7 +23,7 @@ import type { EmailCampaign } from "../email-model";
 //
 // Configuration (server env, never shown to users):
 //   EMAIL_API_KEY              Resend API key (already used for account mail)
-//   EMAIL_MARKETING_FROM       e.g. "Mavix <nieuwsbrief@mail.jouwdomein.nl>" on a verified domain
+//   EMAIL_MARKETING_FROM       e.g. "Mafix <nieuwsbrief@mail.jouwdomein.nl>" on a verified domain
 //   EMAIL_MARKETING_ENABLED=1  switch for real campaign sends (test e-mails work without it)
 //   RESEND_WEBHOOK_SECRET      "whsec_…" for delivery/bounce/complaint webhooks
 
@@ -35,7 +35,7 @@ export type SendingCapability = { ready: boolean; testReady: boolean; code: "rea
 
 export function sendingCapability(): SendingCapability {
   const base = !!(process.env.EMAIL_API_KEY && process.env.EMAIL_MARKETING_FROM);
-  if (!base) return { ready: false, testReady: false, code: "not_configured", message: "Versturen van campagnes is nog niet ingericht: Mavix heeft hiervoor een geverifieerd verzenddomein nodig." };
+  if (!base) return { ready: false, testReady: false, code: "not_configured", message: "Versturen van campagnes is nog niet ingericht: Mafix heeft hiervoor een geverifieerd verzenddomein nodig." };
   if (process.env.EMAIL_MARKETING_ENABLED !== "1") return { ready: false, testReady: true, code: "disabled", message: "Testmails werken. Echte campagnes versturen staat nog uit tot het verzenddomein volledig is gecontroleerd." };
   return { ready: true, testReady: true, code: "ready", message: "Klaar om te versturen." };
 }
@@ -167,7 +167,7 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
   if (!c.subject.trim() || !c.body.trim()) throw new HttpError(400, "Vul een onderwerp en tekst in.");
   const list = await audience(o.workspaceId, c.audience);
   if (!list.recipients.length) throw new HttpError(400, "Er zijn geen ontvangers met aantoonbare toestemming in deze doelgroep.");
-  if (list.recipients.length > MAX_RECIPIENTS) throw new HttpError(400, `Mavix verstuurt nu maximaal ${MAX_RECIPIENTS} e-mails per campagne.`);
+  if (list.recipients.length > MAX_RECIPIENTS) throw new HttpError(400, `Mafix verstuurt nu maximaal ${MAX_RECIPIENTS} e-mails per campagne.`);
 
   const now = new Date().toISOString();
   const { data: run, error: runError } = await db()
@@ -176,7 +176,7 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
     .select("id")
     .single();
   if (runError?.code === "23505") throw new HttpError(409, "Deze campagne wordt al verstuurd.");
-  if (runError || !run) throw new HttpError(503, "Versturen is in Mavix nog niet ingericht. Probeer het later opnieuw.");
+  if (runError || !run) throw new HttpError(503, "Versturen is in Mafix nog niet ingericht. Probeer het later opnieuw.");
   console.info(JSON.stringify({ event: "email_campaign_started", trigger: o.trigger, recipients: list.recipients.length }));
 
   const address = [profile.address, profile.postalCode, profile.city].filter(Boolean).join(", ");

@@ -45,7 +45,7 @@ import {
 } from "../inbox/core";
 import { notify } from "./notify";
 
-// Mavix Inbox storage and provider orchestration. Message content is never
+// Mafix Inbox storage and provider orchestration. Message content is never
 // written to server logs; only event names and status codes are.
 
 export const GMAIL_READ_SCOPE =
@@ -530,7 +530,7 @@ export async function processMetaWebhook(payload: unknown) {
         )
       )
         await applyStatus(ws, s);
-  // Diagnostics, no content: how many items Meta sent, how many Mavix could
+  // Diagnostics, no content: how many items Meta sent, how many Mafix could
   // read, and whether they belonged to a connected workspace. Account ids are
   // business account ids (never a customer's id) and only logged when no
   // workspace matched, at most three.
@@ -710,7 +710,7 @@ async function importGmail(
   return imported;
 }
 
-// Gmail is polled (History API), not pushed: Mavix does not claim real-time
+// Gmail is polled (History API), not pushed: Mafix does not claim real-time
 // e-mail. Called by the inbox page roughly once a minute and throttled here.
 /** Reading Gmail is switched off (restricted scope); nothing is imported. */
 export const GMAIL_READING = false;
@@ -1481,7 +1481,7 @@ export async function updateConversation(
 }
 
 // Attachment proxy: Gmail attachments need the stored
-// token, so the browser fetches them through Mavix.
+// token, so the browser fetches them through Mafix.
 export async function attachment(
   workspaceId: string,
   messageId: string,

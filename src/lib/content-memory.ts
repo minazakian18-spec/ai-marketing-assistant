@@ -1,7 +1,7 @@
-// Mavix memory: what works for this business, learned from its own measured
+// Mafix memory: what works for this business, learned from its own measured
 // social results (content_performance), and the goal it optimises for. The
-// summary goes with every AI generation as guidance; "Resultaat met Mavix"
-// compares posts Mavix placed with the other posts. Only arithmetic on
+// summary goes with every AI generation as guidance; "Resultaat met Mafix"
+// compares posts Mafix placed with the other posts. Only arithmetic on
 // measured numbers; below the minimums nothing is claimed.
 import { MIN_POSTS, interactions, opportunities, rankPosts, type SocialPlatform, type SocialPost } from "./social-analysis.ts";
 
@@ -62,7 +62,7 @@ const avgReach = (ps: SocialPost[]) => {
   return r.length ? Math.round(avg(r)) : null;
 };
 
-/** Posts placed with Mavix against the rest (last 90 days, at least a day old), plus follower change since the first measurement. */
+/** Posts placed with Mafix against the rest (last 90 days, at least a day old), plus follower change since the first measurement. */
 export function mavixResult(posts: PerformancePost[], followers: FollowerMemory, now = new Date()): MavixResult {
   const t = now.getTime();
   const recent = posts.filter((p) => {

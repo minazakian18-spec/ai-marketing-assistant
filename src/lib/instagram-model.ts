@@ -45,7 +45,7 @@ export const modes = [
     id: "auto",
     title: "Auto Create",
     description:
-      "AI bedenkt, maakt en plant zelfstandig content volgens jouw schema. Met 'Vraag per item toestemming' bepaal je of Mavix eerst jouw goedkeuring vraagt of direct publiceert.",
+      "AI bedenkt, maakt en plant zelfstandig content volgens jouw schema. Met 'Vraag per item toestemming' bepaal je of Mafix eerst jouw goedkeuring vraagt of direct publiceert.",
   },
 ] as const;
 export const mixLabels = {
@@ -68,7 +68,7 @@ export const forbiddenLabels = {
   prices: "Prijzen veranderen/verzinnen",
   hours: "Openingstijden verzinnen",
   sensitive: "Gevoelige onderwerpen gebruiken",
-  unknown: "Informatie publiceren die niet in Mavix/Brand Hub staat",
+  unknown: "Informatie publiceren die niet in Mafix/Brand Hub staat",
 };
 export const defaultInstagram: InstagramSettings = {
   mode: "assist",
@@ -165,7 +165,7 @@ export function settingsError(s: InstagramSettings): string {
   )
     return "Onbekende feiten mogen nooit worden gepubliceerd.";
   if (!["review", "skip"].includes(s.uncertain))
-    return "Kies wat Mavix bij twijfel moet doen.";
+    return "Kies wat Mafix bij twijfel moet doen.";
   if (
     s.goalPlan !== undefined &&
     (typeof s.goalPlan !== "object" ||

@@ -152,7 +152,7 @@ export function QuickCreate() {
                 <PenLine size={15} /> Zelf schrijven
               </button>
               <button type="submit" className="button primary" disabled={!brief.trim()}>
-                <Wand2 size={15} /> Maak met Mavix
+                <Wand2 size={15} /> Maak met Mafix
               </button>
             </div>
           </form>

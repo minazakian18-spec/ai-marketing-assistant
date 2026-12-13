@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 
-// Mavi: the Mavix assistant mark. Built from the four shapes of the Mavix "M"
+// Mavi: the Mafix assistant mark. Built from the four shapes of the Mafix "M"
 // logo (same paths). Two looks: a single accent colour for small UI icons, and
 // "brand" with the logo's own gradients for the assistant itself.
 //
@@ -79,7 +79,7 @@ export function Mavi({
 export function MaviIdentity({
   size = 40,
   state = "idle",
-  title = "Mavix",
+  title = "Mafix",
   subtitle,
   className = "",
   live = true,
@@ -102,7 +102,7 @@ export function MaviIdentity({
   );
 }
 
-// Mavi as a character: the Mavix "M" turned into a soft, dimensional figure
+// Mavi as a character: the Mafix "M" turned into a soft, dimensional figure
 // (V-notch on top and two feet below are the logo's M), with eyes, small arms
 // and one floating spark. Shown above the AI composer. The state always comes
 // from the real application: idle, typing (the user writes), thinking (a
@@ -111,11 +111,11 @@ export function MaviIdentity({
 export type MascotState = "idle" | "typing" | "thinking" | "done" | "error";
 
 const MASCOT_LABEL: Record<MascotState, string> = {
-  idle: "Mavix",
-  typing: "Mavix luistert",
-  thinking: "Mavix denkt na",
-  done: "Mavix is klaar",
-  error: "Mavix kon het niet afronden",
+  idle: "Mafix",
+  typing: "Mafix luistert",
+  thinking: "Mafix denkt na",
+  done: "Mafix is klaar",
+  error: "Mafix kon het niet afronden",
 };
 
 export function MaviMascot({ size = 72, state = "idle", className = "" }: { size?: number; state?: MascotState; className?: string }) {

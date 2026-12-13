@@ -1,20 +1,20 @@
 # Meta: Facebook-pagina's koppelen en App Review
 
-Stand 10 december 2026. Dit document legt uit waarom het koppelen van een Facebook-pagina nog niet werkt, wat in Mavix is opgelost, en wat de eigenaar zelf bij Meta moet regelen. Mavix omzeilt de goedkeuring van Meta niet.
+Stand 10 december 2026. Dit document legt uit waarom het koppelen van een Facebook-pagina nog niet werkt, wat in Mafix is opgelost, en wat de eigenaar zelf bij Meta moet regelen. Mafix omzeilt de goedkeuring van Meta niet.
 
 ## 1. Waarom koppelen nu mislukt (diagnose)
 
 Er spelen drie dingen. De eerste blokkeert iedereen, ook de eigenaar.
 
-1. **De database-update voor Facebook staat nog niet op productie.** De migratie `supabase/migrations/20261209150000_facebook_page_provider.sql` voegt `facebook` toe aan de toegestane koppelingen. Zonder deze migratie weigert de database het opslaan (foutcode 23514). Mavix toont dan "Tijdelijk niet beschikbaar" (`error=setup`). Dit is de eerste blokkade en hij staat los van Meta.
+1. **De database-update voor Facebook staat nog niet op productie.** De migratie `supabase/migrations/20261209150000_facebook_page_provider.sql` voegt `facebook` toe aan de toegestane koppelingen. Zonder deze migratie weigert de database het opslaan (foutcode 23514). Mafix toont dan "Tijdelijk niet beschikbaar" (`error=setup`). Dit is de eerste blokkade en hij staat los van Meta.
 2. **Meta geeft de machtigingen alleen aan mensen met een rol in de Meta-app.** Zolang de app geen *Advanced Access* heeft voor de pagina-machtigingen, kunnen alleen beheerders, ontwikkelaars en testers van de app ze geven. Advanced Access vraagt bedrijfsverificatie plus App Review. Een klant zonder rol komt terug zonder machtigingen.
-3. **Het label was misleidend (opgelost).** Mavix toonde standaard "Wacht op goedkeuring van Meta", ook als er nog nooit een koppelpoging was gedaan.
+3. **Het label was misleidend (opgelost).** Mafix toonde standaard "Wacht op goedkeuring van Meta", ook als er nog nooit een koppelpoging was gedaan.
 
-## 2. Wat in Mavix is aangepast
+## 2. Wat in Mafix is aangepast
 
 De statussen zijn nu duidelijk en eerlijk. Ze staan in `src/lib/server/facebook-page.ts` en `src/components/account/facebook-page-card.tsx`.
 
-| Situatie | Status in Mavix | Wat de gebruiker ziet |
+| Situatie | Status in Mafix | Wat de gebruiker ziet |
 |---|---|---|
 | Nog nooit gekoppeld | Niet verbonden | Knop "Koppelen" |
 | Login kwam terug zonder machtigingen en goedkeuring is niet bevestigd | Goedkeuring vereist | Uitleg dat Meta de machtigingen nog niet vrijgeeft (App Review). Er is niets gekoppeld. |
@@ -30,7 +30,7 @@ De statussen zijn nu duidelijk en eerlijk. Ze staan in `src/lib/server/facebook-
 - Instagram blijft werken zoals voorheen. De publicatie-stap geeft per platform een eigen resultaat. Als Instagram lukt en Facebook niet, staat de post niet als volledig gepubliceerd. Een tweede poging plaatst alleen nog op Facebook.
 - Tokens en pagina-tokens komen nooit in de browser of in logs.
 
-## 3. Welke machtigingen Mavix vraagt
+## 3. Welke machtigingen Mafix vraagt
 
 **Facebook-pagina** (Facebook Login for Business, optioneel met `META_FACEBOOK_CONFIG_ID`):
 - `pages_show_list`: welke pagina's de persoon beheert.
@@ -43,24 +43,24 @@ De statussen zijn nu duidelijk en eerlijk. Ze staan in `src/lib/server/facebook-
 - Via Instagram Login: `instagram_business_basic` en `instagram_business_content_publish`.
 - Het Instagram-account moet zakelijk of creator zijn.
 
-Mavix vraagt geen machtigingen voor advertenties, berichten lezen of statistieken van pagina's die het niet gebruikt.
+Mafix vraagt geen machtigingen voor advertenties, berichten lezen of statistieken van pagina's die het niet gebruikt.
 
 **Social media-inzichten** (12 december 2026, `src/lib/server/social-insights.ts`, alleen lezen):
-- Instagram: volgers en posts met likes en reacties. Meta vraagt hiervoor `instagram_basic` plus `pages_read_engagement` (de lijst met posts werkt ook met `pages_show_list`). Zonder `pages_read_engagement` toont Mavix de posts, maar geen volgersaantal. Voeg `pages_read_engagement` toe aan de Instagram-configuratie (META_INSTAGRAM_CONFIG_ID) voor het volgersaantal.
-- Facebook-pagina: volgers en gepubliceerde posts met reacties, opmerkingen en delen (`pages_read_engagement`, pagina-token). Meta noemt bij de feed van een pagina ook `pages_read_user_content`; als Meta zonder die machtiging weigert, toont Mavix "Facebook gaf nu geen cijfers" in plaats van cijfers.
-- Bereik per post: alleen met `instagram_manage_insights` (Facebook Login) of `instagram_business_manage_insights` (Instagram Login). Mavix leest bereik pas als die machtiging bij de koppeling is verleend. Vraag hem aan in App Review als je bereik wilt tonen; screencast: Social media > Instagram > "Bereik per post".
-- `read_insights` (Page Insights) gebruikt Mavix niet.
+- Instagram: volgers en posts met likes en reacties. Meta vraagt hiervoor `instagram_basic` plus `pages_read_engagement` (de lijst met posts werkt ook met `pages_show_list`). Zonder `pages_read_engagement` toont Mafix de posts, maar geen volgersaantal. Voeg `pages_read_engagement` toe aan de Instagram-configuratie (META_INSTAGRAM_CONFIG_ID) voor het volgersaantal.
+- Facebook-pagina: volgers en gepubliceerde posts met reacties, opmerkingen en delen (`pages_read_engagement`, pagina-token). Meta noemt bij de feed van een pagina ook `pages_read_user_content`; als Meta zonder die machtiging weigert, toont Mafix "Facebook gaf nu geen cijfers" in plaats van cijfers.
+- Bereik per post: alleen met `instagram_manage_insights` (Facebook Login) of `instagram_business_manage_insights` (Instagram Login). Mafix leest bereik pas als die machtiging bij de koppeling is verleend. Vraag hem aan in App Review als je bereik wilt tonen; screencast: Social media > Instagram > "Bereik per post".
+- `read_insights` (Page Insights) gebruikt Mafix niet.
 
 ## 4. Wat de eigenaar moet doen (volgorde)
 
-1. **Migratie uitvoeren.** Voer `20261209150000_facebook_page_provider.sql` uit op productie. Mavix doet dat niet zelf.
+1. **Migratie uitvoeren.** Voer `20261209150000_facebook_page_provider.sql` uit op productie. Mafix doet dat niet zelf.
 2. **Eerst zelf testen met een rol in de app.** Voeg jezelf (en eventueel een testaccount) toe als beheerder of tester in de Meta-app. Koppel daarna een eigen pagina bij Integraties. Zonder App Review werkt dit voor rolhouders.
 3. **Bedrijfsverificatie** in Meta Business Manager (Instellingen > Beveiligingscentrum). Daarvoor zijn KvK-gegevens en een domein of telefoonnummer nodig.
 4. **App-instellingen invullen** (App-dashboard > Instellingen > Basis):
    - App-pictogram van 1024 × 1024 pixels.
    - Privacybeleid: `https://<jouw-domein>/privacy`.
    - Gebruiksvoorwaarden: `https://<jouw-domein>/voorwaarden`.
-   - Instructies voor gegevensverwijdering: verwijs naar de privacypagina. Mavix heeft een verwijderverzoek-route (`/api/privacy/deletion`) die het verzoek vastlegt voor handmatige afhandeling door een beheerder.
+   - Instructies voor gegevensverwijdering: verwijs naar de privacypagina. Mafix heeft een verwijderverzoek-route (`/api/privacy/deletion`) die het verzoek vastlegt voor handmatige afhandeling door een beheerder.
    - Categorie: Zakelijk. Doel van de app: "Klanten" (je beheert pagina's van klanten).
 5. **Geldige redirect-URI** bij Facebook Login for Business: `https://<APP_URL>/api/integrations/facebook/callback`.
 6. **App Review aanvragen** voor `pages_show_list`, `pages_read_engagement` en `pages_manage_posts`.
@@ -86,12 +86,12 @@ Voorstel per opname:
   5. Laat daarna de post op de pagina zien.
 - Gebruik een testpagina. Publiceer niets op pagina's van klanten.
 
-Beschrijf in de aanvraag kort en eerlijk: "Business owners connect their own Facebook Page to schedule and publish posts and stories they created in Mavix. Mavix only publishes after the user confirms each post."
+Beschrijf in de aanvraag kort en eerlijk: "Business owners connect their own Facebook Page to schedule and publish posts and stories they created in Mafix. Mafix only publishes after the user confirms each post."
 
 ## 6. Tokens en verloop
 
-- Mavix wisselt de korte login-token om voor een langlevende gebruikerstoken van ongeveer 60 dagen. De pagina-token die daarvan komt verloopt niet.
-- Meta trekt de toegang tot gegevens in na 90 dagen zonder activiteit. Mavix toont dan "Toegang verlopen" of "Opnieuw verbinden". Opnieuw koppelen lost het op.
+- Mafix wisselt de korte login-token om voor een langlevende gebruikerstoken van ongeveer 60 dagen. De pagina-token die daarvan komt verloopt niet.
+- Meta trekt de toegang tot gegevens in na 90 dagen zonder activiteit. Mafix toont dan "Toegang verlopen" of "Opnieuw verbinden". Opnieuw koppelen lost het op.
 - De Graph-versie staat op `v25.0` (`META_GRAPH_VERSION`). Die versie is geldig tot juli 2028. Upgraden kan later met een test op een rolhouder-account.
 
 ## 7. Niet gedaan

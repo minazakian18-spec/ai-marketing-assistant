@@ -13,7 +13,7 @@ const steps = [
     },
   },
   {
-    label: "Mavix schrijft een reactie",
+    label: "Mafix schrijft een reactie",
     icon: Sparkles,
     card: {
       title: "Reactie klaar",
@@ -61,7 +61,7 @@ export function ProductPreview() {
         <span className="mkt-preview-dot" />
         <span className="mkt-preview-dot" />
         <span className="mkt-preview-dot" />
-        <span className="mkt-preview-title">Mavix werkruimte</span>
+        <span className="mkt-preview-title">Mafix werkruimte</span>
       </div>
       <div className="mkt-preview-body">
         {steps.map((step, i) => (

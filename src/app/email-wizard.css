@@ -1,6 +1,6 @@
 /* E-mail maken: wizard in five steps (components/email/wizard.tsx). Builds on
    the post wizard (post-wizard.css: .pw, .pw-card, .pw-field, .pw-next …);
-   only what is specific to e-mail lives here. Dark text on white, Mavix
+   only what is specific to e-mail lives here. Dark text on white, Mafix
    purple only for the active choice and buttons. */
 
 .pw.ew-wide {

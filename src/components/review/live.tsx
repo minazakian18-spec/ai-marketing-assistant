@@ -25,7 +25,7 @@ export type DemoReviews = { reviews: GoogleReview[]; location: string };
 const PAGE = 25;
 type Check = { state: string; message?: string; locations?: BusinessLocation[]; location?: { name: string; address: string } };
 
-// A short pause and one retry when Mavix or Google says "too many requests",
+// A short pause and one retry when Mafix or Google says "too many requests",
 // so a busy moment never shows up as an error.
 async function withRetry(send: () => Promise<Response>) {
   let r = await send();
@@ -68,7 +68,7 @@ async function post<T>(url: string, body: unknown = {}): Promise<T> {
 export function gateContent(s: Status): { title: string; text: string; check: boolean; connect: string | null } {
   switch (s.status) {
     case "selection_required":
-      return { title: "Google-account gekoppeld — locatie kiezen", text: "Kies welke bedrijfslocatie Mavix beheert. Daarna laden je reviews.", check: true, connect: null };
+      return { title: "Google-account gekoppeld — locatie kiezen", text: "Kies welke bedrijfslocatie Mafix beheert. Daarna laden je reviews.", check: true, connect: null };
     case "api_access_required":
       return {
         title: s.apiKind === "disabled" ? "Google API nog niet ingeschakeld" : s.apiKind === "project" ? "Verkeerd Google Cloud-project" : "Google heeft nog geen API-quota beschikbaar",
@@ -80,9 +80,9 @@ export function gateContent(s: Status): { title: string; text: string; check: bo
     case "error":
       return { title: "Koppeling verlopen — opnieuw verbinden", text: "Google accepteert de opgeslagen toegang niet meer. Verbind je Google-account opnieuw; je locatiekeuze blijft bewaard.", check: false, connect: "Opnieuw verbinden" };
     case "permission_missing":
-      return { title: "Toestemming ontbreekt — opnieuw verbinden", text: "Mavix mist de toestemming om je bedrijfsprofiel te beheren. Verbind opnieuw en vink de toestemming voor Google Bedrijfsprofiel aan.", check: false, connect: "Opnieuw verbinden" };
+      return { title: "Toestemming ontbreekt — opnieuw verbinden", text: "Mafix mist de toestemming om je bedrijfsprofiel te beheren. Verbind opnieuw en vink de toestemming voor Google Bedrijfsprofiel aan.", check: false, connect: "Opnieuw verbinden" };
     default:
-      return { title: "Koppel Google Bedrijfsprofiel", text: "Beheer je bedrijfsprofiel en reviews rechtstreeks vanuit Mavix. Met één koppeling zie en beantwoord je al je Google-reviews.", check: false, connect: "Koppelen" };
+      return { title: "Koppel Google Bedrijfsprofiel", text: "Beheer je bedrijfsprofiel en reviews rechtstreeks vanuit Mafix. Met één koppeling zie en beantwoord je al je Google-reviews.", check: false, connect: "Koppelen" };
   }
 }
 
@@ -343,7 +343,7 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
           )}
         </label>
         <button type="button" className="button ai" onClick={() => setBulkOpen(true)} disabled={!data || !reviews.some((r) => !r.reply)}>
-          <Mavi size={15} /> Beantwoord met Mavix
+          <Mavi size={15} /> Beantwoord met Mafix
         </button>
       </div>
       <div className="rvl-filterbar" role="group" aria-label="Filters">

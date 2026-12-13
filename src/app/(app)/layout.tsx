@@ -24,8 +24,8 @@ import "../theme.css";
 import "../app-theme.css";
 // The logged-in workspace is private: never indexed.
 export const metadata: Metadata = {
-  title: { default: "Mavix", template: "%s | Mavix" },
-  description: "Maak, bewerk en plan je marketingcontent in je Mavix-werkruimte.",
+  title: { default: "Mafix", template: "%s | Mafix" },
+  description: "Maak, bewerk en plan je marketingcontent in je Mafix-werkruimte.",
   robots: { index: false, follow: false, nocache: true },
 };
 export default async function AppGroupLayout({

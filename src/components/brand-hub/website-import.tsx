@@ -17,7 +17,7 @@ export function WebsiteImport({ profile, onApply }: { profile: Profile; onApply:
   async function read() {
     setError("");
     setFound(null);
-    if (isBrowserDemo()) return setError("In de testmodus leest Mavix geen websites.");
+    if (isBrowserDemo()) return setError("In de testmodus leest Mafix geen websites.");
     setBusy(true);
     const r = await fetch("/api/brand/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: profile.website }) });
     const d = await r.json().catch(() => ({}));
@@ -48,7 +48,7 @@ export function WebsiteImport({ profile, onApply }: { profile: Profile; onApply:
           {error}
         </p>
       )}
-      {found && !found.length && <p className="bh-hint">Mavix vond op je homepage geen nieuwe gegevens. Je ingevulde gegevens blijven zoals ze zijn.</p>}
+      {found && !found.length && <p className="bh-hint">Mafix vond op je homepage geen nieuwe gegevens. Je ingevulde gegevens blijven zoals ze zijn.</p>}
       {found && found.length > 0 && (
         <fieldset className="bh-import-list">
           <legend>Gevonden op je website. Kies wat je wilt overnemen:</legend>

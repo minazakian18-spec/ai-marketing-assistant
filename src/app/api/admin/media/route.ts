@@ -10,7 +10,7 @@ import { DEFAULT_MEDIA_SETTINGS, type MediaSettings } from "@/lib/media-pricing"
 
 const json = { headers: { "Cache-Control": "private, no-store" } };
 
-// Video & Voice for Mavix administrators: settings, costs, credits and
+// Video & Voice for Mafix administrators: settings, costs, credits and
 // warnings. Registered data only; provider keys are never returned.
 export async function GET() {
   try {

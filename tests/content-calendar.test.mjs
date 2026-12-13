@@ -6,7 +6,7 @@ import { toCalendarItems, matchesChannel, statusMeta } from "../src/lib/calendar
 const post = (o = {}) => ({ id: "p1", prompt: "", caption: "Nieuw op de kaart", hashtags: "", status: "draft", date: "", createdAt: "2026-12-01T10:00:00Z", variant: 0, contentType: "Post", source: "manual", media: [], ...o });
 const mail = (o = {}) => ({ id: "e1", title: "Kerstactie", subject: "Onze kerstactie", status: "draft", date: "", createdAt: "2026-12-01T10:00:00Z", variant: 0, kind: "Create Promotion", source: "manual", ...o });
 
-test("calendar: own drafts are concepts, Mavix drafts wait for approval", () => {
+test("calendar: own drafts are concepts, Mafix drafts wait for approval", () => {
   const items = toCalendarItems({
     posts: [post(), post({ id: "p2", source: "autopilot" }), post({ id: "p3", campaignId: "c1" }), post({ id: "p4", campaignId: "c2" })],
     email: { campaigns: [mail(), mail({ id: "e2", source: "autopilot" })] },

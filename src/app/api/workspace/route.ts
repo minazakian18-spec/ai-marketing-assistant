@@ -23,12 +23,12 @@ export async function PUT(request:Request){try{sameOrigin(request);const {db,wor
  const igOf=(p:unknown)=>JSON.stringify((p as {instagram?:unknown}).instagram??null);
  const fbOf=(p:unknown)=>JSON.stringify((p as {facebook?:unknown}).facebook??null);
  const prOf=(p:unknown)=>JSON.stringify((p as {publishResults?:unknown}).publishResults??null);
- if(data.posts.some(p=>(p as {publishResults?:unknown}).publishResults!==undefined&&prOf(p)!==prOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een publicatieresultaat kan alleen door Mavix zelf worden vastgelegd.');
- if(data.posts.some(p=>(p as {facebook?:unknown}).facebook!==undefined&&fbOf(p)!==fbOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Facebook-publicatie kan alleen door Mavix zelf worden vastgelegd.');
+ if(data.posts.some(p=>(p as {publishResults?:unknown}).publishResults!==undefined&&prOf(p)!==prOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een publicatieresultaat kan alleen door Mafix zelf worden vastgelegd.');
+ if(data.posts.some(p=>(p as {facebook?:unknown}).facebook!==undefined&&fbOf(p)!==fbOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Facebook-publicatie kan alleen door Mafix zelf worden vastgelegd.');
  if(data.posts.some(p=>!socialFieldsValid(p as {platforms?:unknown;facebookCaption?:unknown})))throw new HttpError(400,'Ongeldige platformkeuze of Facebook-tekst.');
- if(data.posts.some(p=>p.instagram!==undefined&&igOf(p)!==igOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Instagram-publicatie kan alleen door Mavix zelf worden vastgelegd.');
+ if(data.posts.some(p=>p.instagram!==undefined&&igOf(p)!==igOf(oldPosts.find((old:{id:string})=>old.id===p.id)||{})))throw new HttpError(409,'Een Instagram-publicatie kan alleen door Mafix zelf worden vastgelegd.');
  const dlOf=(c:unknown)=>JSON.stringify((c as {delivery?:unknown}).delivery??null);const oldMails=(previous.data?.email?.campaigns||[]) as {id:string}[];
- if(((data.email as {campaigns?:unknown[]})?.campaigns||[]).some(c=>(c as {delivery?:unknown}).delivery!==undefined&&dlOf(c)!==dlOf(oldMails.find(o=>o.id===(c as {id:string}).id)||{})))throw new HttpError(409,'Een verzending kan alleen door Mavix zelf worden vastgelegd.');
+ if(((data.email as {campaigns?:unknown[]})?.campaigns||[]).some(c=>(c as {delivery?:unknown}).delivery!==undefined&&dlOf(c)!==dlOf(oldMails.find(o=>o.id===(c as {id:string}).id)||{})))throw new HttpError(409,'Een verzending kan alleen door Mafix zelf worden vastgelegd.');
  // Brand Hub: structured fields and images (PNG/JPEG/WebP data URLs only, size-limited).
  const profile=brandProfileSchema.parse(data.profile);
  // Content Studio marketing copy: own records in the same workspace blob.
@@ -40,7 +40,7 @@ export async function PUT(request:Request){try{sameOrigin(request);const {db,wor
  if(data.posts.some(p=>!carouselValid((p as {carousel?:unknown}).carousel)))throw new HttpError(400,'Ongeldige carrousel.');
  // New carousels need the carousel entitlement (Growth and Premium); existing ones stay editable.
  const hadCarousel=new Set(oldPosts.filter((o:{carousel?:unknown})=>o.carousel).map((o:{id:string})=>o.id));
- if(data.posts.some(p=>(p as {carousel?:unknown}).carousel&&!hadCarousel.has(p.id))){const wpc=await workspacePlan(workspaceId);if(!wpc.plan.entitlements.includes('carousels'))throw new HttpError(402,`Carrousels zitten niet in je ${wpc.plan.name}-abonnement. Maak complete Instagram-carrousels met Mavix Growth.`);}
+ if(data.posts.some(p=>(p as {carousel?:unknown}).carousel&&!hadCarousel.has(p.id))){const wpc=await workspacePlan(workspaceId);if(!wpc.plan.entitlements.includes('carousels'))throw new HttpError(402,`Carrousels zitten niet in je ${wpc.plan.name}-abonnement. Maak complete Instagram-carrousels met Mafix Growth.`);}
  // Insights goals: at most one per kind, within sane ranges.
  if(!goalsValid(data.goals))throw new HttpError(400,'Ongeldige doelen.');
  // Saved Google Ads ideas (Nieuwe advertentie-ideeën).

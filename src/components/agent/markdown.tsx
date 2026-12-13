@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 
-// Small, safe Markdown renderer for Mavix Agent answers. It builds React
+// Small, safe Markdown renderer for Mafix Agent answers. It builds React
 // elements only (no HTML strings, no dangerouslySetInnerHTML), so text from
 // the model can never inject markup. Supported: headings, paragraphs, bullet
 // and numbered lists, fenced code, inline code, bold, italic, links and

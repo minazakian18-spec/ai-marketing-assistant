@@ -5,9 +5,9 @@ import { Reveal } from "./reveal";
 const cards = [
   {
     badge: "Nieuw",
-    title: "Mavix Agent",
+    title: "Mafix Agent",
     description:
-      "Vraag Mavix om content te maken, te verbeteren of je marketing te beheren — in één gesprek.",
+      "Vraag Mafix om content te maken, te verbeteren of je marketing te beheren — in één gesprek.",
     href: "/demo",
   },
   {

@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 
 // Share image for social media and messaging apps (1200x630), built from
-// the Mavix mark and the product's real positioning.
-export const alt = "Mavix — AI-marketingsoftware voor ondernemers";
+// the Mafix mark and the product's real positioning.
+export const alt = "Mafix — AI-marketingsoftware voor ondernemers";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={"data:image/svg+xml;utf8," + encodeURIComponent(MARK)} width={72} height={72} alt="" />
-          <span style={{ fontSize: 44, fontWeight: 700 }}>Mavix</span>
+          <span style={{ fontSize: 44, fontWeight: 700 }}>Mafix</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <span style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.1 }}>Je marketingteam. In één werkruimte.</span>

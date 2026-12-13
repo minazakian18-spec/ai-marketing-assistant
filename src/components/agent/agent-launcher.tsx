@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Mavi } from "@/components/mavi";
 import { useAgent } from "./agent-provider";
 
-// Compact top-bar entry to the Mavix Agent, next to the account menu.
+// Compact top-bar entry to the Mafix Agent, next to the account menu.
 // Opens the side panel; on the /agent page it focuses the page composer.
 export function AgentLauncher() {
   const { panelOpen, openPanel, closePanel, busy } = useAgent();
@@ -17,7 +17,7 @@ export function AgentLauncher() {
       aria-haspopup="dialog"
       aria-expanded={panelOpen}
       aria-controls="mavix-agent-panel"
-      title="Mavix Agent (Ctrl+J)"
+      title="Mafix Agent (Ctrl+J)"
       onClick={() => {
         if (onPage) {
           document.querySelector<HTMLTextAreaElement>(".agent-page textarea")?.focus();

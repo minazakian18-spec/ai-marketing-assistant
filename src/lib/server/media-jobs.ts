@@ -74,7 +74,7 @@ export async function videoForKey(workspaceId: string, key: string): Promise<Job
 async function ready(kind: "video" | "voice") {
   const s = await mediaSettings();
   if (!s.ready) throw new HttpError(503, "Video en voice worden nog ingericht (database-update ontbreekt).");
-  if (!s.enabled) throw new HttpError(503, "Video en voice staan nog uit. Een beheerder van Mavix zet ze aan zodra alles is getest.");
+  if (!s.enabled) throw new HttpError(503, "Video en voice staan nog uit. Een beheerder van Mafix zet ze aan zodra alles is getest.");
   if (kind === "video" && !higgsfieldConfigured()) throw new HttpError(503, "Video Studio is nog niet ingericht: de sleutel van de videoprovider ontbreekt.");
   if (kind === "voice" && !elevenConfigured()) throw new HttpError(503, "Voice Studio is nog niet ingericht: de sleutel van de stemprovider ontbreekt.");
   return s;
@@ -223,7 +223,7 @@ export async function startVideo(ctx: Ctx, input: VideoInput, idempotencyKey: st
     ok: false as const, status: 503, message: "Het is nog onbekend of de videoprovider de opdracht heeft ontvangen.",
   }));
   const pending = async () => {
-    const message = "Ontvangst bij de videoprovider is onzeker. Mavix controleert de kosten voordat credits worden vrijgegeven.";
+    const message = "Ontvangst bij de videoprovider is onzeker. Mafix controleert de kosten voordat credits worden vrijgegeven.";
     const { data } = await db().from("media_jobs").update({ status: "processing", error: message })
       .eq("id", job.id).in("status", ["queued", "processing"]).select("*").maybeSingle();
     return (data as JobRow) || { ...job, estimate, reserved_credits: estimate.reserveCredits, status: "processing" as const, error: message };
@@ -302,7 +302,7 @@ export async function advanceVideo(job: JobRow, now = Date.now()): Promise<void>
       .eq("id", job.id).in("status", ["queued", "processing"]);
   if (!st || st.status === "queued" || st.status === "in_progress") {
     if (now - Date.parse(job.created_at) > MAX_VIDEO_AGE_MS) {
-      await reschedule("processing", 3600_000, "De providerstatus is onzeker. Mavix controleert opnieuw en houdt de waarde gereserveerd.");
+      await reschedule("processing", 3600_000, "De providerstatus is onzeker. Mafix controleert opnieuw en houdt de waarde gereserveerd.");
       console.error(JSON.stringify({ event: "media_job_timeout", job: job.id }));
       return;
     }

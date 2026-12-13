@@ -3,13 +3,13 @@ import { Star } from "lucide-react";
 import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { Reveal } from "./reveal";
 
-// Only integrations Mavix actually supports (or is actively building) are
+// Only integrations Mafix actually supports (or is actively building) are
 // listed here — never show connections that don't exist yet.
 const integrations = [
   {
     icon: Star,
     name: "Google Business Profile",
-    description: "Ontvang en beantwoord Google-reviews vanuit Mavix.",
+    description: "Ontvang en beantwoord Google-reviews vanuit Mafix.",
   },
   {
     icon: Instagram,
@@ -32,7 +32,7 @@ export function IntegrationsTeaser() {
             <span className="mkt-eyebrow">Koppel wat je al gebruikt</span>
             <h2 className="mkt-h2">Integraties</h2>
             <p className="mkt-lede">
-              Mavix richt zich bewust op een klein aantal koppelingen en doet
+              Mafix richt zich bewust op een klein aantal koppelingen en doet
               die goed, in plaats van tientallen half werkende integraties.
             </p>
           </div>

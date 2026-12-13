@@ -51,7 +51,7 @@ export function ReviewSettings({
         <div className="section-heading">
           <div>
             <h2>Meldingen</h2>
-            <p>Bepaal waarover Mavix je op de hoogte houdt.</p>
+            <p>Bepaal waarover Mafix je op de hoogte houdt.</p>
           </div>
         </div>
         <div className="notification-row">
@@ -79,7 +79,7 @@ export function ReviewSettings({
             <h3>Auto Reply status</h3>
             <p>
               {settings.enabled
-                ? "Mavix mag automatisch reageren volgens je regels."
+                ? "Mafix mag automatisch reageren volgens je regels."
                 : "Auto Reply staat uit — reacties blijven concepten."}
             </p>
           </div>

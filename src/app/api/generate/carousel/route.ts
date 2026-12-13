@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const body = input.parse(await request.json());
     if (!aiConfigured()) throw new HttpError(503, "AI is nog niet geconfigureerd. Er is geen carrousel gemaakt.");
     const wp = await workspacePlan(auth.workspaceId);
-    if (!wp.plan.entitlements.includes("carousels")) throw new HttpError(402, `AI-carrousels zitten niet in je ${wp.plan.name}-abonnement. Maak complete Instagram-carrousels met Mavix Growth.`);
+    if (!wp.plan.entitlements.includes("carousels")) throw new HttpError(402, `AI-carrousels zitten niet in je ${wp.plan.name}-abonnement. Maak complete Instagram-carrousels met Mafix Growth.`);
     if (body.slides > wp.plan.carouselSlides) throw new HttpError(402, `Je ${wp.plan.name}-abonnement staat carrousels tot ${wp.plan.carouselSlides} slides toe.`);
     const profile = body.useBrand ? await storedProfile(auth.workspaceId) : null;
     const plan = await metered(auth, "carousel_plan", () => generateCarouselPlan({ brief: body.brief, goal: body.goal, count: body.slides, product: body.product, cta: body.cta }, profile), request.headers.get("idempotency-key"));

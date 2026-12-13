@@ -1,4 +1,4 @@
-# Mavix — kosteninventaris (voorbereiding op de prijsanalyse)
+# Mafix — kosteninventaris (voorbereiding op de prijsanalyse)
 
 Bijgewerkt: 14 oktober 2026. Dit is een **inventaris**, nog geen prijsanalyse.
 
@@ -10,7 +10,7 @@ Legenda:
 
 ## 1. Waar kosten ontstaan
 
-| Bron | Waar in Mavix | Hoe het kost | Status |
+| Bron | Waar in Mafix | Hoe het kost | Status |
 |---|---|---|---|
 | **OpenAI** | alle AI-functies, zie §2 | per token, input en output | [B] in gebruik |
 | **Hostinger** | hosting van Next.js | vast per maand | [?] plan onbekend |
@@ -53,7 +53,7 @@ Reasoning: "none" (standaard) of "low" (geavanceerd). Reasoning-tokens worden al
 | Onderzoek | 900 |
 | Agent | 900 per stap |
 
-**Mavix Agent:**
+**Mafix Agent:**
 - Maximaal 4 modelaanroepen en 6 tool-aanroepen per vraag.
 - De reservering vooraf is de worst case: 4 × (12.000 in + 900 uit) ≈ **$0,052**.
 - Een typische vraag kost naar schatting **$0,01–0,02** [S].

@@ -1,4 +1,4 @@
-/* Mavix Agent (components/agent/agent-workspace.tsx)
+/* Mafix Agent (components/agent/agent-workspace.tsx)
    One window, two panes: the conversation list on the left (folds to a
    48px rail; a drawer on phones) and the conversation on the right, with a
    fixed reading column (720px) and the composer pinned to the bottom.
@@ -493,7 +493,7 @@
   cursor: default;
 }
 
-/* Messages: the user's question as a bubble on the right; Mavix's answer
+/* Messages: the user's question as a bubble on the right; Mafix's answer
    as plain text on the left with a small avatar. */
 .app-shell .main-shell .ag-messages {
   display: grid;

@@ -65,11 +65,11 @@ export async function automationStatus(workspaceId: string) {
     const last = mine[0];
     const requirements =
       w.id === "instagram_publish_scheduled"
-        ? [{ label: "Instagram of Facebook gekoppeld met publicatierechten", met: !!ig?.ready || !!fb?.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
+        ? [{ label: "Instagram of Facebook gekoppeld met publicatierechten", met: !!ig?.ready || !!fb?.ready }, { label: "Planner van Mafix ingericht", met: !!process.env.CRON_SECRET }]
         : w.id === "email_send_scheduled"
-          ? [{ label: "Verzenddomein ingericht", met: mail.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
+          ? [{ label: "Verzenddomein ingericht", met: mail.ready }, { label: "Planner van Mafix ingericht", met: !!process.env.CRON_SECRET }]
           : w.id === "review_auto_reply"
-            ? [{ label: "Google Bedrijfsprofiel gekoppeld en reviews laden", met: reviews.ready }, { label: "Planner van Mavix ingericht", met: !!process.env.CRON_SECRET }]
+            ? [{ label: "Google Bedrijfsprofiel gekoppeld en reviews laden", met: reviews.ready }, { label: "Planner van Mafix ingericht", met: !!process.env.CRON_SECRET }]
             : [{ label: "Achtergrondtaak voor concepten", met: false }];
     return workflowStatus(w, {
       preference: w.module === "social" ? !!ig2.enabled || ig2.mode === "auto" || ig2.mode === "full" : w.module === "email" ? !!em.enabled : !!rv.enabled,
@@ -130,7 +130,7 @@ export function reviewRules(ws: { review?: unknown }): ReplyRules & { tone?: str
  * goedkeuring"). Direct: an AI reply in the owner's tone is posted through
  * the Business Profile API. Approval: the reply is saved as a draft on the
  * cached review and waits for the owner (Reviews and "Beantwoord met
- * Mavix"). Sensitive reviews are never posted unattended. Every decision is
+ * Mafix"). Sensitive reviews are never posted unattended. Every decision is
  * recorded once. AI costs are metered on the account of the person who gave
  * the permission.
  */
@@ -158,7 +158,7 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
     // the review stays with the owner and no AI credit is spent.
     if (decision.action === "draft" && !(await cacheReady())) decision = { action: "manual", reason: "Ter goedkeuring: beantwoord deze review zelf bij Reviews." };
     if (decision.action === "skip" || decision.action === "manual") {
-      // Recorded once, so the owner sees why Mavix left it; never again on later runs.
+      // Recorded once, so the owner sees why Mafix left it; never again on later runs.
       await record(o.workspaceId, workflow, "skipped", r.id, decision.reason);
       done++;
       continue;
@@ -169,7 +169,7 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
         generateReviewReply({ reviewer: r.reviewer.anonymous ? "" : r.reviewer.name, rating: r.rating, comment: r.comment }, (ws.profile as Record<string, unknown>) || {}, { tone: rules.tone, signature: rules.signature }),
       );
       const clean = text.trim().slice(0, 4096);
-      if (!clean) throw new HttpError(502, "Mavix kon geen antwoord schrijven.");
+      if (!clean) throw new HttpError(502, "Mafix kon geen antwoord schrijven.");
       if (decision.action === "draft") {
         await saveDraft(o.workspaceId, r, clean);
         await record(o.workspaceId, workflow, "skipped", r.id, decision.reason);

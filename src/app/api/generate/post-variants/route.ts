@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (!aiConfigured()) throw new HttpError(503, "AI-teksten zijn nog niet ingesteld. Er is niets gemaakt.");
     const profile = await storedProfile(auth.workspaceId);
     const variants = await metered(auth, "content_instagram", () => generatePostVariants(profile, body.goal, body.details), request.headers.get("idempotency-key"));
-    if (!variants.length) throw new HttpError(502, "Mavix kon nu geen tekst maken. Probeer het opnieuw.");
+    if (!variants.length) throw new HttpError(502, "Mafix kon nu geen tekst maken. Probeer het opnieuw.");
     return NextResponse.json({ variants }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Ongeldige aanvraag."));

@@ -10,7 +10,7 @@ import { CREATE_OPTIONS, brandGaps } from "@/lib/studio";
 import { IDEA_LIMIT, ideaMoments, type Idea, type IdeaChannel } from "@/lib/studio-board";
 import { KIND_ICON } from "./all-content";
 
-// Content Studio → Ideeën: the customer's own ideas and ideas Mavix suggests
+// Content Studio → Ideeën: the customer's own ideas and ideas Mafix suggests
 // from the Brand Hub, the season and upcoming holidays. From an idea one
 // click opens the content editor (or the campaign builder) with the idea
 // filled in; nothing is published from here.
@@ -19,7 +19,7 @@ type Filter = "open" | "own" | "mavix" | "used";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "open", label: "Open" },
   { id: "own", label: "Eigen ideeën" },
-  { id: "mavix", label: "Van Mavix" },
+  { id: "mavix", label: "Van Mafix" },
   { id: "used", label: "Gebruikt" },
 ];
 const channelLabel = (c?: IdeaChannel) => CREATE_OPTIONS.find((o) => o.id === c)?.label;
@@ -55,14 +55,14 @@ export function IdeasBoard() {
         .filter((i) => !known.has(i.title.toLowerCase()))
         .map((i) => ({ id: crypto.randomUUID(), title: i.title.slice(0, 160), note: i.note.slice(0, 1000) || undefined, occasion: i.occasion.slice(0, 60) || undefined, channel: i.channel, source: "mavix", createdAt: now, updatedAt: now }));
       if (!fresh.length) {
-        setMessage("Mavix vond geen nieuwe ideeën die nog niet op je bord staan.");
+        setMessage("Mafix vond geen nieuwe ideeën die nog niet op je bord staan.");
         return;
       }
       const next = [...fresh, ...ideas].slice(0, IDEA_LIMIT);
       const ok = await save({ ...data, ideas: next }, fresh.length + (fresh.length === 1 ? " nieuw idee toegevoegd" : " nieuwe ideeën toegevoegd"));
       if (ok) {
         setFilter(filter === "own" || filter === "used" ? "open" : filter);
-        setMessage(r.example ? "Testmodus: deze ideeën zijn gemaakt met vaste regels (seizoen en feestdagen), zonder AI. Met een echt account gebruikt Mavix AI en je Brand Hub." : "");
+        setMessage(r.example ? "Testmodus: deze ideeën zijn gemaakt met vaste regels (seizoen en feestdagen), zonder AI. Met een echt account gebruikt Mafix AI en je Brand Hub." : "");
       } else setError("Opslaan is niet gelukt. Probeer het opnieuw.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Er konden geen ideeën worden gemaakt. Probeer het opnieuw.");
@@ -95,10 +95,10 @@ export function IdeasBoard() {
       <section className="st2-panel sx-generate" aria-labelledby="sx-gen">
         <div className="sx-generate-text">
           <h2 id="sx-gen">
-            <Sparkles size={16} aria-hidden="true" /> Nieuwe ideeën met Mavix
+            <Sparkles size={16} aria-hidden="true" /> Nieuwe ideeën met Mafix
           </h2>
           <p>
-            Mavix kijkt naar je Brand Hub, het seizoen ({moments.season.toLowerCase()}) en de komende feestdagen.
+            Mafix kijkt naar je Brand Hub, het seizoen ({moments.season.toLowerCase()}) en de komende feestdagen.
             {gaps.length > 0 && (
               <>
                 {" "}
@@ -187,7 +187,7 @@ export function IdeasBoard() {
       {!shown.length ? (
         <div className="st2-panel st2-empty">
           <Lightbulb size={22} aria-hidden="true" />
-          <p>{!ideas.length ? "Je ideeënbord is nog leeg. Bewaar je eigen ideeën of laat Mavix ideeën voorstellen." : filter === "used" ? "Je hebt nog geen idee gebruikt." : "Geen ideeën in deze lijst."}</p>
+          <p>{!ideas.length ? "Je ideeënbord is nog leeg. Bewaar je eigen ideeën of laat Mafix ideeën voorstellen." : filter === "used" ? "Je hebt nog geen idee gebruikt." : "Geen ideeën in deze lijst."}</p>
         </div>
       ) : (
         <ul className="sx-board">
@@ -196,7 +196,7 @@ export function IdeasBoard() {
             return (
               <li key={i.id} className={"sx-idea" + (i.usedAt ? " is-used" : "")}>
                 <div className="sx-idea-top">
-                  <span className={"sx-badge is-" + i.source}>{i.source === "mavix" ? "Mavix" : "Eigen idee"}</span>
+                  <span className={"sx-badge is-" + i.source}>{i.source === "mavix" ? "Mafix" : "Eigen idee"}</span>
                   {i.occasion && <span className="sx-badge">{i.occasion}</span>}
                   {i.usedAt && <span className="sx-badge is-used">Gebruikt</span>}
                   <span className="sx-idea-tools">

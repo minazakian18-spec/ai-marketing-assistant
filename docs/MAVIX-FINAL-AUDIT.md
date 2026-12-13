@@ -1,8 +1,8 @@
-# Mavix — eindaudit en lanceringsgereedheid
+# Mafix — eindaudit en lanceringsgereedheid
 
 Stand: 17 oktober 2026, na fase 1 t/m 6 (branch `mavix-2.0`, gespiegeld naar `main`).
 
-**Conclusie vooraf: Mavix is nog niet klaar voor commerciële verkoop.** De software is
+**Conclusie vooraf: Mafix is nog niet klaar voor commerciële verkoop.** De software is
 breed gebouwd en getest, maar essentiële externe goedkeuringen (Google, Meta), de
 juridische teksten, het verzenddomein voor e-mail, Stripe-inrichting en twee
 database-migraties ontbreken nog. Zie de lanceringschecklist onderaan.
@@ -32,8 +32,8 @@ nagebootst en zo gelabeld · **Niet gebouwd**.
 ## Per module
 
 ### Publieke website (/, /pricing, /demo, /aanvragen, footer, juridisch)
-- **Bestaand:** hero met productbeeld, partnerstrook (één echte partner, geen verzonnen logo's), producten, "Zo werkt Mavix", doelgroepen, prijzen, integraties, eind-CTA; testimonials-sectie rendert niets zolang er geen echte reviews zijn.
-- **Fase 6:** sectie "Van aanvraag tot je eerste campagne" (gesloten onboarding), FAQ op de homepage, FAQ-integratielijst gecorrigeerd (was verouderd) en vraag "Hoe start ik met Mavix?".
+- **Bestaand:** hero met productbeeld, partnerstrook (één echte partner, geen verzonnen logo's), producten, "Zo werkt Mafix", doelgroepen, prijzen, integraties, eind-CTA; testimonials-sectie rendert niets zolang er geen echte reviews zijn.
+- **Fase 6:** sectie "Van aanvraag tot je eerste campagne" (gesloten onboarding), FAQ op de homepage, FAQ-integratielijst gecorrigeerd (was verouderd) en vraag "Hoe start ik met Mafix?".
 - **Beperkingen:** juridische pagina's (privacy, voorwaarden, cookies, AVG) zijn **placeholders** en staan op `noindex`. Bestaande FAQ-antwoorden over Auto Create/Full Pilot beschrijven de geplande werking (behouden, conform opdracht).
 - **Status:** Werkt · **Lanceringsblokkade:** juridische teksten (jurist nodig).
 
@@ -77,7 +77,7 @@ nagebootst en zo gelabeld · **Niet gebouwd**.
 ### Dashboard
 - Agent, snelle acties, to-do's (de drie belangrijkste eerst; kapotte koppelingen voor alle 7 providers), planning, reviews, recente activiteit. · Werkt.
 
-### Mavix Agent
+### Mafix Agent
 - Leesgereedschap:
   - Brand Hub, kalender en content;
   - campagnes en media;

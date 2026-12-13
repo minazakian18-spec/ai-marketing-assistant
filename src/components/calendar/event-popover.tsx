@@ -21,7 +21,7 @@ function when(e: ClientEvent) {
     : dateLong(s) + " " + time(s) + " – " + dateLong(en) + " " + time(en);
 }
 
-// Small detail window for a calendar event (Google or Mavix calendar).
+// Small detail window for a calendar event (Google or Mafix calendar).
 export function EventPopover({
   event,
   calendar,
@@ -90,7 +90,7 @@ export function EventPopover({
           </div>
           <div>
             <dt>{source === "google" ? <BrandIcon brand="google_calendar" size={15} title="Bron" /> : <Mavi size={15} label="Bron" />}</dt>
-            <dd>{source === "google" ? "Google Agenda" : "Mavix"}</dd>
+            <dd>{source === "google" ? "Google Agenda" : "Mafix"}</dd>
           </div>
           {event.recurringEventId && (
             <div>

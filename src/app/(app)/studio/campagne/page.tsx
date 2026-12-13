@@ -143,7 +143,7 @@ function CampaignView({ id }: { id: string }) {
     <PageLayout title={campaign.title} subtitle={campaign.goal} back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
       <p className="cp-summary">
         {sum.total} {sum.total === 1 ? "onderdeel" : "onderdelen"} · {sum.drafts} concept · {sum.approved} goedgekeurd · {sum.scheduled} ingepland
-        {campaign.source === "agent" && " · gemaakt met Mavix Agent"}
+        {campaign.source === "agent" && " · gemaakt met Mafix Agent"}
       </p>
       {error && (
         <p className="cp-error" role="alert">
@@ -154,7 +154,7 @@ function CampaignView({ id }: { id: string }) {
         <section className="st2-panel cp-brief-box">
           <h2 className="st2-section-title">Fotobriefing</h2>
           <p>{campaign.visualBrief}</p>
-          <small className="cp-muted">Mavix maakt geen afbeeldingen. Kies of maak een foto die hierbij past en voeg hem toe bij het inplannen.</small>
+          <small className="cp-muted">Mafix maakt geen afbeeldingen. Kies of maak een foto die hierbij past en voeg hem toe bij het inplannen.</small>
         </section>
       )}
       <div className="cp-items">
@@ -280,8 +280,8 @@ function CampaignView({ id }: { id: string }) {
         </section>
       )}
       <p className="st2-foot">
-        Goedgekeurde en ingeplande onderdelen staan ook in de <Link href="/calendar">kalender</Link>. Inplannen doe je bij Social of E-mail, waar Mavix controleert of alles klaar is.
-        Publiceren en versturen zijn in Mavix nog gesimuleerd.
+        Goedgekeurde en ingeplande onderdelen staan ook in de <Link href="/calendar">kalender</Link>. Inplannen doe je bij Social of E-mail, waar Mafix controleert of alles klaar is.
+        Publiceren en versturen zijn in Mafix nog gesimuleerd.
       </p>
     </PageLayout>
   );

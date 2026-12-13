@@ -1,9 +1,9 @@
 import type { Post } from "./types";
 import type { ContentType } from "./instagram-model";
 
-// One prompt, one result: the caption and the AI image Mavix makes for it.
+// One prompt, one result: the caption and the AI image Mafix makes for it.
 // The selected images (the editor's `media`) are the single source of truth
-// for the preview; `post.aiImage` only remembers which of them Mavix made for
+// for the preview; `post.aiImage` only remembers which of them Mafix made for
 // this concept, so "Opnieuw genereren" can replace it while own photos stay.
 // Pure: the component supplies the generators and the save function.
 

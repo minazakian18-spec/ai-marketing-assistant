@@ -412,7 +412,7 @@ test("disconnect during refresh prevents refresh from restoring credentials", as
 test("calendars paginate; list, create, update and delete events operate on Google", async (t) => {
   const f = setup(t);
   await f.connect();
-  // Only calendar.events is granted: Mavix uses the primary calendar.
+  // Only calendar.events is granted: Mafix uses the primary calendar.
   const calendars = await (await f.action("calendars")).json();
   assert.deepEqual(calendars.calendars.map((c) => c.id), ["primary"]);
   const listUrl =

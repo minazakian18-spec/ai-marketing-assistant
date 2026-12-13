@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     if (body.references.length > wp.plan.inspirationMax)
       throw new HttpError(402, `Je ${wp.plan.name}-abonnement staat ${wp.plan.inspirationMax} ${wp.plan.inspirationMax === 1 ? "inspiratiebeeld" : "inspiratiebeelden"} per afbeelding toe.`);
     if (body.slide) {
-      if (!wp.plan.entitlements.includes("carousels")) throw new HttpError(402, `AI-carrousels zitten niet in je ${wp.plan.name}-abonnement. Maak complete Instagram-carrousels met Mavix Growth.`);
+      if (!wp.plan.entitlements.includes("carousels")) throw new HttpError(402, `AI-carrousels zitten niet in je ${wp.plan.name}-abonnement. Maak complete Instagram-carrousels met Mafix Growth.`);
       if (body.slide.total > wp.plan.carouselSlides) throw new HttpError(402, `Je ${wp.plan.name}-abonnement staat carrousels tot ${wp.plan.carouselSlides} slides toe.`);
     }
     const scene = body.mode === "generate" && body.location ? await loadImageInput(auth.workspaceId, body.location.photo, "De locatiefoto") : null;

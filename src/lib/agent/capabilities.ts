@@ -1,4 +1,4 @@
-// What Mavix Agent can really do, in one place. The server builds the model's
+// What Mafix Agent can really do, in one place. The server builds the model's
 // instructions from this registry and the UI shows only suggestions it backs.
 // Adding a tool = adding an entry here AND implementing it on the server; an
 // entry with status "unavailable" is never offered as working.
@@ -24,7 +24,7 @@ export type Capability = {
 export const CAPABILITIES: Capability[] = [
   { id: "workspace_overview", kind: "read", status: "available", label: "Werkruimte-overzicht", description: "Counts of drafts waiting for approval, scheduled posts and e-mails, Brand Hub completeness and connected integrations (get_integrations)." },
   { id: "brand_context", kind: "read", status: "available", label: "Brand Hub", description: "The business profile, tone of voice, audience, products and calls to action from Brand Hub (get_brand_context).", href: "/brand-hub" },
-  { id: "read_schedule", kind: "read", status: "available", label: "Planning", description: "What is planned in the Mavix content calendar for a period (get_schedule).", href: "/calendar" },
+  { id: "read_schedule", kind: "read", status: "available", label: "Planning", description: "What is planned in the Mafix content calendar for a period (get_schedule).", href: "/calendar" },
   { id: "read_content", kind: "read", status: "available", label: "Bestaande content", description: "Existing Instagram posts, e-mail campaigns and Content Studio texts (list_content).", href: "/studio" },
   { id: "read_media", kind: "read", status: "available", label: "Mediabibliotheek", description: "Search photo and video names and albums in the Media Library (search_media); no image recognition.", href: "/library" },
   { id: "read_reviews", kind: "read", status: "available", label: "Google-reviews", description: "Recent Google reviews, only when Google Business Profile is connected (list_reviews).", href: "/reviews?tab=inbox" },
@@ -36,7 +36,7 @@ export const CAPABILITIES: Capability[] = [
   { id: "read_seo", kind: "read", status: "available", label: "SEO", description: "SEO Intelligence scores and top recommendations of the last website scan (get_seo_summary).", href: "/seo" },
   { id: "save_campaign_drafts", kind: "write", status: "available", label: "Campagne als concepten opslaan", description: "Propose saving a campaign (Instagram post, e-mail, marketing text) as drafts in Content Studio (prepare_campaign_drafts). Only owners and admins; the user must confirm with a button; nothing is scheduled.", href: "/studio" },
   { id: "read_inbox", kind: "read", status: "unavailable", label: "Inbox-berichten lezen", description: "The agent cannot read the contents of customer conversations. Reply suggestions are available inside the Inbox.", href: "/inbox" },
-  { id: "read_insights", kind: "read", status: "unavailable", label: "Statistieken", description: "Reach and engagement numbers (Instagram, Google) are not available in Mavix yet.", href: "/inzichten" },
+  { id: "read_insights", kind: "read", status: "unavailable", label: "Statistieken", description: "Reach and engagement numbers (Instagram, Google) are not available in Mafix yet.", href: "/inzichten" },
   { id: "files", kind: "read", status: "unavailable", label: "Bestanden", description: "The agent cannot read uploaded files or attachments.", href: "/library" },
   { id: "schedule_or_edit", kind: "write", status: "unavailable", label: "Inplannen of wijzigen", description: "The agent cannot schedule content or change or delete existing items; the user does that in Content Studio, Social or E-mail.", href: "/studio" },
   { id: "publish_or_send", kind: "write", status: "unavailable", label: "Publiceren of versturen", description: "The agent never publishes posts, sends e-mails, messages or review replies, or deletes anything." },
@@ -61,7 +61,7 @@ export function capabilityBrief() {
   return [
     "Available to you:",
     ...available().map(line),
-    "NOT available (say so honestly and point to the place in Mavix when the user asks):",
+    "NOT available (say so honestly and point to the place in Mafix when the user asks):",
     ...CAPABILITIES.filter((c) => c.status === "unavailable").map(line),
   ].join("\n");
 }

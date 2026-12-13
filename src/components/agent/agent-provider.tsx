@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import type { MaviState } from "@/components/mavi";
 
-// One Mavix Agent for the whole app. The dashboard input and the top-bar
+// One Mafix Agent for the whole app. The dashboard input and the top-bar
 // panel do not keep their own chat: asking anywhere hands the prompt to the
 // persistent workspace on /agent (stored conversations in Supabase), which
 // sends it. The handoff lives in memory and sessionStorage, so it survives

@@ -5,7 +5,7 @@ import { previewSheet } from "@/lib/server/contact-sync";
 import { sheetRef } from "@/lib/contact-import";
 
 // Step 1 of linking a Google Sheet: read its columns so the customer can map
-// them. Only docs.google.com links are accepted; Mavix builds the export URL.
+// them. Only docs.google.com links are accepted; Mafix builds the export URL.
 export async function POST(request: Request) {
   try {
     sameOrigin(request);

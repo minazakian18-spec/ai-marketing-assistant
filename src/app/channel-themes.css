@@ -1,11 +1,11 @@
-/* One business-like accent: every module uses Mavix purple (21-11-2026).
+/* One business-like accent: every module uses Mafix purple (21-11-2026).
    The per-module tokens stay, so a module colour can return in one place.
-   Former note: Marketing module colours. Each module has ONE accent (Social Mavix purple, E-mail
+   Former note: Marketing module colours. Each module has ONE accent (Social Mafix purple, E-mail
    red, Reviews yellow, Google Ads green), defined once below as --mod-*
    tokens. Inside a module root the shared accent tokens (buttons, tabs,
    focus rings, soft surfaces) are pointed at that module's tokens, so shared
    components follow the module without knowing about it. Everything outside
-   these roots (sidebar, topbar, Dashboard, Mavix Agent) keeps Mavix purple.
+   these roots (sidebar, topbar, Dashboard, Mafix Agent) keeps Mafix purple.
    Status colours (errors red, success green) are not touched.
 
    Roots: .instagram-workspace (Social), .email-workspace (E-mail, which also
@@ -20,7 +20,7 @@
    --mod-on     text on an accent fill
    --mod-fill   button fill (defaults to --mod; darker where white text needs it) */
 .instagram-workspace:not(.email-workspace) {
-  /* Social uses the Mavix brand purple (same values as the global tokens). */
+  /* Social uses the Mafix brand purple (same values as the global tokens). */
   --mod: #6d28d9;
   --mod-hover: #5b21b6;
   --mod-strong: #5b21b6;

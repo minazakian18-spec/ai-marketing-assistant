@@ -113,6 +113,6 @@ test("Video Studio: a finished video is used in Content Studio as a concept (onc
   const editor = fs.readFileSync("src/components/studio/social-editor.tsx", "utf8");
   assert.match(editor, /<VideoConcept /);
   const concept = fs.readFileSync("src/components/studio/video-concept.tsx", "utf8");
-  assert.match(concept, /Mavix plaatst video nog niet zelf/, "no false promise of publishing");
+  assert.match(concept, /Mafix plaatst video nog niet zelf/, "no false promise of publishing");
   assert.doesNotMatch(fs.readFileSync("src/components/media/video-studio.tsx", "utf8"), /text: "[^"]*binnenkort/i, "no 'coming soon' on a workflow tile");
 });

@@ -2,7 +2,7 @@
 
 One connection (provider `google_business`) powers both the business profile and
 Google Reviews. There is no separate Reviews OAuth flow. Google stays the source
-of truth for accounts, locations, reviews and replies; Mavix stores only the
+of truth for accounts, locations, reviews and replies; Mafix stores only the
 encrypted credentials and the chosen account/location.
 
 **Production redirect URI** (register exactly this in the Google OAuth client):
@@ -73,7 +73,7 @@ the browser. Only replies Google accepted are shown.
 - API access not granted to the Cloud project (quota limit 0,
   `SERVICE_DISABLED`, "API has not been used in project … or it is disabled")
   → `api_access_required` with the message "Google Bedrijfsprofiel is nog niet
-  beschikbaar voor dit Mavix-project. API-toegang moet eerst door Google worden
+  beschikbaar voor dit Mafix-project. API-toegang moet eerst door Google worden
   goedgekeurd." Credentials are kept; the first successful call restores the
   normal status.
 - Missing `business.manage` → `permission_missing`. Other 403s (no access to a
@@ -90,7 +90,7 @@ Google Cloud (same project and OAuth client as Calendar and Gmail):
 
 1. Request Business Profile API access (Google's "GBP API contact form",
    choose "Application for Basic API Access") for this Cloud project and wait
-   for approval. Without it the quota is 0 and Mavix shows
+   for approval. Without it the quota is 0 and Mafix shows
    `api_access_required`.
 2. Enable: My Business Account Management API, My Business Business
    Information API and Google My Business API.

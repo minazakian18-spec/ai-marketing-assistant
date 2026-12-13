@@ -4,7 +4,7 @@ import { workspace, failure, limited, sameOrigin, HttpError } from "@/lib/server
 import { syncWorkspace } from "@/lib/server/calendar";
 
 // Incremental Google sync (sync tokens, skipped when push says nothing changed),
-// push channel renewal and Mavix content mirroring.
+// push channel renewal and Mafix content mirroring.
 export async function POST(request: Request) {
   try {
     sameOrigin(request);

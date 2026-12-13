@@ -241,7 +241,7 @@ export function CarouselStudio({ profile, editPost, initialBrief = "", onPersist
       setSlides(final);
       const future = date && new Date(date).getTime() > Date.now();
       const saved = await save(final, { status: future ? "scheduled" : "approved" });
-      if (saved) setMessage((future ? "Goedgekeurd en ingepland in de kalender." : "Goedgekeurd. Kies een datum om hem in de kalender in te plannen.") + " Mavix kan carrousels nog niet zelf op Instagram plaatsen: download de slides en plaats ze zelf in de Instagram-app.");
+      if (saved) setMessage((future ? "Goedgekeurd en ingepland in de kalender." : "Goedgekeurd. Kies een datum om hem in de kalender in te plannen.") + " Mafix kan carrousels nog niet zelf op Instagram plaatsen: download de slides en plaats ze zelf in de Instagram-app.");
     } catch (e) {
       setError(e instanceof Error && e.message !== "render" ? e.message : "De definitieve slides konden niet worden gemaakt. Probeer het opnieuw.");
     } finally {
@@ -264,8 +264,8 @@ export function CarouselStudio({ profile, editPost, initialBrief = "", onPersist
       </div>
 
       {!entitled && plan !== undefined && (
-        <UpgradeNotice entitlement="carousels" feature="AI-carrousels" title="Maak complete Instagram-carrousels met Mavix Growth.">
-          Met Growth maakt Mavix met één opdracht een carrousel tot 5 slides: het verhaal, de beelden en één caption. Met Premium tot 10 slides.
+        <UpgradeNotice entitlement="carousels" feature="AI-carrousels" title="Maak complete Instagram-carrousels met Mafix Growth.">
+          Met Growth maakt Mafix met één opdracht een carrousel tot 5 slides: het verhaal, de beelden en één caption. Met Premium tot 10 slides.
         </UpgradeNotice>
       )}
 
@@ -355,7 +355,7 @@ export function CarouselStudio({ profile, editPost, initialBrief = "", onPersist
               </div>
             </form>
             <p className="cs-plan-note">
-              <Sparkles size={14} aria-hidden="true" /> Eerst maakt Mavix een plan met teksten per slide (2 credits). Jij controleert het en kiest daarna of Mavix de beelden maakt: maximaal {estimate} credits, 10 per AI-slide.
+              <Sparkles size={14} aria-hidden="true" /> Eerst maakt Mafix een plan met teksten per slide (2 credits). Jij controleert het en kiest daarna of Mafix de beelden maakt: maximaal {estimate} credits, 10 per AI-slide.
             </p>
             <details className="cs-more">
               <summary>Meer opties</summary>
@@ -631,7 +631,7 @@ export function CarouselStudio({ profile, editPost, initialBrief = "", onPersist
                   <Download size={14} /> Alle slides downloaden
                 </button>
               </div>
-              <p className="cr-note">Mavix plaatst carrousels nog niet zelf op Instagram. Download de slides (met tekst) en de caption, en plaats ze zelf in de Instagram-app.</p>
+              <p className="cr-note">Mafix plaatst carrousels nog niet zelf op Instagram. Download de slides (met tekst) en de caption, en plaats ze zelf in de Instagram-app.</p>
             </div>
           )}
         </section>

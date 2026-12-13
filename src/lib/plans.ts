@@ -1,4 +1,4 @@
-// Mavix subscriptions: ONE source for prices, AI credits, per-action monthly
+// Mafix subscriptions: ONE source for prices, AI credits, per-action monthly
 // limits, entitlements and workspace limits. Used by the pricing page, the
 // homepage, structured data, Account → AI / Facturatie and — most
 // importantly — the server, which enforces everything here.
@@ -41,7 +41,7 @@ export const ACTIONS: Record<AiAction, { label: string; credits: number }> = {
   seo_advice: { label: "SEO AI-adviezen", credits: 3 },
   campaign: { label: "AI-campagnevoorstellen", credits: 6 },
   research: { label: "Bedrijfsonderzoeken met AI", credits: 20 },
-  agent_task: { label: "Mavix Agent-taken", credits: 8 },
+  agent_task: { label: "Mafix Agent-taken", credits: 8 },
   brand_improve: { label: "Brand Hub AI-verbeteringen", credits: 2 },
   text_edit: { label: "AI-tekstbewerkingen", credits: 1 },
   marketing_copy: { label: "AI-marketingteksten", credits: 1 },
@@ -155,7 +155,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: "Premium",
     audience: "Groeiende bedrijven",
     summary: "Alle functies en persoonlijk advies.",
-    positioning: "Alle kracht van Mavix, met extra AI-capaciteit en persoonlijk marketingadvies.",
+    positioning: "Alle kracht van Mafix, met extra AI-capaciteit en persoonlijk marketingadvies.",
     monthlyPrice: 119,
     credits: 1500,
     users: 5,
@@ -246,7 +246,7 @@ PLANS.autopilot.highlights = [
   `${nl(PLANS.autopilot.credits)} AI-credits per maand`,
   `${PLANS.autopilot.limits.image_generate} AI-afbeeldingen per maand`,
   `AI-carrousels tot ${PLANS.autopilot.carouselSlides} slides`,
-  "Mavix Agent",
+  "Mafix Agent",
   `${PLANS.autopilot.limits.review_reply} AI-reviewantwoorden per maand`,
   `${PLANS.autopilot.users} gebruikers · ${nl(PLANS.autopilot.contacts)} contacten`,
   "Maandelijks 20 minuten persoonlijk advies",

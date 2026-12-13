@@ -8,7 +8,7 @@ import { accountGroups } from "@/components/account/account-nav";
 // Jump to any page or setting: type a few letters, pick with the arrow keys,
 // Enter opens it. Real navigation only; it does not search content.
 // Ctrl/⌘ + K focuses the field from anywhere; "/" does too outside a text
-// field. (Ctrl/⌘ + J opens the Mavix Agent.)
+// field. (Ctrl/⌘ + J opens the Mafix Agent.)
 type Entry = { href: string; label: string; group: string; hint?: string; keywords?: string };
 
 const KEYWORDS: Record<string, string> = {

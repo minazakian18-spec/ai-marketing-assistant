@@ -35,7 +35,7 @@ function LoginForm() {
   return (
     <AuthShell
       title="Welkom terug"
-      subtitle="Log in om verder te gaan in je Mavix-werkruimte."
+      subtitle="Log in om verder te gaan in je Mafix-werkruimte."
       visualTitle="Eén werkruimte voor je hele marketingteam."
       visualBody="Reviews, Instagram, e-mail en content — allemaal op één plek, aangestuurd door AI die jouw merk kent."
       footer={

@@ -8,15 +8,15 @@ import { Mavi } from "@/components/mavi";
 type Message = { role: "agent" | "user"; text: string; link?: { href: string; label: string } };
 
 const SUGGESTIONS = [
-  "Wat kost Mavix?",
+  "Wat kost Mafix?",
   "Hoe werkt Review AI?",
-  "Kan Mavix helpen met Instagram?",
+  "Kan Mafix helpen met Instagram?",
   "Hoe begin ik?",
 ];
 
 const WELCOME: Message = {
   role: "agent",
-  text: "Hoi! Ik ben de Mavix Agent. Waarmee kan ik je vandaag helpen?",
+  text: "Hoi! Ik ben de Mafix Agent. Waarmee kan ik je vandaag helpen?",
 };
 
 // Frontend demo: answers are matched locally on keywords, no AI backend.
@@ -25,7 +25,7 @@ function reply(question: string): Message {
   if (/prij|kost|pakket|abonnement|betal/.test(q))
     return {
       role: "agent",
-      text: `Mavix heeft drie pakketten: ${PLAN_IDS.map((id) => `${PLANS[id].name} (${euro(PLANS[id].monthlyPrice)} per maand, ${PLANS[id].credits} AI-credits)`).join(", ")}. Prijzen zijn exclusief btw; Growth is ons aanbevolen pakket.`,
+      text: `Mafix heeft drie pakketten: ${PLAN_IDS.map((id) => `${PLANS[id].name} (${euro(PLANS[id].monthlyPrice)} per maand, ${PLANS[id].credits} AI-credits)`).join(", ")}. Prijzen zijn exclusief btw; Growth is ons aanbevolen pakket.`,
       link: { href: "/pricing", label: "Bekijk alle pakketten" },
     };
   if (/review|google|beoordel/.test(q))
@@ -36,12 +36,12 @@ function reply(question: string): Message {
   if (/insta|social|post/.test(q))
     return {
       role: "agent",
-      text: "Ja. Mavix maakt captions, hashtags en echte AI-afbeeldingen die passen bij je merk, en zet ze in je contentkalender zodat je ze kunt goedkeuren en plannen.",
+      text: "Ja. Mafix maakt captions, hashtags en echte AI-afbeeldingen die passen bij je merk, en zet ze in je contentkalender zodat je ze kunt goedkeuren en plannen.",
     };
   if (/begin|start|account|aanmeld|registr/.test(q))
     return {
       role: "agent",
-      text: "Vraag een demo of account aan. Na een persoonlijke kennismaking zetten we je werkruimte klaar; daarna vul je je Brand Hub in en kan Mavix direct content voor je voorbereiden.",
+      text: "Vraag een demo of account aan. Na een persoonlijke kennismaking zetten we je werkruimte klaar; daarna vul je je Brand Hub in en kan Mafix direct content voor je voorbereiden.",
       link: { href: "/demo", label: "Demo aanvragen" },
     };
   if (/mail|nieuwsbrief|campagne/.test(q))
@@ -111,7 +111,7 @@ export function AgentDrawer({ open, onClose }: { open: boolean; onClose: () => v
         className={"mkt-agent-drawer" + (open ? " open" : "")}
         role="dialog"
         aria-modal="true"
-        aria-label="Mavix Agent"
+        aria-label="Mafix Agent"
         inert={!open}
       >
         <header className="mkt-agent-head">
@@ -119,7 +119,7 @@ export function AgentDrawer({ open, onClose }: { open: boolean; onClose: () => v
             <Mavi size={18} />
           </span>
           <div>
-            <strong>Mavix Agent</strong>
+            <strong>Mafix Agent</strong>
             <span>Demo · voorbeeldantwoorden</span>
           </div>
           <button type="button" onClick={onClose} aria-label="Agent sluiten">
@@ -160,7 +160,7 @@ export function AgentDrawer({ open, onClose }: { open: boolean; onClose: () => v
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Stel je vraag…"
-            aria-label="Stel je vraag aan de Mavix Agent"
+            aria-label="Stel je vraag aan de Mafix Agent"
             maxLength={300}
           />
           <button type="submit" aria-label="Versturen" disabled={!input.trim()}>

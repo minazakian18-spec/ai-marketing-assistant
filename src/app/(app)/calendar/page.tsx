@@ -168,7 +168,7 @@ export default function CalendarPage() {
   const range = useMemo(() => visibleRange(view, anchor), [view, anchor]);
   const rangeKey = range.start.toISOString() + "|" + range.end.toISOString() + "|" + visibleIds.join(",");
   const localEvents = useMemo(() => data.calendar?.events || [], [data.calendar]);
-  // Mavix' own calendars behave like extra (always writable) calendars.
+  // Mafix' own calendars behave like extra (always writable) calendars.
   const localCalendars: GoogleCalendar[] = useMemo(
     () => LOCAL_CALENDARS.map((c) => ({ id: c.id, summary: c.summary, color: c.color, accessRole: "owner", primary: false })),
     [],
@@ -191,7 +191,7 @@ export default function CalendarPage() {
       setToast("Niet alle toestemmingen zijn gegeven. Koppel opnieuw en sta toegang tot je agenda's en afspraken toe.");
     if (calendarError === "denied") setToast("Je hebt geen toestemming gegeven. Google Agenda is niet gekoppeld.");
     if (calendarError === "offline_access")
-      setToast("Google gaf geen blijvende toegang. Koppel opnieuw; trek eventueel eerst de toegang van Mavix in je Google-account in.");
+      setToast("Google gaf geen blijvende toegang. Koppel opnieuw; trek eventueel eerst de toegang van Mafix in je Google-account in.");
     // Coming back from Social/E-mail: open the week of the planned day.
     const back = params.get("date");
     if (back && /^\d{4}-\d{2}-\d{2}$/.test(back)) setAnchor(fromKey(back));
@@ -361,7 +361,7 @@ export default function CalendarPage() {
     return ok;
   }
 
-  /* ---------- Mavix calendars (workspace data) ---------- */
+  /* ---------- Mafix calendars (workspace data) ---------- */
   const saveLocal = (next: LocalCalendarEvent[], message: string) => save({ ...data, calendar: { events: next } }, message);
 
   async function createEvent(input: EventInput, calendarId: string) {
@@ -377,12 +377,12 @@ export default function CalendarPage() {
       return saveLocal(localEvents.map((e) => (e.id === event.id ? fromInput(input, target, base) : e)), "Afspraak bijgewerkt");
     }
     if (fromLocal && !toLocal) {
-      // Moved to Google: create there first, then remove the Mavix copy.
+      // Moved to Google: create there first, then remove the Mafix copy.
       if (!(await googleCreate(input, target))) return false;
       return saveLocal(localEvents.filter((e) => e.id !== event.id), "Afspraak verplaatst naar Google Agenda");
     }
     if (!fromLocal && toLocal) {
-      if (!(await saveLocal([...localEvents, fromInput(input, target)], "Afspraak verplaatst naar Mavix"))) return false;
+      if (!(await saveLocal([...localEvents, fromInput(input, target)], "Afspraak verplaatst naar Mafix"))) return false;
       return googleDelete(event, "this", true);
     }
     return googleUpdate(event, input, target, scope);
@@ -392,7 +392,7 @@ export default function CalendarPage() {
     return googleDelete(event, scope);
   }
 
-  /* ---------- Mavix content (posts and campaigns) ---------- */
+  /* ---------- Mafix content (posts and campaigns) ---------- */
   const mirrorAfterChange = () => {
     if (connected && conn.state === "ready" && conn.settings.mirror) void sync();
   };
@@ -400,7 +400,7 @@ export default function CalendarPage() {
     const time = timeStr || DEFAULT_TIME[item.channel];
     const dateValue = dateKey + "T" + time;
     // Planned content keeps the existing rule: a scheduled item needs a future
-    // moment, judged in Dutch time (the time Mavix publishes in), not the browser's.
+    // moment, judged in Dutch time (the time Mafix publishes in), not the browser's.
     if (item.status === "scheduled" && zonedToUtc(dateKey, time, MAVIX_TZ) <= Date.now()) {
       setToast("Ingeplande content moet een moment in de toekomst hebben. Kies een latere datum of tijd.");
       return;
@@ -576,7 +576,7 @@ export default function CalendarPage() {
     setConn({ ...conn, settings: next });
     try {
       await api("/api/calendar/settings", { method: "PATCH", body: JSON.stringify(next) });
-      setToast(next.mirror ? "Geplande Mavix-content wordt met Google Agenda gesynchroniseerd." : "Mavix-content wordt niet meer naar Google Agenda gesynchroniseerd.");
+      setToast(next.mirror ? "Geplande Mafix-content wordt met Google Agenda gesynchroniseerd." : "Mafix-content wordt niet meer naar Google Agenda gesynchroniseerd.");
       void sync();
     } catch (e) {
       setConn({ ...conn, settings: before });
@@ -678,7 +678,7 @@ export default function CalendarPage() {
                       }
                     }}
                   />
-                  <span>Mavix-content</span>
+                  <span>Mafix-content</span>
                 </label>
               </li>
               {LOCAL_CALENDARS.map((c) => (
@@ -736,8 +736,8 @@ export default function CalendarPage() {
                     : status === "reconnect_required"
                       ? "De koppeling is verlopen. Verbind opnieuw om je afspraken te zien."
                       : status === "permission_missing"
-                        ? "Mavix mist toegang tot je agenda's. Geef opnieuw toestemming."
-                        : "Koppel Google Agenda om je afspraken naast je Mavix-planning te zien."}
+                        ? "Mafix mist toegang tot je agenda's. Geef opnieuw toestemming."
+                        : "Koppel Google Agenda om je afspraken naast je Mafix-planning te zien."}
                 </p>
                 {!teamOwned && (
                   <button type="button" className="button secondary cal-connect-btn" onClick={() => void connect()} disabled={connecting}>
@@ -768,7 +768,7 @@ export default function CalendarPage() {
                 <summary>Synchronisatie</summary>
                 <label className="cal-toggle">
                   <input type="checkbox" checked={conn.settings.mirror} onChange={(e) => void saveSettings({ ...conn.settings, mirror: e.target.checked })} />
-                  Geplande Mavix-content ook in Google Agenda zetten
+                  Geplande Mafix-content ook in Google Agenda zetten
                 </label>
                 {conn.settings.mirror && (
                   <label className="cal-select">
@@ -881,8 +881,8 @@ export default function CalendarPage() {
               <BrandIcon brand="google_calendar" size={16} />
               <p>
                 {status === "permission_missing"
-                  ? "Mavix mist toegang tot je Google-agenda's. Je ziet nu alleen je Mavix-planning."
-                  : "Je Google Agenda-koppeling is verlopen of ingetrokken. Je ziet nu alleen je Mavix-planning."}
+                  ? "Mafix mist toegang tot je Google-agenda's. Je ziet nu alleen je Mafix-planning."
+                  : "Je Google Agenda-koppeling is verlopen of ingetrokken. Je ziet nu alleen je Mafix-planning."}
               </p>
               <button type="button" className="button secondary" onClick={() => void connect()} disabled={connecting}>
                 {connecting ? "Doorsturen…" : "Opnieuw verbinden"}
@@ -931,7 +931,7 @@ export default function CalendarPage() {
             )}
           </div>
           <p className="cal-foot">
-            Tijden in {browserTimeZone().replace("_", " ")}. Mavix-content wordt niet automatisch gepubliceerd of verstuurd.
+            Tijden in {browserTimeZone().replace("_", " ")}. Mafix-content wordt niet automatisch gepubliceerd of verstuurd.
           </p>
         </section>
       </div>

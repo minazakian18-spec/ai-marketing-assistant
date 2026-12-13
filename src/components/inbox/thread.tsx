@@ -252,7 +252,7 @@ export function Thread({
         window.setTimeout(() => input.current?.focus(), 0);
       }
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Mavix kon geen voorstel maken.");
+      setNotice(e instanceof Error ? e.message : "Mafix kon geen voorstel maken.");
     } finally {
       setSuggesting(false);
     }
@@ -271,7 +271,7 @@ export function Thread({
         window.setTimeout(() => input.current?.focus(), 0);
       }
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Mavix kon de tekst niet aanpassen.");
+      setNotice(e instanceof Error ? e.message : "Mafix kon de tekst niet aanpassen.");
     } finally {
       setSuggesting(false);
     }
@@ -419,7 +419,7 @@ export function Thread({
           <div className="ib-ai-review">
             <p className="ib-ai-note">
               <Mavi size={14} state={suggesting ? "thinking" : "done"} tone="brand" />
-              Voorstel van Mavix AI. Controleer en pas het aan; er wordt niets verstuurd tot jij op Versturen drukt.
+              Voorstel van Mafix AI. Controleer en pas het aan; er wordt niets verstuurd tot jij op Versturen drukt.
               {undo !== null && (
                 <button
                   type="button"
@@ -503,17 +503,17 @@ export function Thread({
                 {!noteMode && (
                   <button type="button" className="ib-ai-btn" onClick={() => void suggest()} disabled={suggesting || blocked} aria-busy={suggesting}>
                     <Mavi size={16} state={suggesting ? "thinking" : "idle"} tone="brand" live={suggesting} />
-                    {suggesting ? "Mavix schrijft…" : "Antwoord voorstellen met AI"}
+                    {suggesting ? "Mafix schrijft…" : "Antwoord voorstellen met AI"}
                   </button>
                 )}
                 {!noteMode && (
                   <Menu
-                    label="Tekst aanpassen met Mavix"
+                    label="Tekst aanpassen met Mafix"
                     className="ib-rewrite-menu"
                     trigger={<Wand2 size={16} />}
                     align="start"
                     items={[
-                      { type: "heading", label: draft.trim() ? "Mavix past je tekst aan" : "Schrijf eerst een tekst" },
+                      { type: "heading", label: draft.trim() ? "Mafix past je tekst aan" : "Schrijf eerst een tekst" },
                       ...REWRITE.map(([style, label]) => ({
                         label,
                         disabled: !draft.trim() || suggesting || blocked,

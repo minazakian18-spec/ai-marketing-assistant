@@ -62,7 +62,7 @@ const features = [
     icon: Images,
     title: "Library",
     description:
-      "Je centrale archief voor alles wat Mavix en jouw team ooit heeft gemaakt.",
+      "Je centrale archief voor alles wat Mafix en jouw team ooit heeft gemaakt.",
     points: [
       "Filter op type, kanaal en status",
       "Hergebruik eerdere content in nieuwe campagnes",

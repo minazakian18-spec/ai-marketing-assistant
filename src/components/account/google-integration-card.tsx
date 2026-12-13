@@ -50,7 +50,7 @@ export type GoogleCardConfig = {
 };
 
 export const API_ACCESS_TEXT =
-  "Google geeft het Google Cloud-project van Mavix nog geen toegang tot de Business Profile API. Klik op Opnieuw controleren zodra dat geregeld is.";
+  "Google geeft het Google Cloud-project van Mafix nog geen toegang tot de Business Profile API. Klik op Opnieuw controleren zodra dat geregeld is.";
 
 export const CALENDAR_CARD: GoogleCardConfig = {
   provider: "google_calendar",
@@ -58,17 +58,17 @@ export const CALENDAR_CARD: GoogleCardConfig = {
   name: "Google Agenda",
   rights: ["Je Google-account herkennen (e-mailadres)", "Je lijst met agenda's bekijken", "Afspraken bekijken, maken, wijzigen en verwijderen"],
   copy: {
-    disconnected: "Synchroniseer je afspraken met Mavix.",
-    connected: "Je afspraken staan naast je Mavix-planning in de Kalender.",
+    disconnected: "Synchroniseer je afspraken met Mafix.",
+    connected: "Je afspraken staan naast je Mafix-planning in de Kalender.",
     expired: "De koppeling is verlopen of ingetrokken. Koppel opnieuw om je afspraken weer te zien.",
-    permission: "Mavix mist toegang tot je agenda's. Koppel opnieuw en sta alle gevraagde toegang toe.",
+    permission: "Mafix mist toegang tot je agenda's. Koppel opnieuw en sta alle gevraagde toegang toe.",
     team: "Gekoppeld door een teamlid. Die agenda is privé en alleen voor diegene zichtbaar.",
     disconnect:
-      "Mavix stopt met synchroniseren en verwijdert de opgeslagen toegang. Je afspraken in Google Agenda blijven gewoon bestaan. Je kunt later opnieuw koppelen.",
+      "Mafix stopt met synchroniseren en verwijdert de opgeslagen toegang. Je afspraken in Google Agenda blijven gewoon bestaan. Je kunt later opnieuw koppelen.",
   },
   manageHint: (
     <>
-      Kies in de <Link href="/calendar">Kalender</Link> welke agenda&apos;s je wilt zien en of geplande Mavix-content ook in Google Agenda komt.
+      Kies in de <Link href="/calendar">Kalender</Link> welke agenda&apos;s je wilt zien en of geplande Mafix-content ook in Google Agenda komt.
     </>
   ),
 };
@@ -79,16 +79,16 @@ export const GMAIL_CARD: GoogleCardConfig = {
   name: "Gmail",
   rights: ["Je Google-account herkennen (e-mailadres)", "E-mails lezen voor je Inbox", "E-mails versturen namens jou"],
   copy: {
-    disconnected: "Beheer je klantmails rechtstreeks vanuit Mavix.",
-    connected: "Klantmails komen binnen in je Inbox en je antwoordt vanuit Mavix.",
+    disconnected: "Beheer je klantmails rechtstreeks vanuit Mafix.",
+    connected: "Klantmails komen binnen in je Inbox en je antwoordt vanuit Mafix.",
     expired: "Je Gmail-koppeling is verlopen.",
-    permission: "Mavix mist toegang tot Gmail. Koppel opnieuw en sta e-mails versturen toe.",
+    permission: "Mafix mist toegang tot Gmail. Koppel opnieuw en sta e-mails versturen toe.",
     disconnect:
-      "Mavix stopt met synchroniseren en verwijdert de opgeslagen toegang. Je e-mails in Gmail blijven gewoon bestaan. Google Agenda en inloggen met Google blijven werken.",
+      "Mafix stopt met synchroniseren en verwijdert de opgeslagen toegang. Je e-mails in Gmail blijven gewoon bestaan. Google Agenda en inloggen met Google blijven werken.",
   },
   manageHint: (
     <>
-      Je e-mails staan in de <Link href="/inbox">Inbox</Link> onder E-mail. Mavix haalt nieuwe e-mail ongeveer elke minuut op zolang de Inbox open is (geen realtime).
+      Je e-mails staan in de <Link href="/inbox">Inbox</Link> onder E-mail. Mafix haalt nieuwe e-mail ongeveer elke minuut op zolang de Inbox open is (geen realtime).
     </>
   ),
 };
@@ -99,12 +99,12 @@ export const BUSINESS_CARD: GoogleCardConfig = {
   name: "Google Bedrijfsprofiel",
   rights: ["Je Google-account herkennen (e-mailadres)", "Je bedrijfsprofielen en locaties bekijken", "Reviews lezen en beantwoorden"],
   copy: {
-    disconnected: "Beheer je bedrijfsprofiel en reviews rechtstreeks vanuit Mavix.",
-    connected: "Je Google-reviews staan in Mavix en je antwoordt direct vanuit Reviews.",
+    disconnected: "Beheer je bedrijfsprofiel en reviews rechtstreeks vanuit Mafix.",
+    connected: "Je Google-reviews staan in Mafix en je antwoordt direct vanuit Reviews.",
     expired: "Je koppeling met Google Bedrijfsprofiel is verlopen.",
-    permission: "Mavix mist toegang tot je bedrijfsprofiel. Koppel opnieuw en sta beheer toe.",
+    permission: "Mafix mist toegang tot je bedrijfsprofiel. Koppel opnieuw en sta beheer toe.",
     disconnect:
-      "Mavix verwijdert de opgeslagen toegang en de gekozen locatie. Je bedrijfsprofiel, reviews en antwoorden bij Google blijven gewoon bestaan. Gmail, Google Agenda en inloggen met Google blijven werken.",
+      "Mafix verwijdert de opgeslagen toegang en de gekozen locatie. Je bedrijfsprofiel, reviews en antwoorden bij Google blijven gewoon bestaan. Gmail, Google Agenda en inloggen met Google blijven werken.",
   },
   manageHint: (
     <>
@@ -123,8 +123,8 @@ export const SEARCH_CONSOLE_CARD: GoogleCardConfig = {
     disconnected: "Zie klikken, vertoningen en zoekwoorden van je website in SEO Intelligence.",
     connected: "Je zoekgegevens staan in SEO Intelligence onder Zoekresultaten.",
     expired: "Je koppeling met Search Console is verlopen.",
-    permission: "Mavix mist leestoegang tot Search Console. Koppel opnieuw en sta de toegang toe.",
-    disconnect: "Mavix verwijdert de opgeslagen toegang. In Search Console verandert niets. Andere Google-koppelingen blijven werken.",
+    permission: "Mafix mist leestoegang tot Search Console. Koppel opnieuw en sta de toegang toe.",
+    disconnect: "Mafix verwijdert de opgeslagen toegang. In Search Console verandert niets. Andere Google-koppelingen blijven werken.",
   },
   manageHint: (
     <>
@@ -240,7 +240,7 @@ export function GoogleIntegrationCard({
     setError("");
     try {
       const { url } = await request<{ url: string }>("connect", "POST");
-      window.location.assign(url); // Google consent screen; the callback returns to Mavix.
+      window.location.assign(url); // Google consent screen; the callback returns to Mafix.
     } catch (e) {
       setError((e as Error).message);
       setConnecting(false);
@@ -448,7 +448,7 @@ export function GoogleIntegrationCard({
                 </dd>
               </dl>
               <p className="int-hint">{view.kind === "connected" ? config.manageHint : view.kind === "team" ? config.copy.team : description}</p>
-              <p className="int-hint">Ontkoppelen verwijdert de opgeslagen toegang in Mavix. Er wordt niets in je Google-account verwijderd.</p>
+              <p className="int-hint">Ontkoppelen verwijdert de opgeslagen toegang in Mafix. Er wordt niets in je Google-account verwijderd.</p>
             </div>
             <footer>
               {disconnectButton}
@@ -471,7 +471,7 @@ export function GoogleIntegrationCard({
               <BrandIcon brand={config.brand} size={26} />
               <div>
                 <h2 id={titleId + "-loc"}>Kies je bedrijfslocatie</h2>
-                <span className="int-sub">Mavix beheert de reviews van deze locatie.</span>
+                <span className="int-sub">Mafix beheert de reviews van deze locatie.</span>
               </div>
               <IconButton label="Sluiten" onClick={() => setPicker(null)} disabled={picker.saving}>
                 <X size={16} />
@@ -484,7 +484,7 @@ export function GoogleIntegrationCard({
                   <span />
                 </div>
               ) : picker.error && !picker.list.length ? (
-                <p role="alert" className={/Google Cloud-project van Mavix/.test(picker.error) ? "int-hint int-warn" : "int-error"}>
+                <p role="alert" className={/Google Cloud-project van Mafix/.test(picker.error) ? "int-hint int-warn" : "int-error"}>
                   {picker.error}
                 </p>
               ) : !picker.list.length ? (

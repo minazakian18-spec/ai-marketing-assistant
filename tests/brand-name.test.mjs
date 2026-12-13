@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// The assistant is called "Mavix" in everything a user reads. Code
+// The assistant is called "Mafix" in everything a user reads. Code
 // identifiers (Mavi, MaviAvatar, MaviState, <Mavi …/>) may keep their names.
 function files(dir) {
   return readdirSync(dir).flatMap((f) => {
@@ -12,7 +12,7 @@ function files(dir) {
   });
 }
 
-test('no user-facing "Mavi" left: strings, JSX text and AI prompts say "Mavix"', () => {
+test('no user-facing "Mavi" left: strings, JSX text and AI prompts say "Mafix"', () => {
   const found = [];
   for (const file of files("src")) {
     readFileSync(file, "utf8")

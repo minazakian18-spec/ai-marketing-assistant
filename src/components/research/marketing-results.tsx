@@ -35,7 +35,7 @@ export function useInsightBlocks() {
   const [error, setError] = useState("");
   useEffect(() => {
     if (demo) {
-      setBlocks([{ id: "demo", source: "Testmodus", title: "Marketingresultaten", available: false, reason: "In de testmodus haalt Mavix geen gegevens op bij Google, Instagram of de e-mailprovider. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties" }]);
+      setBlocks([{ id: "demo", source: "Testmodus", title: "Marketingresultaten", available: false, reason: "In de testmodus haalt Mafix geen gegevens op bij Google, Instagram of de e-mailprovider. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties" }]);
       return;
     }
     fetch("/api/insights", { cache: "no-store" })
@@ -69,7 +69,7 @@ export function NextActions({ blocks }: Props) {
   return (
       <section className="ins-section" aria-labelledby="ins-next">
         <h2 id="ins-next">Wat nu?</h2>
-        <p className="ins-sub">Suggesties van Mavix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
+        <p className="ins-sub">Suggesties van Mafix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
         {actions.length ? (
           <ol className="ins-actions">
             {actions.map((a) => (

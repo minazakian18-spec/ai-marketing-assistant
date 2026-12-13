@@ -1,5 +1,5 @@
 // The 20 location photos in Brand Hub: one per perspective, inside and outside,
-// so Mavix knows what the business really looks like. Social uses them as the
+// so Mafix knows what the business really looks like. Social uses them as the
 // scene for AI images ("op het terras", "aan de bar"). Photos are stored in the
 // Bibliotheek (album "Locatiefoto's"); the profile keeps shot id -> media ref.
 
@@ -15,7 +15,7 @@ export const LOCATION_SHOTS: LocationShot[] = [
   { id: "terras", label: "Terras", area: "buiten", tip: "Het terras met tafels gedekt, bij voorkeur met zon. Geen gasten herkenbaar in beeld.", keywords: ["terras", "buiten", "zomer", "zon"] },
   { id: "avond-buiten", label: "Buiten bij avond", area: "buiten", tip: "De gevel of het terras als de verlichting aan is, net na zonsondergang.", keywords: ["avond", "verlichting", "sfeer", "nacht"] },
   { id: "overzicht", label: "Overzicht van de zaak", area: "binnen", tip: "Vanuit een hoek van de ruimte, zodat je zoveel mogelijk van het interieur ziet.", keywords: ["interieur", "binnen", "zaak", "restaurant"] },
-  { id: "overzicht-andere-kant", label: "Overzicht andere kant", area: "binnen", tip: "Vanuit de tegenovergestelde hoek, zodat Mavix de hele ruimte kent.", keywords: ["interieur", "binnen"] },
+  { id: "overzicht-andere-kant", label: "Overzicht andere kant", area: "binnen", tip: "Vanuit de tegenovergestelde hoek, zodat Mafix de hele ruimte kent.", keywords: ["interieur", "binnen"] },
   { id: "tafel-gedekt", label: "Gedekte tafel", area: "binnen", tip: "Eén tafel netjes gedekt, op ooghoogte van een zittende gast.", keywords: ["tafel", "diner", "eten", "gerecht", "pizza", "pasta"] },
   { id: "tafel-boven", label: "Tafel van bovenaf", area: "binnen", tip: "Recht van boven op een (lege of gedekte) tafel: het tafelblad en de materialen.", keywords: ["tafel", "bovenaf", "flatlay", "gerecht"] },
   { id: "bar", label: "Bar of toonbank", area: "binnen", tip: "De bar of toonbank van voren, met wat erachter staat.", keywords: ["bar", "toonbank", "drankje", "cocktail", "koffie"] },

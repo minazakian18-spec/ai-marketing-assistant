@@ -12,7 +12,7 @@ const input = z.object({
   style: z.enum(Object.keys(IMPROVE_STYLES) as [ImproveStyle, ...ImproveStyle[]]).optional(),
 });
 
-// "Verbeter met Mavix": improves the owner's own reply. A draft only; the
+// "Verbeter met Mafix": improves the owner's own reply. A draft only; the
 // review is read from Google on the server and nothing is posted.
 export async function POST(request: Request, { params }: Context) {
   try {

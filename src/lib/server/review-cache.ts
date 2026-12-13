@@ -260,7 +260,7 @@ export async function cacheReady() {
   return ready;
 }
 
-/** A reply Mavix prepared for approval (per-rating rule "eerst ter goedkeuring"). */
+/** A reply Mafix prepared for approval (per-rating rule "eerst ter goedkeuring"). */
 export async function saveDraft(workspaceId: string, review: GoogleReview, comment: string) {
   if (review.reply) return false;
   // The review may not be in the copy yet (the planner reads Google directly).

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 
 // Premium: one personal 20-minute marketing call per billing period with
-// someone from Mavix (not the AI). Booking opens the owner's agenda tool.
+// someone from Mafix (not the AI). Booking opens the owner's agenda tool.
 type Status = { entitled: boolean; used: boolean; bookingOpen: boolean; periodEnd: string };
 
 export function AdviceCall() {
@@ -34,7 +34,7 @@ export function AdviceCall() {
           <CalendarCheck size={14} aria-hidden="true" /> Persoonlijk marketingadvies
         </strong>
         <small>
-          Elke maand 20 minuten met een adviseur van Mavix (geen AI): contentstrategie, Instagram, meer klanten, SEO, reviews, je resultaten en het gebruik van Mavix. Niet gebruikte gesprekken schuiven niet door.
+          Elke maand 20 minuten met een adviseur van Mafix (geen AI): contentstrategie, Instagram, meer klanten, SEO, reviews, je resultaten en het gebruik van Mafix. Niet gebruikte gesprekken schuiven niet door.
         </small>
         {s.used ? (
           <small>Je gesprek voor deze periode is ingepland. Een nieuw gesprek kan vanaf {until}.</small>
@@ -43,7 +43,7 @@ export function AdviceCall() {
             Gesprek inplannen
           </button>
         ) : (
-          <small>Online inplannen is nog niet geopend. Mavix neemt contact met je op om een moment te kiezen.</small>
+          <small>Online inplannen is nog niet geopend. Mafix neemt contact met je op om een moment te kiezen.</small>
         )}
         {error && <small className="field-error">{error}</small>}
       </span>

@@ -36,7 +36,7 @@ function setupCheck(error: { code?: string; message?: string } | null, what: str
   throw missing ? new LibrarySetupError(what) : new HttpError(503, "De bibliotheek is tijdelijk niet beschikbaar. Probeer het later opnieuw.");
 }
 
-// Optional storage limit per workspace. Without it Mavix shows usage only
+// Optional storage limit per workspace. Without it Mafix shows usage only
 // and does not invent a quota.
 export function quotaBytes(): number | null {
   const n = Number(process.env.LIBRARY_QUOTA_BYTES);

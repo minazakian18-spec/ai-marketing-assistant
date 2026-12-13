@@ -3,7 +3,7 @@ import { adminClient } from "./supabase";
 
 // Minimal, durable diagnostics for Meta webhook delivery, stored as audit_log
 // events without a workspace (audit_logs has RLS and no policies: only the
-// server and Mavix administrators, via /api/admin, can read them).
+// server and Mafix administrators, via /api/admin, can read them).
 // Stored: the stage, the object type and counts; for unmatched deliveries the
 // business account id. Never message contents, sender ids, tokens, secrets or
 // signatures. A diagnostics problem never affects webhook handling.

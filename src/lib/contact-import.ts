@@ -180,7 +180,7 @@ export function parseCsv(text: string): ParsedSheet {
   return { headers, rows };
 }
 
-/** Rows of a sheet as Mavix fields, using a header → field mapping. */
+/** Rows of a sheet as Mafix fields, using a header → field mapping. */
 export function mapRows(sheet: ParsedSheet, mapping: Record<string, MavixField | "">) {
   return sheet.rows.map((row) => {
     const data: Partial<Record<MavixField, string>> = {};

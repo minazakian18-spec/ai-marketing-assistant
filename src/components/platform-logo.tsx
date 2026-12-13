@@ -5,7 +5,7 @@ import { BrandIcon, BRAND_LABEL, type Brand } from "@/components/brand-icon";
 // enough. Decorative next to a title that already names the source, so it is
 // hidden from screen readers unless `label` is set.
 
-/** Insight block ids and sources mapped to their platform; Mavix's own data (activity, e-mail via Mavix) has no logo. */
+/** Insight block ids and sources mapped to their platform; Mafix's own data (activity, e-mail via Mafix) has no logo. */
 const SOURCE_BRAND: Record<string, Brand> = {
   search: "search_console",
   "Google Search Console": "search_console",

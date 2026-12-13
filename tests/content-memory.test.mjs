@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { serverLoader } from "./helpers/server-loader.mjs";
 import { summarize, mavixResult, nextFollowers, goalOf, isGoal, DEFAULT_GOAL, MEMORY, memoryOf } from "../src/lib/content-memory.ts";
 
-// Mavix memory: content_performance + content_memory, database mocked.
+// Mafix memory: content_performance + content_memory, database mocked.
 const NOW = new Date("2026-12-12T12:00:00Z");
 const ago = (d, h = 9) => {
   const x = new Date(NOW.getTime() - d * 86400000);
@@ -38,7 +38,7 @@ test("summary: short Dutch lines from measured posts; nothing below the minimum"
   for (const l of s) assert.ok(l.length <= 300);
 });
 
-test("Resultaat met Mavix: Mavix posts against the rest, followers since first measurement", () => {
+test("Resultaat met Mafix: Mafix posts against the rest, followers since first measurement", () => {
   const followers = nextFollowers(nextFollowers({}, { instagram: 1000 }, new Date("2026-12-01T10:00:00Z")), { instagram: 1080, facebook: 50 }, NOW);
   assert.deepEqual(followers.instagram, { first: 1000, firstAt: "2026-12-01T10:00:00.000Z", latest: 1080, latestAt: NOW.toISOString() });
   const r = mavixResult(MIXED, followers, NOW);
@@ -79,7 +79,7 @@ class HttpError extends Error {
 }
 const loadMemory = (db) => serverLoader({ "./supabase": { adminClient: () => db } })("src/lib/server/content-memory.ts");
 
-test("recordPerformance: stores numbers, marks Mavix posts, keeps the goal, refreshes the summary", async (t) => {
+test("recordPerformance: stores numbers, marks Mafix posts, keeps the goal, refreshes the summary", async (t) => {
   t.mock.method(console, "warn", () => {});
   const { db, writes } = fakeDb({ memory: { goal: "engagement", summary: [], followers: { instagram: { first: 900, firstAt: "2026-11-01T00:00:00.000Z", latest: 950, latestAt: "2026-12-01T00:00:00.000Z" } }, summarized_at: null } });
   const mem = loadMemory(db);

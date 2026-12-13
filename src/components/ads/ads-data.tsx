@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // Shared Google Ads data for the tabs of /ads: connection status, the report
 // for a period (GET /api/integrations/google_ads/report, measured by Google
-// Ads) and the period picker. Read-only: Mavix never changes campaigns.
+// Ads) and the period picker. Read-only: Mafix never changes campaigns.
 
 export type Totals = { cost: number; clicks: number; impressions: number; conversions: number; value: number };
 export type AdsReport = {
@@ -126,7 +126,7 @@ export function useAdsReport(range: Range, enabled: boolean) {
   return { report: shown?.key === key ? shown.report : null, error, loading, reload: () => load(true) };
 }
 
-/** Google is still reviewing Mavix' API access (developer token not approved). */
+/** Google is still reviewing Mafix' API access (developer token not approved). */
 export const awaitingApproval = (message: string) => /wacht nog op toegang/i.test(message);
 
 export function PeriodPicker({ value, onChange, disabled, id = "ads-period" }: { value: Period; onChange: (p: Period) => void; disabled?: boolean; id?: string }) {

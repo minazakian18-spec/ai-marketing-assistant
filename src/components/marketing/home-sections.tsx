@@ -43,7 +43,7 @@ export function HomeProof() {
         </figure>
         <div className="home-proof-aside">
           <h2 id="home-proof-title">Gebouwd met ondernemers</h2>
-          <p>Mavix is in besloten beta en wordt gebouwd samen met de ondernemers die meedoen. Deelnemers betalen tijdens de beta niets en krijgen persoonlijke hulp bij de start.</p>
+          <p>Mafix is in besloten beta en wordt gebouwd samen met de ondernemers die meedoen. Deelnemers betalen tijdens de beta niets en krijgen persoonlijke hulp bij de start.</p>
           <Link href="/aanvragen" className="home-link">
             Doe mee als beta-partner <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -63,8 +63,8 @@ const ROWS: Row[] = [
     brand: "google_reviews",
     channel: "Google-reviews",
     title: "Een persoonlijk antwoord op elke review.",
-    text: "Nieuwe reviews komen binnen in Mavix. Bij elke review staat een antwoord in jouw toon klaar. Je past het aan of plaatst het meteen op Google.",
-    points: ["Voorstel van Mavix, of laat je eigen tekst verbeteren", "Score, verdeling en onbeantwoorde reviews in één overzicht", "Automatisch beantwoorden alleen als jij het aanzet"],
+    text: "Nieuwe reviews komen binnen in Mafix. Bij elke review staat een antwoord in jouw toon klaar. Je past het aan of plaatst het meteen op Google.",
+    points: ["Voorstel van Mafix, of laat je eigen tekst verbeteren", "Score, verdeling en onbeantwoorde reviews in één overzicht", "Automatisch beantwoorden alleen als jij het aanzet"],
     demo: <ReviewDemo />,
   },
   {
@@ -72,7 +72,7 @@ const ROWS: Row[] = [
     brand: "instagram",
     channel: "Instagram",
     title: "Posts en carrousels, van idee tot planning.",
-    text: "Vertel wat je wilt delen. Mavix schrijft de caption, maakt een beeld in je huisstijl en zet de post klaar in de kalender.",
+    text: "Vertel wat je wilt delen. Mafix schrijft de caption, maakt een beeld in je huisstijl en zet de post klaar in de kalender.",
     points: ["Captions, AI-afbeeldingen en carrousels", "Inplannen in de contentkalender", "Direct publiceren volgt na goedkeuring door Meta"],
     demo: <SocialDemo />,
   },
@@ -81,8 +81,8 @@ const ROWS: Row[] = [
     brand: "gmail",
     channel: "E-mailmarketing",
     title: "Nieuwsbrieven zonder zelf te hoeven opmaken.",
-    text: "Mavix schrijft de campagne met onderwerpregel, tekst, beeld en knop, met je logo erboven. Jij kiest de ontvangers en het moment van versturen.",
-    points: ["Tekst in de toon uit je Brand Hub", "Versturen vanaf je eigen adres via Gmail", "Contacten en groepen beheer je in Mavix"],
+    text: "Mafix schrijft de campagne met onderwerpregel, tekst, beeld en knop, met je logo erboven. Jij kiest de ontvangers en het moment van versturen.",
+    points: ["Tekst in de toon uit je Brand Hub", "Versturen vanaf je eigen adres via Gmail", "Contacten en groepen beheer je in Mafix"],
     demo: <EmailDemo />,
   },
 ];
@@ -93,7 +93,7 @@ export function HomeProduct() {
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-product-title">Reviews, Instagram en e-mail op één plek.</h2>
-          <p>Mavix bereidt het werk voor op basis van wat je over je bedrijf vertelt. Jij leest mee, past aan en beslist wat er naar buiten gaat.</p>
+          <p>Mafix bereidt het werk voor op basis van wat je over je bedrijf vertelt. Jij leest mee, past aan en beslist wat er naar buiten gaat.</p>
         </Reveal>
         <div className="home-rows">
           {ROWS.map((r, i) => (
@@ -159,8 +159,8 @@ export function HomeAudiences() {
 /* ---------- How it works: you stay in control ---------- */
 
 const STEPS = [
-  ["Koppel je kanalen", "Je Google-bedrijfsprofiel, Gmail, Instagram, Google Agenda en Search Console. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mavix zie je per koppeling de actuele status."],
-  ["Mavix bereidt voor", "Reviewantwoorden, posts en campagnes verschijnen als concept, geschreven met de kennis uit je Brand Hub."],
+  ["Koppel je kanalen", "Je Google-bedrijfsprofiel, Gmail, Instagram, Google Agenda en Search Console. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mafix zie je per koppeling de actuele status."],
+  ["Mafix bereidt voor", "Reviewantwoorden, posts en campagnes verschijnen als concept, geschreven met de kennis uit je Brand Hub."],
   ["Jij keurt goed", "Je past aan, keurt goed of plant in de kalender. Automatisch publiceren staat uit tot je het zelf aanzet."],
 ] as const;
 
@@ -171,7 +171,7 @@ export function HomeControl() {
         <Reveal>
           <div className="home-head">
             <h2 id="home-how-title">Niets gaat naar buiten zonder jouw akkoord.</h2>
-            <p>Mavix doet het voorbereidende werk. Wat er geplaatst of verstuurd wordt, bepaal jij.</p>
+            <p>Mafix doet het voorbereidende werk. Wat er geplaatst of verstuurd wordt, bepaal jij.</p>
           </div>
           <ol className="home-steps">
             {STEPS.map(([title, text]) => (
@@ -193,7 +193,7 @@ export function HomeControl() {
 /* ---------- The rest of the workspace ---------- */
 
 const MODULES: { name: string; text: string; status?: string }[] = [
-  { name: "Mavix Agent", text: "Vraag in gewone taal wat je nodig hebt, bijvoorbeeld content voor volgende week. De Agent zet het klaar als concept." },
+  { name: "Mafix Agent", text: "Vraag in gewone taal wat je nodig hebt, bijvoorbeeld content voor volgende week. De Agent zet het klaar als concept." },
   { name: "Inbox", text: "Klantgesprekken uit je gekoppelde kanalen op één plek, met hulp bij het antwoorden. Kanalen komen stap voor stap beschikbaar." },
   { name: "Contentkalender", text: "Posts, campagnes en afspraken per dag of week, met bij elk item de status." },
   { name: "Contacten", text: "Je klanten en e-mailcontacten, in groepen voor gerichte campagnes." },
@@ -219,7 +219,7 @@ export function HomeWorkspace() {
         <div className="home-split" id="functies">
           <Reveal className="home-head">
             <h2 id="home-more-title">De rest van je marketing, in dezelfde werkruimte.</h2>
-            <p>Wat je verder in Mavix vindt, zoals het vandaag werkt.</p>
+            <p>Wat je verder in Mafix vindt, zoals het vandaag werkt.</p>
           </Reveal>
           <Reveal>
             <ul className="home-modules">
@@ -238,7 +238,7 @@ export function HomeWorkspace() {
         <Reveal className="home-int">
           <div className="home-int-head" id="integraties">
             <h3>Koppelingen</h3>
-            <p>Je koppelt je accounts één keer aan je werkruimte. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mavix zie je per koppeling wat al werkt.</p>
+            <p>Je koppelt je accounts één keer aan je werkruimte. Een aantal koppelingen wacht nog op goedkeuring van Google of Meta; in Mafix zie je per koppeling wat al werkt.</p>
           </div>
           <ul className="home-integrations">
             {INTEGRATIONS.map((it) => (
@@ -272,7 +272,7 @@ export function HomeAllInOne() {
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-aio-title">Alles in één werkruimte.</h2>
-          <p>Wat je anders met losse tools regelt, doe je in Mavix op één plek, met je merk en je klanten bij elkaar.</p>
+          <p>Wat je anders met losse tools regelt, doe je in Mafix op één plek, met je merk en je klanten bij elkaar.</p>
         </Reveal>
         <Reveal>
           <div className="home-aio-grid">
@@ -289,7 +289,7 @@ export function HomeAllInOne() {
               </ul>
             </div>
             <div className="home-aio-mavix">
-              <h3>In Mavix {growth.name}</h3>
+              <h3>In Mafix {growth.name}</h3>
               <ul>
                 {[...TOOL_PRICES.map((t) => t.task), ...ALSO_IN_MAVIX].map((task) => (
                   <li key={task}>
@@ -367,8 +367,8 @@ export function HomeCta() {
     <section className="home-cta" aria-labelledby="home-cta-title">
       <div className="mkt-container home-cta-grid">
         <div>
-          <h2 id="home-cta-title">Bekijk Mavix met je eigen bedrijf als voorbeeld.</h2>
-          <p>In een persoonlijke demo van ongeveer 30 minuten laten we zien wat Mavix voor jouw zaak kan doen. Vrijblijvend.</p>
+          <h2 id="home-cta-title">Bekijk Mafix met je eigen bedrijf als voorbeeld.</h2>
+          <p>In een persoonlijke demo van ongeveer 30 minuten laten we zien wat Mafix voor jouw zaak kan doen. Vrijblijvend.</p>
           <div className="home-cta-actions">
             <Link href="/demo" className="mkt-btn home-btn-light">
               Plan een demo <ArrowRight size={16} aria-hidden="true" />

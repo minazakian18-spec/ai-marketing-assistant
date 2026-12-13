@@ -2883,7 +2883,7 @@ input::placeholder, textarea::placeholder { color: var(--color-text-muted); }
 nav a { color: var(--color-text); }
 nav a.active, nav a[aria-current="page"] { color: var(--color-primary-dark); }
 
-/* Mavi — the Mavix assistant mark (see components/mavi.tsx). */
+/* Mavi — the Mafix assistant mark (see components/mavi.tsx). */
 .mavi {
   display: inline-block;
   flex-shrink: 0;

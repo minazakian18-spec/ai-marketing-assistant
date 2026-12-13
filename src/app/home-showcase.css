@@ -1,5 +1,5 @@
 /* Homepage showcase sections (phase 1): business carousel, product demos,
-   "Zo werkt Mavix". Scoped with hs-*; motion respects reduced-motion. */
+   "Zo werkt Mafix". Scoped with hs-*; motion respects reduced-motion. */
 
 .hs-lead {
   max-width: 620px;
@@ -535,7 +535,7 @@
   }
 }
 
-/* ---------- 3. Zo werkt Mavix ---------- */
+/* ---------- 3. Zo werkt Mafix ---------- */
 .hs-how {
   background: linear-gradient(180deg, #fff, #faf8ff 40%, #fff);
 }

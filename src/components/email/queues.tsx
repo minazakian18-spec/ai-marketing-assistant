@@ -126,7 +126,7 @@ export function EmailQueue({
                 <h3>{c.title}</h3>
                 <small>
                   {audienceLabel(c.audience)} ·{" "}
-                  {c.source === "autopilot" ? "Mavix AI" : "Handmatig"}
+                  {c.source === "autopilot" ? "Mafix AI" : "Handmatig"}
                 </small>
               </div>
               <time dateTime={c.date}>
@@ -156,7 +156,7 @@ export function EmailQueue({
                 <Mail size={22} />
                 <span>{c.kind.replace("Create ", "")}</span>
                 <small>
-                  {c.source === "autopilot" ? "Mavix AI" : "Handmatig"}
+                  {c.source === "autopilot" ? "Mafix AI" : "Handmatig"}
                 </small>
               </div>
               <div className="email-approval-body">
@@ -213,7 +213,7 @@ export function EmailQueue({
         </div>
       )}
       <p className="field-note ig-bottom-note">
-        Mavix verstuurt alleen na jouw bevestiging (of als je automatisch versturen hebt aangezet), en alleen naar contacten met opt-in.
+        Mafix verstuurt alleen na jouw bevestiging (of als je automatisch versturen hebt aangezet), en alleen naar contacten met opt-in.
       </p>
     </section>
   );

@@ -4,7 +4,7 @@
 //
 // Contract: /studio/maken?type=Post|Story&date=YYYY-MM-DD[&time=HH:mm]&source=calendar
 //           /email?tab=assist&date=YYYY-MM-DD[&time=HH:mm]&source=calendar
-// Times are Mavix wall-clock time (Europe/Amsterdam), the same as stored on
+// Times are Mafix wall-clock time (Europe/Amsterdam), the same as stored on
 // posts and campaigns. Without a time the editor uses its own default.
 
 export type PlanKind = "event" | "instagram-post" | "email" | "instagram-story" | "instagram-reel";

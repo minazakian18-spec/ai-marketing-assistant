@@ -160,7 +160,7 @@ function Channel({ platform, c, fetchedAt }: { platform: SocialPlatform; c: Chan
         ) : (
           <p className="si-muted">Nog geen posts in de laatste 8 weken.</p>
         )}
-        <p className="si-muted">Volgersgroei per dag geeft Meta alleen met de extra statistiek-toestemming; tot dan toont Mavix het huidige aantal.</p>
+        <p className="si-muted">Volgersgroei per dag geeft Meta alleen met de extra statistiek-toestemming; tot dan toont Mafix het huidige aantal.</p>
       </section>
 
       {ranked.best.length ? (
@@ -171,7 +171,7 @@ function Channel({ platform, c, fetchedAt }: { platform: SocialPlatform; c: Chan
       ) : (
         <section className="si-panel">
           <h2>Beste en minder goede posts</h2>
-          <p className="si-muted">Mavix vergelijkt posts zodra er minstens 3 zijn die langer dan een dag online staan, binnen de laatste 90 dagen.</p>
+          <p className="si-muted">Mafix vergelijkt posts zodra er minstens 3 zijn die langer dan een dag online staan, binnen de laatste 90 dagen.</p>
         </section>
       )}
 

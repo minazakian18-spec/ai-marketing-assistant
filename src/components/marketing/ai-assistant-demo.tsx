@@ -7,10 +7,10 @@ export function AiAssistantDemo() {
       <div className="mkt-container">
         <Reveal>
           <div className="mkt-section-head">
-            <span className="mkt-eyebrow">Praat gewoon met Mavix</span>
+            <span className="mkt-eyebrow">Praat gewoon met Mafix</span>
             <h2 className="mkt-h2">Eén opdracht is genoeg</h2>
             <p className="mkt-lede">
-              Geen ingewikkelde formulieren — vertel Mavix wat je wilt en het
+              Geen ingewikkelde formulieren — vertel Mafix wat je wilt en het
               werkt de rest uit met je merkcontext.
             </p>
           </div>

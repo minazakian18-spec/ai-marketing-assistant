@@ -10,7 +10,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   return (
     <AuthShell
       title={demo ? "Bedankt voor je demo-aanvraag!" : "Bedankt voor uw aanvraag!"}
-      subtitle={demo ? "We nemen binnen twee werkdagen contact met je op om een moment af te spreken." : "Wij hebben uw aanvraag voor Mavix ontvangen."}
+      subtitle={demo ? "We nemen binnen twee werkdagen contact met je op om een moment af te spreken." : "Wij hebben uw aanvraag voor Mafix ontvangen."}
       visualTitle="Wat gebeurt er nu?"
       visualBody={
         demo

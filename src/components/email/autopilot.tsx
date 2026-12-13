@@ -111,7 +111,7 @@ export function EmailAutopilot({
           />
           <Toggle
             label="Vraag per item toestemming"
-            description="Aan: elke e-mail komt eerst in de goedkeuringswachtrij. Uit: Mavix verstuurt direct binnen je regels."
+            description="Aan: elke e-mail komt eerst in de goedkeuringswachtrij. Uit: Mafix verstuurt direct binnen je regels."
             checked={form.requireApproval}
             onChange={(requireApproval) => update({ requireApproval })}
           />
@@ -124,8 +124,8 @@ export function EmailAutopilot({
           )}
           <p className="field-note">
             {form.requireApproval
-              ? "Mavix maakt automatisch e-mails volgens jouw schema. Jij keurt goed voordat iets wordt verzonden."
-              : "Mavix bedenkt, maakt, plant en verstuurt zelfstandig binnen jouw ingestelde regels."}
+              ? "Mafix maakt automatisch e-mails volgens jouw schema. Jij keurt goed voordat iets wordt verzonden."
+              : "Mafix bedenkt, maakt, plant en verstuurt zelfstandig binnen jouw ingestelde regels."}
           </p>
           {!form.requireApproval && (
             <Toggle
@@ -222,7 +222,7 @@ export function EmailAutopilot({
             />
           </label>
           <Toggle
-            label="Laat Mavix beste verzendtijd kiezen"
+            label="Laat Mafix beste verzendtijd kiezen"
             description="De mockplanner gebruikt 10:00. Extra campagnes krijgen een eigen tijdslot."
             checked={form.bestTime}
             onChange={(bestTime) => update({ bestTime })}
@@ -269,7 +269,7 @@ export function EmailAutopilot({
               </label>
             ))}
             <p className="field-note">
-              Mavix gebruikt deze verdeling als richtlijn en houdt rekening met
+              Mafix gebruikt deze verdeling als richtlijn en houdt rekening met
               eerdere campagnes om herhaling te voorkomen. De demo verdeelt
               onderwerpen; inhoudelijke optimalisatie volgt later.
             </p>
@@ -277,7 +277,7 @@ export function EmailAutopilot({
         </SettingsGroup>
         <SettingsGroup
           title="Doelgroepen"
-          description="Kies segmenten of laat Mavix kiezen."
+          description="Kies segmenten of laat Mafix kiezen."
         >
           <section className="panel ig-settings-card">
             <div className="ig-card-head">
@@ -287,7 +287,7 @@ export function EmailAutopilot({
               </Link>
             </div>
             <Toggle
-              label="Laat Mavix doelgroep bepalen"
+              label="Laat Mafix doelgroep bepalen"
               description="De demo koppelt nieuws aan nieuwsbriefabonnees, promoties aan VIP klanten en re-engagement aan inactieve klanten."
               checked={form.autoAudience}
               onChange={(autoAudience) => update({ autoAudience })}
@@ -330,7 +330,7 @@ export function EmailAutopilot({
             </div>
             <div className="ig-rules">
               <fieldset>
-                <legend>Mavix mag</legend>
+                <legend>Mafix mag</legend>
                 {Object.entries(emailAllowed).map(([key, label]) => (
                   <Toggle
                     key={key}
@@ -343,7 +343,7 @@ export function EmailAutopilot({
                 ))}
               </fieldset>
               <fieldset>
-                <legend>Mavix mag niet</legend>
+                <legend>Mafix mag niet</legend>
                 {Object.entries(emailForbidden).map(([key, label]) => (
                   <Toggle
                     key={key}
@@ -443,8 +443,8 @@ export function EmailAutopilot({
             </div>
             <p className="field-note">
               Staat &apos;Vraag per item toestemming&apos; aan, dan vraagt
-              Mavix altijd goedkeuring, ook als die bij een workflow uitstaat.
-              Staat de toggle uit, dan volgt Mavix de workflowregel per type.
+              Mafix altijd goedkeuring, ook als die bij een workflow uitstaat.
+              Staat de toggle uit, dan volgt Mafix de workflowregel per type.
             </p>
           </section>
         </SettingsGroup>
@@ -546,8 +546,8 @@ export function EmailAutopilot({
           <p>
             Simuleer vier weken. Maandfrequenties gelden één keer binnen deze
             periode. Met &apos;Vraag per item toestemming&apos; aan maakt
-            Mavix concepten voor je goedkeuring; staat de toggle uit, dan plant
-            Mavix campagnes direct als brongegevens en doelgroep beschikbaar
+            Mafix concepten voor je goedkeuring; staat de toggle uit, dan plant
+            Mafix campagnes direct als brongegevens en doelgroep beschikbaar
             zijn.
           </p>
           <button

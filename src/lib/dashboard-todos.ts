@@ -49,11 +49,11 @@ function brokenTodo(state: string, provider: string, label: string): Todo {
     id: "reconnect-" + provider,
     title: temporary ? `${label} tijdelijk niet beschikbaar` : permission ? `Toestemming voor ${label} controleren` : `${label} opnieuw koppelen`,
     detail: state === "quota"
-      ? `De limiet van ${label} is bereikt. Mavix probeert het later vanzelf opnieuw; de koppeling blijft bewaard.`
+      ? `De limiet van ${label} is bereikt. Mafix probeert het later vanzelf opnieuw; de koppeling blijft bewaard.`
       : temporary
         ? `${label} is tijdelijk niet bereikbaar. Probeer het later opnieuw; de koppeling blijft bewaard.`
         : permission
-          ? `${label} is gekoppeld, maar Mavix mist een toestemming. Verbind opnieuw en vink alles aan.`
+          ? `${label} is gekoppeld, maar Mafix mist een toestemming. Verbind opnieuw en vink alles aan.`
           : state === "expired"
             ? `De toegang tot ${label} is verlopen. Eén keer opnieuw verbinden en alles loopt weer.`
             : `${label} accepteert de opgeslagen toegang niet meer. Eén keer opnieuw verbinden en alles loopt weer.`,
@@ -86,7 +86,7 @@ export function buildTodos(i: TodoInput): Todo[] {
       urgent.push({
         id: "gbp-location",
         title: "Kies je bedrijfslocatie",
-        detail: "Nog één stap om je Google-reviews in Mavix te zien.",
+        detail: "Nog één stap om je Google-reviews in Mafix te zien.",
         href: "/account/integraties?select=google_business",
         cta: "Locatie kiezen",
         done: false,
@@ -113,8 +113,8 @@ export function buildTodos(i: TodoInput): Todo[] {
       title: "Brand Hub aanvullen",
       detail:
         i.brandScore >= 100
-          ? "Je Brand Hub is compleet. Mavix schrijft in jouw stem."
-          : "Hoe completer je Brand Hub, hoe beter Mavix in jouw stem schrijft.",
+          ? "Je Brand Hub is compleet. Mafix schrijft in jouw stem."
+          : "Hoe completer je Brand Hub, hoe beter Mafix in jouw stem schrijft.",
       href: "/brand-hub",
       cta: "Aanvullen",
       done: i.brandScore >= 100,
@@ -154,7 +154,7 @@ export function buildTodos(i: TodoInput): Todo[] {
       {
         id: "gbp",
         title: "Koppel Google Bedrijfsprofiel",
-        detail: gbp === "connected" ? "Je Google-reviews staan in Mavix." : "Lees en beantwoord je Google-reviews op één plek.",
+        detail: gbp === "connected" ? "Je Google-reviews staan in Mafix." : "Lees en beantwoord je Google-reviews op één plek.",
         href: "/account/integraties",
         cta: "Koppelen",
         done: gbp !== "disconnected" && !BROKEN.includes(gbp),

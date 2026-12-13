@@ -7,7 +7,7 @@ import { BrandIcon } from "@/components/brand-icon";
 import { Reveal } from "./reveal";
 
 // "Al je marketing. Eén slimme werkruimte." Interactive tour of the modules
-// that really exist in Mavix. Previews are simplified renderings of those
+// that really exist in Mafix. Previews are simplified renderings of those
 // screens with illustrative example data.
 
 type Module = { id: string; label: string; icon: LucideIcon; title: string; text: string; preview: ReactNode };
@@ -55,9 +55,9 @@ const MODULES: Module[] = [
   },
   {
     id: "agent",
-    label: "Mavix Agent",
+    label: "Mafix Agent",
     icon: Sparkles,
-    title: "Vraag het gewoon aan Mavix",
+    title: "Vraag het gewoon aan Mafix",
     text: "Geef een opdracht in gewone taal. De Agent bereidt posts, mails en antwoorden voor en legt ze klaar voor jouw akkoord.",
     preview: (
       <div className="ws-chat">
@@ -121,7 +121,7 @@ const MODULES: Module[] = [
     label: "Reviews",
     icon: Star,
     title: "Een sterke online reputatie",
-    text: "Mavix stelt per review een persoonlijk antwoord voor. Jij leest mee, past aan en keurt goed.",
+    text: "Mafix stelt per review een persoonlijk antwoord voor. Jij leest mee, past aan en keurt goed.",
     preview: (
       <ul className="ws-list">
         <Row icon={<BrandIcon brand="google_reviews" size={14} title="Google" />} title="★★★★★ Sanne de V." meta="Antwoordvoorstel klaar" status="Wacht op jou" tone="is-amber" />
@@ -194,10 +194,10 @@ export function WorkspaceShowcase() {
           <h2 className="mkt-h2" id="ws-title">
             Al je marketing. Eén slimme werkruimte.
           </h2>
-          <p className="hs-lead">Geen losse tools, logins en spreadsheets meer. Je reviews, posts, mails, klantgesprekken en resultaten staan bij elkaar, en Mavix weet hoe ze samenhangen.</p>
+          <p className="hs-lead">Geen losse tools, logins en spreadsheets meer. Je reviews, posts, mails, klantgesprekken en resultaten staan bij elkaar, en Mafix weet hoe ze samenhangen.</p>
         </Reveal>
         <Reveal className="ws-shell">
-          <div className="ws-tabs" role="tablist" aria-label="Onderdelen van Mavix" aria-orientation="vertical">
+          <div className="ws-tabs" role="tablist" aria-label="Onderdelen van Mafix" aria-orientation="vertical">
             {MODULES.map((x, i) => (
               <button
                 key={x.id}
@@ -242,7 +242,7 @@ export function WorkspaceShowcase() {
         <Reveal className="ws-why">
           <div>
             <strong>Minder handwerk</strong>
-            <p>Mavix bereidt het werk voor; jij kijkt het na. Dat scheelt typen, kopiëren en schakelen tussen apps.</p>
+            <p>Mafix bereidt het werk voor; jij kijkt het na. Dat scheelt typen, kopiëren en schakelen tussen apps.</p>
           </div>
           <div>
             <strong>Eén merkverhaal</strong>

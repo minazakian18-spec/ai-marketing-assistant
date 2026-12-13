@@ -143,7 +143,7 @@ function Studio() {
 
       {demo && (
         <Notice tone="info">
-          <strong>Niet beschikbaar in de testmodus.</strong> Met een echt account maak je hier video&apos;s. Mavix laat geen voorbeeldresultaten zien die niet echt gemaakt zijn.
+          <strong>Niet beschikbaar in de testmodus.</strong> Met een echt account maak je hier video&apos;s. Mafix laat geen voorbeeldresultaten zien die niet echt gemaakt zijn.
         </Notice>
       )}
       {!demo && statusError && (
@@ -165,7 +165,7 @@ function Studio() {
       )}
       {!demo && c?.ready && !c.enabled && (
         <Notice tone="info">
-          <strong>Video Studio staat nog uit.</strong> Een beheerder van Mavix zet het aan zodra de koppeling met Higgsfield is getest. Je kunt alvast rondkijken.
+          <strong>Video Studio staat nog uit.</strong> Een beheerder van Mafix zet het aan zodra de koppeling met Higgsfield is getest. Je kunt alvast rondkijken.
         </Notice>
       )}
       {!demo && c?.enabled && creditNotice(c)}
@@ -253,7 +253,7 @@ function Combine({ jobs, onJob, mergeOn, demo }: { jobs: Job[]; onJob: (j: Job) 
         <h2 id="mdx-flow">Van idee tot video met voice-over</h2>
         <ol>
           {[
-            ["Script", "Laat Mavix een script en een videobeschrijving schrijven, of schrijf ze zelf.", "/media?tab=voice"],
+            ["Script", "Laat Mafix een script en een videobeschrijving schrijven, of schrijf ze zelf.", "/media?tab=voice"],
             ["Video", "Maak een video van tekst, een foto of een bestaande video.", "/media?tab=video"],
             ["Voice-over", "Kies een stem en laat je script inspreken.", "/media?tab=voice"],
             ["Samenvoegen", "Leg de voice-over onder de video en bekijk het resultaat.", null],
@@ -330,7 +330,7 @@ function Combine({ jobs, onJob, mergeOn, demo }: { jobs: Job[]; onJob: (j: Job) 
             <>
               <p className="mdx-estimate">
                 <strong>Gratis</strong>
-                <span>Samenvoegen gebeurt op de server van Mavix en kost geen credits. Het resultaat komt in je Bibliotheek.</span>
+                <span>Samenvoegen gebeurt op de server van Mafix en kost geen credits. Het resultaat komt in je Bibliotheek.</span>
               </p>
               {error && (
                 <p className="mdx-field-error" role="alert">

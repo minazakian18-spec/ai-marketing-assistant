@@ -5,7 +5,7 @@ import { completion } from "../brand-strategy";
 import { emptyWorkspace } from "../storage";
 import type { Profile } from "../types";
 
-// Mavix Agent persistence (migration 202610130001). Every function takes the
+// Mafix Agent persistence (migration 202610130001). Every function takes the
 // owner from the server-side session (workspace() result), never from the
 // browser, and filters on BOTH workspace_id and user_id: conversations are
 // private to their creator. Writes use the service role after that check.

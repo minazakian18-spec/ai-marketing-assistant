@@ -59,16 +59,16 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
           </span>
           <div>
             <h2 id="rvl-auto-title">Reviews automatisch beantwoorden</h2>
-            <p>Mavix beantwoordt nieuwe reviews in jouw toon. Per sterrenaantal kies je of het antwoord direct op Google komt of eerst bij jou ter goedkeuring klaarstaat.</p>
+            <p>Mafix beantwoordt nieuwe reviews in jouw toon. Per sterrenaantal kies je of het antwoord direct op Google komt of eerst bij jou ter goedkeuring klaarstaat.</p>
           </div>
           <span className={"rvl-auto-state" + (running ? " is-on" : on ? " is-waiting" : "")}>{!status ? "Laden…" : running ? "Actief" : on ? "Wacht op koppeling" : "Uit"}</span>
         </div>
 
         <div className="rvl-auto-rules">
           <RatingRulesEditor settings={settings} onChange={onChange} />
-          <ul className="rvl-auto-guard" aria-label="Wat Mavix nooit zelf doet">
+          <ul className="rvl-auto-guard" aria-label="Wat Mafix nooit zelf doet">
             <li>
-              <ShieldCheck size={14} aria-hidden="true" /> Voorstellen ter goedkeuring zie je bij Reviews en in &quot;Beantwoord met Mavix&quot;.
+              <ShieldCheck size={14} aria-hidden="true" /> Voorstellen ter goedkeuring zie je bij Reviews en in &quot;Beantwoord met Mafix&quot;.
             </li>
             <li>
               <ShieldCheck size={14} aria-hidden="true" /> Klachten, allergieën, gezondheid, geld terug en andere gevoelige onderwerpen: altijd eerst ter goedkeuring.
@@ -78,7 +78,7 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
             </li>
           </ul>
           <p className="rvl-auto-tone">
-            Toon en ondertekening: <Link href="/reviews?tab=settings">instellingen</Link>. Mavix gebruikt je Brand Hub voor de bedrijfsnaam en merkstem.
+            Toon en ondertekening: <Link href="/reviews?tab=settings">instellingen</Link>. Mafix gebruikt je Brand Hub voor de bedrijfsnaam en merkstem.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
       </div>
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title={on ? "Automatisch beantwoorden uitzetten?" : "Reviews automatisch laten beantwoorden?"} confirmLabel={on ? "Uitzetten" : "Aanzetten"} onConfirm={() => void toggle()}>
         {on
-          ? "Mavix plaatst daarna geen antwoorden meer uit zichzelf. Je kunt reviews nog steeds zelf beantwoorden, met of zonder voorstel van Mavix."
+          ? "Mafix plaatst daarna geen antwoorden meer uit zichzelf. Je kunt reviews nog steeds zelf beantwoorden, met of zonder voorstel van Mafix."
           : confirmText(settings)}
       </ConfirmDialog>
     </section>
@@ -123,8 +123,8 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
 function confirmText(settings: ReviewAutoReplySettings) {
   const { direct, approve } = directSummary(settings);
   const parts = [
-    direct ? `Op nieuwe reviews met ${direct} plaatst Mavix zelf een antwoord; die staan direct op Google.` : "Mavix plaatst niets direct op Google.",
-    approve ? `Voor ${approve} zet Mavix een voorstel klaar dat jij goedkeurt.` : "",
+    direct ? `Op nieuwe reviews met ${direct} plaatst Mafix zelf een antwoord; die staan direct op Google.` : "Mafix plaatst niets direct op Google.",
+    approve ? `Voor ${approve} zet Mafix een voorstel klaar dat jij goedkeurt.` : "",
     "Gevoelige reviews wachten altijd op jou. Elk antwoord kost 1 credit. Je kunt dit altijd weer uitzetten.",
   ];
   return parts.filter(Boolean).join(" ");

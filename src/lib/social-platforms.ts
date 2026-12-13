@@ -42,11 +42,11 @@ export function facebookProblems(p: Pick<Post, "caption" | "hashtags" | "media" 
   const out: string[] = [];
   const text = facebookText(p);
   const media = p.media || [];
-  if (p.contentType && !["Post", "Image", "Carousel", "Story"].includes(p.contentType)) out.push(`${p.contentType} kan Mavix nog niet op Facebook plaatsen.`);
+  if (p.contentType && !["Post", "Image", "Carousel", "Story"].includes(p.contentType)) out.push(`${p.contentType} kan Mafix nog niet op Facebook plaatsen.`);
   if (p.contentType === "Story" && media.length !== 1) out.push("Een Facebook-story heeft precies één foto.");
   if (!text && !media.length) out.push("Voeg tekst of een foto toe voor Facebook.");
   if (media.length > 10) out.push("Plaats maximaal 10 foto's in één Facebook-post.");
-  if (media.some((m) => !IMAGE.test(m) && !isMediaRef(m))) out.push("Gebruik JPG-, PNG- of WebP-foto's. Video's kan Mavix nog niet op Facebook plaatsen.");
+  if (media.some((m) => !IMAGE.test(m) && !isMediaRef(m))) out.push("Gebruik JPG-, PNG- of WebP-foto's. Video's kan Mafix nog niet op Facebook plaatsen.");
   if (text.length > FACEBOOK_TEXT_LIMIT) out.push(`De Facebook-tekst is ${text.length} tekens; Facebook staat er ${FACEBOOK_TEXT_LIMIT} toe.`);
   return out;
 }

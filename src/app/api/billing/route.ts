@@ -6,7 +6,7 @@ import { stripe, priceId } from "@/lib/server/billing";
 import { billingState, checkoutAllowed, INTERVALS, PLANS } from "@/lib/billing-state";
 
 // Subscription and invoices (owners only). Payments are OFF until the owner
-// sets BILLING_CHECKOUT_ENABLED=1: Mavix is not being sold yet, and beta
+// sets BILLING_CHECKOUT_ENABLED=1: Mafix is not being sold yet, and beta
 // workspaces must never be charged by accident. Checkout uses the payment
 // methods enabled in the Stripe dashboard (card, iDEAL via SEPA Direct Debit
 // for recurring payments, Bancontact...). Subscription state only changes
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     const auth = await workspace(["OWNER"]);
     await limited("billing:" + auth.user.id, 5);
     const body = input.parse(await request.json());
-    if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Betalen is in Mavix nog niet ingericht.");
+    if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Betalen is in Mafix nog niet ingericht.");
     const db = adminClient(),
       client = stripe();
     const { data: existing, error } = await db.from("subscriptions").select("*").eq("workspace_id", auth.workspaceId).maybeSingle();
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       try {
         return priceId(body.plan, body.interval);
       } catch {
-        throw new HttpError(503, "Dit plan is in Mavix nog niet ingericht.");
+        throw new HttpError(503, "Dit plan is in Mafix nog niet ingericht.");
       }
     })();
     if (!subscription?.provider_customer_id) {

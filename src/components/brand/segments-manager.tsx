@@ -25,7 +25,7 @@ export function SegmentsManager() {
         <div>
           <h2>Doelgroepsegmenten</h2>
           <p>
-            Beschrijf je klantgroepen apart, zodat Mavix content op het juiste
+            Beschrijf je klantgroepen apart, zodat Mafix content op het juiste
             segment kan afstemmen.
           </p>
         </div>

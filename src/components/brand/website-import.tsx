@@ -14,7 +14,7 @@ export function WebsiteImport() {
         <div>
           <h2>Producten importeren vanaf je website</h2>
           <p>
-            Voer je website in. Mavix toont een overzicht ter goedkeuring
+            Voer je website in. Mafix toont een overzicht ter goedkeuring
             voordat er iets wordt opgeslagen — er wordt nooit automatisch
             geïmporteerd.
           </p>

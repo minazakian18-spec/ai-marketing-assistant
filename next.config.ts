@@ -19,7 +19,7 @@ const legalRoutes: [string, string][] = [
   ["/legal/avg", "/privacy"],
 ];
 
-// Security headers on every response. Framing only by Mavix itself (no
+// Security headers on every response. Framing only by Mafix itself (no
 // clickjacking); HTTPS remembered for a year.
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },

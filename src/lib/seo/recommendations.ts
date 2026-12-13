@@ -165,7 +165,7 @@ const T: Record<string, Template> = {
     problem: (c) => `Er staan standaard- of testpagina's van je websitebouwer online. ${c.detail}`,
     why: "Pagina's zoals 'Hello world!' of 'Voorbeeldpagina' zijn vaak achtergebleven na de installatie. In Google ogen ze onverzorgd en ze zeggen niets over je bedrijf.",
     action: "Controleer of deze pagina's nodig zijn. Zo niet: verwijder ze (met een doorverwijzing als ze gelinkt worden) of zet ze op noindex.",
-    guidance: ["Open de pagina's hieronder en kijk of de inhoud echt van jou is.", "In WordPress staan ze onder Berichten ('Hello world!') of Pagina's ('Voorbeeldpagina').", "Twijfel je? Laat de pagina staan; Mavix herkent ze alleen aan de standaardnaam."],
+    guidance: ["Open de pagina's hieronder en kijk of de inhoud echt van jou is.", "In WordPress staan ze onder Berichten ('Hello world!') of Pagina's ('Voorbeeldpagina').", "Twijfel je? Laat de pagina staan; Mafix herkent ze alleen aan de standaardnaam."],
   },
   keyword: {
     severity: by(-1, 0.25, 0.75),

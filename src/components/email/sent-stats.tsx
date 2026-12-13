@@ -8,7 +8,7 @@ import { audienceLabel } from "@/lib/email-wizard";
 
 // Overview: every sent e-mail with how many people opened it and clicked.
 // Numbers come only from the e-mail provider's events (/api/email/stats);
-// without them Mavix shows a dash, never an estimate.
+// without them Mafix shows a dash, never an estimate.
 
 type Stat = { campaignId: string; sentAt: string; status: string; recipients: number; sent: number; opened: number; clicked: number };
 

@@ -5,12 +5,12 @@ import { Clock } from "lucide-react";
 const CONTENT = {
   social: {
     title: "Social media automatisering",
-    text: "Binnenkort automatiseert Mavix terugkerende social media-taken, zodat jij meer tijd overhoudt voor je bedrijf.",
+    text: "Binnenkort automatiseert Mafix terugkerende social media-taken, zodat jij meer tijd overhoudt voor je bedrijf.",
     items: ["Automatische contentplanning", "Slimme publicatiemomenten", "Terugkerende campagnes", "AI-gestuurde workflows"],
   },
   email: {
     title: "E-mailautomatisering",
-    text: "Binnenkort helpt Mavix je automatisch de juiste e-mails op het juiste moment naar de juiste klanten te versturen.",
+    text: "Binnenkort helpt Mafix je automatisch de juiste e-mails op het juiste moment naar de juiste klanten te versturen.",
     items: ["Welkomstmails", "Klantopvolging", "Gepersonaliseerde campagnes", "Heractivatiecampagnes", "Automatische klantsegmentatie"],
   },
 };

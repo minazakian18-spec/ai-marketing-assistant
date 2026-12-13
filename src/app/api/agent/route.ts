@@ -15,7 +15,7 @@ const input = z.union([
 ]);
 const headers = { "Cache-Control": "private, no-store" };
 
-// Send a message to Mavix Agent. The conversation is created on the first
+// Send a message to Mafix Agent. The conversation is created on the first
 // message (never for an empty "New chat"). History and business context are
 // read on the server from the caller's own workspace and conversation; the
 // browser only sends the new text. Every AI call goes through metered()
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     } catch (e) {
       // The failure is kept in the conversation (user-safe text only) so the
       // user sees what happened after a reload and can retry.
-      const message = e instanceof HttpError ? e.message : "Mavix kon geen antwoord geven. Probeer het opnieuw.";
+      const message = e instanceof HttpError ? e.message : "Mafix kon geen antwoord geven. Probeer het opnieuw.";
       const status = e instanceof HttpError ? e.status : 503;
       const saved = await addMessage(owner, conversation!.id, { role: "assistant", content: message, status: "failed" });
       return NextResponse.json({ configured: true, conversation: await getConversation(owner, conversation!.id), userMessage, reply: saved, error: message }, { status, headers });

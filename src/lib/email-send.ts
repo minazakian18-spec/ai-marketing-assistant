@@ -12,7 +12,7 @@ const SEGMENT_GROUP: Record<string, string> = { "Nieuwe klanten": "Nieuw", "VIP 
  * Recipients for a segment: only consented newsletter subscribers. For a
  * segment narrower than "everyone" the subscriber must also be a contact in
  * that group. Returns the list plus how many contacts were left out because
- * Mavix has no recorded consent for them (for example imported contacts).
+ * Mafix has no recorded consent for them (for example imported contacts).
  */
 /** Several audiences are stored as "Nieuwe klanten + VIP klanten". */
 export const splitAudience = (segment: string) => segment.split(" + ").map((x) => x.trim()).filter(Boolean);

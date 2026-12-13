@@ -1,4 +1,4 @@
-# Mavix — migration runbook (release/mavix-refinement)
+# Mafix — migration runbook (release/mavix-refinement)
 
 Status: **definitief voor lokaal en staging**. Op productie alleen na expliciete goedkeuring van de eigenaar, met een backup vooraf. Dit runbook voert zelf niets uit.
 

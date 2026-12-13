@@ -48,7 +48,7 @@ export function PricingNewTrending() {
             Vergelijk alle functies
           </Link>
         </div>
-        <p className="pt-beta">Mavix is nu in besloten beta: deelnemers betalen tijdens de beta niets.</p>
+        <p className="pt-beta">Mafix is nu in besloten beta: deelnemers betalen tijdens de beta niets.</p>
       </div>
     </section>
   );

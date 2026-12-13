@@ -9,7 +9,7 @@ import { BILLING_LABEL, type BillingState } from "@/lib/billing-state";
 import { PLAN_IDS, PLANS, euro, yearlyPrice, type PlanId } from "@/lib/plans";
 import { AdviceCall } from "@/components/account/advice-call";
 
-// Subscription and invoices. Mavix is in a private beta: unless the owner has
+// Subscription and invoices. Mafix is in a private beta: unless the owner has
 // opened paid plans, this page says plainly that nothing is charged. Paid
 // state is only shown when Stripe reported it (server-verified webhook).
 
@@ -53,7 +53,7 @@ export default function BillingPage() {
   const returned = params.get("betaling");
   return (
     <>
-      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" ? "Mavix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
+      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" ? "Mafix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
       {returned === "bezig" && <p className="int-notice" role="status">Bedankt. Zodra Stripe de betaling bevestigt, zie je je abonnement hier. Dat kan een paar minuten duren.</p>}
       {returned === "geannuleerd" && <p className="int-notice" role="status">Je hebt het afrekenen afgebroken. Er is niets in rekening gebracht.</p>}
       <section className="panel account-panel">

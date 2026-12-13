@@ -313,7 +313,7 @@ test("voice: text to speech is charged by characters and stored as MP3", async (
 
 test("voice: provider failure and storage failure refund; the real cost stays visible to admins", async () => {
   let t = setup();
-  t.el.result = { ok: false, status: 402, message: "Het tegoed van Mavix bij de stemprovider is op." };
+  t.el.result = { ok: false, status: 402, message: "Het tegoed van Mafix bij de stemprovider is op." };
   await rejects(t.jobs.createVoice(ctx, voice(), "voice-fail-1"), 503, /teruggezet/);
   assert.equal(t.balance(), 150);
   t = setup();

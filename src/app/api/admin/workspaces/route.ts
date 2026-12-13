@@ -5,7 +5,7 @@ import { adminClient } from "@/lib/server/supabase";
 import { billingState, PLANS } from "@/lib/billing-state";
 import { DIAG_PREFIX } from "@/lib/server/webhook-diagnostics";
 
-// Private beta administration (Mavix staff only, public.platform_admins):
+// Private beta administration (Mafix staff only, public.platform_admins):
 // list workspaces and approve, pause or set an AI quota. No customer content
 // is returned: names, status, owner e-mail and this month's token count.
 
@@ -63,7 +63,7 @@ export async function GET() {
           createdAt: s.created_at,
           ownerEmail: emails.get(s.id as string) || null,
           tokensThisMonth: tokens.get(s.id as string) || 0,
-          // Real model cost this month (USD), for Mavix administrators only.
+          // Real model cost this month (USD), for Mafix administrators only.
           costUsdThisMonth: Math.round((costs.get(s.id as string) || 0) / 10_000) / 100,
           billing: billingState(((subs || []).find((x) => x.workspace_id === s.id) as Parameters<typeof billingState>[0]) || null),
           integrations: {

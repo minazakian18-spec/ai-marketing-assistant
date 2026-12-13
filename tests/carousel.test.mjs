@@ -107,7 +107,7 @@ test("carousels: Starter refused server-side; Growth max 5 slides; Premium max 1
   const s = env({ plan: "starter" });
   const r = await s.plan({ brief: "Een Italiaanse avond", slides: 3 });
   assert.equal(r.status, 402);
-  assert.match(r.body.error, /Mavix Growth/);
+  assert.match(r.body.error, /Mafix Growth/);
   assert.equal(s.calls.length, 0);
   // A Starter cannot bypass via the image route with slide context either.
   assert.equal((await s.img({ mode: "generate", brief: "pizza", slide: { visualStyle: "warm", slideBrief: "pizza", index: 1, total: 3 } })).status, 402);
@@ -223,7 +223,7 @@ test("pricing comparison: at least 45 unique rows, 8 categories plus summary, ho
   assert.deepEqual(row("Slides per carrousel").values, { starter: false, growth: "2–5", autopilot: "2–10" });
   assert.deepEqual(row("Max. carrousels per maand").values, { starter: 0, growth: 4, autopilot: 10 });
   assert.deepEqual(row("Max. inspiratiebeelden").values, { starter: 1, growth: 3, autopilot: 5 });
-  assert.deepEqual(row("Mavix Agent").values, { starter: false, growth: false, autopilot: true });
+  assert.deepEqual(row("Mafix Agent").values, { starter: false, growth: false, autopilot: true });
   assert.deepEqual(row("Persoonlijk advies").values, { starter: false, growth: false, autopilot: "20 minuten per maand" });
   assert.deepEqual(row("Inbox AI-antwoorden per maand").values, { starter: false, growth: 40, autopilot: 100 });
   assert.equal(row("Gmail-integratie").values.growth, "soon", "not sold as working");
@@ -233,7 +233,7 @@ test("pricing comparison: at least 45 unique rows, 8 categories plus summary, ho
   assert.ok(g.items.some((i) => /carrousels met AI: 4 per maand, tot 5 slides/.test(i)));
   const pr = c.upgradeBenefits("growth", "autopilot");
   assert.equal(pr.extraPerMonth, p.euro(50));
-  assert.ok(pr.items.some((i) => /Mavix Agent \(30 taken per maand\)/.test(i)));
+  assert.ok(pr.items.some((i) => /Mafix Agent \(30 taken per maand\)/.test(i)));
   assert.ok(pr.items.some((i) => /20 minuten/.test(i)));
   assert.ok(p.PLANS.growth.highlights.includes("AI-carrousels tot 5 slides"));
   assert.ok(p.PLANS.autopilot.highlights.includes("AI-carrousels tot 10 slides"));

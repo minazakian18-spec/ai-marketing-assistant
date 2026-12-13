@@ -112,7 +112,7 @@ function CopyEditor() {
     const next = current({ body: "" });
     setCopy({ ...next, body: "" });
     setTitle(next.title);
-    setMessage("Schrijf je tekst. Mavix slaat hem automatisch op.");
+    setMessage("Schrijf je tekst. Mafix slaat hem automatisch op.");
     window.setTimeout(() => document.getElementById("cp-body")?.focus(), 50);
   }
   useEffect(() => {
@@ -137,7 +137,7 @@ function CopyEditor() {
       else if (results[0]) {
         setHistory((h) => [...h.slice(-9), body]);
         setBody(results[0]);
-        setMessage("Mavix AI heeft je tekst aangepast. Controleer het resultaat.");
+        setMessage("Mafix AI heeft je tekst aangepast. Controleer het resultaat.");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Aanpassen is niet gelukt. Je tekst is niet gewijzigd.");
@@ -245,13 +245,13 @@ function CopyEditor() {
                 )}
                 <button className="button primary" disabled={!!busy || !prompt.trim()} aria-busy={busy === "generate"}>
                   {busy === "generate" ? <Mavi size={16} state="thinking" tone="brand" live /> : copy ? <RefreshCw size={15} /> : <Wand2 size={15} />}
-                  {busy === "generate" ? "Bezig…" : copy ? "Opnieuw maken" : "Maak met Mavix AI"}
+                  {busy === "generate" ? "Bezig…" : copy ? "Opnieuw maken" : "Maak met Mafix AI"}
                 </button>
               </div>
             </form>
             {copy ? (
               <div className="cs-result">
-                <div className="cs-ai-bar" role="toolbar" aria-label="Tekst aanpassen met Mavix AI">
+                <div className="cs-ai-bar" role="toolbar" aria-label="Tekst aanpassen met Mafix AI">
                   {CONTENT_EDIT_LABELS.slice(0, 3).map(([action, label]) => (
                     <button key={action} type="button" className="cs-chip" disabled={!!busy || !body.trim()} onClick={() => void edit(action)}>
                       {label}
@@ -269,7 +269,7 @@ function CopyEditor() {
                   />
                   {busy === "edit" && (
                     <span className="cs-ai-busy" role="status">
-                      <Mavi size={14} state="thinking" tone="brand" live /> Mavix AI past je tekst aan…
+                      <Mavi size={14} state="thinking" tone="brand" live /> Mafix AI past je tekst aan…
                     </span>
                   )}
                   {history.length > 0 && busy !== "edit" && (
@@ -315,7 +315,7 @@ function CopyEditor() {
               <div className="cs-empty">
                 <Mavi size={44} tone="brand" live />
                 <h3>Beschrijf de tekst die je nodig hebt</h3>
-                <p>Mavix gebruikt je Brand Hub en verzint geen prijzen, acties of claims. Of schrijf de tekst zelf.</p>
+                <p>Mafix gebruikt je Brand Hub en verzint geen prijzen, acties of claims. Of schrijf de tekst zelf.</p>
               </div>
             )}
             {(message || error) && (

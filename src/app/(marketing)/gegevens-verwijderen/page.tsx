@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Gegevens verwijderen",
-  description: "Hoe je Instagram, Facebook en andere koppelingen verbreekt en verwijdering van je Mavix-account en gegevens aanvraagt.",
+  description: "Hoe je Instagram, Facebook en andere koppelingen verbreekt en verwijdering van je Mafix-account en gegevens aanvraagt.",
   path: "/gegevens-verwijderen",
 });
 
@@ -19,36 +19,36 @@ const sections: LegalSection[] = [
     title: "Instagram loskoppelen",
     body: (
       <>
-        <p>In Mavix:</p>
+        <p>In Mafix:</p>
         <ol>
-          <li>Log in bij Mavix en ga naar Account → Integraties.</li>
+          <li>Log in bij Mafix en ga naar Account → Integraties.</li>
           <li>Klik bij de koppeling (Instagram) op Beheren en kies Verbinding verwijderen.</li>
         </ol>
-        <p>Mavix verwijdert dan direct de toegangssleutels van die koppeling. Daarna kan Mavix niets meer lezen of versturen via dat account.</p>
+        <p>Mafix verwijdert dan direct de toegangssleutels van die koppeling. Daarna kan Mafix niets meer lezen of versturen via dat account.</p>
         <p>Bij Meta kun je de toegang ook zelf intrekken:</p>
         <ol>
           <li>Open Facebook en ga naar Instellingen en privacy → Instellingen → Bedrijfsintegraties.</li>
-          <li>Kies Mavix en klik op Verwijderen.</li>
+          <li>Kies Mafix en klik op Verwijderen.</li>
         </ol>
-        <p>Voor Google-koppelingen (Gmail, Google Agenda, Search Console, Google-bedrijfsprofiel) werkt het hetzelfde: ontkoppel in Mavix, of trek de toegang in via je Google-account onder Beveiliging → Apps van derden.</p>
+        <p>Voor Google-koppelingen (Gmail, Google Agenda, Search Console, Google-bedrijfsprofiel) werkt het hetzelfde: ontkoppel in Mafix, of trek de toegang in via je Google-account onder Beveiliging → Apps van derden.</p>
       </>
     ),
   },
   {
     id: "account",
-    title: "Je Mavix-account en gegevens laten verwijderen",
+    title: "Je Mafix-account en gegevens laten verwijderen",
     body: (
       <>
-        <p>Heb je een Mavix-account:</p>
+        <p>Heb je een Mafix-account:</p>
         <ol>
           <li>Log in en ga naar Account → Beveiliging en privacy.</li>
           <li>Download eventueel eerst een kopie van je gegevens.</li>
-          <li>Kies &quot;Verwijdering aanvragen&quot;. Je verzoek komt direct bij de beheerders van Mavix binnen.</li>
+          <li>Kies &quot;Verwijdering aanvragen&quot;. Je verzoek komt direct bij de beheerders van Mafix binnen.</li>
         </ol>
         <p>
           Als eigenaar kun je je werkruimte daar ook meteen deactiveren. Iedereen verliest dan direct de toegang; de gegevens worden definitief verwijderd zodra je verzoek is uitgevoerd.
         </p>
-        <p>Heb je geen Mavix-account, of kun je niet meer inloggen? Neem dan contact op via de gegevens hieronder.</p>
+        <p>Heb je geen Mafix-account, of kun je niet meer inloggen? Neem dan contact op via de gegevens hieronder.</p>
         <Controller />
       </>
     ),
@@ -61,7 +61,7 @@ const sections: LegalSection[] = [
         <li>Je account: naam, e-mailadres, profiel en inloggegevens.</li>
         <li>De toegangssleutels van alle koppelingen.</li>
         <li>Als je eigenaar bent: de werkruimte met de Brand Hub, concepten, planning, contacten, opgeslagen berichten en reviews in de Inbox, en de bestanden in de Bibliotheek.</li>
-        <li>Je gesprekken met de Mavix Agent.</li>
+        <li>Je gesprekken met de Mafix Agent.</li>
       </ul>
     ),
   },
@@ -83,7 +83,7 @@ const sections: LegalSection[] = [
       <>
         <p>We controleren eerst of het verzoek echt van jou komt, zodat niemand anders jouw gegevens kan laten verwijderen. Daarna voeren we het uit en bevestigen we het per e-mail. We reageren binnen één maand, zoals de AVG voorschrijft.</p>
         <p>
-          Ben je een klant van een bedrijf dat Mavix gebruikt, bijvoorbeeld omdat je dat bedrijf een Instagram-bericht stuurde? Dan beslist dat bedrijf over je gegevens. Vraag het bedrijf om je gegevens te verwijderen; Mavix helpt het bedrijf daarbij. Je kunt ook bij ons terecht, dan sturen we je verzoek door.
+          Ben je een klant van een bedrijf dat Mafix gebruikt, bijvoorbeeld omdat je dat bedrijf een Instagram-bericht stuurde? Dan beslist dat bedrijf over je gegevens. Vraag het bedrijf om je gegevens te verwijderen; Mafix helpt het bedrijf daarbij. Je kunt ook bij ons terecht, dan sturen we je verzoek door.
         </p>
         <p>
           Meer over je rechten lees je in het <Link href="/privacy">privacybeleid</Link>.
@@ -98,7 +98,7 @@ export default function DataDeletionPage() {
     <LegalDocument
       title="Gegevens verwijderen"
       current="/gegevens-verwijderen"
-      intro="Zo verbreek je de koppeling met Instagram, Facebook en andere diensten, en zo vraag je verwijdering van je Mavix-account en gegevens aan."
+      intro="Zo verbreek je de koppeling met Instagram, Facebook en andere diensten, en zo vraag je verwijdering van je Mafix-account en gegevens aan."
       sections={sections}
     />
   );

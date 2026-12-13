@@ -1,4 +1,4 @@
-// Billing state as Mavix shows it. Beta access (approved workspace, no paid
+// Billing state as Mafix shows it. Beta access (approved workspace, no paid
 // plan) is not the same as a paid subscription; a Stripe subscription only
 // counts once Stripe itself reports it (webhook, server-verified).
 

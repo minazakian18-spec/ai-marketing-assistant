@@ -22,7 +22,7 @@ function Empty({ m }: { m: Missing }) {
     </section>
   );
 }
-const DEMO: Missing = { title: "Testmodus", text: "In de testmodus haalt Mavix geen gegevens op bij Google. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties", cta: "Integraties bekijken" };
+const DEMO: Missing = { title: "Testmodus", text: "In de testmodus haalt Mafix geen gegevens op bij Google. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties", cta: "Integraties bekijken" };
 
 async function get<T>(url: string): Promise<T> {
   const r = await fetch(url, { cache: "no-store" });

@@ -9,7 +9,7 @@ import "../../pricing.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Prijzen en abonnementen voor AI-marketing",
-  description: `Vergelijk Mavix Starter (€${PLANS.starter.monthlyPrice}), Growth (€${PLANS.growth.monthlyPrice}) en Premium (€${PLANS.autopilot.monthlyPrice}) per maand: AI-credits, AI-afbeeldingen, functies en limieten. Prijzen exclusief btw.`,
+  description: `Vergelijk Mafix Starter (€${PLANS.starter.monthlyPrice}), Growth (€${PLANS.growth.monthlyPrice}) en Premium (€${PLANS.autopilot.monthlyPrice}) per maand: AI-credits, AI-afbeeldingen, functies en limieten. Prijzen exclusief btw.`,
   path: "/pricing",
 });
 

@@ -6,9 +6,9 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { useReviewApi } from "./review-api";
 import { StarRating } from "./shared";
 
-// "Beantwoord met Mavix": a side panel to answer many unanswered reviews.
-// 1. Choose which reviews. 2. Mavix writes a reply per review (one AI call per
-// review, metered as review_reply; replies Mavix already prepared for
+// "Beantwoord met Mafix": a side panel to answer many unanswered reviews.
+// 1. Choose which reviews. 2. Mafix writes a reply per review (one AI call per
+// review, metered as review_reply; replies Mafix already prepared for
 // approval are reused for free). 3. Per review: adjust, approve (placed on
 // Google) or skip; or "Alles goedkeuren" after one confirmation.
 // Safety: Google is checked first and an existing reply is never overwritten;
@@ -185,7 +185,7 @@ export function BulkReply({
         <header className="rvb-head">
           <div>
             <h2 id="rvb-title">
-              <Sparkles size={18} aria-hidden="true" /> Beantwoord met Mavix
+              <Sparkles size={18} aria-hidden="true" /> Beantwoord met Mafix
             </h2>
             <p>{location ? location + " · " : ""}Google-reviews zonder antwoord</p>
           </div>
@@ -213,7 +213,7 @@ export function BulkReply({
               ))}
             </fieldset>
             <ol className="rvb-steps">
-              <li>Mavix schrijft per review een persoonlijk antwoord.</li>
+              <li>Mafix schrijft per review een persoonlijk antwoord.</li>
               <li>Jij leest mee, past aan waar nodig en keurt goed of slaat over.</li>
               <li>Goedgekeurde antwoorden komen direct en openbaar op Google.</li>
             </ol>
@@ -245,7 +245,7 @@ export function BulkReply({
                 <strong>
                   {handled} van {total} afgehandeld
                 </strong>
-                <span>{writing ? `Mavix schrijft… ${writtenCount} van ${total}` : `${count(["posted"])} geplaatst · ${count(["skipped"])} overgeslagen`}</span>
+                <span>{writing ? `Mafix schrijft… ${writtenCount} van ${total}` : `${count(["posted"])} geplaatst · ${count(["skipped"])} overgeslagen`}</span>
               </div>
               <span className="rvb-bar" aria-hidden="true">
                 <i className="is-written" style={{ width: (writtenCount / Math.max(1, total)) * 100 + "%" }} />
@@ -355,7 +355,7 @@ export function BulkReply({
 
 const STATE_LABEL: Record<ItemState, string> = {
   queued: "In de wachtrij",
-  writing: "Mavix schrijft…",
+  writing: "Mafix schrijft…",
   ready: "Klaar om goed te keuren",
   posting: "Plaatsen bij Google…",
   posted: "Geplaatst op Google",

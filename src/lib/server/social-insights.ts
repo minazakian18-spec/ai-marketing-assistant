@@ -7,16 +7,16 @@ import type { ChannelInsights, SocialFormat, SocialInsights, SocialPost } from "
 export type { ChannelInsights, SocialInsights };
 
 // Social media insights: live numbers from Meta, read with the permissions
-// Mavix already has (docs checked 12 Dec 2026):
+// Mafix already has (docs checked 12 Dec 2026):
 // - Instagram: followers_count on the account and like_count / comments_count
 //   per post (instagram_basic + pages_read_engagement / pages_show_list, or
 //   instagram_business_basic with Instagram Login). Reach and views need
-//   instagram_manage_insights / instagram_business_manage_insights; Mavix only
+//   instagram_manage_insights / instagram_business_manage_insights; Mafix only
 //   asks for them when that permission was granted.
 // - Facebook Page: followers_count and posts with reactions, comments and
 //   shares (pages_read_engagement, Page token). Page Insights (read_insights)
 //   are not used.
-// Nothing is estimated. The numbers are kept in content_performance for Mavix memory. A channel that cannot be read says so.
+// Nothing is estimated. The numbers are kept in content_performance for Mafix memory. A channel that cannot be read says so.
 
 
 const INSIGHTS_SCOPES = ["instagram_manage_insights", "instagram_business_manage_insights"];
@@ -141,7 +141,7 @@ export async function socialInsights(workspaceId: string, { fresh = false } = {}
   const [ig, fb] = await Promise.all([instagram(workspaceId), facebook(workspaceId)]);
   const data = { instagram: ig, facebook: fb, fetchedAt: new Date().toISOString() };
   cache.set(workspaceId, { at: Date.now(), data });
-  // Mavix memory: keep these numbers and refresh what works (best effort).
+  // Mafix memory: keep these numbers and refresh what works (best effort).
   await recordPerformance(workspaceId, data);
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
   return data;

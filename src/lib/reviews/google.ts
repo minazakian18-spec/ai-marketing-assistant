@@ -11,7 +11,7 @@ export type GoogleReview = {
   createTime: string;
   updateTime: string;
   reply: { comment: string; updateTime: string } | null;
-  /** A reply Mavix prepared and that waits for the owner's approval (cached reviews only). */
+  /** A reply Mafix prepared and that waits for the owner's approval (cached reviews only). */
   draft?: { comment: string; createdAt: string } | null;
 };
 

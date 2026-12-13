@@ -133,7 +133,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
       if (demo) {
         const now = new Date().toISOString();
         persistDemo((list) => list.map((x) => (x.id === s.id ? { ...x, lastSyncAt: now, lastStatus: "ok", lastError: null, lastResult: { added: 0, updated: 0, skipped: 0 }, nextSyncAt: new Date(Date.now() + (x.frequency === "daily" ? 1 : 7) * 86400000).toISOString() } : x)));
-        onMessage("Testmodus: er is niets opgehaald. Met een echt account haalt Mavix hier de nieuwe contacten op.");
+        onMessage("Testmodus: er is niets opgehaald. Met een echt account haalt Mafix hier de nieuwe contacten op.");
         return;
       }
       const d = await api<{ result: SourceView["lastResult"]; source: SourceView }>(`/api/contacts/sources/${s.id}/sync`, { method: "POST" });
@@ -157,7 +157,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
     }
   }
   async function remove(s: SourceView) {
-    if (!window.confirm(`${s.name} ontkoppelen? Mavix synchroniseert deze bron dan niet meer. Contacten die al zijn toegevoegd blijven staan.`)) return;
+    if (!window.confirm(`${s.name} ontkoppelen? Mafix synchroniseert deze bron dan niet meer. Contacten die al zijn toegevoegd blijven staan.`)) return;
     if (demo) return persistDemo((list) => list.filter((x) => x.id !== s.id));
     try {
       await api(`/api/contacts/sources/${s.id}`, { method: "DELETE" });
@@ -181,7 +181,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
         <header className="ct-card-head">
           <div>
             <h2>Gekoppelde bronnen</h2>
-            <p>Mavix haalt nieuwe contacten automatisch op, standaard één keer per week. Nieuwe contacten krijgen de status &ldquo;Niet bevestigd&rdquo;: marketingmails gaan alleen naar mensen die zelf toestemming gaven.</p>
+            <p>Mafix haalt nieuwe contacten automatisch op, standaard één keer per week. Nieuwe contacten krijgen de status &ldquo;Niet bevestigd&rdquo;: marketingmails gaan alleen naar mensen die zelf toestemming gaven.</p>
           </div>
         </header>
         {error && <p className="ct-alert">{error}</p>}
@@ -247,7 +247,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
         <header className="ct-card-head">
           <div>
             <h2>Bron toevoegen</h2>
-            <p>Mavix leest alleen bronnen die van jou zijn. Contactgegevens van andere websites worden nooit verzameld.</p>
+            <p>Mafix leest alleen bronnen die van jou zijn. Contactgegevens van andere websites worden nooit verzameld.</p>
           </div>
         </header>
         <div className="ct-add-grid">
@@ -256,7 +256,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
               <Sheet size={18} />
             </span>
             <strong>Google Sheet</strong>
-            <span>Een sheet met klanten die je bijhoudt. Mavix leest hem met de deellink.</span>
+            <span>Een sheet met klanten die je bijhoudt. Mafix leest hem met de deellink.</span>
             <span className="ct-add-link">
               Koppelen <ArrowRight size={14} aria-hidden="true" />
             </span>
@@ -266,7 +266,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
               <Globe size={18} />
             </span>
             <strong>Contactformulier op je website</strong>
-            <span>Mavix maakt een formulier of webhook. Inzendingen komen vanzelf bij je contacten.</span>
+            <span>Mafix maakt een formulier of webhook. Inzendingen komen vanzelf bij je contacten.</span>
             <span className="ct-add-link">
               Koppelen <ArrowRight size={14} aria-hidden="true" />
             </span>
@@ -401,12 +401,12 @@ function SheetDialog({ demo, onClose, onCreated }: { demo: boolean; onClose: () 
             <li>Kies bij Algemene toegang: <strong>Iedereen met de link</strong> · Lezer.</li>
             <li>Zet in de eerste rij kolomnamen, zoals Voornaam, Achternaam, E-mail en Telefoon.</li>
           </ol>
-          <p className="ct-muted">Mavix leest alleen het eerste tabblad van de link (of het tabblad in de link) en wijzigt niets in je sheet.</p>
-          {demo && <p className="ct-muted">Testmodus: Mavix leest de sheet niet echt en toont voorbeeldkolommen.</p>}
+          <p className="ct-muted">Mafix leest alleen het eerste tabblad van de link (of het tabblad in de link) en wijzigt niets in je sheet.</p>
+          {demo && <p className="ct-muted">Testmodus: Mafix leest de sheet niet echt en toont voorbeeldkolommen.</p>}
         </div>
       ) : (
         <div className="ct-form">
-          <p className="ct-muted">{demo ? "Voorbeeldkolommen in de testmodus." : `${preview?.rows ?? 0} rijen gevonden.`} Koppel elke kolom aan een Mavix-veld.</p>
+          <p className="ct-muted">{demo ? "Voorbeeldkolommen in de testmodus." : `${preview?.rows ?? 0} rijen gevonden.`} Koppel elke kolom aan een Mafix-veld.</p>
           <div className="ct-mapping">
             {preview?.headers.map((h) => (
               <Fragment key={h}>
@@ -467,7 +467,7 @@ function WebformDialog({ demo, forms, onClose, onCreated }: { demo: boolean; for
       open
       onClose={onClose}
       title="Contactformulier van je website"
-      description="Mavix maakt een formulier en een webhook. Plaats een van beide op je eigen website."
+      description="Mafix maakt een formulier en een webhook. Plaats een van beide op je eigen website."
       footer={
         <>
           <button type="button" className="button secondary" onClick={onClose}>
@@ -503,7 +503,7 @@ function WebformDialog({ demo, forms, onClose, onCreated }: { demo: boolean; for
           </select>
         </label>
         <p className="ct-muted">
-          Met een vinkje legt Mavix de toestemming vast zoals bij een nieuwsbriefaanmelding{forms.length ? "" : " (maak daarvoor eerst een aanmeldformulier)"}. Zonder vinkje krijgen inzenders geen marketingmails.
+          Met een vinkje legt Mafix de toestemming vast zoals bij een nieuwsbriefaanmelding{forms.length ? "" : " (maak daarvoor eerst een aanmeldformulier)"}. Zonder vinkje krijgen inzenders geen marketingmails.
         </p>
       </div>
       {error && <p className="ct-alert">{error}</p>}

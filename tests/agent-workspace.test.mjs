@@ -212,7 +212,7 @@ test("a failed AI call is stored as a failed answer with a safe message, and ret
     });
     const r = await api.send({ text: "Schrijf een nieuwsbrief" });
     assert.equal(r.status, 503);
-    assert.match(r.body.error, /AI-tegoed van Mavix is op/);
+    assert.match(r.body.error, /AI-tegoed van Mafix is op/);
     assert.equal(r.body.reply.status, "failed");
     assert.ok(!JSON.stringify(tables.agent_messages).includes(KEY), "no provider details stored");
     const id = r.body.conversation.id;

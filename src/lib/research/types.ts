@@ -1,4 +1,4 @@
-// Mavix business research ("Onderzoek mijn restaurant"): shared types.
+// Mafix business research ("Onderzoek mijn restaurant"): shared types.
 // Data collection, analysis, report generation, persistence and UI are
 // separate layers that only exchange these shapes, so real sources
 // (Instagram insights, competitors, reservations) can be added later
@@ -99,7 +99,7 @@ export type Finding = {
   area: Area;
   status: FindingStatus;
   title: string;
-  found: string; // observed facts (what Mavix measured)
+  found: string; // observed facts (what Mafix measured)
   why: string; // interpretation: why it matters
   action: string; // recommendation
   priority?: Priority;

@@ -32,7 +32,7 @@ export const navigationGroups: NavGroup[] = [
   {
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/agent", label: "Mavix Agent", icon: Mavi },
+      { href: "/agent", label: "Mafix Agent", icon: Mavi },
       { href: "/inbox", label: "Inbox", icon: Inbox },
       { href: "/contacten", label: "Contacten", icon: Users },
     ],

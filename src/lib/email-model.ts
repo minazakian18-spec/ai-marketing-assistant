@@ -63,7 +63,7 @@ export const emailModes = [
     id: "auto",
     title: "Auto Create",
     description:
-      "Mavix bedenkt, maakt en plant zelfstandig e-mails volgens jouw schema. Met 'Vraag per item toestemming' bepaal je of Mavix eerst jouw goedkeuring vraagt of direct verstuurt.",
+      "Mafix bedenkt, maakt en plant zelfstandig e-mails volgens jouw schema. Met 'Vraag per item toestemming' bepaal je of Mafix eerst jouw goedkeuring vraagt of direct verstuurt.",
   },
 ] as const;
 export const emailMix = {

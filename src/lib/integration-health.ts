@@ -1,7 +1,7 @@
 import { integrationIssue, type IntegrationIssue } from "./integration-status.ts";
 
 // Connection health per provider: one clear state, who has to act (the
-// customer or the Mavix platform owner), the single next step, missing
+// customer or the Mafix platform owner), the single next step, missing
 // required permissions and optional extras. Pure; the server supplies facts.
 
 export type ProviderId = "gmail" | "google_calendar" | "google_business" | "google_search_console" | "instagram" | "email_sending" | "google_ads";
@@ -13,7 +13,7 @@ export type ProviderId = "gmail" | "google_calendar" | "google_business" | "goog
  *   action         = de klant moet iets kiezen of vernieuwen;
  *   reconnect      = de toegang is verlopen of ingetrokken;
  *   waiting        = wacht op goedkeuring van de provider (Google, Meta);
- *   not_configured = Mavix moet de koppeling nog inrichten;
+ *   not_configured = Mafix moet de koppeling nog inrichten;
  *   coming_soon    = in ontwikkeling;
  *   not_connected  = kan, maar is nog niet gekoppeld.
  * A connected account is not proof that every API call is allowed: "limited"
@@ -34,9 +34,9 @@ export const STATUS_LABEL: Record<Status, string> = {
 };
 export type HealthFacts = {
   provider: ProviderId;
-  /** Mavix has the app credentials for this provider (platform-owner setup). */
+  /** Mafix has the app credentials for this provider (platform-owner setup). */
   platformReady: boolean;
-  /** External approval Mavix still waits for (for example Google API access). */
+  /** External approval Mafix still waits for (for example Google API access). */
   pendingApproval?: string;
   connection: { status: string; scopes: string[]; lastSyncedAt: string | null; expiresAt: string | null } | null;
   /** Google: whether a real API call succeeded in the last 24 hours (undefined = not checked by this provider). */
@@ -104,7 +104,7 @@ export function healthFor(f: HealthFacts): Health {
               : issue === "access_lost" || issue === "expired"
                 ? "reconnect"
                 : "action";
-  const summary = status === "checking" ? "Verbonden. Mavix controleert of Google de toegang nog accepteert." : h.summary;
+  const summary = status === "checking" ? "Verbonden. Mafix controleert of Google de toegang nog accepteert." : h.summary;
   return { ...h, summary, status, statusLabel: STATUS_LABEL[status], issue };
 }
 
@@ -112,7 +112,7 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
   const label = LABEL[f.provider];
   // Google Ads: no API connection exists yet (see /ads); separate from the
   // Google Business Profile API approval.
-  if (f.provider === "google_ads") return { provider: f.provider, label, state: "pending_platform", summary: "In ontwikkeling: Mavix heeft nog geen koppeling met de Google Ads API.", actor: "mavix", next: { label: "Bekijken", href: "/ads" }, missing: [], extras: [], lastSyncedAt: null };
+  if (f.provider === "google_ads") return { provider: f.provider, label, state: "pending_platform", summary: "In ontwikkeling: Mafix heeft nog geen koppeling met de Google Ads API.", actor: "mavix", next: { label: "Bekijken", href: "/ads" }, missing: [], extras: [], lastSyncedAt: null };
   // E-mail sending is a platform service (no customer OAuth): ready, or switched off.
   if (f.provider === "email_sending")
     return f.platformReady
@@ -137,11 +137,11 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
     return { ...base, state: "ready", summary: "Verbonden en werkt.", actor: "none", next: null };
   }
   if (c && c.status === "connected" && missing.length) return { ...base, state: "attention", summary: "Verbonden, maar er ontbreekt toestemming: " + missing.join(", ").toLowerCase() + ".", actor: "customer", next: fix };
-  if (c && c.status === "selection_required") return { ...base, state: "attention", summary: "Bijna klaar: kies welk account of welke locatie Mavix gebruikt.", actor: "customer", next: { label: "Account kiezen", href: "/account/integraties?select=" + f.provider } };
-  if (c && c.status === "api_access_required") return { ...base, state: "pending_approval", summary: f.pendingApproval || "Wacht op toegang van Google voor Mavix. Jij hoeft niets te doen.", actor: "mavix", next: null };
+  if (c && c.status === "selection_required") return { ...base, state: "attention", summary: "Bijna klaar: kies welk account of welke locatie Mafix gebruikt.", actor: "customer", next: { label: "Account kiezen", href: "/account/integraties?select=" + f.provider } };
+  if (c && c.status === "api_access_required") return { ...base, state: "pending_approval", summary: f.pendingApproval || "Wacht op toegang van Google voor Mafix. Jij hoeft niets te doen.", actor: "mavix", next: null };
   if (c && c.status === "permission_missing") return { ...base, state: "attention", summary: "De koppeling mist toestemming voor deze dienst.", actor: "customer", next: fix };
   if (c && ["reconnect_required", "expired"].includes(c.status)) return { ...base, state: "attention", summary: "De provider accepteert de opgeslagen toegang niet meer.", actor: "customer", next: fix };
-  if (!f.platformReady) return { ...base, state: "pending_platform", summary: "Mavix richt deze koppeling nog in. Je kunt nog niet koppelen; je hoeft niets te doen.", actor: "mavix", next: null };
+  if (!f.platformReady) return { ...base, state: "pending_platform", summary: "Mafix richt deze koppeling nog in. Je kunt nog niet koppelen; je hoeft niets te doen.", actor: "mavix", next: null };
   if (f.pendingApproval) return { ...base, state: "pending_approval", summary: f.pendingApproval, actor: "mavix", next: null };
   return { ...base, state: "not_connected", summary: "Nog niet gekoppeld.", actor: "customer", next: { label: "Koppelen", href: "/account/integraties" } };
 }

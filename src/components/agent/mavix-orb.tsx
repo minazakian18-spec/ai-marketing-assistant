@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// The Mavix mark as a slowly turning glossy object on the Agent welcome
+// The Mafix mark as a slowly turning glossy object on the Agent welcome
 // screen. Drag it with the mouse or a finger to spin it; it keeps turning on
 // its own afterwards. Reduced motion: a still mark.
 export function MavixOrb({ size = 96 }: { size?: number }) {

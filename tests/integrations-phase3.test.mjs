@@ -55,7 +55,7 @@ test("e-mail sending reports the platform switch honestly, without a customer OA
 
 
 
-test("Mavix Agent: only reading tools plus one proposal tool; nothing that publishes, sends, schedules or deletes", () => {
+test("Mafix Agent: only reading tools plus one proposal tool; nothing that publishes, sends, schedules or deletes", () => {
   const src = fs.readFileSync("src/lib/server/agent/tools.ts", "utf8");
   const tools = [...src.matchAll(/name:\s*"([a-z_]+)"/g)].map((m) => m[1]);
   assert.ok(tools.length >= 10);
@@ -69,7 +69,7 @@ test("Mavix Agent: only reading tools plus one proposal tool; nothing that publi
   assert.equal(CAPABILITIES.find((c) => c.id === "publish_or_send").status, "unavailable");
 });
 
-test("Mavix Agent: a write is a proposal that needs an owner/admin confirmation and expires", () => {
+test("Mafix Agent: a write is a proposal that needs an owner/admin confirmation and expires", () => {
   const src = fs.readFileSync("src/lib/server/agent/actions.ts", "utf8");
   assert.match(src, /WRITE_ROLES: Role\[\] = \["OWNER", "ADMIN"\]/);
   assert.match(src, /expires_at: new Date\(now\.getTime\(\) \+ 24 \* 3600_000\)/);

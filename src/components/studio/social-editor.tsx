@@ -18,7 +18,7 @@ import "@/app/post-wizard.css";
 // - the step-by-step wizard by default;
 // - the advanced editor (carousels, AI images) for ?mode=geavanceerd, for
 //   posts made there, and for links that hand over a brief, a type or a date
-//   (Snel maken, the calendar, Mavix Agent).
+//   (Snel maken, the calendar, Mafix Agent).
 
 const ADVANCED = ["start", "brief", "type", "date", "time", "source", "back", "view", "platform"];
 

@@ -1,9 +1,9 @@
 // Shared automation model for Social, E-mail and Reviews.
 //
 // Three levels, the same in every module:
-//   assist   = Mavix only acts when the user asks (always available);
-//   prepare  = Mavix prepares drafts that wait for approval (Auto Create);
-//   auto     = Mavix acts on its own, ONLY with an explicit server-side
+//   assist   = Mafix only acts when the user asks (always available);
+//   prepare  = Mafix prepares drafts that wait for approval (Auto Create);
+//   auto     = Mafix acts on its own, ONLY with an explicit server-side
 //              permission (automation_permissions) and a working integration.
 //
 // Settings in the workspace document are PREFERENCES. Whether something
@@ -27,9 +27,9 @@ export type Workflow = {
 };
 
 export const WORKFLOWS: Workflow[] = [
-  { id: "instagram_auto_create", module: "social", level: "prepare", label: "Auto Create voor Instagram", description: "Mavix stelt volgens je planning concepten voor die op goedkeuring wachten.", permission: false, runnable: false },
+  { id: "instagram_auto_create", module: "social", level: "prepare", label: "Auto Create voor Instagram", description: "Mafix stelt volgens je planning concepten voor die op goedkeuring wachten.", permission: false, runnable: false },
   { id: "instagram_publish_scheduled", module: "social", level: "auto", label: "Ingeplande posts automatisch publiceren", description: "Goedgekeurde, ingeplande posts worden op het geplande moment via de officiële Instagram-API gepubliceerd.", permission: true, runnable: true },
-  { id: "email_auto_create", module: "email", level: "prepare", label: "Auto Create voor e-mail", description: "Mavix stelt nieuwsbrieven en acties voor die op goedkeuring wachten.", permission: false, runnable: false },
+  { id: "email_auto_create", module: "email", level: "prepare", label: "Auto Create voor e-mail", description: "Mafix stelt nieuwsbrieven en acties voor die op goedkeuring wachten.", permission: false, runnable: false },
   { id: "email_send_scheduled", module: "email", level: "auto", label: "Ingeplande campagnes automatisch versturen", description: "Goedgekeurde, ingeplande campagnes worden op het geplande moment verstuurd naar ontvangers met toestemming.", permission: true, runnable: true },
   { id: "review_auto_reply", module: "reviews", level: "auto", label: "Reviews automatisch beantwoorden", description: "Nieuwe positieve Google-reviews (vanaf jouw drempel) krijgen vanzelf een antwoord in jouw toon; lage scores, klachten en gevoelige onderwerpen blijven altijd bij jou.", permission: true, runnable: true },
 ];
@@ -59,16 +59,16 @@ export function workflowStatus(w: Workflow, f: WorkflowFacts): WorkflowStatus {
     explanation =
       w.level === "prepare"
         ? "Je voorkeur is opgeslagen. Een achtergrondtaak die automatisch concepten maakt draait nog niet; je kunt de planning wel simuleren."
-        : "Deze automatisering is ontworpen maar nog niet actief. Mavix plaatst niets zonder jouw klik.";
+        : "Deze automatisering is ontworpen maar nog niet actief. Mafix plaatst niets zonder jouw klik.";
   } else if (!configured) {
     state = f.preference ? "preference_only" : "off";
-    explanation = f.preference ? "Je voorkeur staat aan, maar je hebt Mavix nog geen toestemming gegeven om zelfstandig te handelen." : "Uit. Mavix doet niets zonder jouw klik.";
+    explanation = f.preference ? "Je voorkeur staat aan, maar je hebt Mafix nog geen toestemming gegeven om zelfstandig te handelen." : "Uit. Mafix doet niets zonder jouw klik.";
   } else if (unmet.length) {
     state = "waiting";
     explanation = "Toestemming gegeven, maar nog niet actief: " + unmet.map((r) => r.label.toLowerCase()).join(", ") + ".";
   } else {
     state = "running";
-    explanation = "Actief. Mavix handelt op het geplande moment en legt elke actie vast.";
+    explanation = "Actief. Mafix handelt op het geplande moment en legt elke actie vast.";
   }
   return { ...w, ...f, configured, operational: state === "running", state, explanation };
 }
@@ -107,8 +107,8 @@ export type RatingDecision = { action: "skip" | "manual" | "draft" | "auto"; rea
  * What the review workflow does with one review under per-rating rules:
  *   skip    already answered
  *   manual  this rating is switched off (left to the owner, no AI cost)
- *   draft   Mavix writes a reply and waits for the owner's approval
- *   auto    Mavix writes and places the reply on Google
+ *   draft   Mafix writes a reply and waits for the owner's approval
+ *   auto    Mafix writes and places the reply on Google
  * Sensitive content (complaints, health, legal…) is never placed
  * unattended: it becomes a draft even when the rating says "direct".
  */

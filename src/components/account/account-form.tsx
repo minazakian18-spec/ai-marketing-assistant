@@ -46,7 +46,7 @@ export function AccountForm() {
   }
   return (
     <>
-      <SubpageHeader title="Account en profiel" subtitle="Je naam, foto en contactgegevens in Mavix." />
+      <SubpageHeader title="Account en profiel" subtitle="Je naam, foto en contactgegevens in Mafix." />
       <form
         onChange={() => setMessage("")}
         onSubmit={async (e) => {
@@ -130,7 +130,7 @@ export function AccountForm() {
           <div className="section-heading">
             <div>
               <h2 id="theme-title">Weergave</h2>
-              <p>Kies hoe Mavix eruitziet. Je keuze wordt meteen toegepast en onthouden in deze browser.</p>
+              <p>Kies hoe Mafix eruitziet. Je keuze wordt meteen toegepast en onthouden in deze browser.</p>
             </div>
           </div>
           <div className="account-panel-body">

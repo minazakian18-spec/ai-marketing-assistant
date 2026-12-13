@@ -220,7 +220,7 @@
   .app-shell :is(.glow-host, .composer) { transition: none; }
 }
 
-/* Mavix Agent: list left (actions, projects, chats), agent right. */
+/* Mafix Agent: list left (actions, projects, chats), agent right. */
 .ag-actions { display: grid; gap: 6px; }
 .ag-actions .ag-new { justify-content: flex-start; gap: 8px; margin: 0; font-size: 13px; white-space: nowrap; }
 .ag-new-project { background: #fff; }

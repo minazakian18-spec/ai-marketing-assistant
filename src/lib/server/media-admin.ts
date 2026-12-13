@@ -6,7 +6,7 @@ import { PLANS, YEARLY_DISCOUNT_PERCENT, type PlanId } from "../plans";
 import { billingState } from "../billing-state";
 import type { MediaSettings } from "../media-pricing";
 
-// Mavix administrators: what Video & Voice costs and earns, from registered
+// Mafix administrators: what Video & Voice costs and earns, from registered
 // data only (media_jobs, media_credit_*, subscriptions, ai_usage). Nothing is
 // estimated beyond what the jobs recorded; amounts in USD are provider costs,
 // revenue is the subscription list price per month (EUR).

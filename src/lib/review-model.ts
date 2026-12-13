@@ -13,9 +13,9 @@ export type Review = {
   autoHandled?: boolean;
 };
 
-/** What Mavix does with a new review of one star rating. */
+/** What Mafix does with a new review of one star rating. */
 export type RatingRule = {
-  /** Off: Mavix leaves reviews with this rating alone. */
+  /** Off: Mafix leaves reviews with this rating alone. */
   enabled: boolean;
   /** "publish": place the reply directly on Google; "approve": prepare it and wait for the owner. */
   mode: "publish" | "approve";
@@ -72,7 +72,7 @@ export const defaultReviewSettings: ReviewAutoReplySettings = {
   autoPublishMinRating: 4,
   manualBelowRating: 3,
   tone: "Warm en persoonlijk, met een bedankje voor de tijd die de klant nam.",
-  signature: "Team Mavix",
+  signature: "Team Mafix",
   notifyOnLowRating: true,
 };
 
@@ -122,7 +122,7 @@ export function reviewSettingsError(s: ReviewAutoReplySettings): string {
 
 export const responseModeDescription = (mode: ResponseMode) =>
   mode === "auto"
-    ? "Mavix stelt reacties op. Per sterrenaantal bepaal je of Mavix eerst jouw goedkeuring vraagt of direct plaatst."
+    ? "Mafix stelt reacties op. Per sterrenaantal bepaal je of Mafix eerst jouw goedkeuring vraagt of direct plaatst."
     : "Jij vraagt zelf om een reactievoorstel per review.";
 
 export const statusLabel: Record<ReviewStatus, string> = {

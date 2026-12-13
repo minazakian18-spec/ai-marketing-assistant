@@ -37,7 +37,7 @@ test("public marketing metadata: descriptive titles, canonical paths, private pa
   const { pageMetadata, PUBLIC_PAGES } = load("src/lib/site.ts");
   const m = pageMetadata({ title: "Prijzen en abonnementen voor AI-marketing", description: "x", path: "/pricing" });
   assert.equal(m.alternates.canonical, "/pricing");
-  assert.equal(m.openGraph.title, "Prijzen en abonnementen voor AI-marketing | Mavix");
+  assert.equal(m.openGraph.title, "Prijzen en abonnementen voor AI-marketing | Mafix");
   const paths = PUBLIC_PAGES.map((p) => p.path);
   for (const p of ["/login", "/register", "/dashboard", "/agent", "/aanvraag/status"]) assert.ok(!paths.includes(p), p + " must not be in the sitemap");
 });

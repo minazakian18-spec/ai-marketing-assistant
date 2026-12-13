@@ -58,13 +58,13 @@ test("wall-clock arithmetic rolls over midnight and month ends without the host 
   assert.equal(addDays("2026-03-01", -1), "2026-02-28");
 });
 
-test("Mavix content becomes a Google event with local time + timezone, never a shifted UTC string", () => {
+test("Mafix content becomes a Google event with local time + timezone, never a shifted UTC string", () => {
   const body = contentEventBody(item());
-  assert.equal(body.summary, "Mavix · Instagram — Nieuwe collectie");
+  assert.equal(body.summary, "Mafix · Instagram — Nieuwe collectie");
   assert.deepEqual(body.start, { dateTime: "2026-10-15T10:00:00", timeZone: "Europe/Amsterdam" });
   assert.deepEqual(body.end, { dateTime: "2026-10-15T10:30:00", timeZone: "Europe/Amsterdam" });
   assert.equal(body.extendedProperties.private.mavixItemId, "post-p1");
-  assert.equal(contentEventBody(item({ channel: "E-mail", title: "Nieuwsbrief oktober" })).summary, "Mavix · E-mail — Nieuwsbrief oktober");
+  assert.equal(contentEventBody(item({ channel: "E-mail", title: "Nieuwsbrief oktober" })).summary, "Mafix · E-mail — Nieuwsbrief oktober");
 });
 
 test("mirror sync creates a mapping once and never duplicates on later runs", () => {

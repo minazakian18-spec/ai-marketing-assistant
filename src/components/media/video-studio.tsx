@@ -26,7 +26,7 @@ const WORKFLOWS: { id: FlowId; label: string; text: string; Icon: typeof Type; m
     text: "Beweging uit een video op je foto",
     Icon: Repeat2,
     models: ["genjutsu-motion-transfer"],
-    soon: "Kies een MP4-video van minstens 4 seconden en één tot acht foto's. Mavix zet de beweging uit de video op je foto's.",
+    soon: "Kies een MP4-video van minstens 4 seconden en één tot acht foto's. Mafix zet de beweging uit de video op je foto's.",
   },
 ];
 
@@ -383,7 +383,7 @@ export function VideoStudio({ jobs, onJob, onVoiceOver, blocked }: { jobs: Job[]
         }}
       >
         {estimate
-          ? `${m.label}${m.durations.length ? ", " + duration + " seconden" : ""}${m.resolutions ? ", " + resolution : ""}. Mavix reserveert ${credits(estimate.reserve)} en rekent na afloop af. Bij een onzekere uitkomst blijft de reservering staan terwijl Mavix de kosten controleert.`
+          ? `${m.label}${m.durations.length ? ", " + duration + " seconden" : ""}${m.resolutions ? ", " + resolution : ""}. Mafix reserveert ${credits(estimate.reserve)} en rekent na afloop af. Bij een onzekere uitkomst blijft de reservering staan terwijl Mafix de kosten controleert.`
           : ""}
       </ConfirmDialog>
 

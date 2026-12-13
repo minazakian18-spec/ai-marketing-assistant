@@ -1,6 +1,6 @@
-# Mavix
+# Mafix
 
-Mavix is een besloten AI-marketingplatform met een Next.js App Router-server. Werkruimtes, accounts en privémedia staan in Supabase. OpenAI verzorgt gemeterde generatie. Integraties en echte verzending of publicatie vereisen per omgeving configuratie en bevoegdheden. De demo gebruikt lokale voorbeeldgegevens.
+Mafix is een besloten AI-marketingplatform met een Next.js App Router-server. Werkruimtes, accounts en privémedia staan in Supabase. OpenAI verzorgt gemeterde generatie. Integraties en echte verzending of publicatie vereisen per omgeving configuratie en bevoegdheden. De demo gebruikt lokale voorbeeldgegevens.
 
 `npm ci` installeert de lockfile. Gebruik een ondersteunde Node LTS-versie (minimaal Node 22.6). Kopieer `.env.example` naar `.env.local` en vul uitsluitend lokale of staginggegevens in. Start met `npm run dev`. Controleer wijzigingen met `npm run typecheck`, `npm run lint`, `npm test` en `npm run build`. De reguliere build haalt Inter op via Google Fonts.
 

@@ -151,7 +151,7 @@ test("activation without an existing account is refused with a clear next step",
   await env.act(id, "confirm_payment_manually");
   const r = await env.act(id, "activate");
   assert.equal(r.status, 409);
-  assert.match(r.body.error, /nog geen Mavix-account/);
+  assert.match(r.body.error, /nog geen Mafix-account/);
   assert.equal(env.tables.account_applications[0].status, "payment_confirmed");
 });
 
@@ -180,7 +180,7 @@ test("e-mail templates: Dutch, escaped HTML, plain-text fallback, idempotency ke
     assert.ok(x.subject && x.paragraphs.length && !/wachtwoord:|token/i.test(email.toText(x)), name);
   }
   process.env.EMAIL_API_KEY = "re_test_fixture";
-  process.env.EMAIL_FROM = "Mavix <noreply@example.test>";
+  process.env.EMAIL_FROM = "Mafix <noreply@example.test>";
   let calls = 0;
   const fetchMock = t.mock.method(globalThis, "fetch", async (_url, init) => {
     calls++;

@@ -1,7 +1,7 @@
 // Pure Google Calendar sync logic: no I/O, no server-only imports, so it can be
 // unit-tested with mocked Google responses (tests/calendar.test.mjs).
 
-// Mavix content is scheduled as wall-clock time ("2026-10-15T10:00") for a
+// Mafix content is scheduled as wall-clock time ("2026-10-15T10:00") for a
 // business in the Netherlands.
 export const MAVIX_TZ = "Europe/Amsterdam";
 
@@ -66,7 +66,7 @@ export function zonedToUtc(date: string, time: string, tz: string): number {
   return second === first ? t : guess - second;
 }
 
-/* ---------- Mavix content → Google event ---------- */
+/* ---------- Mafix content → Google event ---------- */
 
 export type ContentItem = {
   type: "post" | "email";
@@ -84,10 +84,10 @@ export function contentEventBody(item: ContentItem, tz = MAVIX_TZ) {
   const end = addMinutesLocal(item.date, time, 30);
   const title = item.title.trim() || item.kind || "Content";
   return {
-    summary: `Mavix · ${item.channel} — ${title}`.slice(0, 250),
+    summary: `Mafix · ${item.channel} — ${title}`.slice(0, 250),
     description: [
       item.caption?.slice(0, 1500),
-      `${item.kind} · gepland in Mavix`,
+      `${item.kind} · gepland in Mafix`,
     ]
       .filter(Boolean)
       .join("\n\n"),
@@ -222,7 +222,7 @@ export async function runSync(
   return { ...(await loop(undefined)), reset: true };
 }
 
-// Mirrored Mavix events that were deleted in Google during a sync.
+// Mirrored Mafix events that were deleted in Google during a sync.
 export function remotelyDeleted(changes: GoogleEvent[]) {
   return changes
     .filter((e) => e.status === "cancelled" && !e.recurringEventId)
@@ -248,7 +248,7 @@ export function mapGoogleError(status: number, reason = ""): MappedError {
     return {
       status: 403,
       message:
-        "Mavix mist toestemming voor Google Calendar. Verbind opnieuw en sta alle gevraagde toegang toe.",
+        "Mafix mist toestemming voor Google Calendar. Verbind opnieuw en sta alle gevraagde toegang toe.",
       connection: "permission_missing",
     };
   if (status === 429 || /rateLimitExceeded|userRateLimitExceeded|quotaExceeded/i.test(reason))
@@ -331,7 +331,7 @@ export function continueRecurrence(recurrence: string[]): string[] {
     .map((r) => (r.startsWith("RRULE:") ? withoutEnd(r) : r));
 }
 
-/* ---------- event input from the Mavix composer → Google event body ---------- */
+/* ---------- event input from the Mafix composer → Google event body ---------- */
 
 export type EventInput = {
   title: string;

@@ -199,7 +199,7 @@ export function VoiceStudio({ jobs, onJob, forVideo, clearVideo, blocked, voices
               ))}
             </ul>
           )}
-          <small className="mdx-hint">Standaardstemmen van ElevenLabs, geschikt voor commercieel gebruik. Mavix kloont geen stemmen.</small>
+          <small className="mdx-hint">Standaardstemmen van ElevenLabs, geschikt voor commercieel gebruik. Mafix kloont geen stemmen.</small>
         </fieldset>
 
         <details className="mdx-advanced">

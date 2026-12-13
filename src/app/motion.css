@@ -1,4 +1,4 @@
-/* Mavix motion layer (loaded last in the app layout).
+/* Mafix motion layer (loaded last in the app layout).
    Timings: 150ms for small interactions, 220ms for panels, 5.2s for the AI
    input light (only while typing or thinking). Only opacity, transform and
    stroke-dashoffset are animated; never layout. Under prefers-reduced-motion
@@ -160,7 +160,7 @@
     0 1px 2px rgba(24, 18, 43, 0.04),
     0 12px 30px -14px rgba(76, 29, 149, 0.2);
 }
-/* ================= Mavix logo motion =================
+/* ================= Mafix logo motion =================
    Idle float (globals.css: 4.6s, a few px), hover: slight scale and a glow
    that follows the logo's own shape (drop-shadow), never a rotation. The
    thinking state only runs while a real request is in progress. */

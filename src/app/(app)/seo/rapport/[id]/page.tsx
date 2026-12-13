@@ -50,12 +50,12 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
         </button>
       </div>
       <section className="ui-card">
-        <p className="seo-note">SEO-rapport · Mavix</p>
+        <p className="seo-note">SEO-rapport · Mafix</p>
         <h1 style={{ margin: "4px 0 6px", fontSize: 24, color: "#2e1065" }}>{new URL(report.site.finalUrl || report.site.startUrl).host}</h1>
         <p className="seo-note">
-          Geanalyseerd op {dateTime(completed)} · {report.site.crawl.crawled} pagina&apos;s · Mavix SEO-score {report.scores.overall ?? "—"} ({TONE_LABEL[tone(report.scores.overall)].toLowerCase()})
+          Geanalyseerd op {dateTime(completed)} · {report.site.crawl.crawled} pagina&apos;s · Mafix SEO-score {report.scores.overall ?? "—"} ({TONE_LABEL[tone(report.scores.overall)].toLowerCase()})
         </p>
-        <p className="seo-note">De Mavix SEO-score is een eigen score op basis van meetbare controles, geen officiële Google-score. Prestaties komen van Google PageSpeed Insights.</p>
+        <p className="seo-note">De Mafix SEO-score is een eigen score op basis van meetbare controles, geen officiële Google-score. Prestaties komen van Google PageSpeed Insights.</p>
         {!completeness.complete && (
           <p className="seo-note">
             <strong>Voorlopige score: {completeness.coverage}% van de analyse is gemeten.</strong> {completeness.reasons.join(" ")} Wat niet gemeten is, telt niet mee.

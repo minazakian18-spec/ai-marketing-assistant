@@ -3,7 +3,7 @@ import { z } from "zod";
 import { platformAdmin, failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { adminClient } from "@/lib/server/supabase";
 
-// Mavix staff only: plan (or clear) the demo moment of a demo request, with a
+// Mafix staff only: plan (or clear) the demo moment of a demo request, with a
 // short note (e.g. video link or address). Does not change the status; the
 // demo is marked as held with the normal "complete_demo" action.
 const input = z.object({

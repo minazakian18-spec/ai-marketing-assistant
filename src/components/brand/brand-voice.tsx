@@ -36,7 +36,7 @@ export function BrandVoiceForm() {
         <div>
           <h2>Merkstem</h2>
           <p>
-            Bepaal hoe Mavix AI moet klinken: kleuren, woordkeuze en toon.
+            Bepaal hoe Mafix AI moet klinken: kleuren, woordkeuze en toon.
           </p>
         </div>
         <Palette size={22} />

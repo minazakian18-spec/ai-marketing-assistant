@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Copy, Loader2, MousePointerClick, Percent, RefreshCw, Sparkles, Target, Wallet, Check, TrendingUp } from "lucide-react";
 
 // Google Ads overview with real numbers (GET /api/integrations/google_ads/report)
-// and AI proposals (POST .../advice). Read-only: Mavix never changes campaigns.
+// and AI proposals (POST .../advice). Read-only: Mafix never changes campaigns.
 type T = { cost: number; clicks: number; impressions: number; conversions: number; value: number };
 type Report = {
   account: { id: string; name: string; currency: string };
@@ -70,7 +70,7 @@ export function AdsDashboard() {
     const r = await fetch(BASE + "advice", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify(range) });
     const d = await r.json().catch(() => ({}));
     setThinking(false);
-    if (!r.ok) return setAdviceError(d.error || "Mavix kon nu geen voorstellen maken. Probeer het later opnieuw.");
+    if (!r.ok) return setAdviceError(d.error || "Mafix kon nu geen voorstellen maken. Probeer het later opnieuw.");
     setAdvice(d.advice);
   }
 
@@ -180,7 +180,7 @@ export function AdsDashboard() {
             </button>
           </div>
         </div>
-        {noSpend && <p className="ads-connect-note">In deze periode liep er geen advertentie in dit account. Kies een andere periode of vraag Mavix hieronder om een startplan.</p>}
+        {noSpend && <p className="ads-connect-note">In deze periode liep er geen advertentie in dit account. Kies een andere periode of vraag Mafix hieronder om een startplan.</p>}
         <div className="ads-kpis ads-kpis-live">
           {kpis.map((k) => {
             const pct = k.before ? Math.round(((k.now - k.before) / k.before) * 100) : null;
@@ -216,13 +216,13 @@ export function AdsDashboard() {
         <div className="ads-section-head">
           <div>
             <h2 id="ads-advice">
-              <Sparkles size={17} aria-hidden="true" /> Analyse en voorstellen van Mavix
+              <Sparkles size={17} aria-hidden="true" /> Analyse en voorstellen van Mafix
             </h2>
-            <p>Mavix bekijkt je cijfers van de gekozen periode als een Google Ads-specialist: wat werkt, wat geld kost zonder resultaat, waarom, en wat je nu het beste kunt doen. Het blijven voorstellen; Mavix wijzigt niets in Google Ads.</p>
+            <p>Mafix bekijkt je cijfers van de gekozen periode als een Google Ads-specialist: wat werkt, wat geld kost zonder resultaat, waarom, en wat je nu het beste kunt doen. Het blijven voorstellen; Mafix wijzigt niets in Google Ads.</p>
           </div>
           <button type="button" className="button primary" disabled={thinking} onClick={() => void ask()}>
             {thinking ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
-            {thinking ? "Mavix analyseert je account…" : advice ? "Opnieuw analyseren" : "Analyseer met Mavix"}
+            {thinking ? "Mafix analyseert je account…" : advice ? "Opnieuw analyseren" : "Analyseer met Mafix"}
           </button>
         </div>
         {adviceError && (

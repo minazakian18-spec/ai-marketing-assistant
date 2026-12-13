@@ -35,7 +35,7 @@ export function ApprovalQueue({
               <div>
                 <span className="badge scheduled">
                   {post.contentType || "Post"} ·{" "}
-                  {post.source === "autopilot" ? "Mavix AI" : "Handmatig"}
+                  {post.source === "autopilot" ? "Mafix AI" : "Handmatig"}
                 </span>
                 <h3>{postTitle(post)}</h3>
                 <p className="ig-caption-excerpt">{post.caption}</p>
@@ -141,7 +141,7 @@ export function ScheduledContent({
               <div className="ig-scheduled-copy">
                 <small>
                   {post.contentType || "Post"} ·{" "}
-                  {post.source === "autopilot" ? "Mavix AI" : "Handmatig"}
+                  {post.source === "autopilot" ? "Mafix AI" : "Handmatig"}
                 </small>
                 <h3>{postTitle(post)}</h3>
                 {post.failureReason && (
@@ -188,7 +188,7 @@ export function ScheduledContent({
       <p className="field-note ig-bottom-note">
         {capability?.ready
           ? "Publiceren gaat via de officiële Instagram-API en alleen na jouw bevestiging. Automatisch publiceren op het geplande moment zet je aan bij Automatisering."
-          : (capability?.message || "Publicatiestatus laden…") + " Ingeplande posts blijven tot dan een planning in Mavix."}
+          : (capability?.message || "Publicatiestatus laden…") + " Ingeplande posts blijven tot dan een planning in Mafix."}
       </p>
     </section>
   );

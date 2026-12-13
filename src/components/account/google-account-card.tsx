@@ -8,7 +8,7 @@ import { BrandIcon } from "@/components/brand-icon";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
 
-// One Google account for all of Mavix: one consent screen (minimal scopes),
+// One Google account for all of Mafix: one consent screen (minimal scopes),
 // per service a tick and its status, one disconnect that also revokes the
 // access at Google. Server: src/lib/server/google-account.ts.
 
@@ -64,7 +64,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
     setBusy("");
     if (!r.ok) return setError(d.error || "Ontkoppelen is niet gelukt.");
     invalidateConnections();
-    onNotice("Google is ontkoppeld. Mavix heeft de toegang ook bij Google ingetrokken.");
+    onNotice("Google is ontkoppeld. Mafix heeft de toegang ook bij Google ingetrokken.");
     void load();
   }
 
@@ -83,7 +83,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
       </span>
       <div className="int-info">
         <strong>Google-account</strong>
-        <p>Eén koppeling voor je Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen. Mavix leest je e-mail niet.</p>
+        <p>Eén koppeling voor je Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen. Mafix leest je e-mail niet.</p>
         {status?.email && <small>{status.email}</small>}
         {status && status.services.length > 0 && (
           <ul className="int-google-services" aria-label="Google-diensten">
@@ -144,7 +144,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
         </button>
       )}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Google ontkoppelen?" confirmLabel="Ontkoppelen" onConfirm={() => void disconnect()}>
-        Mavix trekt de toegang bij Google in en wist de opgeslagen sleutels voor alle Google-diensten. Je reviews, agenda en zoekcijfers zijn daarna niet meer zichtbaar in Mavix. In je Google-account zelf wordt niets verwijderd.
+        Mafix trekt de toegang bij Google in en wist de opgeslagen sleutels voor alle Google-diensten. Je reviews, agenda en zoekcijfers zijn daarna niet meer zichtbaar in Mafix. In je Google-account zelf wordt niets verwijderd.
       </ConfirmDialog>
     </li>
   );

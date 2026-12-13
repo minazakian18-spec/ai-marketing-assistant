@@ -136,12 +136,12 @@ test("contacts: consent provenance, smart segments, merge fills only empty field
   assert.equal(m.contact.status, "Ingeschreven", "consent untouched");
 });
 
-test("integration health: customer vs Mavix steps, missing permissions, optional extras", () => {
+test("integration health: customer vs Mafix steps, missing permissions, optional extras", () => {
   const { healthFor } = pure("src/lib/integration-health.ts");
   assert.equal(healthFor({ provider: "gmail", platformReady: false, connection: null }).actor, "mavix");
   assert.equal(healthFor({ provider: "gmail", platformReady: true, connection: null }).state, "not_connected");
   const g = healthFor({ provider: "gmail", platformReady: true, connection: { status: "connected", scopes: ["https://www.googleapis.com/auth/gmail.send"], lastSyncedAt: null, expiresAt: null } });
-  // Gmail only needs gmail.send (Mavix does not read e-mail): complete.
+  // Gmail only needs gmail.send (Mafix does not read e-mail): complete.
   assert.deepEqual(g.missing, []);
   assert.equal(g.state, "ready");
   const ig = healthFor({ provider: "instagram", platformReady: true, connection: { status: "connected", scopes: ["instagram_basic", "instagram_manage_messages"], lastSyncedAt: null, expiresAt: null } });

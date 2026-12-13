@@ -11,7 +11,7 @@ export type GoogleCalendar = {
   primary: boolean;
 };
 
-// One thing on the calendar: a Google event or a piece of Mavix content.
+// One thing on the calendar: a Google event or a piece of Mafix content.
 export type Entry = {
   key: string;
   kind: "google" | "mavix";
@@ -25,7 +25,7 @@ export type Entry = {
   editable: boolean;
   calendarId?: string;
   channel?: "Instagram" | "E-mail";
-  /** Mavix content only: drives the status colour and the status filter. */
+  /** Mafix content only: drives the status colour and the status filter. */
   status?: CalendarStatus;
   google?: ClientEvent;
   item?: CalendarItem;
@@ -131,7 +131,7 @@ export const STATUS_LEGEND: { id: CalendarStatus; label: string; also?: Calendar
   { id: "failed", label: "Mislukt", also: ["blocked"] },
 ];
 
-// Mavix content is scheduled in Amsterdam wall-clock time; convert to instants.
+// Mafix content is scheduled in Amsterdam wall-clock time; convert to instants.
 // Only content with a planned date appears; rejected content is not planned.
 export function mavixEntries(items: CalendarItem[]): Entry[] {
   return items

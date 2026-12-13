@@ -1,4 +1,4 @@
-// Mavix' own calendars (Marketing, Content, Persoonlijk, Taken). Events are
+// Mafix' own calendars (Marketing, Content, Persoonlijk, Taken). Events are
 // stored in the workspace data next to posts and campaigns, so planning
 // works without Google. Pure: shared by the calendar page and tests.
 import { addDays, zonedToUtc, type ClientEvent, type EventInput } from "./core.ts";

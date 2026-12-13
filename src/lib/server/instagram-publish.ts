@@ -16,13 +16,13 @@ import type { Post } from "../types";
 //
 //   1. create a media container per photo (carousel: one per item, then a
 //      CAROUSEL container), using a short-lived signed URL of a temporary
-//      JPEG copy in Mavix storage (Meta downloads the image from that URL);
+//      JPEG copy in Mafix storage (Meta downloads the image from that URL);
 //   2. wait until the container is FINISHED;
 //   3. media_publish, then read the permalink.
 //
 // Required permission on the connection: instagram_content_publish (Facebook
 // Login for Business) or instagram_business_content_publish (Business Login
-// for Instagram). Without it Mavix refuses and says so; it never pretends a
+// for Instagram). Without it Mafix refuses and says so; it never pretends a
 // post was published. A post only becomes "published" after Instagram
 // returned a media id. Each post can be published once (database claim).
 
@@ -34,8 +34,8 @@ export type PublishCapability = { ready: boolean; code: "ready" | "not_configure
 
 /** Whether this workspace can really publish to Instagram right now. */
 export async function publishCapability(workspaceId: string): Promise<PublishCapability> {
-  if (process.env.INSTAGRAM_PUBLISHING === "off") return { ready: false, code: "disabled", message: "Publiceren naar Instagram is tijdelijk uitgeschakeld door Mavix." };
-  if (!metaConfigured("instagram")) return { ready: false, code: "not_configured", message: "Instagram-koppelingen zijn in Mavix nog niet ingericht." };
+  if (process.env.INSTAGRAM_PUBLISHING === "off") return { ready: false, code: "disabled", message: "Publiceren naar Instagram is tijdelijk uitgeschakeld door Mafix." };
+  if (!metaConfigured("instagram")) return { ready: false, code: "not_configured", message: "Instagram-koppelingen zijn in Mafix nog niet ingericht." };
   const { data: c } = await db().from("integration_connections").select("status,scopes,display_name,provider_account_id").eq("workspace_id", workspaceId).eq("provider", "instagram").maybeSingle();
   if (!c || c.status === "disconnected") return { ready: false, code: "not_connected", message: "Koppel eerst je Instagram-account." };
   if (c.status !== "connected" || !c.provider_account_id) return { ready: false, code: "reconnect", message: "Koppel Instagram opnieuw of kies je account." };
@@ -65,7 +65,7 @@ export function metaPublishError(status: number, e: { code?: number; error_subco
     sub = e?.error_subcode;
   console.error(JSON.stringify({ event: "instagram_publish_error", status, code: code ?? null, sub: sub ?? null }));
   if (code === 190 || status === 401) return Object.assign(new HttpError(409, "De Instagram-koppeling is verlopen. Koppel Instagram opnieuw."), { connection: "reconnect_required" });
-  if (code === 10 || code === 200 || code === 3) return new HttpError(403, "Meta staat Mavix (nog) niet toe om op dit account te publiceren.");
+  if (code === 10 || code === 200 || code === 3) return new HttpError(403, "Meta staat Mafix (nog) niet toe om op dit account te publiceren.");
   if (sub === 2207042 || code === 9) return new HttpError(429, "Instagram staat maximaal 100 publicaties per 24 uur toe. Probeer het later opnieuw.");
   if (code === 4 || code === 17 || code === 32 || code === 613 || status === 429) return new HttpError(429, "Instagram is even druk. Probeer het over een paar minuten opnieuw.");
   if (code === 36003 || sub === 2207009) return new HttpError(400, "Instagram accepteert deze beeldverhouding niet. Gebruik een foto tussen 4:5 (staand) en 1,91:1 (liggend).");
@@ -140,8 +140,8 @@ async function publishToInstagram(workspaceId: string, post: Post) {
   const g: Graph = { base: host("/" + c.provider_account_id), host, headers: { Authorization: "Bearer " + creds.access_token, "Content-Type": "application/json" } };
   const uploaded: string[] = [];
   const story = post.contentType === "Story";
-  // Video from Video & Voice: Mavix does not publish video (Reels) yet.
-  if (post.videoMode === "Video Studio") throw new HttpError(400, "Mavix plaatst video nog niet zelf. Download de video uit de Bibliotheek en plaats hem zelf; er is niets gepubliceerd.");
+  // Video from Video & Voice: Mafix does not publish video (Reels) yet.
+  if (post.videoMode === "Video Studio") throw new HttpError(400, "Mafix plaatst video nog niet zelf. Download de video uit de Bibliotheek en plaats hem zelf; er is niets gepubliceerd.");
   try {
     const urls: string[] = [];
     for (const m of post.media || []) {
@@ -188,7 +188,7 @@ async function publishToInstagram(workspaceId: string, post: Post) {
 function facebookError(e: unknown) {
   if (e instanceof UnconfirmedPublication) return e;
   if (!(e instanceof HttpError)) return e;
-  if (e.status === 403) return new HttpError(403, facebookApproved() ? "Meta staat Mavix niet toe om op deze Facebook-pagina te plaatsen. Controleer of je beheerder van de pagina bent en koppel de pagina opnieuw." : "Wacht op goedkeuring van Meta: Mavix mag nog niet op Facebook-pagina's plaatsen. Er is niets gepubliceerd.");
+  if (e.status === 403) return new HttpError(403, facebookApproved() ? "Meta staat Mafix niet toe om op deze Facebook-pagina te plaatsen. Controleer of je beheerder van de pagina bent en koppel de pagina opnieuw." : "Wacht op goedkeuring van Meta: Mafix mag nog niet op Facebook-pagina's plaatsen. Er is niets gepubliceerd.");
   return new HttpError(e.status, e.message.replace(/Instagram/g, "Facebook"));
 }
 
@@ -288,7 +288,7 @@ export const claimKey = (postId: string, platform: SocialPlatform) => (platform 
 const PLATFORM_NAME: Record<SocialPlatform, string> = { instagram: "Instagram", facebook: "Facebook" };
 
 /**
- * Publishes one approved or scheduled Mavix post to each chosen platform, at
+ * Publishes one approved or scheduled Mafix post to each chosen platform, at
  * most once per platform. Every platform gets its own result: when Instagram
  * works and Facebook fails, the post is not marked fully published.
  * `trigger` is "manual" (a user clicked Publish) or "automation" (scheduler,
@@ -303,7 +303,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
   const targets: SocialPlatform[] = o.platforms?.length ? [...new Set(o.platforms)] : postPlatforms(post);
 
   const { data: rows, error: readError } = await db().from("instagram_publications").select("id,post_id,status,media_id,permalink,updated_at").eq("workspace_id", o.workspaceId).in("post_id", [...new Set(targets.map((t) => claimKey(postId, t)))]).in("status", ["publishing", "published"]);
-  if (readError) throw new HttpError(503, "Mavix kan de publicatiestatus niet controleren.");
+  if (readError) throw new HttpError(503, "Mafix kan de publicatiestatus niet controleren.");
   const rowOf = (t: SocialPlatform) => (rows || []).find((r) => r.post_id === claimKey(postId, t));
   // Done: recorded on the post, or a published claim whose record write failed.
   const done = (t: SocialPlatform) => (t === "instagram" ? !!post.instagram?.mediaId || (rowOf(t)?.status === "published" && !post.facebook?.postId) : !!post.facebook?.postId || rowOf(t)?.status === "published");
@@ -316,7 +316,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
     const r = rowOf(t);
     if (r?.status !== "publishing") continue;
     if (Date.now() - Date.parse(r.updated_at as string) < STALE_MS) throw new HttpError(409, "Deze post wordt al gepubliceerd.");
-    // Interrupted (restart, time-out): Mavix cannot know whether the platform
+    // Interrupted (restart, time-out): Mafix cannot know whether the platform
     // received it. Release the claim with a warning instead of publishing
     // again on its own; the user checks and decides.
     const message = `Het publiceren op ${PLATFORM_NAME[t]} is onderbroken. Controleer op ${PLATFORM_NAME[t]} of de post er al staat voordat je opnieuw publiceert.`;
@@ -353,7 +353,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
       const ids = Object.values(claims);
       if (ids.length) await db().from("instagram_publications").update({ status: "failed", error: "Niet gestart.", updated_at: new Date().toISOString() }).in("id", ids);
       if (claimError?.code === "23505") throw new HttpError(409, "Deze post wordt al gepubliceerd.");
-      throw new HttpError(503, "Publiceren is in Mavix nog niet ingericht. Probeer het later opnieuw.");
+      throw new HttpError(503, "Publiceren is in Mafix nog niet ingericht. Probeer het later opnieuw.");
     }
     claims[t] = claim.id;
   }

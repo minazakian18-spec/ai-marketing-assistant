@@ -585,7 +585,7 @@ export function ContactsManager() {
               </ul>
             )}
             {summary.consent ? (
-              <p className="ct-muted">Je gaf aan dat deze mensen toestemming gaven. Ze staan als &ldquo;Ingeschreven&rdquo;, maar campagnes via Mavix gaan alleen naar aantoonbare aanmeldingen via een formulier.</p>
+              <p className="ct-muted">Je gaf aan dat deze mensen toestemming gaven. Ze staan als &ldquo;Ingeschreven&rdquo;, maar campagnes via Mafix gaan alleen naar aantoonbare aanmeldingen via een formulier.</p>
             ) : (
               <p className="ct-muted">Nieuwe contacten staan op &ldquo;Niet bevestigd&rdquo; en ontvangen geen marketingmails tot ze zelf toestemming geven.</p>
             )}
@@ -642,7 +642,7 @@ export function ContactsManager() {
             ))}
           </datalist>
         </label>
-        {prompt?.kind === "segment" && <p className="field-note">Segmenten kies je bij E-mailmarketing als doelgroep. De standaardsegmenten Vaste klanten, Nieuw, Inactief en Klant herkent Mavix automatisch.</p>}
+        {prompt?.kind === "segment" && <p className="field-note">Segmenten kies je bij E-mailmarketing als doelgroep. De standaardsegmenten Vaste klanten, Nieuw, Inactief en Klant herkent Mafix automatisch.</p>}
       </ConfirmDialog>
       <ConfirmDialog open={deleteTarget !== null} onClose={() => setDeleteTarget(null)} title="Contact verwijderen?" confirmLabel="Verwijderen" danger onConfirm={confirmDelete}>
         <p>

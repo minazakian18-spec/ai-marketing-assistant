@@ -73,7 +73,7 @@ export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-// "Beheer" only for Mavix staff: the server decides (platform_admins), the
+// "Beheer" only for Mafix staff: the server decides (platform_admins), the
 // link stays hidden until it has confirmed. /beheer and /api/admin/* keep
 // refusing everyone else on their own.
 const ADMIN_ITEM: NavItem = { href: "/beheer", label: "Beheer", icon: ShieldCheck };

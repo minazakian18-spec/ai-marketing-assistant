@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     await limited("ai:" + auth.user.id, 30);
     await limited("ai-ws:" + auth.workspaceId, 60);
     const { contacts } = z.object({ contacts: z.array(feature).min(1).max(MAX_AI_CONTACTS) }).parse(await request.json());
-    if (!aiConfigured()) throw new HttpError(503, "AI is nog niet geconfigureerd. Mavix gebruikt de indeling op basis van regels.");
+    if (!aiConfigured()) throw new HttpError(503, "AI is nog niet geconfigureerd. Mafix gebruikt de indeling op basis van regels.");
     const analysis = await metered(auth, "contact_analysis", () => analyzeContacts(contacts), request.headers.get("idempotency-key"));
     return NextResponse.json({ analysis }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {

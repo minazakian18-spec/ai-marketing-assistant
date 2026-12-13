@@ -11,7 +11,7 @@ const input = z.object({ comment: z.string().trim().min(1).max(4096), onlyIfUnan
 const json = { headers: { "Cache-Control": "private, no-store" } };
 
 // Create or update the public owner reply. Only Google's accepted reply is
-// returned; Mavix never shows a reply that Google did not confirm.
+// returned; Mafix never shows a reply that Google did not confirm.
 export async function PUT(request: Request, { params }: Context) {
   try {
     sameOrigin(request);

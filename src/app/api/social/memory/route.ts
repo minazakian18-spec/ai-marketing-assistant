@@ -7,7 +7,7 @@ import { CONTENT_GOALS } from "@/lib/content-memory";
 const headers = { "Cache-Control": "private, no-store" };
 const input = z.object({ goal: z.enum(CONTENT_GOALS.map((g) => g.id) as [string, ...string[]]) });
 
-// Mavix memory: goal, what Mavix learned and "Resultaat met Mavix".
+// Mafix memory: goal, what Mafix learned and "Resultaat met Mafix".
 export async function GET() {
   try {
     const auth = await workspace();

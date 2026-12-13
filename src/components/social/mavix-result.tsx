@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { CONTENT_GOALS, type ContentGoal, type MemoryView } from "@/lib/content-memory";
 
-// "Resultaat met Mavix": the content goal, posts Mavix placed against the
-// other posts, follower change since Mavix first measured, and what Mavix
+// "Resultaat met Mafix": the content goal, posts Mafix placed against the
+// other posts, follower change since Mafix first measured, and what Mafix
 // learned (the summary every AI generation receives). Measured numbers only.
 
 const nf = new Intl.NumberFormat("nl-NL");
@@ -22,10 +22,10 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
     fetch("/api/social/memory", { cache: "no-store" })
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "Resultaat met Mavix kon niet worden geladen.");
+        if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "Resultaat met Mafix kon niet worden geladen.");
         if (live) setView(body as MemoryView);
       })
-      .catch((e) => live && setError(e instanceof Error ? e.message : "Resultaat met Mavix kon niet worden geladen."));
+      .catch((e) => live && setError(e instanceof Error ? e.message : "Resultaat met Mafix kon niet worden geladen."));
     return () => {
       live = false;
     };
@@ -40,7 +40,7 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
       const body = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 403 ? "Alleen eigenaars en beheerders kunnen het doel wijzigen." : typeof body.error === "string" ? body.error : "Je doel kon niet worden opgeslagen.");
       setView({ ...view, goal });
-      setNote("Doel opgeslagen. Mavix schrijft hier voortaan op.");
+      setNote("Doel opgeslagen. Mafix schrijft hier voortaan op.");
     } catch (e) {
       setNote(e instanceof Error ? e.message : "Je doel kon niet worden opgeslagen.");
     } finally {
@@ -51,7 +51,7 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
   if (error)
     return (
       <section className="si-panel" aria-labelledby="mx-title">
-        <h2 id="mx-title">Resultaat met Mavix</h2>
+        <h2 id="mx-title">Resultaat met Mafix</h2>
         <p className="si-muted">{error}</p>
       </section>
     );
@@ -64,8 +64,8 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
   if (!view.available)
     return (
       <section className="si-panel" aria-labelledby="mx-title">
-        <h2 id="mx-title">Resultaat met Mavix</h2>
-        <p className="si-muted">Resultaat met Mavix is nog niet beschikbaar voor je account.</p>
+        <h2 id="mx-title">Resultaat met Mafix</h2>
+        <p className="si-muted">Resultaat met Mafix is nog niet beschikbaar voor je account.</p>
       </section>
     );
 
@@ -79,7 +79,7 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
     <section className="si-panel mx" aria-labelledby="mx-title">
       <div className="si-panel-head">
         <h2 id="mx-title">
-          <Sparkles size={16} aria-hidden="true" /> Resultaat met Mavix
+          <Sparkles size={16} aria-hidden="true" /> Resultaat met Mafix
         </h2>
         <div className="mx-goal" role="radiogroup" aria-label="Je doel">
           <span>Doel</span>
@@ -116,7 +116,7 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
               {r && r.mavix.posts > 0 ? (
                 <>
                   <p>
-                    <strong>{nf.format(r.mavix.avg)}</strong> bij {r.mavix.posts} {r.mavix.posts === 1 ? "post" : "posts"} geplaatst met Mavix
+                    <strong>{nf.format(r.mavix.avg)}</strong> bij {r.mavix.posts} {r.mavix.posts === 1 ? "post" : "posts"} geplaatst met Mafix
                     {r.reach.mavix != null ? `, bereik ${nf.format(r.reach.mavix)}` : ""}
                   </p>
                   <p>
@@ -125,19 +125,19 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
                   </p>
                   {r.difference != null && (
                     <p className="mx-diff">
-                      Posts met Mavix krijgen gemiddeld {Math.abs(r.difference)}% {r.difference >= 0 ? "meer" : "minder"} interactie.
+                      Posts met Mafix krijgen gemiddeld {Math.abs(r.difference)}% {r.difference >= 0 ? "meer" : "minder"} interactie.
                     </p>
                   )}
                 </>
               ) : (
-                <p className="si-muted">Nog geen posts die Mavix heeft geplaatst in de laatste 90 dagen. Plaats via Content Studio om het verschil te zien.</p>
+                <p className="si-muted">Nog geen posts die Mafix heeft geplaatst in de laatste 90 dagen. Plaats via Content Studio om het verschil te zien.</p>
               )}
             </div>
           ),
         )}
       </div>
       <div className="mx-learned">
-        <h3>Wat Mavix heeft geleerd</h3>
+        <h3>Wat Mafix heeft geleerd</h3>
         {view.summary.length ? (
           <ul>
             {view.summary.map((l) => (
@@ -145,9 +145,9 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
             ))}
           </ul>
         ) : (
-          <p className="si-muted">Mavix leert zodra er genoeg posts zijn om te vergelijken.</p>
+          <p className="si-muted">Mafix leert zodra er genoeg posts zijn om te vergelijken.</p>
         )}
-        <p className="si-muted">Mavix gebruikt dit en je doel bij elke tekst die je laat maken.</p>
+        <p className="si-muted">Mafix gebruikt dit en je doel bij elke tekst die je laat maken.</p>
       </div>
     </section>
   );

@@ -196,7 +196,7 @@ export async function saveSettings(
 }
 
 /**
- * Mavix only asks Google for calendar.events (the verified minimal scope), not
+ * Mafix only asks Google for calendar.events (the verified minimal scope), not
  * for the list of all calendars. It works with the user's primary calendar.
  */
 export async function listCalendars(ctx: Ctx): Promise<CalendarInfo[]> {
@@ -246,7 +246,7 @@ export async function listEvents(
           }),
       );
       for (const e of res.items || []) {
-        if (isMirroredContent(e)) continue; // shown natively as Mavix content
+        if (isMirroredContent(e)) continue; // shown natively as Mafix content
         const n = normalizeEvent(e, meta);
         if (n) out.push(n);
       }

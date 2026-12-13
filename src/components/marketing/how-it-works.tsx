@@ -5,8 +5,8 @@ import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { Reveal } from "./reveal";
 import { InView } from "./in-view";
 
-// Visual explainer in three alternating steps. The previews mirror real Mavix
-// screens (Content Studio, Mavix Agent, Kalender, approval statuses); example
+// Visual explainer in three alternating steps. The previews mirror real Mafix
+// screens (Content Studio, Mafix Agent, Kalender, approval statuses); example
 // content is illustrative. Integration availability is stated honestly.
 
 const CHANNELS: { brand: Brand; name: string }[] = [
@@ -47,7 +47,7 @@ function WorkVisual() {
       <div className="hs-app-body">
         <div className="hs-agent">
           <span className="hs-agent-name">
-            <Sparkles size={13} aria-hidden="true" /> Mavix Agent
+            <Sparkles size={13} aria-hidden="true" /> Mafix Agent
           </span>
           <p>Ik heb voor deze week 3 concepten voorbereid. Ze wachten op je goedkeuring.</p>
         </div>
@@ -143,14 +143,14 @@ const steps = [
   {
     icon: Plug,
     title: "Koppel je kanalen",
-    description: "Verbind de accounts die je al gebruikt met je Mavix-werkruimte: je Google-bedrijfsprofiel, Gmail, Instagram, Google Agenda en Search Console.",
+    description: "Verbind de accounts die je al gebruikt met je Mafix-werkruimte: je Google-bedrijfsprofiel, Gmail, Instagram, Google Agenda en Search Console.",
     note: "Een aantal koppelingen wacht nog op goedkeuring van Google of Meta. In de app zie je per koppeling de actuele status.",
     visual: <ConnectVisual />,
   },
   {
     icon: Sparkles,
-    title: "Mavix doet het werk",
-    description: "In Content Studio en met de Mavix Agent maakt Mavix posts, schrijft reviewantwoorden en bereidt e-mailcampagnes voor, in de toon van jouw merk.",
+    title: "Mafix doet het werk",
+    description: "In Content Studio en met de Mafix Agent maakt Mafix posts, schrijft reviewantwoorden en bereidt e-mailcampagnes voor, in de toon van jouw merk.",
     visual: <WorkVisual />,
   },
   {
@@ -166,7 +166,7 @@ export function HowItWorks() {
     <section className="mkt-section hs-how" id="hoe-het-werkt">
       <div className="mkt-container">
         <Reveal className="mkt-section-head">
-          <h2 className="mkt-h2">Zo werkt Mavix.</h2>
+          <h2 className="mkt-h2">Zo werkt Mafix.</h2>
           <p className="hs-lead">Drie stappen van gekoppelde kanalen naar marketing die doorloopt, zonder dat je de regie uit handen geeft.</p>
         </Reveal>
         <ol className="hs-how-steps">

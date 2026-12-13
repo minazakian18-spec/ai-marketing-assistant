@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
-// Mavix Agent phase 3: write tools (proposal -> explicit confirmation ->
+// Mafix Agent phase 3: write tools (proposal -> explicit confirmation ->
 // one idempotent, audited change), new read tools and project instructions.
 
 const origin = "https://mavix.webbo-solutions.nl";

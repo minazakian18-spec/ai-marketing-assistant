@@ -53,7 +53,7 @@ export function ReviewCard({
       <p className="rv-review-text">&ldquo;{review.text}&rdquo;</p>
       <div className="rv-ai-block">
         <div className="rv-ai-label">
-          <Mavi size={13} /> Voorstel van Mavix
+          <Mavi size={13} /> Voorstel van Mafix
         </div>
         {editing ? (
           <textarea
@@ -68,7 +68,7 @@ export function ReviewCard({
       <div className="rv-card-actions">
         {review.autoHandled && (
           <span className="rv-auto-tag">
-            <Mavi size={12} /> Automatisch afgehandeld door Mavix
+            <Mavi size={12} /> Automatisch afgehandeld door Mafix
           </span>
         )}
         <div className="rv-card-actions-buttons">

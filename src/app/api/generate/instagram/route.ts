@@ -9,9 +9,9 @@ import { buildInstagramInstruction, goalLabel, normalizeGoal } from "@/lib/ai/in
 import type { Profile } from "@/lib/types";
 import { aiConfigured } from "@/lib/server/openai";
 
-// Frontend -> Mavix backend -> OpenAI (server-side key). The Brand Hub
+// Frontend -> Mafix backend -> OpenAI (server-side key). The Brand Hub
 // profile is read from the database, never trusted from the browser. Images
-// are the owner's own uploads; Mavix does not generate pictures. The local
+// are the owner's own uploads; Mafix does not generate pictures. The local
 // mock generator only runs in development with ENABLE_DEMO_AI=true and no key.
 export async function POST(request: Request) {
   try {

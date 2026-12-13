@@ -87,7 +87,7 @@ function Workspace() {
         return regenerateResponse(r, latest.current.review.settings);
       },
       improve: async () => {
-        throw new Error("In de testmodus verbetert Mavix je eigen tekst niet. Met een echt account wel.");
+        throw new Error("In de testmodus verbetert Mafix je eigen tekst niet. Met een echt account wel.");
       },
       reply: async (id, comment, onlyIfUnanswered) => {
         const r = find(id);

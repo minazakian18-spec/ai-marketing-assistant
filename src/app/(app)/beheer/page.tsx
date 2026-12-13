@@ -8,7 +8,7 @@ import { WorkspaceDetail } from "@/components/admin/workspace-detail";
 import { MediaAdmin } from "@/components/admin/media-admin";
 import { PLANS } from "@/lib/plans";
 
-// Mavix administration (public.platform_admins only; the server refuses
+// Mafix administration (public.platform_admins only; the server refuses
 // everyone else). Overview first; details of a customer (subscription,
 // price, tokens, invoices, events and access) open after a click.
 type Row = {
@@ -43,7 +43,7 @@ export default function AdminPage() {
     const r = await fetch("/api/admin/workspaces", { cache: "no-store" });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
-      setError(r.status === 403 ? "Deze pagina is alleen voor Mavix-beheerders." : body.error || "Laden is niet gelukt.");
+      setError(r.status === 403 ? "Deze pagina is alleen voor Mafix-beheerders." : body.error || "Laden is niet gelukt.");
       setRows([]);
       return;
     }

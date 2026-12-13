@@ -1,6 +1,6 @@
 # Newsletter signups and Contacts
 
-Visitors subscribe through a Mavix signup form (hosted page or HTML embedded on
+Visitors subscribe through a Mafix signup form (hosted page or HTML embedded on
 the business website). Every signup is stored per workspace with consent
 evidence and merged into Contacts automatically.
 
@@ -57,7 +57,7 @@ If the tables are missing or anything fails, the workspace loads unchanged.
 ## External newsletter services
 
 Mailchimp, Brevo and similar services are not connected: their signups do not
-reach Mavix. `subscribe()` in `src/lib/server/newsletter.ts` is the single entry
+reach Mafix. `subscribe()` in `src/lib/server/newsletter.ts` is the single entry
 point (with `source`), so an adapter for a provider webhook can reuse it.
-Sending newsletters from Mavix is not live yet; use `unsubscribeUrl()` for the
+Sending newsletters from Mafix is not live yet; use `unsubscribeUrl()` for the
 link in every e-mail once it is.

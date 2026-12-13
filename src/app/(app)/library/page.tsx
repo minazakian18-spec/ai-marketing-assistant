@@ -314,7 +314,7 @@ export default function LibraryPage() {
             }
           >
             {setupPending
-              ? "De opslag voor je bestanden is nog niet klaar. Je bestaande gegevens zijn veilig. Probeer het later opnieuw; blijft dit zo, neem dan contact op met je Mavix-beheerder."
+              ? "De opslag voor je bestanden is nog niet klaar. Je bestaande gegevens zijn veilig. Probeer het later opnieuw; blijft dit zo, neem dan contact op met je Mafix-beheerder."
               : loadError}
           </EmptyState>
         </section>

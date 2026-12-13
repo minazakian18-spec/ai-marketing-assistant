@@ -31,7 +31,7 @@ function label(item: PlanItem) {
   return item.allDay ? day + " · hele dag" : day + " · " + d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Upcoming Mavix content plus, when Google Calendar is connected, the next
+// Upcoming Mafix content plus, when Google Calendar is connected, the next
 // two weeks of the user's visible calendars.
 export function UpcomingPlanning({ content, calendarConnected }: { content: PlanItem[]; calendarConnected: boolean }) {
   const [events, setEvents] = useState<PlanItem[]>([]);

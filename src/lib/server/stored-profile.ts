@@ -6,7 +6,7 @@ import { MEMORY } from "../content-memory";
 
 // The Brand Hub profile as stored for this workspace. AI features read it on
 // the server so a browser can never inject someone else's (or a forged)
-// business context. Mavix memory (goal and what works) rides along under a
+// business context. Mafix memory (goal and what works) rides along under a
 // symbol key: businessContext passes it to every generation, and JSON never
 // serialises it, so it can not end up back in the stored profile.
 export async function storedProfile(workspaceId: string): Promise<Record<string, unknown>> {

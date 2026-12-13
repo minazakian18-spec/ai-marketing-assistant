@@ -28,12 +28,12 @@ export function RatingRulesEditor({ settings, onChange }: { settings: ReviewAuto
   return (
     <fieldset className="rvr" aria-busy={busy}>
       <legend>Per sterrenaantal</legend>
-      <p className="rvr-help">Kies per score of Mavix antwoordt, en of het antwoord direct op Google komt of eerst bij jou ter goedkeuring.</p>
+      <p className="rvr-help">Kies per score of Mafix antwoordt, en of het antwoord direct op Google komt of eerst bij jou ter goedkeuring.</p>
       <div className="rvr-table" role="table" aria-label="Automatisch beantwoorden per sterrenaantal">
         <div className="rvr-row rvr-head" role="row">
           <span role="columnheader">Score</span>
           <span role="columnheader">Automatisch</span>
-          <span role="columnheader">Wat doet Mavix?</span>
+          <span role="columnheader">Wat doet Mafix?</span>
         </div>
         {RATING_KEYS.map((k) => {
           const r = rules[k];
@@ -55,7 +55,7 @@ export function RatingRulesEditor({ settings, onChange }: { settings: ReviewAuto
                 </label>
               </span>
               <span role="cell">
-                <span className="rvr-seg" role="radiogroup" aria-label={`Hoe Mavix ${label} beantwoordt`}>
+                <span className="rvr-seg" role="radiogroup" aria-label={`Hoe Mafix ${label} beantwoordt`}>
                   {(
                     [
                       ["approve", "Eerst ter goedkeuring"],
@@ -77,7 +77,7 @@ export function RatingRulesEditor({ settings, onChange }: { settings: ReviewAuto
           );
         })}
       </div>
-      <p className="rvr-note">Klachten en gevoelige onderwerpen (gezondheid, allergie, geld terug, juridisch) zet Mavix altijd eerst ter goedkeuring klaar, ook als je &quot;direct plaatsen&quot; kiest.</p>
+      <p className="rvr-note">Klachten en gevoelige onderwerpen (gezondheid, allergie, geld terug, juridisch) zet Mafix altijd eerst ter goedkeuring klaar, ook als je &quot;direct plaatsen&quot; kiest.</p>
       {saved && (
         <small role="status" className="rvr-saved">
           {saved}

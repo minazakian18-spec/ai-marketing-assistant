@@ -1,4 +1,4 @@
-# Mavix — Fase 2: functionele QA, foutopsporing, database-integriteit en beveiliging
+# Mafix — Fase 2: functionele QA, foutopsporing, database-integriteit en beveiliging
 
 Datum: 23 oktober 2026 · Basis: fase 1 (`122e4d9`). In de werkmap stond nog de niet-gecommitte contactensynchronisatie; die valt buiten deze fase en is niet meegecommit (zie §9).
 
@@ -26,7 +26,7 @@ Ernst: **P0** beveiliging/dataverlies/storing · **P1** kernworkflow kapot · **
 
 **Reproductie.** Tabel `business_profiles` had RLS-policy `business_write`: OWNER/ADMIN mogen de rij bijwerken (`202609250001_saas.sql:29`). `PUT /api/workspace` schreef óók met de sessie van de gebruiker (`workspace()` → `authClient`). Een ingelogde eigenaar kon dus met de publieke Supabase-sleutel en de eigen sessie direct `update business_profiles` aanroepen, buiten de route om. Daarmee werden alle controles van de route overgeslagen:
 - geen door de client gezette status "gepubliceerd";
-- Instagram- en e-mailbevestigingen alleen van Mavix;
+- Instagram- en e-mailbevestigingen alleen van Mafix;
 - bescherming van afgemelde adressen;
 - de contactlimiet van het abonnement;
 - de geldigheid van afbeeldingen en carrousels.
@@ -61,7 +61,7 @@ De policy controleert bovendien `access_status` niet, dus ook een **gepauzeerde*
 
 **Reproductie.** Hetzelfde patroon: `instagram_publications.status = 'publishing'` bleef staan, met "Deze post wordt al gepubliceerd" als gevolg.
 
-**Oplossing** (`src/lib/server/instagram-publish.ts`). Na 15 minuten zonder resultaat wordt de claim vrijgegeven, met de melding "Het publiceren is onderbroken. Controleer op Instagram of de post er al staat voordat je opnieuw publiceert". Die melding verschijnt ook als `failureReason` bij de post. Mavix publiceert **niet** zelf opnieuw: het kan niet weten of Meta de post al heeft geplaatst. De gebruiker beslist.
+**Oplossing** (`src/lib/server/instagram-publish.ts`). Na 15 minuten zonder resultaat wordt de claim vrijgegeven, met de melding "Het publiceren is onderbroken. Controleer op Instagram of de post er al staat voordat je opnieuw publiceert". Die melding verschijnt ook als `failureReason` bij de post. Mafix publiceert **niet** zelf opnieuw: het kan niet weten of Meta de post al heeft geplaatst. De gebruiker beslist.
 
 **Test.** `tests/publishing.test.mjs`, test "an interrupted publication…". Daarin wordt ook gecontroleerd dat er bij de eerste klik niets naar Meta gaat en dat een lopende publicatie ongemoeid blijft.
 
@@ -81,7 +81,7 @@ De policy controleert bovendien `access_status` niet, dus ook een **gepauzeerde*
 
 **Oplossing.**
 - Alleen het echte versieconflict krijgt `code: "version_conflict"`, en alleen dan toont `workspace-provider.tsx` de herlaadknop.
-- Een netwerkfout geeft nu: "Geen verbinding met Mavix. Je wijziging is niet opgeslagen; probeer het opnieuw."
+- Een netwerkfout geeft nu: "Geen verbinding met Mafix. Je wijziging is niet opgeslagen; probeer het opnieuw."
 
 **Test.** `tests/newsletter.test.mjs`, test "save errors: only a real version conflict…".
 

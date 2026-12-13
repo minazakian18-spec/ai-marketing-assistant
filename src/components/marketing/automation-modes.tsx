@@ -12,14 +12,14 @@ const modes = [
     icon: Sparkles,
     title: "Auto Create",
     description:
-      "Mavix bedenkt en maakt content volgens jouw ritme en regels. Jij keurt goed voordat er iets naar buiten gaat.",
+      "Mafix bedenkt en maakt content volgens jouw ritme en regels. Jij keurt goed voordat er iets naar buiten gaat.",
     featured: true,
   },
   {
     icon: Rocket,
     title: "Full Pilot",
     description:
-      "Mavix handelt goedgekeurde workflows volledig zelfstandig af binnen de grenzen die jij instelt — zonder dat je per item hoeft te klikken.",
+      "Mafix handelt goedgekeurde workflows volledig zelfstandig af binnen de grenzen die jij instelt — zonder dat je per item hoeft te klikken.",
   },
 ];
 
@@ -33,7 +33,7 @@ export function AutomationModes() {
             <h2 className="mkt-h2">Drie niveaus van automatisering</h2>
             <p className="mkt-lede">
               Begin met volledige controle en schaal op naar automatisering
-              zodra je Mavix vertrouwt.
+              zodra je Mafix vertrouwt.
             </p>
           </div>
         </Reveal>

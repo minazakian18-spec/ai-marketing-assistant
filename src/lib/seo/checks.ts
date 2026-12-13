@@ -2,13 +2,13 @@ import { keywordRelevance } from "./parse.ts";
 import { classifyPage, intentionalNoindex, isPrimary } from "./classify.ts";
 import type { Category, CheckResult, PsiResult, Scores, SiteFacts, StoredPage } from "./types";
 
-// Measurable checks and the Mavix scores built from them.
+// Measurable checks and the Mafix scores built from them.
 //
 // Every check yields a share between 0 and 1 (for example "8 of 10 pages have
 // a title" = 0.8) or null when it cannot be measured in this scan. A category
 // score is the weighted average of its measurable checks x 100. The overall
 // score is the weighted average of the measurable categories (weights below).
-// These are Mavix scores, not Google scores; performance comes from Google's
+// These are Mafix scores, not Google scores; performance comes from Google's
 // Lighthouse (PageSpeed Insights) only when that measurement succeeded.
 
 export const CATEGORY_WEIGHT: Record<Category, number> = {

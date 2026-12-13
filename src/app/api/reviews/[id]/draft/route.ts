@@ -5,7 +5,7 @@ import { REVIEW_ID } from "@/lib/reviews/google";
 
 type Context = { params: Promise<{ id: string }> };
 
-// "Overslaan": removes a reply Mavix prepared for approval. Nothing changes on Google.
+// "Overslaan": removes a reply Mafix prepared for approval. Nothing changes on Google.
 export async function DELETE(request: Request, { params }: Context) {
   try {
     sameOrigin(request);

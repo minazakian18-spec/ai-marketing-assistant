@@ -1,7 +1,7 @@
 /* Homepage (December 2026). Loaded after marketing.css, home-showcase.css and
    marketing-theme.css; everything is scoped to .mkt .home so it settles them.
    Principles: left-aligned headings, one message per section, product
-   illustrations as the only decoration, deep Mavix purple for the two
+   illustrations as the only decoration, deep Mafix purple for the two
    brand moments (Brand Hub and the closing call to action), the same purple
    as the login panel. */
 
@@ -290,7 +290,7 @@
   color: var(--mkt-text);
 }
 
-/* ---------- Brand Hub: deep Mavix purple ---------- */
+/* ---------- Brand Hub: deep Mafix purple ---------- */
 .mkt .home .bh {
   padding: clamp(72px, 9vw, 120px) 0;
   background: var(--home-purple);

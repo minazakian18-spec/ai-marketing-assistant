@@ -1,4 +1,4 @@
-/* Mavix Inbox — conversations | conversation | customer.
+/* Mafix Inbox — conversations | conversation | customer.
    Fills the content area; the customer panel can be toggled. Small screens
    show one column at a time (list -> conversation -> details). Shared parts
    (ui-card, ui-icon-button, ui-menu, composer-send) live in workspace.css. */
@@ -1523,7 +1523,7 @@
   }
 }
 
-/* "Antwoord met Mavix AI": the primary AI action in the composer, plus quick
+/* "Antwoord met Mafix AI": the primary AI action in the composer, plus quick
    refinements after a suggestion. Drafts only; sending stays manual. */
 .ib-ai-btn {
   display: inline-flex;

@@ -4,7 +4,7 @@ import { ArrowRight, BarChart3, CalendarDays, FolderOpen, Gauge, Inbox, Megaphon
 import { BrandIcon } from "@/components/brand-icon";
 import { Reveal } from "./reveal";
 
-// The other parts of Mavix, grouped by what they help with. Status labels are
+// The other parts of Mafix, grouped by what they help with. Status labels are
 // honest: "In ontwikkeling" = planned and being built, not yet operational.
 
 type Feature = { icon: LucideIcon; name: string; text: string; status?: string; href?: string; mini: ReactNode };
@@ -33,7 +33,7 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
       {
         icon: BarChart3,
         name: "Inzichten",
-        text: "Je resultaten met uitleg, plus onderzoek naar je bedrijf en markt. Mavix vertelt wat er gebeurt en wat je eraan kunt doen.",
+        text: "Je resultaten met uitleg, plus onderzoek naar je bedrijf en markt. Mafix vertelt wat er gebeurt en wat je eraan kunt doen.",
         mini: (
           <ol className="ft-explain" aria-hidden="true">
             <li>Wat er gebeurt</li>
@@ -46,7 +46,7 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
         icon: Megaphone,
         name: "Google Ads",
         status: "In ontwikkeling",
-        text: "Je advertentiecampagnes en resultaten begrijpen en beheren vanuit Mavix, met voorstellen om je budget slimmer in te zetten.",
+        text: "Je advertentiecampagnes en resultaten begrijpen en beheren vanuit Mafix, met voorstellen om je budget slimmer in te zetten.",
         mini: (
           <div className="ft-ads">
             <BrandIcon brand="google_ads" size={16} title="Google Ads" />
@@ -107,7 +107,7 @@ const GROUPS: { title: string; intro: string; items: Feature[] }[] = [
   },
   {
     title: "De basis",
-    intro: "Waar alles in Mavix mee begint.",
+    intro: "Waar alles in Mafix mee begint.",
     items: [
       {
         icon: Palette,
@@ -150,7 +150,7 @@ export function FeaturesShowcase() {
           <h2 className="mkt-h2" id="ft-title">
             Alles wat er verder bij hoort.
           </h2>
-          <p className="hs-lead">Naast reviews, social en e-mail helpt Mavix je met vindbaarheid, planning en overzicht.</p>
+          <p className="hs-lead">Naast reviews, social en e-mail helpt Mafix je met vindbaarheid, planning en overzicht.</p>
         </Reveal>
         <div className="ft-groups">
           {GROUPS.map((g) => (

@@ -113,15 +113,15 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
           <p className="int-waiting" role="status">
             <Clock size={14} aria-hidden="true" />
             <span>
-              <strong>Goedkeuring van Meta vereist.</strong> Bij je laatste koppelpoging gaf Meta de machtigingen voor Facebook-pagina&apos;s niet vrij: Mavix heeft daarvoor nog geen goedkeuring van Meta (App Review). Er is niets gekoppeld. Je kunt Facebook-posts al voorbereiden en inplannen.
-              {status?.instagramPage ? " Tot die tijd gebruikt Mavix de pagina van je Instagram-koppeling (" + status.instagramPage + ")." : ""}
+              <strong>Goedkeuring van Meta vereist.</strong> Bij je laatste koppelpoging gaf Meta de machtigingen voor Facebook-pagina&apos;s niet vrij: Mafix heeft daarvoor nog geen goedkeuring van Meta (App Review). Er is niets gekoppeld. Je kunt Facebook-posts al voorbereiden en inplannen.
+              {status?.instagramPage ? " Tot die tijd gebruikt Mafix de pagina van je Instagram-koppeling (" + status.instagramPage + ")." : ""}
             </span>
           </p>
         )}
         {s === "missing_permissions" && <small>Niet alle gevraagde machtigingen zijn gegeven{status?.missing?.length ? " (" + status.missing.join(", ") + ")" : ""}. Koppel opnieuw en sta alle toegang toe.</small>}
         {s === "expired" && <small>De toegang is verlopen. Koppel opnieuw om weer te publiceren.</small>}
         {s === "disconnected" && status?.instagramPage && <small>Nu via je Instagram-koppeling: {status.instagramPage}. Koppel een eigen pagina om een andere te kiezen.</small>}
-        {s === "not_configured" && !demo && <small>De Meta-app van Mavix is op deze server nog niet ingesteld.</small>}
+        {s === "not_configured" && !demo && <small>De Meta-app van Mafix is op deze server nog niet ingesteld.</small>}
         {s === "selection_required" && (
           <div className="int-section">
             <h3>Welke Facebook-pagina?</h3>
@@ -176,7 +176,7 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
         </button>
       )}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Facebook-pagina ontkoppelen?" confirmLabel="Ontkoppelen" onConfirm={() => void disconnect()}>
-        Mavix wist de opgeslagen toegang tot je Facebook-pagina. Ingeplande Facebook-posts worden daarna niet meer geplaatst. Op Facebook zelf wordt niets verwijderd. Wil je Mavix ook in Facebook de toegang ontnemen, doe dat dan bij Instellingen › Zakelijke integraties.
+        Mafix wist de opgeslagen toegang tot je Facebook-pagina. Ingeplande Facebook-posts worden daarna niet meer geplaatst. Op Facebook zelf wordt niets verwijderd. Wil je Mafix ook in Facebook de toegang ontnemen, doe dat dan bij Instellingen › Zakelijke integraties.
       </ConfirmDialog>
     </li>
   );

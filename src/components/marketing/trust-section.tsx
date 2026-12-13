@@ -6,7 +6,7 @@ export function TrustSection() {
       <div className="mkt-container">
         <Reveal>
           <p className="mkt-trust-label">
-            Mavix wordt gebouwd samen met de eerste ondernemers die ermee
+            Mafix wordt gebouwd samen met de eerste ondernemers die ermee
             werken.
           </p>
         </Reveal>

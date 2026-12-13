@@ -38,6 +38,6 @@ export const toRow = (f: z.infer<typeof formInput>) => ({
 });
 export function checkDoubleOptIn(f: { doubleOptIn: boolean }) {
   if (f.doubleOptIn && !emailConfigured())
-    throw new HttpError(400, "Dubbele bevestiging vereist dat Mavix e-mail kan versturen. Dat is nog niet ingesteld; zet deze optie uit of vraag de beheerder om e-mail in te stellen.");
+    throw new HttpError(400, "Dubbele bevestiging vereist dat Mafix e-mail kan versturen. Dat is nog niet ingesteld; zet deze optie uit of vraag de beheerder om e-mail in te stellen.");
 }
 

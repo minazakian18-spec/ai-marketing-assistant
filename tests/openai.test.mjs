@@ -84,7 +84,7 @@ test("OpenAI errors: exhausted credit, rate limit, bad key and unknown model giv
     const usage = load("src/lib/server/ai-usage.ts");
     const ai = load("src/lib/server/ai.ts");
     const cases = [
-      [apiError(OpenAI.RateLimitError, 429, "insufficient_quota"), 503, /AI-tegoed van Mavix is op/],
+      [apiError(OpenAI.RateLimitError, 429, "insufficient_quota"), 503, /AI-tegoed van Mafix is op/],
       [apiError(OpenAI.RateLimitError, 429, "rate_limit_exceeded"), 429, /even druk/],
       [apiError(OpenAI.AuthenticationError, 401, "invalid_api_key"), 503, /niet goed geconfigureerd/],
       [apiError(OpenAI.NotFoundError, 404, "model_not_found"), 503, /model is niet beschikbaar/],
@@ -156,7 +156,7 @@ test("conservative defaults: short output limits and modest quotas", () => {
 const agentRequest = (body, headers = {}) =>
   new Request(origin + "/api/agent", { method: "POST", headers: { origin, "Content-Type": "application/json", "Idempotency-Key": "agent-key-123456", ...headers }, body: JSON.stringify(body) });
 
-test("Mavix Agent: answers from the caller's own workspace, metered, only allow-listed links", (t) =>
+test("Mafix Agent: answers from the caller's own workspace, metered, only allow-listed links", (t) =>
   withEnv({ OPENAI_API_KEY: FAKE_KEY }, async () => {
     quiet(t);
     const tables = {
@@ -185,10 +185,10 @@ test("Mavix Agent: answers from the caller's own workspace, metered, only allow-
 
     setReply(async () => ({ status: "completed", output_text: "Kijk hier.\nACTIE: https://evil.example", usage: { input_tokens: 1, output_tokens: 1 } }));
     const second = await (await route.POST(agentRequest({ text: "Waar?" }, { "Idempotency-Key": "agent-key-999999" }))).json();
-    assert.equal(second.reply.action, null, "links outside Mavix are dropped");
+    assert.equal(second.reply.action, null, "links outside Mafix are dropped");
   }));
 
-test("Mavix Agent: no key means no AI call (navigation fallback in the browser)", (t) =>
+test("Mafix Agent: no key means no AI call (navigation fallback in the browser)", (t) =>
   withEnv({ OPENAI_API_KEY: undefined }, async () => {
     quiet(t);
     const tables = { business_profiles: [{ workspace_id: "w1", data: {} }] };
@@ -199,7 +199,7 @@ test("Mavix Agent: no key means no AI call (navigation fallback in the browser)"
     assert.equal(tables.ai_usage.length, 0);
   }));
 
-test("Mavix Agent: logged-out, pending-beta and cross-site requests are refused before any AI call", (t) =>
+test("Mafix Agent: logged-out, pending-beta and cross-site requests are refused before any AI call", (t) =>
   withEnv({ OPENAI_API_KEY: FAKE_KEY }, async () => {
     quiet(t);
     const pending = setup({ business_profiles: [] }, { access: "pending" });

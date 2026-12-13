@@ -3,7 +3,7 @@ import { Bookmark, CalendarDays, Check, Clock, FileText, Heart, MessageCircle, M
 import { BrandIcon } from "@/components/brand-icon";
 import { InView } from "./in-view";
 
-// Product illustrations for the homepage. They mirror real Mavix screens; all
+// Product illustrations for the homepage. They mirror real Mafix screens; all
 // names, reviews, posts and e-mails are illustrative examples and are labelled
 // as such, never presented as customers or results.
 
@@ -40,7 +40,7 @@ export function ReviewDemo() {
       </div>
       <div className="hs-reply">
         <span className="hs-reply-label">
-          <MavixMark /> Voorstel van Mavix
+          <MavixMark /> Voorstel van Mafix
         </span>
         <p>
           <span className="hs-type">Wat leuk om te lezen, Sanne! Fijn dat de truffelpizza zo goed beviel.</span>{" "}

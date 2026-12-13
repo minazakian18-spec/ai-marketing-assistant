@@ -73,7 +73,7 @@ function setup(t, { forms, email = false } = {}) {
   process.env.OAUTH_ENCRYPTION_KEY = Buffer.alloc(32, 3).toString("base64");
   if (email) {
     process.env.EMAIL_API_KEY = "re_fixture";
-    process.env.EMAIL_FROM = "Mavix <noreply@example.com>";
+    process.env.EMAIL_FROM = "Mafix <noreply@example.com>";
   } else {
     delete process.env.EMAIL_API_KEY;
     delete process.env.EMAIL_FROM;

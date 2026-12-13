@@ -6,7 +6,7 @@ import { audienceValid } from "@/lib/email-send";
 
 const headers = { "Cache-Control": "private, no-store" };
 
-// Pre-flight for one campaign: can Mavix send, how many consented recipients,
+// Pre-flight for one campaign: can Mafix send, how many consented recipients,
 // how many contacts are left out for lack of consent, and delivery numbers.
 export async function GET(request: Request) {
   try {

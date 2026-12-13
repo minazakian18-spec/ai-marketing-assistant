@@ -88,7 +88,7 @@ export async function completeInstagram(code:string){
  const token=long.access_token as string;
  const me=await metaJson(igGraph('/me?fields=user_id,username,name'),{headers:{Authorization:'Bearer '+token}},'instagram');
  const missing=metaScopes.instagram.filter(s=>granted.length&&!granted.includes(s));
- if(missing.length)throw new HttpError(403,'Geef Mavix toegang tot je Instagram-berichten om de Inbox te gebruiken.');
+ if(missing.length)throw new HttpError(403,'Geef Mafix toegang tot je Instagram-berichten om de Inbox te gebruiken.');
  await metaJson(igGraph('/me/subscribed_apps?subscribed_fields=messages'),{method:'POST',headers:{Authorization:'Bearer '+token}},'instagram');
  return {token,expiresIn:Number(long.expires_in)||5184000,accountId:String(me.user_id||me.id),name:me.username?'@'+me.username:String(me.name||'Instagram'),granted:granted.length?granted:metaScopes.instagram};
 }
@@ -99,7 +99,7 @@ export async function completeInstagram(code:string){
 // type is refused, never used silently) and carry the required permissions.
 // Then the long-lived (60 days) user token; Page tokens derived from it do not
 // expire, but access ends at data_access_expires_at or when the user revokes it.
-export class InstagramTokenTypeError extends HttpError{constructor(public tokenType:string){super(400,'De Meta-configuratie voor Instagram gebruikt een verkeerd tokentype. Mavix heeft een configuratie met "User access token" nodig.');}}
+export class InstagramTokenTypeError extends HttpError{constructor(public tokenType:string){super(400,'De Meta-configuratie voor Instagram gebruikt een verkeerd tokentype. Mafix heeft een configuratie met "User access token" nodig.');}}
 export async function completeInstagramFacebook(code:string){
  const appId=process.env.META_CLIENT_ID!,secret=process.env.META_CLIENT_SECRET!;
  const short=await metaJson(graph('/oauth/access_token?'+new URLSearchParams({client_id:appId,client_secret:secret,redirect_uri:metaCallback('instagram'),code})),{},'instagram').catch(e=>{throw e instanceof HttpError&&!(e as {provider?:{retryable?:boolean}}).provider?.retryable?new HttpError(400,'De Instagram-autorisatie is verlopen of al gebruikt. Probeer opnieuw.'):e;});
@@ -112,7 +112,7 @@ export async function completeInstagramFacebook(code:string){
  const messagingMissing=metaScopes.instagramMessaging.filter(s=>!granted.includes(s));
  // Permission names (never tokens) travel along, so the customer and the logs
  // see exactly which right the Meta configuration did not grant.
- if(missing.length)throw Object.assign(new HttpError(403,'Geef Mavix toegang tot je Instagram-account, berichten en gekoppelde Facebook-pagina.'),{missing});
+ if(missing.length)throw Object.assign(new HttpError(403,'Geef Mafix toegang tot je Instagram-account, berichten en gekoppelde Facebook-pagina.'),{missing});
  const long=await metaJson(graph('/oauth/access_token?'+new URLSearchParams({grant_type:'fb_exchange_token',client_id:appId,client_secret:secret,fb_exchange_token:short.access_token})),{},'instagram');
  const userToken=String(long.access_token||'');
  if(!userToken)throw new HttpError(502,'Meta gaf geen blijvende toegang terug.');
@@ -142,7 +142,7 @@ export async function listInstagramAccounts(userToken:string,{messaging=true}:{m
  return out;
 }
 
-export const INSTAGRAM_TAKEN='Dit Instagram-account is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel het daar eerst.';
+export const INSTAGRAM_TAKEN='Dit Instagram-account is al gekoppeld aan een andere Mafix-werkruimte. Ontkoppel het daar eerst.';
 // One Instagram account per workspace: webhooks are routed by its id. The
 // unique index of 202610080002_instagram_unique_account.sql enforces this
 // under concurrent requests (unique violation -> 409 as well).
@@ -227,7 +227,7 @@ export async function metaConnection(workspaceId:string,provider:MetaProvider,{m
  const {data:c,error}=await db.from('integration_connections').select('*').eq('workspace_id',workspaceId).eq('provider',provider).single();
  if(error||!c?.encrypted_credentials||c.status==='disconnected')throw new HttpError(409,'Verbind eerst dit kanaal.');
  if(c.status==='reconnect_required')throw new HttpError(409,'Verbind dit kanaal opnieuw.');
- if(c.status==='selection_required'||!c.provider_account_id)throw new HttpError(409,'Kies eerst welk account Mavix gebruikt.');
+ if(c.status==='selection_required'||!c.provider_account_id)throw new HttpError(409,'Kies eerst welk account Mafix gebruikt.');
  if(messaging&&provider==='instagram'&&!instagramMessaging(c))throw new HttpError(409,'Instagram-berichten zijn nog niet ingeschakeld. Hiervoor is extra Meta-toestemming nodig (zie Integraties).');
  let creds=decrypt<MetaCredentials>(c.encrypted_credentials,workspaceId+':'+provider);
  // Facebook Login: the Page token does not expire by itself; Meta's data

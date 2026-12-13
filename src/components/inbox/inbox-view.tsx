@@ -422,14 +422,14 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
 
   async function ai(action: "reply" | "summary") {
     if (!detail) return null;
-    if (demo) throw new Error("Mavix-voorstellen werken alleen met een echt account.");
+    if (demo) throw new Error("Mafix-voorstellen werken alleen met een echt account.");
     const d = await api<{ text: string }>(`/api/inbox/${detail.conversation.id}/ai`, { method: "POST", body: JSON.stringify({ action }) });
     return d.text;
   }
 
   async function rewrite(draft: string, style: RewriteStyle) {
     if (!detail) return null;
-    if (demo) throw new Error("Mavix-voorstellen werken alleen met een echt account.");
+    if (demo) throw new Error("Mafix-voorstellen werken alleen met een echt account.");
     const d = await api<{ text: string }>(`/api/inbox/${detail.conversation.id}/ai`, { method: "POST", body: JSON.stringify({ action: "rewrite", draft, style }) });
     return d.text;
   }
@@ -498,7 +498,7 @@ export function InboxView({ fixed }: { fixed?: Channel }) {
       </div>
     )
   ) : demo || channel === "" ? undefined : channel === "gmail" ? (
-    // Gmail is not read into the Inbox (restricted Google scope); sending from Mavix still works.
+    // Gmail is not read into the Inbox (restricted Google scope); sending from Mafix still works.
     <div className="ib-list-connect">
       <BrandIcon brand="gmail" size={22} />
       <p>E-mail lezen komt later beschikbaar. Je kunt wel e-mails en campagnes versturen vanaf je eigen adres.</p>

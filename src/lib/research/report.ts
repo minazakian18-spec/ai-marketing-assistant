@@ -40,7 +40,7 @@ function summary(input: ResearchInput, findings: Finding[]) {
     good ? `${good} ${good === 1 ? "sterk punt" : "sterke punten"}` : "",
   ].filter(Boolean);
   return [
-    counts.length ? `Mavix vond voor ${subject} ${counts.join(" en ")}.` : `Mavix vond voor ${subject} nog geen duidelijke conclusies.`,
+    counts.length ? `Mafix vond voor ${subject} ${counts.join(" en ")}.` : `Mafix vond voor ${subject} nog geen duidelijke conclusies.`,
     uncertain ? `${uncertain} ${uncertain === 1 ? "onderdeel kon" : "onderdelen konden"} niet worden beoordeeld omdat de gegevens ontbreken.` : "",
     top ? `De grootste winst zit nu in: ${top.title.charAt(0).toLowerCase() + top.title.slice(1)}.` : "Er zijn geen dringende verbeterpunten gevonden.",
   ]
@@ -65,8 +65,8 @@ function plan(findings: Finding[]): ActionWeek[] {
 }
 
 const NOT_YET = [
-  { label: "Concurrenten in de buurt", reason: "Een vergelijking met concurrenten is nog niet beschikbaar in Mavix." },
-  { label: "Drukte per dag en tijdstip", reason: "Mavix heeft nog geen koppeling met reserverings- of kassasystemen." },
+  { label: "Concurrenten in de buurt", reason: "Een vergelijking met concurrenten is nog niet beschikbaar in Mafix." },
+  { label: "Drukte per dag en tijdstip", reason: "Mafix heeft nog geen koppeling met reserverings- of kassasystemen." },
 ];
 
 export function buildReport(input: ResearchInput, findings: Finding[], period: string, now = new Date()): ResearchReport {
@@ -106,5 +106,5 @@ export function answerFromReport(question: string, report: ResearchReport) {
       : "Het onderzoek vond geen dringende verbeterpunten. Houd vast wat goed gaat en kijk volgende maand opnieuw.";
   }
   const best = scored.slice(0, 2).map((x) => x.f);
-  return best.map((f) => `${f.title}. ${f.found} ${f.status === "uncertain" ? "Dit kon Mavix nog niet goed beoordelen." : f.action}`).join("\n\n");
+  return best.map((f) => `${f.title}. ${f.found} ${f.status === "uncertain" ? "Dit kon Mafix nog niet goed beoordelen." : f.action}`).join("\n\n");
 }

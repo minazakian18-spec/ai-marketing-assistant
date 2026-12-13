@@ -7,7 +7,7 @@ import type { Entry } from "./model";
 
 /**
  * One compact calendar item: channel icon, time, short title, and the status
- * as colour (left bar + soft tint) and in the accessible name. Mavix content
+ * as colour (left bar + soft tint) and in the accessible name. Mafix content
  * made by autopilot/Agent gets a small sparkle; own content no extra icon.
  */
 export function EntryChip({

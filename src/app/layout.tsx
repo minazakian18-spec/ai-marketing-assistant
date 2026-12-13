@@ -19,8 +19,8 @@ const inter = Inter({
 // (favicon.ico, icon.svg, apple-icon.png) and the web manifest.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  ...pageMetadata({ title: "Mavix — AI-marketingsoftware voor ondernemers", description: SITE_DESCRIPTION, path: "/", absoluteTitle: true }),
-  title: { default: "Mavix — AI-marketingsoftware voor ondernemers", template: "%s | Mavix" },
+  ...pageMetadata({ title: "Mafix — AI-marketingsoftware voor ondernemers", description: SITE_DESCRIPTION, path: "/", absoluteTitle: true }),
+  title: { default: "Mafix — AI-marketingsoftware voor ondernemers", template: "%s | Mafix" },
   alternates: undefined,
   applicationName: SITE_NAME,
   formatDetection: { telephone: false },

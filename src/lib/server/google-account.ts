@@ -9,7 +9,7 @@ import { oauthStateMatches } from "../security";
 import { checkBusinessConnection } from "./google-business";
 import { cleanupCalendar } from "./calendar";
 
-// One Google account for all of Mavix ("Koppel Google"): one consent screen
+// One Google account for all of Mafix ("Koppel Google"): one consent screen
 // with the minimal scopes Google verifies, one token, one disconnect.
 //
 // The token is stored per service in the existing rows (gmail,
@@ -19,7 +19,7 @@ import { cleanupCalendar } from "./calendar";
 // same account and the same grant; disconnecting revokes that grant at Google
 // and clears all four rows.
 
-// No "profile": Mavix only needs the account id and verified email (userinfo sub/email).
+// No "profile": Mafix only needs the account id and verified email (userinfo sub/email).
 export const GOOGLE_SCOPES = [
   "openid",
   "email",
@@ -62,7 +62,7 @@ async function exchange(body: Record<string, string>): Promise<Token> {
   return { access_token: d.access_token, expires_in: d.expires_in, ...(typeof d.refresh_token === "string" && d.refresh_token ? { refresh_token: d.refresh_token } : {}), ...(typeof d.scope === "string" ? { scope: d.scope } : {}) };
 }
 
-/** The refresh token Mavix already holds for this workspace and Google account (any service row). */
+/** The refresh token Mafix already holds for this workspace and Google account (any service row). */
 async function storedRefreshToken(workspaceId: string, sub?: string) {
   const { data } = await db().from("integration_connections").select("provider,provider_account_id,encrypted_credentials,status").eq("workspace_id", workspaceId).in("provider", providers);
   for (const row of data || []) {
@@ -77,7 +77,7 @@ async function storedRefreshToken(workspaceId: string, sub?: string) {
   return undefined;
 }
 
-/** Revokes the grant at Google (all services at once). Failures never block disconnecting in Mavix. */
+/** Revokes the grant at Google (all services at once). Failures never block disconnecting in Mafix. */
 async function revoke(token: string) {
   const r = await fetch("https://oauth2.googleapis.com/revoke", {
     method: "POST",
@@ -116,7 +116,7 @@ export async function handleGoogleAccount(request: Request, action: string) {
 
     if (reading) return NextResponse.json(await googleStatus(auth.workspaceId), { headers });
 
-    // ---------- connect: one consent screen for every Mavix service
+    // ---------- connect: one consent screen for every Mafix service
     if (action === "connect" && method === "POST") {
       if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, "Google-koppeling vereist configuratie.");
       encrypt({}, auth.workspaceId + ":gmail"); // the encryption key must work before consent
@@ -125,7 +125,7 @@ export async function handleGoogleAccount(request: Request, action: string) {
       const { error } = await db().from("oauth_states").insert({ token_hash: hash(state), workspace_id: auth.workspaceId, user_id: auth.user.id, provider: PROVIDER, verifier, expires_at: new Date(Date.now() + 600000).toISOString() });
       if (error) throw error;
       (await cookies()).set(COOKIE, state, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/", maxAge: 600 });
-      // Consent (and a new refresh token) only when Mavix holds none yet.
+      // Consent (and a new refresh token) only when Mafix holds none yet.
       const { data: reconnect, error: stateError } = await db().from("integration_connections").select("provider")
         .eq("workspace_id", auth.workspaceId).in("provider", providers).eq("status", "reconnect_required").limit(1);
       if (stateError) throw new HttpError(503, "De Google-koppeling kon niet worden gecontroleerd.");

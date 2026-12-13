@@ -123,7 +123,7 @@ export async function listApplications() {
   return (data || []).map((a) => ({ ...(a as ApplicationRow), events: (events || []).filter((ev) => ev.application_id === a.id) }));
 }
 
-// Finds the existing Mavix account (and its own workspace) for an e-mail.
+// Finds the existing Mafix account (and its own workspace) for an e-mail.
 async function ownerWorkspace(email: string): Promise<string | null> {
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await db().auth.admin.listUsers({ page, perPage: 1000 });
@@ -162,7 +162,7 @@ export async function actOnApplication(id: string, action: AdminAction, actorId:
   if (action === "activate" || action === "suspend") {
     workspaceId ??= await ownerWorkspace(a.email);
     if (!workspaceId)
-      throw new HttpError(409, "Er bestaat nog geen Mavix-account met dit e-mailadres. Vraag de klant eerst een account aan te maken; daarna kun je activeren.");
+      throw new HttpError(409, "Er bestaat nog geen Mafix-account met dit e-mailadres. Vraag de klant eerst een account aan te maken; daarna kun je activeren.");
     change.workspace_id = workspaceId;
   }
 

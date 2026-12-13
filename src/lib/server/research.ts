@@ -169,7 +169,7 @@ export async function runResearch(workspaceId: string, id: string, userId?: stri
     const data = await workspaceData(workspaceId);
     const conns = await connections(workspaceId);
     const connected = (p: string) => conns.find((c) => c.provider === p && c.status === "connected");
-    const sources: SourceInfo[] = [{ id: "profile", label: "Brand Hub", status: "used", note: "Gegevens uit je Mavix-profiel." }];
+    const sources: SourceInfo[] = [{ id: "profile", label: "Brand Hub", status: "used", note: "Gegevens uit je Mafix-profiel." }];
     const profile = profileFacts(data);
     const input: ResearchInput = {
       businessKind: businessKindOf(profile.industry, profile.description),
@@ -217,8 +217,8 @@ export async function runResearch(workspaceId: string, id: string, userId?: stri
     } else sources.push({ id: "website", label: "Website", status: "unavailable", note: "Er staat geen website in je bedrijfsprofiel." });
 
     await setStage(id, "content");
-    sources.push({ id: "content", label: "Content in Mavix", status: "used", note: "Posts die via Mavix zijn gemaakt of gepland." });
-    sources.push({ id: "email", label: "E-mail en contacten", status: "used", note: "Campagnes en contacten in Mavix." });
+    sources.push({ id: "content", label: "Content in Mafix", status: "used", note: "Posts die via Mafix zijn gemaakt of gepland." });
+    sources.push({ id: "email", label: "E-mail en contacten", status: "used", note: "Campagnes en contacten in Mafix." });
     const inboxChannels = ["gmail", "instagram"].filter((p) => connected(p));
     input.inbox = await inboxStats(workspaceId, inboxChannels).catch(() => undefined);
     if (input.inbox) sources.push({ id: "inbox", label: "Inbox", status: "used", note: "Klantgesprekken van de afgelopen 30 dagen." });

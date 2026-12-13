@@ -32,7 +32,7 @@ const normalize = (p: string | null): PlanId | null => (p === "starter" || p ===
 
 export async function workspacePlan(workspaceId: string, now = new Date()): Promise<WorkspacePlan> {
   const { data, error } = await adminClient().from("subscriptions").select("plan,status,billing_interval,current_period_end").eq("workspace_id", workspaceId).maybeSingle();
-  if (error) throw new HttpError(503, "Mavix kan het abonnement tijdelijk niet controleren.");
+  if (error) throw new HttpError(503, "Mafix kan het abonnement tijdelijk niet controleren.");
   const state = billingState(data ? { plan: data.plan, status: data.status, billing_interval: data.billing_interval, current_period_end: data.current_period_end } : null);
   const id = normalize(data?.plan ?? null);
   if ((state === "active" || state === "trialing" || state === "past_due") && id)

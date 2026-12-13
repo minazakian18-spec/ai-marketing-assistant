@@ -1,4 +1,4 @@
-/* Mavix app design system — the single source of truth for the logged-in app.
+/* Mafix app design system — the single source of truth for the logged-in app.
    See docs/DESIGN-SYSTEM.md. Loaded LAST in src/app/(app)/layout.tsx, so it
    settles the older layered sheets (polish, design-system, minimal, soft…);
    the marketing site is not touched. Part 1 holds the tokens, part 2 (bottom
@@ -6,8 +6,8 @@
    tables, forms, overlays, focus.
    Direction (2026-12): the discipline of a mature financial dashboard —
    white surfaces separated by hairlines, compact 32px controls with a fine
-   control shadow, a navy ink, two greys, and one Mavix indigo taken from the
-   logo (#5D3AD1) as the only accent: primary action, active state, Mavix AI.
+   control shadow, a navy ink, two greys, and one Mafix indigo taken from the
+   logo (#5D3AD1) as the only accent: primary action, active state, Mafix AI.
    No gradients, glows or decorative tiles. Every colour has a meaning. */
 
 .app-shell {
@@ -23,7 +23,7 @@
   --app-nav: #f9fafb;
   --app-line: #e5e8ec;
   --app-line-strong: #d5dbe1;
-  /* Colour: accent (Mavix indigo, from the logo) */
+  /* Colour: accent (Mafix indigo, from the logo) */
   --app-accent: #5a3fd9;
   --app-accent-hover: #4a31c2;
   --app-accent-text: #4a31c2;
@@ -1053,7 +1053,7 @@ html:has(.app-shell) body::before {
    primary   one per view: the main action (Opslaan, Publiceren, Versturen)
    secondary supporting actions (Bewerken, Exporteren)
    ghost     low-priority and toolbar actions
-   ai        Mavix AI actions (Voorstel van Mavix, Verbeter met Mavix):
+   ai        Mafix AI actions (Voorstel van Mafix, Verbeter met Mafix):
              secondary weight, purple text, never a gradient
    danger    destructive (Verwijderen, Ontkoppelen); danger-outline/-text for
              the less prominent forms
@@ -1164,7 +1164,7 @@ html:has(.app-shell) body::before {
 .app-shell .button.danger-text:hover:not(:disabled) {
   background: var(--app-danger-bg);
 }
-/* The Mavix mark marks AI actions; inside a button it takes the text colour
+/* The Mafix mark marks AI actions; inside a button it takes the text colour
    (white on primary, purple on ai). */
 .app-shell .button .mavi {
   color: inherit;
@@ -1419,7 +1419,7 @@ html:has(.app-shell) body::before {
   color: var(--app-subtle);
 }
 
-/* Reviews: Mavix' draft answer reads as a quoted proposal (grey surface with
+/* Reviews: Mafix' draft answer reads as a quoted proposal (grey surface with
    a thin accent rule), not as a purple card. */
 .app-shell .main-shell .rv-ai-block,
 .app-shell .main-shell .rv-workspace .rv-ai-block {
@@ -1953,7 +1953,7 @@ html:has(.app-shell) body::before {
   border-radius: var(--app-r-sm);
 }
 
-/* ---------- Mavix Agent page ---------- */
+/* ---------- Mafix Agent page ---------- */
 .app-shell .main-shell .ag-new {
   min-height: var(--app-h-md);
   border-radius: var(--app-r-sm);
@@ -2361,7 +2361,7 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
 
 /* ==========================================================================
    Dashboard (app/(app)/dashboard/page.tsx)
-   One topic per full-width row, 24px between rows: Mavix Agent, Overzicht,
+   One topic per full-width row, 24px between rows: Mafix Agent, Overzicht,
    Jouw to-do's, per kanaal (two compact cards side by side), planning.
    ========================================================================== */
 .app-shell .main-shell .page-body.dash {
@@ -2373,7 +2373,7 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
   min-width: 0;
   margin: 0;
 }
-/* Mavix Agent block: its colour accent lives in dashboard-agent.css. */
+/* Mafix Agent block: its colour accent lives in dashboard-agent.css. */
 /* Per kanaal: compact cards in one row (stacked on phones). */
 .app-shell .main-shell .dash-channels {
   display: grid;
@@ -2457,7 +2457,7 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
 
 /* ==========================================================================
    Reviews (december 2026): search field, prepared replies, rules per star,
-   "Beantwoord met Mavix" side panel and loading skeletons
+   "Beantwoord met Mafix" side panel and loading skeletons
    ========================================================================== */
 
 /* Search: the label is the field (one frame, 36px like every control); the
@@ -2764,7 +2764,7 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
   }
 }
 
-/* "Beantwoord met Mavix": a side panel on the right (was a dialog that
+/* "Beantwoord met Mafix": a side panel on the right (was a dialog that
    Tailwind's margin reset pushed into the top-left corner). */
 .rvb-scrim {
   position: fixed;

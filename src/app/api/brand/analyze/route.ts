@@ -27,9 +27,9 @@ export async function POST(request: Request) {
     await limited("brand-analyze:" + auth.user.id, 4);
     const { url } = input.parse(await request.json());
     const start = /^https?:\/\//i.test(url) ? url : "https://" + url;
-    if (!(await robotsAllows(start))) throw new HttpError(403, "Deze website staat niet toe dat Mavix de pagina leest (robots.txt).");
+    if (!(await robotsAllows(start))) throw new HttpError(403, "Deze website staat niet toe dat Mafix de pagina leest (robots.txt).");
     const home = await safeFetchPage(start, { timeoutMs: 8000, maxBytes: 1_500_000 }).catch(() => null);
-    if (!home || home.status >= 400 || !home.html) throw new HttpError(400, "Mavix kon je website niet openen. Controleer het adres.");
+    if (!home || home.status >= 400 || !home.html) throw new HttpError(400, "Mafix kon je website niet openen. Controleer het adres.");
     const origin = new URL(home.url).origin;
     const links = [...home.html.matchAll(/href=["']([^"'#]+)["']/gi)]
       .map((m) => {

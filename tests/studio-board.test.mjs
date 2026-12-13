@@ -71,7 +71,7 @@ test("notes: pinned first, then newest; search in title and text", () => {
   assert.deepEqual(board.sortNotes(notes, "TERRAS").map((x) => x.id), ["c"]);
 });
 
-test("studioItems: kind per item, Facebook and story posts, awaiting approval for Mavix drafts", () => {
+test("studioItems: kind per item, Facebook and story posts, awaiting approval for Mafix drafts", () => {
   const p = (id, extra = {}) => ({ id, caption: "c", hashtags: "", status: "draft", date: "", createdAt: iso, updatedAt: iso, variant: 0, ...extra });
   const items = studio.studioItems({
     posts: [p("ig"), p("fb", { platforms: ["facebook"] }), p("st", { contentType: "Story" }), p("auto", { source: "autopilot" }), p("ag", { campaignId: "c1" })],
@@ -89,7 +89,7 @@ test("studioItems: kind per item, Facebook and story posts, awaiting approval fo
   assert.equal(by.ig.status, "draft");
   assert.equal(by.auto.status, "review");
   assert.equal(by.auto.statusLabel, "Wacht op goedkeuring");
-  assert.equal(by.ag.status, "review", "Mavix Agent campaign drafts wait for approval");
+  assert.equal(by.ag.status, "review", "Mafix Agent campaign drafts wait for approval");
   assert.equal(studio.studioCounts(items).review, 2);
 });
 

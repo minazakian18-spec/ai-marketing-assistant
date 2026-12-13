@@ -51,7 +51,7 @@ import "@/app/ads-module.css";
 
 // Google Ads as one module with four tabs: Overzicht (with Historie behind a
 // link), Advertentie-ideeën, Campagnes and Optimalisaties. Numbers come from
-// Google Ads itself (read-only; Mavix never creates or changes campaigns or
+// Google Ads itself (read-only; Mafix never creates or changes campaigns or
 // spends money). Without a working connection every tab that needs numbers
 // shows a plain empty state; Advertentie-ideeën works from the Brand Hub.
 
@@ -94,7 +94,7 @@ function Module() {
   return (
     <PageLayout
       title="Google Ads"
-      subtitle="Je campagnes en resultaten in één oogopslag, met voorstellen van Mavix die jij goedkeurt."
+      subtitle="Je campagnes en resultaten in één oogopslag, met voorstellen van Mafix die jij goedkeurt."
       className="ads adx"
       actions={
         tab !== "ideas" ? (
@@ -278,7 +278,7 @@ export function Overview({ data, period, setPeriod }: { data: Data; period: Peri
           return (
             <>
               <Head title="Overzicht" text={periodText(r)} period={period} setPeriod={setPeriod} data={data} />
-              {noSpend && <p className="ads-connect-note">In deze periode liep er geen advertentie. Kies een andere periode of bekijk de ideeën van Mavix.</p>}
+              {noSpend && <p className="ads-connect-note">In deze periode liep er geen advertentie. Kies een andere periode of bekijk de ideeën van Mafix.</p>}
               <Kpis r={r} />
               <div className="adx-grid">
                 <div className="adx-panel">
@@ -303,7 +303,7 @@ export function Overview({ data, period, setPeriod }: { data: Data; period: Peri
                     <p className="adx-muted">Niets bijzonders in deze periode.</p>
                   )}
                   <Link className="button secondary" href="/ads?tab=analysis">
-                    <Sparkles size={14} aria-hidden="true" /> Laat Mavix analyseren
+                    <Sparkles size={14} aria-hidden="true" /> Laat Mafix analyseren
                   </Link>
                 </div>
               </div>
@@ -480,7 +480,7 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
     const r = await fetch(ADS_BASE + "advice", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify(period.range) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     setThinking(false);
-    if (!r?.ok) return setError(d.error || "Mavix kon nu geen analyse maken. Probeer het later opnieuw.");
+    if (!r?.ok) return setError(d.error || "Mafix kon nu geen analyse maken. Probeer het later opnieuw.");
     onAdvice(d.advice);
   }
   return (
@@ -490,7 +490,7 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
           <>
             <Head
               title="Optimalisaties"
-              text="Vaste controles op je eigen Google Ads-cijfers van deze periode. Per punt zie je waar het over gaat, op welke cijfers het is gebaseerd, waarom het telt, wat je kunt doen en wat Mavix niet kan zien. Mavix wijzigt niets in Google Ads."
+              text="Vaste controles op je eigen Google Ads-cijfers van deze periode. Per punt zie je waar het over gaat, op welke cijfers het is gebaseerd, waarom het telt, wat je kunt doen en wat Mafix niet kan zien. Mafix wijzigt niets in Google Ads."
               period={period}
               setPeriod={setPeriod}
               data={data}
@@ -500,10 +500,10 @@ export function Analysis({ data, period, setPeriod, advice, onAdvice }: { data: 
               <div className="adx-empty is-inline">
                 <Sparkles size={20} aria-hidden="true" />
                 <h3>Diepere analyse van {shortDate(r.period.from)} t/m {shortDate(r.period.to)}</h3>
-                <p>Optioneel: Mavix bekijkt je cijfers en Brand Hub als een Google Ads-specialist, met budgetadvies. Een analyse kost 1 credit.</p>
+                <p>Optioneel: Mafix bekijkt je cijfers en Brand Hub als een Google Ads-specialist, met budgetadvies. Een analyse kost 1 credit.</p>
                 <button type="button" className="button primary" disabled={thinking} onClick={() => void ask()}>
                   {thinking ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
-                  {thinking ? "Mavix analyseert je account…" : "Analyseer met Mavix"}
+                  {thinking ? "Mafix analyseert je account…" : "Analyseer met Mafix"}
                 </button>
               </div>
             )}
@@ -533,7 +533,7 @@ function OptimizationList({ r }: { r: AdsReport }) {
   if (!items.length)
     return (
       <p className="adx-opt-none">
-        <Check size={16} aria-hidden="true" /> Geen duidelijke verbeterpunten gevonden in deze periode. Mavix kijkt naar campagnes zonder conversies, lage klikratio, duurder geworden conversies en zoektermen zonder resultaat.
+        <Check size={16} aria-hidden="true" /> Geen duidelijke verbeterpunten gevonden in deze periode. Mafix kijkt naar campagnes zonder conversies, lage klikratio, duurder geworden conversies en zoektermen zonder resultaat.
       </p>
     );
   return (
@@ -678,11 +678,11 @@ export function HistoryTab({ data, period, setPeriod }: { data: Data; period: Pe
 function Empty({ state, what }: { state: AdsState | "approval"; what: string }) {
   if (state === "loading") return <Skeleton />;
   const copy: Record<string, { icon: typeof Plug; title: string; text: string; cta?: string }> = {
-    demo: { icon: Plug, title: "Niet beschikbaar in de testmodus", text: `Met een echt account koppel je Google Ads en zie je hier ${what}. Mavix toont alleen cijfers die Google Ads zelf meet, nooit voorbeeldcijfers.`, cta: "Bekijk de koppeling" },
-    disconnected: { icon: Plug, title: "Koppel Google Ads", text: `Koppel je Google Ads-account om hier ${what} te zien. Mavix leest alleen mee en wijzigt niets.`, cta: "Google Ads koppelen" },
-    choose: { icon: ListChecks, title: "Kies je advertentieaccount", text: `Je bent ingelogd bij Google. Kies nog welk Google Ads-account Mavix mag lezen; daarna zie je hier ${what}.`, cta: "Account kiezen" },
+    demo: { icon: Plug, title: "Niet beschikbaar in de testmodus", text: `Met een echt account koppel je Google Ads en zie je hier ${what}. Mafix toont alleen cijfers die Google Ads zelf meet, nooit voorbeeldcijfers.`, cta: "Bekijk de koppeling" },
+    disconnected: { icon: Plug, title: "Koppel Google Ads", text: `Koppel je Google Ads-account om hier ${what} te zien. Mafix leest alleen mee en wijzigt niets.`, cta: "Google Ads koppelen" },
+    choose: { icon: ListChecks, title: "Kies je advertentieaccount", text: `Je bent ingelogd bij Google. Kies nog welk Google Ads-account Mafix mag lezen; daarna zie je hier ${what}.`, cta: "Account kiezen" },
     reconnect: { icon: RefreshCw, title: "Koppel Google Ads opnieuw", text: "De toegang tot Google Ads is verlopen of ingetrokken. Koppel opnieuw; je instellingen blijven bewaard.", cta: "Opnieuw koppelen" },
-    approval: { icon: Clock, title: "Wacht op goedkeuring van Google", text: "Je koppeling is bewaard. Google beoordeelt nog de API-toegang van Mavix; zodra die is goedgekeurd verschijnen je cijfers hier vanzelf. Je hoeft niets te doen." },
+    approval: { icon: Clock, title: "Wacht op goedkeuring van Google", text: "Je koppeling is bewaard. Google beoordeelt nog de API-toegang van Mafix; zodra die is goedgekeurd verschijnen je cijfers hier vanzelf. Je hoeft niets te doen." },
   };
   const c = copy[state] || copy.disconnected;
   return (
@@ -709,7 +709,7 @@ const PLANNED: { icon: typeof BarChart3; title: string; text: string }[] = [
   { icon: Megaphone, title: "Campagnes", text: "Elke campagne met status, budget en resultaten, en de zoektermen die tot klikken leidden." },
   { icon: Gauge, title: "Analyse", text: "Wat werkt en wat niet, waarom, en wat je nu het beste kunt doen, met budgetadvies." },
   { icon: History, title: "Historie", text: "Je resultaten door de tijd in grafieken, per dag, week of maand." },
-  { icon: ShieldCheck, title: "Veilig", text: "Mavix leest alleen mee. Er verandert nooit iets in Google Ads zonder dat jij het daar zelf doet." },
+  { icon: ShieldCheck, title: "Veilig", text: "Mafix leest alleen mee. Er verandert nooit iets in Google Ads zonder dat jij het daar zelf doet." },
 ];
 
 /** Overview before the connection: what you can prepare, and what you get. */
@@ -720,7 +720,7 @@ function Connect({ state, onLinked }: { state: AdsState; onLinked: () => void })
   const brand = ready ? completion(data.profile).percent : 0;
   const website = !!data.profile.website?.trim();
   const steps = [
-    { title: "Brand Hub voor minstens 80% compleet", text: `Nu ${Math.round(brand)}%. Mavix gebruikt je Brand Hub voor ideeën en analyses.`, done: brand >= 80, href: "/brand-hub", cta: "Brand Hub aanvullen" },
+    { title: "Brand Hub voor minstens 80% compleet", text: `Nu ${Math.round(brand)}%. Mafix gebruikt je Brand Hub voor ideeën en analyses.`, done: brand >= 80, href: "/brand-hub", cta: "Brand Hub aanvullen" },
     { title: "Website ingevuld in Brand Hub", text: "Nodig voor advertenties die naar je site linken.", done: website, href: "/brand-hub", cta: "Website toevoegen" },
   ];
   const done = steps.filter((s) => s.done).length + (state === "connected" ? 1 : 0);
@@ -733,7 +733,7 @@ function Connect({ state, onLinked }: { state: AdsState; onLinked: () => void })
         <p>
           {state === "demo"
             ? "In de testmodus kun je Google Ads niet koppelen. Met een echt account zie je hier je campagnes, resultaten en analyses. Ideeën op basis van je Brand Hub kun je wel al proberen."
-            : "Koppel je Google Ads-account. Daarna zie je hier je echte cijfers en maakt Mavix analyses op basis van je resultaten en je Brand Hub. Mavix leest alleen mee; je kunt de toegang altijd intrekken."}
+            : "Koppel je Google Ads-account. Daarna zie je hier je echte cijfers en maakt Mafix analyses op basis van je resultaten en je Brand Hub. Mafix leest alleen mee; je kunt de toegang altijd intrekken."}
         </p>
       </section>
       <section className="ads-card" aria-labelledby="ads-steps">
@@ -774,7 +774,7 @@ function Connect({ state, onLinked }: { state: AdsState; onLinked: () => void })
             </span>
             <div className="ads-step-text">
               <strong>Koppel je Google Ads-account</strong>
-              <span>Log in met Google en kies het account. Mavix leest alleen mee en wijzigt niets. Nog geen account? Maak het eerst aan bij Google Ads.</span>
+              <span>Log in met Google en kies het account. Mafix leest alleen mee en wijzigt niets. Nog geen account? Maak het eerst aan bij Google Ads.</span>
               <GoogleAdsConnect onChange={changed} />
             </div>
             <span className="ads-step-state">Te doen</span>

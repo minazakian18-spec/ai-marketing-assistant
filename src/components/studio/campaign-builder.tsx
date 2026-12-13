@@ -39,7 +39,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
   const [busy, setBusy] = useState<"" | "all" | CampaignChannel | "save">("");
   const [error, setError] = useState("");
   const name = data.profile.name || "";
-  // The facts the owner gave travel with the subject, so Mavix never has to guess them.
+  // The facts the owner gave travel with the subject, so Mafix never has to guess them.
   const brief = () => [goal.trim(), details.trim() && "Details die kloppen: " + details.trim()].filter(Boolean).join("\n").slice(0, 1000);
 
   async function generate(only?: CampaignChannel) {
@@ -99,7 +99,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
           Details die kloppen <span className="cp-muted">(optioneel)</span>
         </label>
         <input id="cp-details" maxLength={280} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Bijv. prijs, datum, voorwaarden of een link" />
-        <small className="cp-muted">Mavix gebruikt je Brand Hub en alleen de details die je hier geeft. Prijzen, kortingen en data worden nooit verzonnen.</small>
+        <small className="cp-muted">Mafix gebruikt je Brand Hub en alleen de details die je hier geeft. Prijzen, kortingen en data worden nooit verzonnen.</small>
 
         <h2 id="cpb-2" className="cpb-step cpb-step-2">
           <span className="st2-step-n">2</span> Wat wil je maken?
@@ -172,7 +172,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                         <input value={draft.instagram.hashtags} onChange={(e) => set("instagram", { hashtags: e.target.value })} />
                       </label>
                       <label>
-                        Fotobriefing <small className="cp-count">Mavix maakt hier geen afbeeldingen; dit beschrijft welke foto past.</small>
+                        Fotobriefing <small className="cp-count">Mafix maakt hier geen afbeeldingen; dit beschrijft welke foto past.</small>
                         <textarea rows={2} value={draft.instagram.visual_brief} onChange={(e) => set("instagram", { visual_brief: e.target.value })} />
                       </label>
                     </div>

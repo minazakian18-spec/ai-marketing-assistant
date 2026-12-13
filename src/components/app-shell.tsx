@@ -210,7 +210,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
               <Link
                 href="/dashboard"
                 className="brand sidebar-head"
-                aria-label={(workspaceName || "Mavix") + ", naar het dashboard"}
+                aria-label={(workspaceName || "Mafix") + ", naar het dashboard"}
               >
                 <img
                   className="mavix-mark"
@@ -221,8 +221,8 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
                   aria-hidden="true"
                 />
                 <span className="sidebar-head-text">
-                  <strong>{workspaceName || "Mavix"}</strong>
-                  {workspaceName && <small>Mavix</small>}
+                  <strong>{workspaceName || "Mafix"}</strong>
+                  {workspaceName && <small>Mafix</small>}
                 </span>
               </Link>
             )}

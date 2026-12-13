@@ -81,7 +81,7 @@ export function CalendarDetailPanel({
         </div>
         {shown.status === "review" && (
           <p className="cal-panel-notice" role="note">
-            <Sparkles size={14} aria-hidden="true" /> Mavix heeft dit voorbereid. Het wacht op jouw goedkeuring en wordt pas daarna gepland.
+            <Sparkles size={14} aria-hidden="true" /> Mafix heeft dit voorbereid. Het wacht op jouw goedkeuring en wordt pas daarna gepland.
           </p>
         )}
         <div className="cal-panel-body">
@@ -125,7 +125,7 @@ export function CalendarDetailPanel({
           </div>
           <div className="cal-panel-field">
             Gemaakt door
-            <strong>{shown.createdBy === "mavix-ai" ? "Mavix AI" : "Jou"}</strong>
+            <strong>{shown.createdBy === "mavix-ai" ? "Mafix AI" : "Jou"}</strong>
           </div>
         </div>
         {moving && (

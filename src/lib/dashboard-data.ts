@@ -65,7 +65,7 @@ export function mockDashboard(now: Date): {
       [
         "Weekend pasta actie",
         "September klantenactie",
-        "Mavix productvideo",
+        "Mafix productvideo",
         "Een kijkje achter de schermen",
       ][i % 4],
       i % 3 === 1 ? "E-mail" : "Instagram",
@@ -295,7 +295,7 @@ export const relativeTime = (iso: string, now = new Date()) => {
  */
 export function dashboardGreeting(businessName?: string | null, firstName?: string | null) {
   const name = (businessName || "").trim() || (firstName || "").trim();
-  return name ? "Welkom, " + name : "Welkom bij Mavix";
+  return name ? "Welkom, " + name : "Welkom bij Mafix";
 }
 
 export const DASHBOARD_INTRO = "Bekijk hoe je bedrijf ervoor staat en bepaal je volgende stap.";

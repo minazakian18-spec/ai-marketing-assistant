@@ -54,8 +54,8 @@ export function change(m: Metric): { pct: number | null; direction: "up" | "down
 export type GoalKind = "posts_per_month" | "emails_per_month" | "review_rating";
 export type Goal = { kind: GoalKind; target: number };
 export const GOALS: { kind: GoalKind; label: string; unit: string; min: number; max: number; step: number; source: string }[] = [
-  { kind: "posts_per_month", label: "Instagram-posts per maand", unit: "posts", min: 1, max: 60, step: 1, source: "Gepubliceerde of ingeplande posts in Mavix" },
-  { kind: "emails_per_month", label: "E-mailcampagnes per maand", unit: "campagnes", min: 1, max: 20, step: 1, source: "Verstuurde of ingeplande campagnes in Mavix" },
+  { kind: "posts_per_month", label: "Instagram-posts per maand", unit: "posts", min: 1, max: 60, step: 1, source: "Gepubliceerde of ingeplande posts in Mafix" },
+  { kind: "emails_per_month", label: "E-mailcampagnes per maand", unit: "campagnes", min: 1, max: 20, step: 1, source: "Verstuurde of ingeplande campagnes in Mafix" },
   { kind: "review_rating", label: "Gemiddelde Google-score", unit: "sterren", min: 1, max: 5, step: 0.1, source: "Score volgens Google" },
 ];
 
@@ -87,6 +87,6 @@ export function nextActions(blocks: SourceBlock[], counts: { drafts: number; sch
   if (counts.scheduledNext7 === 0) out.push({ title: "Plan content voor de komende 7 dagen", why: "Gemeten: er staat niets ingepland voor de komende week.", href: "/calendar", cta: "Naar de kalender" });
   const clicks = get("search", "Klikken");
   if (clicks && change(clicks).direction === "down" && (change(clicks).pct ?? 0) <= -15) out.push({ title: "Bekijk waarom je minder klikken uit Google krijgt", why: `Gemeten: ${clicks.value} klikken tegenover ${clicks.previous} in de periode ervoor.`, href: "/seo", cta: "Naar SEO Intelligence" });
-  if (counts.brandScore < 80) out.push({ title: "Vul je Brand Hub verder aan", why: `Gemeten: je Brand Hub is voor ${Math.round(counts.brandScore)}% compleet; Mavix schrijft beter met meer context.`, href: "/brand-hub", cta: "Naar Brand Hub" });
+  if (counts.brandScore < 80) out.push({ title: "Vul je Brand Hub verder aan", why: `Gemeten: je Brand Hub is voor ${Math.round(counts.brandScore)}% compleet; Mafix schrijft beter met meer context.`, href: "/brand-hub", cta: "Naar Brand Hub" });
   return out.slice(0, 3);
 }

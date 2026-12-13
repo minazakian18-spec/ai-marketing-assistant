@@ -203,7 +203,7 @@ export function NewsletterForms({ business, canEdit, onClose }: { business: stri
               )}
               <p className="field-note">
                 Andere nieuwsbriefdiensten (zoals Mailchimp of Brevo) synchroniseren niet vanzelf. Gebruik dit formulier op je website, dan komen aanmeldingen
-                direct in Mavix.
+                direct in Mafix.
               </p>
             </>
           )}
@@ -250,7 +250,7 @@ export function NewsletterForms({ business, canEdit, onClose }: { business: stri
                 <input type="checkbox" checked={editing.draft.doubleOptIn} disabled={!meta.emailConfigured && !editing.draft.doubleOptIn} onChange={(e) => set({ doubleOptIn: e.target.checked })} />
                 <span>
                   Dubbele bevestiging: aanmelders bevestigen via een e-mail.
-                  {!meta.emailConfigured && " Nog niet beschikbaar: Mavix kan nog geen e-mail versturen (de beheerder moet dit instellen)."}
+                  {!meta.emailConfigured && " Nog niet beschikbaar: Mafix kan nog geen e-mail versturen (de beheerder moet dit instellen)."}
                 </span>
               </label>
               <label className="contacts-consent-check">

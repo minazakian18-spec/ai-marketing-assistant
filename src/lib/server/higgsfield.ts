@@ -7,7 +7,7 @@ import { videoModel, type VideoInput } from "../media-models";
 // never reaches the browser. Auth "Key KEY_ID:KEY_SECRET"; requests are
 // asynchronous (submit -> queued / in_progress -> completed | failed | nsfw |
 // canceled). Failed, nsfw and canceled requests are not charged by
-// Higgsfield. Results are kept 7 days by Higgsfield, so Mavix copies them to
+// Higgsfield. Results are kept 7 days by Higgsfield, so Mafix copies them to
 // the Bibliotheek right away.
 
 const BASE = "https://api.higgsfield.ai";
@@ -41,7 +41,7 @@ async function call(path: string, init: RequestInit & { idempotencyKey?: string 
 
 /** Safe Dutch message for a provider error (no internals). */
 export function higgsfieldMessage(e: HfError) {
-  if (e.status === 401 || e.status === 403) return e.detail.toLowerCase().includes("balance") ? "Het tegoed van Mavix bij de videoprovider is op. Er is niets afgeschreven; probeer het later opnieuw." : "De videoprovider weigert de sleutel van Mavix. Er is niets afgeschreven.";
+  if (e.status === 401 || e.status === 403) return e.detail.toLowerCase().includes("balance") ? "Het tegoed van Mafix bij de videoprovider is op. Er is niets afgeschreven; probeer het later opnieuw." : "De videoprovider weigert de sleutel van Mafix. Er is niets afgeschreven.";
   if (e.status === 422 || e.status === 400) return "Deze combinatie van instellingen wordt niet ondersteund door dit model.";
   if (e.status === 429) return "De videoprovider is even druk. Probeer het over een paar minuten opnieuw.";
   if (e.status === 504) return "De videoprovider reageerde niet op tijd.";
@@ -70,7 +70,7 @@ export function providerBody(input: VideoInput, urls: { image?: string; images?:
 
 /**
  * Price from Higgsfield's estimate endpoint (also validates the settings).
- * null = no answer (then Mavix reserves a safe ceiling); refused = the
+ * null = no answer (then Mafix reserves a safe ceiling); refused = the
  * settings are not accepted (then nothing is reserved or started).
  */
 export async function estimateUsd(path: string, body: Record<string, unknown>): Promise<{ usd: number | null; refused?: string }> {
@@ -112,7 +112,7 @@ export async function cancelVideo(requestId: string) {
 
 /**
  * Removes a finished request (prompt and files) from Higgsfield right away
- * instead of after their 7-day retention. Only after Mavix has its own copy
+ * instead of after their 7-day retention. Only after Mafix has its own copy
  * in the Bibliotheek; Higgsfield refuses (409) while a request still runs.
  * Best effort: a failure only means Higgsfield deletes it after 7 days.
  */

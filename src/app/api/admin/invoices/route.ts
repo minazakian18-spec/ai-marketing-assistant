@@ -3,7 +3,7 @@ import { z } from "zod";
 import { platformAdmin, failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { adminClient } from "@/lib/server/supabase";
 
-// Mavix staff only: invoices kept by hand per workspace (public.workspace_invoices).
+// Mafix staff only: invoices kept by hand per workspace (public.workspace_invoices).
 // Create one per month, mark it paid, open, overdue or void, or remove it.
 const create = z.object({
   workspaceId: z.string().uuid(),

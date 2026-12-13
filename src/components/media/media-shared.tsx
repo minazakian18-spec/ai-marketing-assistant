@@ -100,7 +100,7 @@ export function EstimateLine({ e, loading, error, blocked }: { e: Estimate | nul
       <strong>Verwacht: {credits(e.credits)}</strong>
       <span>
         {e.basis === "ceiling"
-          ? `De prijs is nu niet op te vragen: Mavix reserveert maximaal ${credits(e.reserve)} en rekent na afloop af.`
+          ? `De prijs is nu niet op te vragen: Mafix reserveert maximaal ${credits(e.reserve)} en rekent na afloop af.`
           : "Schatting. Je betaalt nooit meer dan gereserveerd; mislukt het, dan krijg je alles terug."}
       </span>
     </p>
@@ -232,7 +232,7 @@ export function JobCard({ job, onChange, onVoiceOver, compact = false }: { job: 
   );
 }
 
-/** "Schrijf met Mavix": a short brief becomes a script or a video prompt (one AI text). */
+/** "Schrijf met Mafix": a short brief becomes a script or a video prompt (one AI text). */
 export function ScriptHelper({ kind, seconds, language, onText, disabled }: { kind: "voiceover" | "video"; seconds: number; language: "nl" | "en"; onText: (t: string) => void; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [brief, setBrief] = useState("");
@@ -255,7 +255,7 @@ export function ScriptHelper({ kind, seconds, language, onText, disabled }: { ki
   if (!open)
     return (
       <button type="button" className="button secondary small mdx-ai" disabled={disabled} onClick={() => setOpen(true)}>
-        <Mavi size={14} /> Schrijf met Mavix
+        <Mavi size={14} /> Schrijf met Mafix
       </button>
     );
   return (
@@ -267,7 +267,7 @@ export function ScriptHelper({ kind, seconds, language, onText, disabled }: { ki
         </button>
       </div>
       <input type="text" value={brief} maxLength={1000} placeholder={kind === "voiceover" ? "Bijv. onze nieuwe lunchkaart, vrolijk en uitnodigend" : "Bijv. een cappuccino die wordt ingeschonken, warm ochtendlicht"} onChange={(e) => setBrief(e.target.value)} onKeyDown={(e) => e.key === "Enter" && brief.trim().length >= 3 && !busy && void write()} autoFocus />
-      <small>Mavix gebruikt je Brand Hub en verzint geen prijzen of beloftes. Kost 1 AI-tekst, geen media-credits.</small>
+      <small>Mafix gebruikt je Brand Hub en verzint geen prijzen of beloftes. Kost 1 AI-tekst, geen media-credits.</small>
       {error && (
         <p className="mdx-field-error" role="alert">
           {error}

@@ -7,7 +7,7 @@ import type { Contact } from "@/lib/types";
 // where, plus the GDPR erasure action.
 type Event = { event: string; consent_text: string | null; privacy_policy_version: string | null; privacy_policy_url: string | null; page_url: string | null; method: string; created_at: string };
 const EVENT: Record<string, string> = { subscribe: "Aangemeld", confirm: "Bevestigd via e-mail", unsubscribe: "Afgemeld" };
-const METHOD: Record<string, string> = { form: "via aanmeldformulier", link: "via link", one_click: "via afmeldknop in e-mailprogramma", mavix_user: "door een teamlid in Mavix" };
+const METHOD: Record<string, string> = { form: "via aanmeldformulier", link: "via link", one_click: "via afmeldknop in e-mailprogramma", mavix_user: "door een teamlid in Mafix" };
 const when = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export function ConsentDialog({ contact, canEdit, onClose, onErased }: { contact: Contact; canEdit: boolean; onClose: () => void; onErased: () => void }) {

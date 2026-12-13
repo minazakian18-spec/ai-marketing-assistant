@@ -19,11 +19,11 @@ export async function POST(request: Request) {
     let page;
     try {
       const target = /^https?:\/\//i.test(url) ? url : "https://" + url;
-      if (!(await robotsAllows(target))) throw new HttpError(403, "Deze website staat niet toe dat Mavix de pagina leest (robots.txt).");
+      if (!(await robotsAllows(target))) throw new HttpError(403, "Deze website staat niet toe dat Mafix de pagina leest (robots.txt).");
       page = await safeFetchPage(target, { timeoutMs: 8000, maxBytes: 1_500_000 });
     } catch (e) {
       if (e instanceof HttpError) throw e;
-      throw new HttpError(400, "Mavix kon deze website niet openen. Controleer het adres.");
+      throw new HttpError(400, "Mafix kon deze website niet openen. Controleer het adres.");
     }
     if (page.status >= 400 || !page.html) throw new HttpError(400, "Deze pagina gaf geen leesbare inhoud terug.");
     const facts = extractFacts(page.html);

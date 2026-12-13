@@ -8,7 +8,7 @@ import type { ScanReport } from "@/lib/seo/types";
 
 // Private Google Search Console data for one website. Separate from the
 // public audit: only for properties the connected Google account may read.
-// Real Google numbers; the link to the Mavix analysis (issues per page) is
+// Real Google numbers; the link to the Mafix analysis (issues per page) is
 // shown next to them, never mixed into them.
 
 const norm = (u: string) => {
@@ -105,7 +105,7 @@ export function SearchConsole({ siteId, canManage, report }: { siteId: string; c
   const intro = (
     <p className="seo-note seo-private">
       <Lock size={13} aria-hidden="true" />
-      Privégegevens van Google: alleen zichtbaar voor jouw werkruimte en alleen voor websites waar je Google-account toegang toe heeft in Search Console. Mavix leest alleen; er verandert niets in Search Console.
+      Privégegevens van Google: alleen zichtbaar voor jouw werkruimte en alleen voor websites waar je Google-account toegang toe heeft in Search Console. Mafix leest alleen; er verandert niets in Search Console.
     </p>
   );
 
@@ -178,7 +178,7 @@ export function SearchConsole({ siteId, canManage, report }: { siteId: string; c
 
   const points = data.daily.map((d) => ({ x: d.date, label: shortDate(d.date), values: { clicks: d.clicks, impressions: d.impressions } }));
   const t = trend(data.daily);
-  // Issues per crawled page, from the latest Mavix analysis.
+  // Issues per crawled page, from the latest Mafix analysis.
   const issues = new Map<string, number>();
   for (const p of report?.pages || []) issues.set(norm(p.url), 0);
   for (const r of report?.recommendations || []) for (const u of r.urls) if (issues.has(norm(u))) issues.set(norm(u), (issues.get(norm(u)) || 0) + 1);
@@ -187,7 +187,7 @@ export function SearchConsole({ siteId, canManage, report }: { siteId: string; c
       <div className="seo-gsc-head">
         <p className="seo-note">
           Property <strong>{data.property}</strong> · {shortDate(data.range.start)} t/m {shortDate(data.range.end)}
-          <Info label="Waarom loopt dit achter?">Google verwerkt zoekgegevens met 2 à 3 dagen vertraging. Mavix toont alleen definitieve cijfers.</Info>
+          <Info label="Waarom loopt dit achter?">Google verwerkt zoekgegevens met 2 à 3 dagen vertraging. Mafix toont alleen definitieve cijfers.</Info>
         </p>
         <div className="seo-seg" role="group" aria-label="Periode">
           {["7", "28", "90"].map((d) => (
@@ -241,7 +241,7 @@ export function SearchConsole({ siteId, canManage, report }: { siteId: string; c
         <section className="seo-block">
           <h3>Pagina&apos;s</h3>
           <TopTable rows={data.pages} label="Pagina" path issues={report ? issues : undefined} />
-          {report && <p className="seo-note">&quot;Analyse&quot; komt uit de laatste Mavix-analyse, niet van Google.</p>}
+          {report && <p className="seo-note">&quot;Analyse&quot; komt uit de laatste Mafix-analyse, niet van Google.</p>}
         </section>
       </div>
       {intro}

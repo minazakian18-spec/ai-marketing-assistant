@@ -9,7 +9,7 @@ type Context = { params: Promise<{ id: string }> };
 const input = z.object({ decision: z.enum(["confirm", "cancel"]) });
 const headers = { "Cache-Control": "private, no-store" };
 
-// Confirm or cancel a change Mavix Agent proposed. This is the only place an
+// Confirm or cancel a change Mafix Agent proposed. This is the only place an
 // agent proposal changes the workspace; see lib/server/agent/actions.ts for
 // the rules (own action only, OWNER/ADMIN, once, expiry, audit).
 export async function POST(request: Request, { params }: Context) {

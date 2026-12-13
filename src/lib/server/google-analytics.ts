@@ -8,7 +8,7 @@ import { hash, encrypt, decrypt } from "./crypto";
 import { oauthStateMatches } from "../security";
 
 // Google Analytics 4 ("Koppel Google Analytics" on /inzichten). A separate,
-// optional consent with the analytics.readonly scope. Mavix only reads: it
+// optional consent with the analytics.readonly scope. Mafix only reads: it
 // lists the GA4 properties the user can open, stores the one the user picks
 // and reads visitor reports (Data API). Nothing is changed in Analytics.
 
@@ -76,7 +76,7 @@ async function gaFetch(workspaceId: string, url: string, body?: object) {
   if (!r.ok) {
     console.error(JSON.stringify({ event: "google_analytics_failed", status: r.status, error: JSON.stringify(d).slice(0, 300) }));
     if (r.status === 401) throw new HttpError(409, "Koppel Google Analytics opnieuw.");
-    if (/SERVICE_DISABLED|has not been used|is disabled/i.test(JSON.stringify(d))) throw new HttpError(503, "Mavix wacht nog op toegang tot Google Analytics. Je koppeling is bewaard.");
+    if (/SERVICE_DISABLED|has not been used|is disabled/i.test(JSON.stringify(d))) throw new HttpError(503, "Mafix wacht nog op toegang tot Google Analytics. Je koppeling is bewaard.");
     throw new HttpError(502, "Google Analytics kon niet worden geladen.");
   }
   return d;

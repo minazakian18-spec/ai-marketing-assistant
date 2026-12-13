@@ -8,7 +8,7 @@ import { tableError } from "@/lib/server/contact-sync";
 // Public endpoint for the customer's own website contact form (Contacten →
 // Bronnen → Websiteformulier). Accepts JSON (fetch, CORS) or a plain HTML form
 // post. Submissions wait in contact_source_items until the source syncs.
-// Marketing consent only counts through a linked Mavix newsletter form (with
+// Marketing consent only counts through a linked Mafix newsletter form (with
 // its consent text and, when set, double opt-in); without it the contact is
 // stored as "Niet bevestigd" and receives no campaigns.
 

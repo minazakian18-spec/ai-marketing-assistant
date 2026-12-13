@@ -57,7 +57,7 @@ function InstagramSnapshot({ posts }: { posts: Post[] }) {
       </dl>
       <p className="dash-note">
         {failed > 0 ? failed + (failed === 1 ? " post kon niet worden geplaatst. " : " posts konden niet worden geplaatst. ") : ""}
-        Aantallen uit je Mavix-werkruimte.
+        Aantallen uit je Mafix-werkruimte.
       </p>
     </Card>
   );

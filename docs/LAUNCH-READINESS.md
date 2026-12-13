@@ -1,4 +1,4 @@
-# Mavix — klaar voor klanten: stand, keuzes en handmatige stappen
+# Mafix — klaar voor klanten: stand, keuzes en handmatige stappen
 
 Bijgewerkt: 14 oktober 2026 · Branch `mavix-2.0` = `main`
 
@@ -17,7 +17,7 @@ Legenda: **[B]** bevestigd in de code of live getest · **[A]** aanname of nog d
    - **Demo gehouden:** vastleggen dat de demo is geweest. Zonder demo kun je niet goedkeuren.
    - **Goedkeuren:** de status wordt "wacht op betaling" en de klant krijgt een e-mail om een account aan te maken.
    - **Betaling:** "Betaling handmatig bevestigen" (bankoverschrijving) of "Zonder online betaling" (pilot of handmatige factuur). Beide worden vastgelegd.
-   - **Account activeren:** kan alleen na een bevestigde betaling of vrijstelling, en alleen als de klant al een Mavix-account met hetzelfde e-mailadres heeft. De werkruimte van de klant krijgt dan toegang (`workspaces.access_status = approved`).
+   - **Account activeren:** kan alleen na een bevestigde betaling of vrijstelling, en alleen als de klant al een Mafix-account met hetzelfde e-mailadres heeft. De werkruimte van de klant krijgt dan toegang (`workspaces.access_status = approved`).
    - **Afwijzen** (met optionele reden), **Pauzeren** en **Opnieuw beoordelen**.
 3. Elke statuswijziging staat in de geschiedenis (`account_application_events`). Activeren en pauzeren komen ook in `audit_logs`.
 4. **Bestaande klanten loggen gewoon in.** Hun werkruimtes blijven `approved`.
@@ -34,7 +34,7 @@ Legenda: **[B]** bevestigd in de code of live getest · **[A]** aanname of nog d
   - Activeren blijft daarna jouw beslissing.
 - Tot die tijd gebruik je "Betaling handmatig bevestigen" of "Zonder online betaling".
 - **Mollie of Stripe:** Stripe is al geïntegreerd en ondersteunt iDEAL, SEPA en kaarten voor Nederlandse abonnementen. Overstappen naar Mollie is alleen zinvol bij een zakelijke voorkeur, bijvoorbeeld voor lagere iDEAL-kosten of Nederlandse support **[A]**. Een overstap vraagt een nieuwe koppeling.
-- Mavix slaat nooit kaartgegevens op (gehoste Stripe-checkout), en een succespagina na betalen geldt nooit als bewijs: alleen de webhook telt.
+- Mafix slaat nooit kaartgegevens op (gehoste Stripe-checkout), en een succespagina na betalen geldt nooit als bewijs: alleen de webhook telt.
 
 ### Schakelaars (omgevingsvariabelen)
 - `MAVIX_APPLICATIONS=closed`: het aanvraagformulier sluiten.
@@ -44,7 +44,7 @@ Legenda: **[B]** bevestigd in de code of live getest · **[A]** aanname of nog d
 
 ## 2. Transactionele e-mails
 
-- **Gebouwd [B]:** `src/lib/server/email.ts`, met Nederlandse HTML-templates in Mavix-stijl plus een platte-tekstversie voor:
+- **Gebouwd [B]:** `src/lib/server/email.ts`, met Nederlandse HTML-templates in Mafix-stijl plus een platte-tekstversie voor:
   - demo ontvangen en demo ingepland;
   - aanvraag ontvangen, goedgekeurd en afgewezen;
   - betaling gelukt en mislukt;
@@ -59,18 +59,18 @@ Legenda: **[B]** bevestigd in de code of live getest · **[A]** aanname of nog d
   - "betaling gelukt/mislukt": wacht op de Stripe-koppeling hierboven;
   - "demo ingepland": er is nog geen agendakoppeling voor demo's;
   - "beveiligingsmelding": er is nog geen detectie van nieuwe apparaten.
-- **Supabase Auth** (e-mailadres bevestigen, wachtwoord resetten): die mails verstuurt Supabase zelf. De Mavix-templates staan in `docs/email-templates/`; plak ze in Supabase → Authentication → Emails.
+- **Supabase Auth** (e-mailadres bevestigen, wachtwoord resetten): die mails verstuurt Supabase zelf. De Mafix-templates staan in `docs/email-templates/`; plak ze in Supabase → Authentication → Emails.
 - **Geen mail na elke login.** Dat is bewust: het leidt tot meldingsmoeheid.
 
 ### Wat jij instelt
-1. Maak een Resend-account aan en voeg een verzenddomein toe, bijvoorbeeld `mail.webbo-solutions.nl` of je eigen Mavix-domein.
+1. Maak een Resend-account aan en voeg een verzenddomein toe, bijvoorbeeld `mail.webbo-solutions.nl` of je eigen Mafix-domein.
 2. **DNS bij je domeinbeheerder:**
    - **SPF** (TXT) en **DKIM** (CNAME of TXT): Resend toont de exacte records.
    - **DMARC** (TXT `_dmarc`, begin met `p=none` en daarna `quarantine`).
    - Optioneel een **MX/return-path** voor bounces.
 3. Zet bij Hostinger:
    - `EMAIL_API_KEY`;
-   - `EMAIL_FROM` (bijvoorbeeld `Mavix <noreply@jouwdomein>`);
+   - `EMAIL_FROM` (bijvoorbeeld `Mafix <noreply@jouwdomein>`);
    - optioneel `EMAIL_REPLY_TO`.
 4. **Aanbevolen:** zet in Supabase → Authentication → SMTP Settings dezelfde Resend-SMTP, zodat ook de Auth-mails van je eigen domein komen. Supabase heeft standaard een lage verzendlimiet.
 
@@ -85,7 +85,7 @@ Legenda: **[B]** bevestigd in de code of live getest · **[A]** aanname of nog d
 | WhatsApp Business | **Nog geen klik-koppeling.** Een technisch beheerder voert de gegevens in (verborgen onder "Handmatig koppelen") [B] | nee | Embedded Signup vraagt Meta **Tech Provider**-status en Business Verification [A] |
 | Gmail | Knop "Koppelen" → Google-toestemming [B] | ja | `gmail.readonly` is een **restricted scope**: Google-verificatie **plus een jaarlijkse CASA-beveiligingsbeoordeling** door een externe partij. `gmail.send` is sensitive [A] |
 | Google Agenda | Knop "Koppelen" [B] | ja | `calendar.events` is sensitive: Google-verificatie van de app [A] |
-| Google Bedrijfsprofiel / reviews | Knop "Koppelen" → locatie kiezen [B] | ja | **Toegang tot de Business Profile API aanvragen** bij Google. Zonder goedkeuring toont Mavix "API-toegang moet eerst door Google worden goedgekeurd" [B] |
+| Google Bedrijfsprofiel / reviews | Knop "Koppelen" → locatie kiezen [B] | ja | **Toegang tot de Business Profile API aanvragen** bij Google. Zonder goedkeuring toont Mafix "API-toegang moet eerst door Google worden goedgekeurd" [B] |
 | Search Console | Knop "Koppelen" [B] | ja | `webmasters.readonly` is sensitive: Google-verificatie [A] |
 
 Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Google heeft deze app niet geverifieerd") en geldt een limiet van 100 testgebruikers.
@@ -93,14 +93,14 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
 ### Checklist Meta (eenmalig, door jou)
 1. Meta Business Portfolio: voer **Business Verification** uit (KvK-uittreksel, domein).
 2. Zet de Meta-app (Facebook Login for Business en/of Instagram Login) op **Live**. Vul de privacy-URL, de verwijder-URL voor gegevens en het app-icoon in.
-3. Vraag via **App Review** de rechten uit de tabel aan. Voeg per recht een screencast toe van hoe Mavix het gebruikt.
+3. Vraag via **App Review** de rechten uit de tabel aan. Voeg per recht een screencast toe van hoe Mafix het gebruikt.
 4. Webhook: callback `https://mavix.webbo-solutions.nl/api/webhooks/meta`, verificatietoken = `META_WEBHOOK_VERIFY_TOKEN`. Abonneer je op `messages` (Instagram, Messenger, WhatsApp).
 5. Voor WhatsApp met één klik: word **Tech Provider**, maak een Embedded Signup-configuratie aan en laat daarna de klik-koppeling bouwen. Die is nu bewust niet gebouwd.
 
 ### Checklist Google (eenmalig, door jou)
 1. Google Cloud → OAuth-toestemmingsscherm:
-   - app-naam **Mavix**, logo en support-e-mail;
-   - de domeinen `webbo-solutions.nl` (en je toekomstige Mavix-domein) als geautoriseerde domeinen;
+   - app-naam **Mafix**, logo en support-e-mail;
+   - de domeinen `webbo-solutions.nl` (en je toekomstige Mafix-domein) als geautoriseerde domeinen;
    - links naar de privacyverklaring en voorwaarden.
 2. Domein verifiëren in Search Console, vereist voor verificatie van de OAuth-app.
 3. **Verificatie aanvragen** voor de sensitive scopes (Agenda, Search Console, `gmail.send`). Voor `gmail.readonly` volgt ook de CASA-beoordeling. **Overweeg** Gmail eerst zonder lezen (alleen versturen) te lanceren, om de restricted scope te vermijden.
@@ -109,7 +109,7 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
 
 ---
 
-## 4. Google-login met Mavix in plaats van een Supabase-domein
+## 4. Google-login met Mafix in plaats van een Supabase-domein
 
 - **Oorzaak [B]:**
   - Inloggen met Google gaat via Supabase Auth (`signInWithOAuth`).
@@ -117,7 +117,7 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
   - Op het Google-scherm staat dan "doorgaan naar llwfsghipxkddwkgdsuy.supabase.co".
 - **Drie aparte zaken:**
   1. **Custom domain voor Supabase Auth**, bijvoorbeeld `auth.mavix.nl` (betaalde add-on bij Supabase [A]). Daarmee toont Google je eigen domein in plaats van supabase.co.
-  2. **Branding op het toestemmingsscherm:** de app-naam "Mavix" en het logo verschijnen pas na merkverificatie door Google.
+  2. **Branding op het toestemmingsscherm:** de app-naam "Mafix" en het logo verschijnen pas na merkverificatie door Google.
   3. **App-verificatie** voor scopes. Voor gewoon inloggen met `openid email profile` is dat niet nodig, wel voor de integratiescopes hierboven.
 - **Veilig migratieplan (nog niets gewijzigd):**
   1. Activeer het custom domain in Supabase. Het oude `supabase.co`-domein blijft werken.
@@ -125,9 +125,9 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
   3. Zet `NEXT_PUBLIC_SUPABASE_URL` en `SUPABASE_URL` op het custom domain en deploy.
   4. Test inloggen met wachtwoord en met Google.
   5. Verwijder de oude redirect-URI pas na een paar weken.
-- Een **Google Bedrijfsprofiel** voor Mavix zelf verandert niets aan het inlogscherm.
+- Een **Google Bedrijfsprofiel** voor Mafix zelf verandert niets aan het inlogscherm.
 
-### Komt Mavix in aanmerking voor een Google Bedrijfsprofiel?
+### Komt Mafix in aanmerking voor een Google Bedrijfsprofiel?
 - Google staat profielen toe voor bedrijven met **persoonlijk contact met klanten**: een fysieke locatie of een servicegebied waar je klanten bezoekt.
 - Een puur online SaaS-bedrijf zonder klantlocatie **komt doorgaans niet in aanmerking** [A, volgens de richtlijnen van Google].
 - Heeft Webbo Solutions een kantoor met openingstijden waar klanten langskomen, dan kan het wel. Gebruik de echte bedrijfsgegevens; verzin geen adres.
@@ -163,14 +163,14 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
 
 ## 6. Overig
 
-- **"Mavi" versus "Mavix" [B]:**
+- **"Mavi" versus "Mafix" [B]:**
   - Alle 124 vermeldingen van "Mavi" in de interface zijn **bewust**: het is de naam van de AI-assistent (avatar `components/mavi.tsx`, "Mavi is je marketingassistent", "Voorstel van Mavi").
-  - Die zijn niet aangepast. Wil je de assistent ook "Mavix" noemen, dan is dat een productkeuze. Het gaat om ± 60 teksten in 30 bestanden plus de AI-instructies.
-  - Eén inconsistentie om te beslissen: in Content Studio staat "Mavix AI past je tekst aan…" naast "Mavi" elders.
-- **Projecten in Mavix Agent:**
+  - Die zijn niet aangepast. Wil je de assistent ook "Mafix" noemen, dan is dat een productkeuze. Het gaat om ± 60 teksten in 30 bestanden plus de AI-instructies.
+  - Eén inconsistentie om te beslissen: in Content Studio staat "Mafix AI past je tekst aan…" naast "Mavi" elders.
+- **Projecten in Mafix Agent:**
   - "Mappen" heet nu "Projecten". Intern blijft het `agent_folders`.
   - Een project ordent **alleen gesprekken**. Het heeft (nog) geen eigen bestanden, instructies, geheugen of gedeelde rechten.
-- **Social-kleur:** nu Mavix-paars (#6d28d9). E-mail, Reviews en Google Ads zijn ongewijzigd.
+- **Social-kleur:** nu Mafix-paars (#6d28d9). E-mail, Reviews en Google Ads zijn ongewijzigd.
 
 ---
 

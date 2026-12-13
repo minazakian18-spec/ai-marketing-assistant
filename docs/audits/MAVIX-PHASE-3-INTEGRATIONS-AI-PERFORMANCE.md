@@ -1,4 +1,4 @@
-# Mavix — Fase 3: integraties, AI-kwaliteit, automatisering en prestaties
+# Mafix — Fase 3: integraties, AI-kwaliteit, automatisering en prestaties
 
 Datum: 23 oktober 2026 · Basis: fase 2 (`246027f`). De niet-gecommitte contactensynchronisatie valt opnieuw buiten de commit (zie §10).
 
@@ -16,7 +16,7 @@ Datum: 23 oktober 2026 · Basis: fase 2 (`246027f`). De niet-gecommitte contacte
 | Integratie | UI | OAuth / toegang | Lezen | Schrijven | Token vernieuwen | Webhook | Handmatige sync | Geplande sync | Ontkoppelen | Provider-goedkeuring |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Gmail | Integraties, Inbox | Google OAuth + PKCE, versleutelde tokens | ✔ (berichten) | ✔ antwoorden | ✔ automatisch; bij `invalid_grant` → Opnieuw koppelen | — (polling met lease) | ✔ | bij laden van de Inbox | ✔ (cursor + lease gewist) | Google-verificatie voor beperkte scopes (Gmail): eigenaar |
-| Google Agenda | Kalender | Google OAuth | ✔ | ✔ (alleen de Mavix-spiegel) | ✔ | ✔ push-kanaal met token | ✔ | ✔ | ✔ (kanalen opgeruimd) | — |
+| Google Agenda | Kalender | Google OAuth | ✔ | ✔ (alleen de Mafix-spiegel) | ✔ | ✔ push-kanaal met token | ✔ | ✔ | ✔ (kanalen opgeruimd) | — |
 | Google Bedrijfsprofiel + Reviews | Integraties, Reviews | Google OAuth gebouwd | wacht | wacht | ✔ | — | — | — | ✔ | **Wacht op API-toegang van Google (Business Profile API).** Dit is een ander traject dan Google Ads |
 | Google Search Console | SEO | Google OAuth (read-only) | ✔ | — | ✔ | — | ✔ | met SEO-scan | ✔ | — |
 | Instagram | Social, Inbox | Meta (Facebook Login) | ✔ | ✔ publiceren alleen met `instagram_business_content_publish` | ✔; verloopwaarschuwing na 7 dagen | ✔ X-Hub-Signature | ✔ | ✔ (alleen met automatiseringstoestemming) | ✔ | Meta App Review voor berichten/publiceren: eigenaar |
@@ -41,20 +41,20 @@ Bronnen: de code in `src/lib/server/*` en de bestaande tests (o.a. `gmail-backen
 | action | Actie nodig | de klant moet kiezen (bijv. een locatie) of iets vernieuwen |
 | reconnect | Opnieuw koppelen | toegang verlopen of ingetrokken |
 | waiting | Wacht op provider | goedkeuring van Google of Meta ontbreekt nog; de klant hoeft niets te doen |
-| not_configured | Nog niet ingericht | Mavix moet de app of het domein nog instellen |
+| not_configured | Nog niet ingericht | Mafix moet de app of het domein nog instellen |
 | coming_soon | Binnenkort | in ontwikkeling (Google Ads) |
 | not_connected | Niet gekoppeld | kan, maar is nog niet gekoppeld |
 
 - Nieuw in de lijst: **E-mailcampagnes versturen** (eerlijk "Nog niet ingericht" zolang versturen uit staat, met de reden van de server) en **Google Ads** ("Binnenkort", met een expliciete uitleg dat dit los staat van het Bedrijfsprofiel).
 - De UI (`integration-health.tsx`) toont het label als badge. Het aantal dat aandacht vraagt telt alleen Beperkt, Actie nodig en Opnieuw koppelen.
-- Per integratie zichtbaar: status, laatst bijgewerkt, reden, de volgende stap, wie moet handelen (klant of Mavix) en ontbrekende rechten.
+- Per integratie zichtbaar: status, laatst bijgewerkt, reden, de volgende stap, wie moet handelen (klant of Mafix) en ontbrekende rechten.
 - Logs: bestaande tests controleren dat er geen tokens, adressen of berichtinhoud in de logs komen.
 - **Niet gedaan:** een apart veld "laatste mislukte sync" voor de Google- en Meta-koppelingen. `integration_connections` heeft daar geen kolom voor; de mislukte toestand blijkt nu uit de status. Toevoegen vraagt een migratie (voorstel voor fase 4).
 - Een beheerdersscherm met technische diagnostiek per werkruimte bestaat nog niet (voorstel).
 
 ## 3. Veiligheid van AI-acties
 
-| Klasse | Bij Mavix Agent | Goedkeuring |
+| Klasse | Bij Mafix Agent | Goedkeuring |
 |---|---|---|
 | 1. Lezen | 10 tools (`get_*`, `list_*`, `search_*`), alleen de eigen werkruimte, time-out 10 s, resultaat maximaal 6.000 tekens | geen (alleen lezen) |
 | 2. Adviseren | tekst in het gesprek | geen |

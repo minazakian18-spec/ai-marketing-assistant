@@ -60,7 +60,7 @@ export function campaignSummary(ws: WithCampaigns, c: Campaign) {
     drafts: all.filter((s) => s === "draft").length,
     approved: all.filter((s) => s === "approved").length,
     scheduled: all.filter((s) => s === "scheduled").length,
-    // "published"/"sent" in Mavix today comes from the simulation; shown as such by the UI.
+    // "published"/"sent" in Mafix today comes from the simulation; shown as such by the UI.
     done: all.filter((s) => s === "published" || s === "sent").length,
   };
 }
@@ -123,7 +123,7 @@ export type CampaignDraftInput = {
 type ProfileLike = { name?: string; website?: string; address?: string; postalCode?: string; city?: string };
 
 /**
- * Turns a draft (from Content Studio or Mavix Agent) into records: one
+ * Turns a draft (from Content Studio or Mafix Agent) into records: one
  * campaign plus its items, all as drafts. Suggested moments are stored as
  * the items' proposed date; nothing is scheduled or published.
  */

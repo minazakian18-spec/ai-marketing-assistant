@@ -67,7 +67,7 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
       {step === 0 && (
         <>
           <h1 id="pw-onb-title">Hoe heet je zaak?</h1>
-          <p className="pw-lead">Eenmalig. Daarna schrijft Mavix elke post in jouw stijl.</p>
+          <p className="pw-lead">Eenmalig. Daarna schrijft Mafix elke post in jouw stijl.</p>
           <label className="pw-field">
             Naam van je zaak
             <input value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="Bijv. Telepizza Amstelveen" autoFocus />
@@ -125,7 +125,7 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
       {step === 3 && (
         <>
           <h1 id="pw-onb-title">Vaste informatie</h1>
-          <p className="pw-lead">Mavix gebruikt dit alleen als het in een post past.</p>
+          <p className="pw-lead">Mafix gebruikt dit alleen als het in een post past.</p>
           <label className="pw-field">
             Openingstijden
             <input value={form.openingHours} onChange={(e) => set({ openingHours: e.target.value })} placeholder="Bijv. di t/m zo 16:00-22:00" />

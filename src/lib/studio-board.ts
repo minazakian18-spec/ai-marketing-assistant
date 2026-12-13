@@ -1,6 +1,6 @@
 import type { Post } from "./types";
 
-// Content Studio: ideas board, notes, the moments Mavix suggests ideas for
+// Content Studio: ideas board, notes, the moments Mafix suggests ideas for
 // (season and Dutch holidays) and the filters of "Alle content". Pure
 // helpers; records live in the workspace document (workspace.ideas,
 // workspace.notes) and are saved through the WorkspaceProvider.
@@ -15,7 +15,7 @@ export type Idea = {
   id: string;
   title: string;
   note?: string;
-  /** "own": written by the customer; "mavix": suggested by Mavix (AI or, in test mode, rules). */
+  /** "own": written by the customer; "mavix": suggested by Mafix (AI or, in test mode, rules). */
   source: "own" | "mavix";
   /** The moment it was suggested for, e.g. "Koningsdag" or "Herfst". */
   occasion?: string;
@@ -152,7 +152,7 @@ const SEASON_HINT: Record<Season, string> = {
   Herfst: "terug naar de routine, knus binnen en seizoensproducten",
 };
 
-/** What Mavix bases ideas on, shown to the customer so the suggestions are explainable. */
+/** What Mafix bases ideas on, shown to the customer so the suggestions are explainable. */
 export function ideaMoments(now: Date) {
   const season = seasonOf(now);
   return { season, seasonHint: SEASON_HINT[season], occasions: upcomingOccasions(now, 60).slice(0, 6) };
@@ -163,7 +163,7 @@ type ProfileLike = { name?: string; description?: string; productList?: { name?:
 /**
  * Test-mode ideas (no AI): one per upcoming holiday plus one for the season,
  * built from the moment and, when known, a product from the Brand Hub.
- * Clearly generic; Mavix never invents offers, prices or events.
+ * Clearly generic; Mafix never invents offers, prices or events.
  */
 export function ruleIdeas(profile: ProfileLike, now: Date, existing: Pick<Idea, "title">[] = []): Omit<Idea, "id" | "createdAt" | "updatedAt">[] {
   const { season, seasonHint, occasions } = ideaMoments(now);
@@ -204,7 +204,7 @@ export function postKind(p: Pick<Post, "contentType" | "platforms">): ContentKin
 
 /**
  * Content status as the customer sees it. "review" (wacht op goedkeuring):
- * a draft Mavix prepared (autopilot or Mavix Agent) that the owner has not
+ * a draft Mafix prepared (autopilot or Mafix Agent) that the owner has not
  * approved yet; "draft" (concept): the owner's own unfinished work.
  */
 export type ContentStatus = "draft" | "review" | "approved" | "scheduled" | "published" | "failed" | "other";

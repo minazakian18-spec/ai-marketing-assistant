@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { workspace, sameOrigin, failure, limited, audit } from "@/lib/server/access";
 
 // Request deletion of the account and personal data. Recorded in the audit
-// log (event name only), which Mavix administrators see in Beheer; the
+// log (event name only), which Mafix administrators see in Beheer; the
 // administrator verifies the request and carries it out. Nothing is deleted
 // automatically here, so a mistaken click cannot destroy data.
 export async function POST(request: Request) {

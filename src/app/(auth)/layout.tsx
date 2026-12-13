@@ -5,7 +5,7 @@ import { MarketingFooter } from "@/components/marketing/footer";
 
 // Account pages are reachable but not useful in search results.
 export const metadata: Metadata = {
-  title: { default: "Account | Mavix", template: "%s | Mavix" },
+  title: { default: "Account | Mafix", template: "%s | Mafix" },
   robots: { index: false, follow: true },
 };
 export default function AuthLayout({

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacybeleid",
-  description: "Welke gegevens Mavix verwerkt, waarom, met welke diensten en welke rechten je hebt.",
+  description: "Welke gegevens Mafix verwerkt, waarom, met welke diensten en welke rechten je hebt.",
   path: "/privacy",
 });
 
@@ -19,9 +19,9 @@ const sections: LegalSection[] = [
     title: "Wie is verantwoordelijk",
     body: (
       <>
-        <p>Mavix is AI-marketingsoftware voor ondernemers. Voor de gegevens van je eigen account (zoals je naam en e-mailadres) is Mavix de verwerkingsverantwoordelijke.</p>
+        <p>Mafix is AI-marketingsoftware voor ondernemers. Voor de gegevens van je eigen account (zoals je naam en e-mailadres) is Mafix de verwerkingsverantwoordelijke.</p>
         <p>
-          Voor gegevens die jij als ondernemer in Mavix verwerkt over jouw klanten (bijvoorbeeld contacten, reviews en berichten in de Inbox) ben jij de verwerkingsverantwoordelijke en verwerkt Mavix die gegevens in jouw opdracht, als verwerker. De afspraken daarover staan in de <Link href="/verwerkersovereenkomst">verwerkersovereenkomst</Link>.
+          Voor gegevens die jij als ondernemer in Mafix verwerkt over jouw klanten (bijvoorbeeld contacten, reviews en berichten in de Inbox) ben jij de verwerkingsverantwoordelijke en verwerkt Mafix die gegevens in jouw opdracht, als verwerker. De afspraken daarover staan in de <Link href="/verwerkersovereenkomst">verwerkersovereenkomst</Link>.
         </p>
         <Controller />
       </>
@@ -33,7 +33,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Accountgegevens:</strong> naam, e-mailadres, eventueel telefoonnummer en profielfoto, en je inloggegevens. Wachtwoorden worden beheerd door onze inlogdienst (Supabase Auth) en nooit leesbaar door Mavix opgeslagen. Je kunt ook inloggen met Google.
+          <strong>Accountgegevens:</strong> naam, e-mailadres, eventueel telefoonnummer en profielfoto, en je inloggegevens. Wachtwoorden worden beheerd door onze inlogdienst (Supabase Auth) en nooit leesbaar door Mafix opgeslagen. Je kunt ook inloggen met Google.
         </li>
         <li>
           <strong>Aanvragen:</strong> als je een demo of account aanvraagt: naam, bedrijfsnaam, e-mailadres en wat je zelf invult, zoals telefoonnummer, website en bericht.
@@ -45,19 +45,19 @@ const sections: LegalSection[] = [
           <strong>Bestanden:</strong> foto&apos;s, logo&apos;s en AI-beelden in je Bibliotheek. Ze staan in afgeschermde opslag en zijn alleen via tijdelijke, beveiligde links te bekijken.
         </li>
         <li>
-          <strong>Klantgegevens die jij beheert:</strong> contacten en hun toestemming voor nieuwsbrieven, afmeldingen, reviews van je Google-bedrijfsprofiel en berichten uit Instagram in je Inbox, en e-mails die je zelf via Mavix verstuurt. Mavix leest je Gmail-postvak niet.
+          <strong>Klantgegevens die jij beheert:</strong> contacten en hun toestemming voor nieuwsbrieven, afmeldingen, reviews van je Google-bedrijfsprofiel en berichten uit Instagram in je Inbox, en e-mails die je zelf via Mafix verstuurt. Mafix leest je Gmail-postvak niet.
         </li>
         <li>
           <strong>AI-gegevens:</strong> de opdrachten die je geeft, de context uit je Brand Hub die daarbij hoort, en de gegenereerde teksten en beelden. Per AI-aanvraag houden we bij hoeveel tokens en kosten er zijn gebruikt, niet de inhoud.
         </li>
         <li>
-          <strong>Koppelingen:</strong> toegangssleutels (OAuth-tokens) en de toestemmingen die je aan Mavix geeft voor Google- en Meta-diensten.
+          <strong>Koppelingen:</strong> toegangssleutels (OAuth-tokens) en de toestemmingen die je aan Mafix geeft voor Google- en Meta-diensten.
         </li>
         <li>
           <strong>Technische gegevens:</strong> serverlogs die nodig zijn voor beveiliging en foutopsporing, en een auditlog van belangrijke acties (zoals inloggen op een koppeling of een werkruimte deactiveren). We loggen geen tokens, wachtwoorden of berichtinhoud.
         </li>
         <li>
-          <strong>Abonnement en betaling:</strong> je abonnement en de status daarvan. Betaalgegevens worden verwerkt door Stripe, niet door Mavix. Tijdens de besloten beta zijn betaalde abonnementen nog niet actief.
+          <strong>Abonnement en betaling:</strong> je abonnement en de status daarvan. Betaalgegevens worden verwerkt door Stripe, niet door Mafix. Tijdens de besloten beta zijn betaalde abonnementen nog niet actief.
         </li>
       </ul>
     ),
@@ -69,7 +69,7 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Mavix leveren en je account beheren</strong>: uitvoering van de overeenkomst (art. 6 lid 1 sub b AVG).
+            <strong>Mafix leveren en je account beheren</strong>: uitvoering van de overeenkomst (art. 6 lid 1 sub b AVG).
           </li>
           <li>
             <strong>Je aanvraag behandelen en contact met je opnemen</strong>: je toestemming en onze voorbereiding op een overeenkomst (art. 6 lid 1 sub a en b AVG).
@@ -94,10 +94,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Voor AI-teksten en AI-afbeeldingen stuurt Mavix je opdracht en de benodigde context naar OpenAI. Mavix stuurt alleen wat voor die opdracht nodig is. AI-resultaten zijn altijd concepten: jij beslist wat ermee gebeurt.
+          Voor AI-teksten en AI-afbeeldingen stuurt Mafix je opdracht en de benodigde context naar OpenAI. Mafix stuurt alleen wat voor die opdracht nodig is. AI-resultaten zijn altijd concepten: jij beslist wat ermee gebeurt.
         </p>
         <p>
-          AI wordt alleen gebruikt voor de functie die je zelf aanvraagt, zoals een reviewantwoord, een post of een e-mail. Mavix gebruikt jouw gegevens en gegevens uit Google-diensten <strong>niet om algemene AI-modellen te trainen</strong>, niet voor advertenties en verkoopt ze niet.
+          AI wordt alleen gebruikt voor de functie die je zelf aanvraagt, zoals een reviewantwoord, een post of een e-mail. Mafix gebruikt jouw gegevens en gegevens uit Google-diensten <strong>niet om algemene AI-modellen te trainen</strong>, niet voor advertenties en verkoopt ze niet.
         </p>
         <p>
           Hoe lang OpenAI gegevens bewaart en of ze worden gebruikt voor training, hangt af van de voorwaarden van OpenAI voor zakelijke API-klanten. <Pending>De precieze afspraken en het bewaarbeleid worden hier vermeld zodra ze zijn vastgelegd.</Pending>
@@ -110,7 +110,7 @@ const sections: LegalSection[] = [
     title: "Koppelingen met Meta en Google",
     body: (
       <>
-        <p>Je koppelt diensten zelf vanuit Integraties. Mavix vraagt alleen de toestemmingen die nodig zijn voor de functie die je gebruikt.</p>
+        <p>Je koppelt diensten zelf vanuit Integraties. Mafix vraagt alleen de toestemmingen die nodig zijn voor de functie die je gebruikt.</p>
         <p>
           <strong>Instagram en Facebook (Meta):</strong> je professionele Instagram-account en de gekoppelde Facebook-pagina vinden, berichten ontvangen en beantwoorden in je Inbox, en posts publiceren die jij hebt goedgekeurd of ingepland.
         </p>
@@ -146,7 +146,7 @@ const sections: LegalSection[] = [
                   <code>calendar.events</code>
                 </td>
                 <td>Afspraken in je hoofdagenda</td>
-                <td>Je marketingplanning tonen en afspraken die je in Mavix maakt in je agenda zetten.</td>
+                <td>Je marketingplanning tonen en afspraken die je in Mafix maakt in je agenda zetten.</td>
               </tr>
               <tr>
                 <td>
@@ -160,7 +160,7 @@ const sections: LegalSection[] = [
                   <code>gmail.send</code>
                 </td>
                 <td>Alleen het versturen van e-mail</td>
-                <td>E-mails en antwoorden versturen vanaf je eigen adres, als jij op Versturen klikt. Mavix leest, wijzigt of verwijdert je e-mail niet.</td>
+                <td>E-mails en antwoorden versturen vanaf je eigen adres, als jij op Versturen klikt. Mafix leest, wijzigt of verwijdert je e-mail niet.</td>
               </tr>
               <tr>
                 <td>
@@ -174,15 +174,15 @@ const sections: LegalSection[] = [
                   <code>adwords</code>
                 </td>
                 <td>Je Google Ads-accounts, campagnes en hun resultaten</td>
-                <td>Je campagnes en resultaten tonen. Mavix leest alleen; het maakt of wijzigt geen campagnes of budgetten.</td>
+                <td>Je campagnes en resultaten tonen. Mafix leest alleen; het maakt of wijzigt geen campagnes of budgetten.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>Gegevens uit Google-diensten worden niet verkocht, niet gebruikt voor advertenties en niet gebruikt om algemene AI-modellen te trainen. Medewerkers van Mavix kunnen ze niet inzien, behalve met jouw toestemming voor support, als de wet dat vraagt of om misbruik te onderzoeken.</p>
-        <p lang="en">Mavix&apos;s use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+        <p>Gegevens uit Google-diensten worden niet verkocht, niet gebruikt voor advertenties en niet gebruikt om algemene AI-modellen te trainen. Medewerkers van Mafix kunnen ze niet inzien, behalve met jouw toestemming voor support, als de wet dat vraagt of om misbruik te onderzoeken.</p>
+        <p lang="en">Mafix&apos;s use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
         <p>
-          <strong>Ontkoppelen:</strong> ga naar Integraties en klik op Ontkoppelen. Mavix trekt de toegang dan ook bij Google in en wist de opgeslagen sleutels. Je kunt de toegang ook zelf intrekken via{" "}
+          <strong>Ontkoppelen:</strong> ga naar Integraties en klik op Ontkoppelen. Mafix trekt de toegang dan ook bij Google in en wist de opgeslagen sleutels. Je kunt de toegang ook zelf intrekken via{" "}
           <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
         </p>
       </>
@@ -193,7 +193,7 @@ const sections: LegalSection[] = [
     title: "Diensten die we inschakelen",
     body: (
       <>
-        <p>Mavix gebruikt de volgende partijen om de dienst te leveren:</p>
+        <p>Mafix gebruikt de volgende partijen om de dienst te leveren:</p>
         <ul>
           <li>
             <strong>Supabase</strong>: database, inloggen en bestandsopslag.
@@ -228,7 +228,7 @@ const sections: LegalSection[] = [
         <p>Gegevens staan in de database en opslag van Supabase in de Europese Unie (Ierland). Toegangssleutels van koppelingen zijn versleuteld met AES-256-GCM.</p>
         <p>We bewaren gegevens niet langer dan nodig voor het doel waarvoor ze zijn verzameld. Wat we nu al concreet doen:</p>
         <ul>
-          <li>Verbreek je een koppeling, dan verwijdert Mavix direct de toegangssleutels van die koppeling. Bij Google trekken we de toegang ook in.</li>
+          <li>Verbreek je een koppeling, dan verwijdert Mafix direct de toegangssleutels van die koppeling. Bij Google trekken we de toegang ook in.</li>
           <li>Reviews, agenda-afspraken en zoekcijfers uit Google worden opgehaald wanneer je ze bekijkt en alleen bewaard zolang de koppeling actief is.</li>
           <li>Vraag je verwijdering aan, dan verwijderen we je werkruimte en de bijbehorende gegevens binnen 30 dagen.</li>
           <li>Een beveiligingscode voor het koppelen van een dienst is maximaal 10 minuten geldig.</li>
@@ -275,7 +275,7 @@ const sections: LegalSection[] = [
           We reageren binnen één maand op een verzoek. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.
         </p>
         <p>
-          Ben je een klant van een bedrijf dat Mavix gebruikt, bijvoorbeeld omdat je dat bedrijf een bericht of review stuurde? Neem dan eerst contact op met dat bedrijf. Het bedrijf beslist over jouw gegevens; Mavix helpt het bedrijf je verzoek uit te voeren.
+          Ben je een klant van een bedrijf dat Mafix gebruikt, bijvoorbeeld omdat je dat bedrijf een bericht of review stuurde? Neem dan eerst contact op met dat bedrijf. Het bedrijf beslist over jouw gegevens; Mafix helpt het bedrijf je verzoek uit te voeren.
         </p>
       </>
     ),
@@ -285,14 +285,14 @@ const sections: LegalSection[] = [
     title: "Cookies",
     body: (
       <p>
-        Mavix gebruikt alleen cookies en lokale opslag die nodig zijn om in te loggen, je werkruimte te onthouden en koppelingen veilig af te ronden. Er zijn geen analyse- of advertentiecookies. Lees meer in het <Link href="/cookies">cookiebeleid</Link>.
+        Mafix gebruikt alleen cookies en lokale opslag die nodig zijn om in te loggen, je werkruimte te onthouden en koppelingen veilig af te ronden. Er zijn geen analyse- of advertentiecookies. Lees meer in het <Link href="/cookies">cookiebeleid</Link>.
       </p>
     ),
   },
   {
     id: "wijzigingen",
     title: "Wijzigingen",
-    body: <p>We passen dit privacybeleid aan als Mavix verandert of de wet dat vraagt. De datum bovenaan laat zien wanneer het voor het laatst is bijgewerkt. Bij belangrijke wijzigingen informeren we je via je account of per e-mail.</p>,
+    body: <p>We passen dit privacybeleid aan als Mafix verandert of de wet dat vraagt. De datum bovenaan laat zien wanneer het voor het laatst is bijgewerkt. Bij belangrijke wijzigingen informeren we je via je account of per e-mail.</p>,
   },
 ];
 
@@ -302,7 +302,7 @@ export default function PrivacyPage() {
       title="Privacybeleid"
       current="/privacy"
       alternate="/en/privacy"
-      intro="Hoe Mavix omgaat met de gegevens van ondernemers die Mavix gebruiken en van hun klanten: welke gegevens, waarom, met welke diensten en welke rechten je hebt."
+      intro="Hoe Mafix omgaat met de gegevens van ondernemers die Mafix gebruiken en van hun klanten: welke gegevens, waarom, met welke diensten en welke rechten je hebt."
       sections={sections}
     />
   );

@@ -36,7 +36,7 @@ function ReviewDemo() {
       </div>
       <div className="hs-reply">
         <span className="hs-reply-label">
-          <Sparkles size={13} aria-hidden="true" /> Voorstel van Mavix
+          <Sparkles size={13} aria-hidden="true" /> Voorstel van Mafix
         </span>
         <p>
           <span className="hs-type">Wat leuk om te lezen, Sanne! Fijn dat de truffelpizza zo goed beviel.</span>{" "}
@@ -114,9 +114,9 @@ function EmailDemo() {
 }
 
 const products = [
-  { name: "Review AI", title: "Elke review een persoonlijk antwoord", description: "Mavix leest je Google-reviews en stelt een passend antwoord voor in jouw toon. Jij keurt goed met één klik.", demo: <ReviewDemo /> },
-  { name: "Social AI", title: "Posts waarvoor mensen stoppen met scrollen", description: "Van idee tot beeld en caption: Mavix maakt Instagram-content die bij je merk past, klaar om in te plannen.", demo: <SocialDemo /> },
-  { name: "Email AI", title: "Nieuwsbrieven met de uitstraling van een bureau", description: "Mavix schrijft je campagne en zet hem op, met onderwerpregel, beeld en knop. Jij bepaalt wanneer hij de deur uit gaat.", demo: <EmailDemo /> },
+  { name: "Review AI", title: "Elke review een persoonlijk antwoord", description: "Mafix leest je Google-reviews en stelt een passend antwoord voor in jouw toon. Jij keurt goed met één klik.", demo: <ReviewDemo /> },
+  { name: "Social AI", title: "Posts waarvoor mensen stoppen met scrollen", description: "Van idee tot beeld en caption: Mafix maakt Instagram-content die bij je merk past, klaar om in te plannen.", demo: <SocialDemo /> },
+  { name: "Email AI", title: "Nieuwsbrieven met de uitstraling van een bureau", description: "Mafix schrijft je campagne en zet hem op, met onderwerpregel, beeld en knop. Jij bepaalt wanneer hij de deur uit gaat.", demo: <EmailDemo /> },
 ];
 
 export function CoreProducts() {

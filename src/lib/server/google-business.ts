@@ -21,7 +21,7 @@ import {
 
 export const GBP_SCOPES = ["openid", "email", "https://www.googleapis.com/auth/business.manage"];
 export const GBP_MANAGE = "https://www.googleapis.com/auth/business.manage";
-// Why Google refuses the Business Profile APIs for Mavix's Cloud project:
+// Why Google refuses the Business Profile APIs for Mafix's Cloud project:
 //   disabled = access is approved, but one of the three APIs is not switched
 //              on in the Cloud Console (Google's "SERVICE_DISABLED");
 //   quota    = the project has no quota yet (not approved, or another project);
@@ -31,7 +31,7 @@ export const GBP_MANAGE = "https://www.googleapis.com/auth/business.manage";
 // `service` is the API that refused: an API block is only lifted by a
 // successful call to that same API (the reviews API is separate from the
 // account and location APIs, so a working location list proves nothing about
-// reviews). The message names what to do; the customer cannot fix it, Mavix can.
+// reviews). The message names what to do; the customer cannot fix it, Mafix can.
 export type ApiProblem = { kind: "disabled" | "quota" | "project"; service?: string; project?: string };
 const API_NAMES: Record<string, string> = {
   "mybusinessaccountmanagement.googleapis.com": "My Business Account Management API",
@@ -42,10 +42,10 @@ export function apiAccessMessage(p?: ApiProblem | null) {
   const api = API_NAMES[p?.service || ""] || "Business Profile API";
   const where = p?.project ? ` (Google Cloud-project ${p.project})` : "";
   if (p?.kind === "project")
-    return `Google meldt dat Mavix het Google Cloud-project ${p.project} gebruikt, maar de goedkeuring geldt voor project ${process.env.GOOGLE_CLOUD_PROJECT_NUMBER}. De Google-inloggegevens (OAuth-client) van Mavix moeten uit het goedgekeurde project komen.`;
+    return `Google meldt dat Mafix het Google Cloud-project ${p.project} gebruikt, maar de goedkeuring geldt voor project ${process.env.GOOGLE_CLOUD_PROJECT_NUMBER}. De Google-inloggegevens (OAuth-client) van Mafix moeten uit het goedgekeurde project komen.`;
   if (p?.kind === "disabled")
-    return `In het Google Cloud-project van Mavix${where} staat de ${api} nog uit. Zet die aan in Google Cloud Console en klik daarna op Opnieuw controleren.`;
-  return `Google geeft het Google Cloud-project van Mavix${where} nog geen quotum voor de ${api}. Controleer in Google Cloud Console (Quota) of de goedkeuring voor dit project geldt, en klik daarna op Opnieuw controleren.`;
+    return `In het Google Cloud-project van Mafix${where} staat de ${api} nog uit. Zet die aan in Google Cloud Console en klik daarna op Opnieuw controleren.`;
+  return `Google geeft het Google Cloud-project van Mafix${where} nog geen quotum voor de ${api}. Controleer in Google Cloud Console (Quota) of de goedkeuring voor dit project geldt, en klik daarna op Opnieuw controleren.`;
 }
 const serviceOf = (url: string) => {
   try {
@@ -262,7 +262,7 @@ export async function businessRequest(workspaceId: string, url: string, init: Re
     if (response.ok) {
       // A working call to the API that refused clears the "API access" state.
       // A call to another API (e.g. the location list while the reviews API
-      // is still off) proves nothing and keeps the block: otherwise Mavix
+      // is still off) proves nothing and keeps the block: otherwise Mafix
       // would flip to "connected", fail on reviews again, and loop.
       const blocked = (auth.c.metadata as { apiProblem?: ApiProblem } | null)?.apiProblem;
       if (auth.c.status === "api_access_required" && (!blocked?.service || blocked.service === serviceOf(url)))
@@ -484,7 +484,7 @@ export async function deleteReviewReply(workspaceId: string, id: string) {
 // ---------------------------------------------------------------- All reviews (one request)
 
 // The Reviews page used to fetch Google page by page from the browser: up to
-// 20 sequential round trips (browser → Mavix → auth + DB → Google) before the
+// 20 sequential round trips (browser → Mafix → auth + DB → Google) before the
 // list and the statistics were complete. Now the server walks the pages in one
 // request and keeps the result briefly in memory per workspace and connection,
 // so returning to the page (or switching tabs) is instant. Google stays the

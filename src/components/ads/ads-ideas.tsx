@@ -5,7 +5,7 @@ import { useWorkspace } from "@/components/workspace-provider";
 import { isBrowserDemo } from "@/lib/demo";
 import { ADS_KNOWLEDGE, IDEA_FOCUS, isStale, type AdsIdea, type IdeaFocus, type IdeasResult, type SavedAdsIdea } from "@/lib/ads-knowledge";
 
-// "Nieuwe advertentie-ideeën": the owner picks what Mavix should do; Mavix
+// "Nieuwe advertentie-ideeën": the owner picks what Mafix should do; Mafix
 // combines real Google Ads data (when connected), the Brand Hub and the
 // curated knowledge list. Every idea explains what, why, on which data, the
 // expected impact, risks and how to apply it, with a confidence level and its
@@ -34,7 +34,7 @@ function IdeaCard({ idea, onSave, saved }: { idea: AdsIdea; onSave?: () => void;
       <h3>{idea.title}</h3>
       <dl className="adi-why">
         <div>
-          <dt>Wat stelt Mavix voor?</dt>
+          <dt>Wat stelt Mafix voor?</dt>
           <dd>{idea.what}</dd>
         </div>
         <div>
@@ -186,7 +186,7 @@ export function AdsIdeas() {
   async function run(focus: IdeaFocus) {
     setError("");
     if (!pageOk) return setError("De landingspagina moet een volledig adres zijn dat met https:// begint.");
-    if (demo) return setError("In de testmodus maakt Mavix geen advertentie-ideeën. Met een echt account werkt dit wel.");
+    if (demo) return setError("In de testmodus maakt Mafix geen advertentie-ideeën. Met een echt account werkt dit wel.");
     setBusy(focus);
     try {
       const r = await fetch("/api/integrations/google_ads/ideas", {
@@ -195,7 +195,7 @@ export function AdsIdeas() {
         body: JSON.stringify({ focus, values, brief }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Mavix kon nu geen ideeën maken. Probeer het opnieuw.");
+      if (!r.ok) throw new Error(d.error || "Mafix kon nu geen ideeën maken. Probeer het opnieuw.");
       setResult(d as IdeasResult);
       setSavedTitles([]);
     } catch (e) {
@@ -231,8 +231,8 @@ export function AdsIdeas() {
   return (
     <div className="adi">
       <section className="ads-card" aria-labelledby="adi-actions">
-        <h2 id="adi-actions">Wat moet Mavix doen?</h2>
-        <p className="adi-lead">Mavix combineert je echte Google Ads-gegevens (als je account gekoppeld is), je Brand Hub en gecontroleerde Google Ads-richtlijnen. Mavix wijzigt niets in Google Ads en geeft geen geld uit.</p>
+        <h2 id="adi-actions">Wat moet Mafix doen?</h2>
+        <p className="adi-lead">Mafix combineert je echte Google Ads-gegevens (als je account gekoppeld is), je Brand Hub en gecontroleerde Google Ads-richtlijnen. Mafix wijzigt niets in Google Ads en geeft geen geld uit.</p>
         <div className="adi-brief">
           <label>
             Product of dienst <small>optioneel</small>
@@ -251,7 +251,7 @@ export function AdsIdeas() {
             <input value={brief.region} maxLength={80} placeholder="Bijv. Amsterdam en omgeving" onChange={(e) => setBrief({ ...brief, region: e.target.value })} />
           </label>
         </div>
-        <p className="adi-lead">Koppen zijn maximaal 30 en beschrijvingen maximaal 90 tekens; te lange teksten laat Mavix weg.</p>
+        <p className="adi-lead">Koppen zijn maximaal 30 en beschrijvingen maximaal 90 tekens; te lange teksten laat Mafix weg.</p>
         <div className="adi-focus">
           {(Object.keys(IDEA_FOCUS) as IdeaFocus[]).map((f) => (
             <button key={f} type="button" className={f === "analyse" ? "button primary" : "button secondary"} onClick={() => void run(f)} disabled={!!busy}>
@@ -261,7 +261,7 @@ export function AdsIdeas() {
         </div>
         {busy && (
           <p className="adi-lead" role="status">
-            Mavix analyseert… dit duurt meestal 20 tot 60 seconden.
+            Mafix analyseert… dit duurt meestal 20 tot 60 seconden.
           </p>
         )}
         {error && (
@@ -273,7 +273,7 @@ export function AdsIdeas() {
 
       <details className="ads-card adi-values">
         <summary>Conversiewaarden (optioneel)</summary>
-        <p className="adi-lead">Niet elke conversie is even veel waard. Een reservering of aankoop levert meer op dan een klik op je menu. Geef per conversieactie (zoals in Google Ads) een gemiddelde waarde in euro; Mavix houdt daar rekening mee.</p>
+        <p className="adi-lead">Niet elke conversie is even veel waard. Een reservering of aankoop levert meer op dan een klik op je menu. Geef per conversieactie (zoals in Google Ads) een gemiddelde waarde in euro; Mafix houdt daar rekening mee.</p>
         {rows.map(([k, v], i) => (
           <div key={i} className="adi-value-row">
             <input aria-label="Conversieactie" placeholder="Bijv. Reservering" value={k} maxLength={80} onChange={(e) => setRows((r) => r.map((x, j) => (j === i ? [e.target.value, x[1]] : x)))} />

@@ -57,8 +57,8 @@ function splitLocal(date: string): { date: string; time: string } {
 }
 
 /**
- * A draft is "review" (wacht op goedkeuring) when Mavix prepared it (autopilot
- * or a Mavix Agent campaign) and "draft" (concept) when it is the owner's own
+ * A draft is "review" (wacht op goedkeuring) when Mafix prepared it (autopilot
+ * or a Mafix Agent campaign) and "draft" (concept) when it is the owner's own
  * unfinished work — the same rule as Content Studio.
  */
 const draftStatus = (r: { status: string; source?: string; campaignId?: string }, agent: Set<string>): CalendarStatus =>
@@ -109,7 +109,7 @@ function emailToItem(c: EmailCampaign, agent: Set<string>): CalendarItem {
 }
 
 export function toCalendarItems(data: Pick<Workspace, "posts" | "email"> & { campaigns?: { id: string; source?: string }[] }): CalendarItem[] {
-  // Drafts Mavix Agent prepared in a campaign also wait for the owner's approval.
+  // Drafts Mafix Agent prepared in a campaign also wait for the owner's approval.
   const agent = new Set((data.campaigns || []).filter((c) => c.source === "agent").map((c) => c.id));
   return [
     ...(data.posts || []).map((p) => postToItem(p, agent)),

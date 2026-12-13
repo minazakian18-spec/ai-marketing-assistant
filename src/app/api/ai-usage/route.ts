@@ -4,7 +4,7 @@ import { creditSummary, usageSummary } from "@/lib/server/ai-usage";
 import { aiConfigured } from "@/lib/server/openai";
 
 // AI credits and usage of this period for the workspace (owners and admins).
-// Customers see credits and counts; model costs in USD stay with Mavix
+// Customers see credits and counts; model costs in USD stay with Mafix
 // administrators (/beheer).
 export async function GET() {
   try {

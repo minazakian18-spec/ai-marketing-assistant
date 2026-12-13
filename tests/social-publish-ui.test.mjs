@@ -21,7 +21,7 @@ test("the Social header says where publishing really stands", () => {
 test("no fixed 'not available / not connected' publishing texts are left in the editor or the header", () => {
   const create = fs.readFileSync("src/components/instagram/create.tsx", "utf8");
   const workspace = fs.readFileSync("src/components/instagram/workspace.tsx", "utf8");
-  assert.doesNotMatch(create, /Publiceren naar Instagram vanuit Mavix is nog niet beschikbaar/);
+  assert.doesNotMatch(create, /Publiceren naar Instagram vanuit Mafix is nog niet beschikbaar/);
   assert.doesNotMatch(workspace, /<small>Publiceren naar Instagram is nog niet gekoppeld<\/small>/);
   assert.match(create, /<InstagramPublishPanel capability=\{publishCap\} \/>/);
   assert.match(create, /<PublishButton post=/, "approved concepts can be published from the editor");
@@ -36,10 +36,10 @@ test("create flow: three kinds (post, carousel, story), three numbered steps, on
   assert.equal((create.match(/id="ig-prompt"/g) || []).length, 1, "exactly one brief input");
   assert.doesNotMatch(create, /Vierkant|Staand \(4:5\)|imageFormat/);
   assert.doesNotMatch(create, /ig-image-brief|Meer beeldopties|Wat moet er op de afbeelding staan/);
-  assert.match(create, /GlowBorder/, "the brief has the Mavix light on focus");
+  assert.match(create, /GlowBorder/, "the brief has the Mafix light on focus");
 });
 
-test("branded images: the business's own photos are the references; without them Mavix makes no AI image", () => {
+test("branded images: the business's own photos are the references; without them Mafix makes no AI image", () => {
   const create = fs.readFileSync("src/components/instagram/create.tsx", "utf8");
   assert.match(create, /referenceKind: "brand"/);
   assert.match(create, /references: brandPhotos/);

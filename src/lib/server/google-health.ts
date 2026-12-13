@@ -76,7 +76,7 @@ async function notifyReconnect(row: Row) {
     const { data } = await db().auth.admin.getUserById(id).catch(() => ({ data: null }));
     const email = data?.user?.email;
     if (!email) continue;
-    await emailProvider.send(email, title + " (Mavix)", body + "\n\n" + (process.env.APP_URL || "https://mavix.webbo-solutions.nl") + "/account/integraties", "reconnect-" + row.id + "-" + day).catch(() => null);
+    await emailProvider.send(email, title + " (Mafix)", body + "\n\n" + (process.env.APP_URL || "https://mavix.webbo-solutions.nl") + "/account/integraties", "reconnect-" + row.id + "-" + day).catch(() => null);
   }
 }
 

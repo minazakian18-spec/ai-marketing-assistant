@@ -4,7 +4,7 @@ import { adminClient } from "@/lib/server/supabase";
 import { billingState } from "@/lib/billing-state";
 import { DIAG_PREFIX } from "@/lib/server/webhook-diagnostics";
 
-// Mavix staff only: everything about one workspace for the detail panel in
+// Mafix staff only: everything about one workspace for the detail panel in
 // /beheer: subscription, price, invoices, integrations, members, AI usage
 // and recent events (event names only, never customer content).
 const monthStart = () => {

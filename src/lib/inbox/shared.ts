@@ -12,7 +12,7 @@ export type Attachment = {
   name: string;
   mimeType: string;
   size?: number;
-  // Provider reference fetched through Mavix' authenticated proxy (Gmail
+  // Provider reference fetched through Mafix' authenticated proxy (Gmail
   // attachment id). Never a token.
   ref?: string;
   // Meta CDN link for Instagram media (https only, short-lived).
@@ -32,7 +32,7 @@ export type Capabilities = {
   live: "webhook" | "polling";
 };
 
-// What each channel can really do in Mavix. The UI reads this instead of
+// What each channel can really do in Mafix. The UI reads this instead of
 // assuming every channel behaves like e-mail.
 export const capabilities: Record<Channel, Capabilities> = {
   gmail: { label: "E-mail", window: null, templates: false, outboundAttachments: true, subject: true, delivery: "sent-only", live: "polling" },

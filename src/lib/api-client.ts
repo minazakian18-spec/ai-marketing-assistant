@@ -6,7 +6,7 @@ import type { EmailRequest } from "./providers/email-mock";
 import type { Post } from "./types";
 import type { EmailCampaign } from "./email-model";
 
-// Thin client-side wrappers around the Mavix backend's generation routes
+// Thin client-side wrappers around the Mafix backend's generation routes
 // (src/app/api/generate/*). AI calls never happen directly in the browser.
 // Every request carries an Idempotency-Key so a double click or network retry
 // of the same action is not billed twice (see server/ai-usage.ts). The Auto
@@ -91,7 +91,7 @@ Bij ${who} [vertel wat het bijzonder maakt en voor wie het is]. Kom gerust langs
         copy: has("copy") ? { title: goal.slice(0, 60), body: `${goal}. Bij ${who} [beschrijf wat het bijzonder maakt]. Kom langs of reserveer online.` } : null,
         ctas: ["Reserveer nu", "Bekijk het menu"],
         schedule: channels.map((c, i) => ({ channel: c, day_offset: i * 2 + 1, time: c === "email" ? "09:30" : "17:00" })),
-        missing_facts: ["Testmodus: dit is een voorbeeld zonder AI. Met een echt account schrijft Mavix op basis van je Brand Hub."],
+        missing_facts: ["Testmodus: dit is een voorbeeld zonder AI. Met een echt account schrijft Mafix op basis van je Brand Hub."],
       },
     };
   }
@@ -102,7 +102,7 @@ Bij ${who} [vertel wat het bijzonder maakt en voor wie het is]. Kom gerust langs
 /** A real AI image (OpenAI Images API, server-side). In test mode there is no AI: a clear error, no placeholder. */
 export type SlideRequest = { visualStyle: string; slideBrief: string; index: number; total: number; styleReference?: string };
 export async function generateImage(o: { mode: "generate" | "edit"; brief: string; format: "square" | "portrait" | "story"; photo?: string; references?: string[]; referenceKind?: "brand" | "inspiration"; slide?: SlideRequest; useBrand?: boolean; location?: { photo: string; label: string } }): Promise<string> {
-  if (isBrowserDemo()) throw new Error("In de testmodus maakt Mavix geen AI-afbeeldingen. Met een echt account genereert Mavix hier een nieuwe afbeelding.");
+  if (isBrowserDemo()) throw new Error("In de testmodus maakt Mafix geen AI-afbeeldingen. Met een echt account genereert Mafix hier een nieuwe afbeelding.");
   const { image } = await postJson<{ image: string }>("/api/generate/image", o);
   return image;
 }
@@ -110,7 +110,7 @@ export async function generateImage(o: { mode: "generate" | "edit"; brief: strin
 export type CarouselPlanResult = { title: string; concept: string; audience: string; goal: string; visual_style: string; slides: { headline: string; body: string; image_brief: string }[]; caption: string; hashtags: string };
 /** Phase A of a carousel: one coherent plan (server-side AI, metered as one carousel). */
 export async function generateCarouselPlan(o: { brief: string; goal: string; slides: number; product?: string; cta?: string; useBrand?: boolean }): Promise<CarouselPlanResult> {
-  if (isBrowserDemo()) throw new Error("In de testmodus maakt Mavix geen AI-carrousels. Met een echt account bedenkt Mavix hier het verhaal en de beelden.");
+  if (isBrowserDemo()) throw new Error("In de testmodus maakt Mafix geen AI-carrousels. Met een echt account bedenkt Mafix hier het verhaal en de beelden.");
   const { plan } = await postJson<{ plan: CarouselPlanResult }>("/api/generate/carousel", o);
   return plan;
 }

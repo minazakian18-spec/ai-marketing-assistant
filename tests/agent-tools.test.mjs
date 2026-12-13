@@ -153,7 +153,7 @@ test("calendar retrieval: only items in the period, sorted, simulated status mar
     const [out] = outputs(env.calls[1]);
     assert.equal(out.ok, true);
     assert.deepEqual(out.data.content.map((c) => c.title), ["Pizza van de week", "Gepubliceerd in oktober", "Nieuwsbrief"]);
-    assert.equal(out.data.content[1].simulated, true, "published is simulated: Mavix does not publish yet");
+    assert.equal(out.data.content[1].simulated, true, "published is simulated: Mafix does not publish yet");
     assert.ok(!JSON.stringify(env.calls).includes("GEHEIM-W2-CAPTION"), "w2 data never reaches the model");
     // today is in the state block so relative dates can be resolved.
     assert.match(env.calls[0].input[0].content[1].text, /"today": "\d{4}-\d{2}-\d{2}"/);

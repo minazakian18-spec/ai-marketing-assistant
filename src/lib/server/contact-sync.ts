@@ -9,7 +9,7 @@ import type { Contact } from "../types";
 // Contacten → Bronnen: linked sources synchronised into the workspace contacts
 // (business_profiles.data.contacts) with the same optimistic version check as
 // a normal save. Tables: migration 20261209120000_contact_sources.sql.
-// Nothing here scrapes websites: Mavix only reads a Google Sheet the customer
+// Nothing here scrapes websites: Mafix only reads a Google Sheet the customer
 // shared with a link, and receives what the customer's own form posts.
 
 const db = () => adminClient();
@@ -57,7 +57,7 @@ export async function fetchSheet(sheetId: string, gid: string): Promise<ParsedSh
   const type = res.headers.get("content-type") || "";
   // A private sheet answers with a Google sign-in page instead of CSV.
   if (!res.ok || !type.includes("text/csv"))
-    throw new HttpError(400, "Mavix kan deze sheet niet lezen. Zet delen op 'Iedereen met de link kan bekijken' en controleer de link.");
+    throw new HttpError(400, "Mafix kan deze sheet niet lezen. Zet delen op 'Iedereen met de link kan bekijken' en controleer de link.");
   const size = Number(res.headers.get("content-length") || 0);
   if (size > 5_000_000) throw new HttpError(413, "Deze sheet is te groot (maximaal 5 MB).");
   const text = await res.text();
@@ -137,7 +137,7 @@ export async function syncSource(source: SourceRow): Promise<SyncResult> {
     log("contact_source_synced", { kind: source.kind, ...result });
     return result;
   } catch (e) {
-    const message = e instanceof HttpError ? e.message : "Synchroniseren is niet gelukt. Mavix probeert het later opnieuw.";
+    const message = e instanceof HttpError ? e.message : "Synchroniseren is niet gelukt. Mafix probeert het later opnieuw.";
     // A failed sync tries again in an hour, not a whole period later.
     await db()
       .from("contact_sources")

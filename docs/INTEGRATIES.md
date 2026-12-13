@@ -1,13 +1,13 @@
 # Integraties en externe inrichting
 
 Stand: oktober 2026 (fase 4 en 5). Per koppeling staat hier wat de klant doet, wat
-Mavix als platformeigenaar moet inrichten, en wat van een externe goedkeuring afhangt.
+Mafix als platformeigenaar moet inrichten, en wat van een externe goedkeuring afhangt.
 In de app toont `/account/integraties` dit per werkruimte (bovenaan, "Status van je
 koppelingen", via `GET /api/integrations/health`).
 
 ## Overzicht
 
-| Koppeling | Klant | Platformeigenaar (Mavix) | Externe goedkeuring |
+| Koppeling | Klant | Platformeigenaar (Mafix) | Externe goedkeuring |
 |---|---|---|---|
 | Gmail | Eén klik "Koppelen", Google-toestemming geven | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_ENCRYPTION_KEY`; redirect-URI in Google Cloud | Google OAuth-verificatie voor `gmail.readonly`/`gmail.send` (restricted scopes) |
 | Google Agenda | Eén klik, toestemming | idem | OAuth-verificatie (sensitive scope) |
@@ -18,7 +18,7 @@ koppelingen", via `GET /api/integrations/health`).
 | Instagram (bereik/interacties) | – | `instagram_manage_insights` aanvragen | Meta App Review; nog niet aangevraagd |
 | Google Ads | – (module in voorbereiding) | Google Ads API developer token, OAuth-scope `adwords` | Google Ads API-toegang (Basic access) |
 
-WhatsApp, Facebook Messenger en TikTok zijn op 19 november 2026 uit Mavix verwijderd (zie docs/OVERDRACHT.md).
+WhatsApp, Facebook Messenger en TikTok zijn op 19 november 2026 uit Mafix verwijderd (zie docs/OVERDRACHT.md).
 
 ## Fase 4: verzenden, publiceren en automatiseren
 

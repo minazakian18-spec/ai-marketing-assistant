@@ -10,7 +10,7 @@ import "@/app/studio.css";
 
 // A video from Video Studio as content in Content Studio: write the text,
 // pick a moment (it then shows in the calendar) and download the video.
-// Mavix does not publish video itself yet, so the owner posts it as a Reel.
+// Mafix does not publish video itself yet, so the owner posts it as a Reel.
 
 export function VideoConcept({ post }: { post: Post }) {
   const { data, save } = useWorkspace();
@@ -58,7 +58,7 @@ export function VideoConcept({ post }: { post: Post }) {
           <input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} />
           <small>Met een moment staat de video in je kalender, als herinnering.</small>
         </label>
-        <p className="vc-note">Mavix plaatst video nog niet zelf. Download de video en plaats hem als Reel in Instagram of Facebook.</p>
+        <p className="vc-note">Mafix plaatst video nog niet zelf. Download de video en plaats hem als Reel in Instagram of Facebook.</p>
         <div className="vc-actions">
           {fileId && (
             <a className="button secondary" href={`/api/library/files/${fileId}/download`}>

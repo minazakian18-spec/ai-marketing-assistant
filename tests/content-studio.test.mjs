@@ -32,7 +32,7 @@ test("overview uses the same records as the calendar: posts, campaigns and copie
   assert.deepEqual(studioCounts(items), { draft: 1, review: 0, approved: 1, scheduled: 1, published: 1, failed: 0 });
 });
 
-test("only implemented channels are offered; no Reel option (Mavix makes no video)", () => {
+test("only implemented channels are offered; no Reel option (Mafix makes no video)", () => {
   assert.deepEqual(CHANNELS.map((c) => c.id), ["instagram", "email", "copy"]);
   assert.ok(CHANNELS.every((c) => c.available));
 });

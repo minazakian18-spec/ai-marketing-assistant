@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-// Google OAuth verification: every scope Mavix requests is explained on both
+// Google OAuth verification: every scope Mafix requests is explained on both
 // privacy pages, no restricted Gmail scopes, minimal "Koppel Google" scopes,
 // offline access with consent only when needed, and invalid_grant means reconnect.
 const read = (f) => fs.readFileSync(f, "utf8");

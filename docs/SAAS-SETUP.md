@@ -1,4 +1,4 @@
-# Mavix SaaS: installatie en huidige status
+# Mafix SaaS: installatie en huidige status
 
 ## Audit en implementatiekeuze
 De aangetroffen toepassing is Next.js 16 / React 19 met App Router en lokale mockdata. Er was geen database, authprovider of betaalprovider ingericht. De bestaande marketing-, auth- en app-routegroepen en gebruikersinterface zijn behouden. Supabase is toegevoegd voor Auth/Postgres/RLS; Stripe voor abonnementen. Hostinger blijft de beoogde Node.js-host.

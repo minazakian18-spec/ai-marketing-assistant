@@ -114,7 +114,7 @@ export function EventEditor({
 
   if (!state || !form) return null;
   const set = (patch: Partial<typeof form>) => setForm({ ...form, ...patch });
-  // Mavix' own calendars store simple events: no repeat rules or guests.
+  // Mafix' own calendars store simple events: no repeat rules or guests.
   const local = form.calendarId.startsWith("mavix:");
 
   function toInput(): EventInput {
@@ -228,7 +228,7 @@ export function EventEditor({
               >
                 {(
                   [
-                    ["Mavix", (readOnly ? calendars : writable).filter((c) => c.id.startsWith("mavix:"))],
+                    ["Mafix", (readOnly ? calendars : writable).filter((c) => c.id.startsWith("mavix:"))],
                     [googleLabel, (readOnly ? calendars : writable).filter((c) => !c.id.startsWith("mavix:"))],
                   ] as const
                 ).map(

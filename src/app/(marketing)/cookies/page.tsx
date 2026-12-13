@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Cookiebeleid",
-  description: "Welke cookies en lokale opslag Mavix gebruikt. Alleen wat nodig is om in te loggen en veilig te koppelen: geen tracking.",
+  description: "Welke cookies en lokale opslag Mafix gebruikt. Alleen wat nodig is om in te loggen en veilig te koppelen: geen tracking.",
   path: "/cookies",
 });
 
@@ -22,7 +22,7 @@ const STORAGE: [string, string][] = [
   ["mavix-studio-intro-dismissed", "Onthoudt dat je de introductie van Content Studio hebt gesloten."],
   ["mavix.calendar.hidden.v1", "Onthoudt welke items je in de kalender hebt verborgen."],
   ["mavix.library.view", "Onthoudt welke weergave je in de Bibliotheek hebt gekozen."],
-  ["mavix-agent-handoff (sessionStorage)", "Geeft een opdracht door aan de Mavix Agent als je een ander scherm opent; verdwijnt als je het tabblad sluit."],
+  ["mavix-agent-handoff (sessionStorage)", "Geeft een opdracht door aan de Mafix Agent als je een ander scherm opent; verdwijnt als je het tabblad sluit."],
 ];
 
 const sections: LegalSection[] = [
@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
     title: "In het kort",
     body: (
       <ul>
-        <li>Mavix gebruikt alleen functionele cookies en lokale opslag die nodig zijn om de dienst te laten werken.</li>
+        <li>Mafix gebruikt alleen functionele cookies en lokale opslag die nodig zijn om de dienst te laten werken.</li>
         <li>Er zijn geen analyse-, advertentie- of trackingcookies, en geen scripts van advertentienetwerken of social media die je volgen.</li>
         <li>Daarom is er geen cookiebanner nodig: voor strikt noodzakelijke cookies hoeft geen toestemming te worden gevraagd.</li>
       </ul>
@@ -68,7 +68,7 @@ const sections: LegalSection[] = [
     title: "Lokale opslag in je browser",
     body: (
       <>
-        <p>Een paar voorkeuren bewaart Mavix in de opslag van je eigen browser. Deze gegevens worden niet naar Mavix verstuurd.</p>
+        <p>Een paar voorkeuren bewaart Mafix in de opslag van je eigen browser. Deze gegevens worden niet naar Mafix verstuurd.</p>
         <div className="lg-table-wrap">
           <table className="lg-table">
             <thead>
@@ -95,7 +95,7 @@ const sections: LegalSection[] = [
     title: "Diensten van derden",
     body: (
       <p>
-        Koppel je Google of Meta, dan gebruik je tijdens het koppelen de inlogpagina van Google of Meta. Die diensten plaatsen daar hun eigen cookies, volgens hun eigen cookiebeleid. Mavix zelf laadt geen trackers van deze partijen op mavix.webbo-solutions.nl.
+        Koppel je Google of Meta, dan gebruik je tijdens het koppelen de inlogpagina van Google of Meta. Die diensten plaatsen daar hun eigen cookies, volgens hun eigen cookiebeleid. Mafix zelf laadt geen trackers van deze partijen op mavix.webbo-solutions.nl.
       </p>
     ),
   },
@@ -104,12 +104,12 @@ const sections: LegalSection[] = [
     title: "Cookies beheren",
     body: (
       <p>
-        Je kunt cookies verwijderen of blokkeren in je browser. Blokkeer je de inlogcookies, dan kun je niet inloggen bij Mavix. Gaan we ooit analyse- of marketingcookies gebruiken, dan vragen we eerst je toestemming en passen we dit beleid aan. Meer over je gegevens lees je in het <Link href="/privacy">privacybeleid</Link>.
+        Je kunt cookies verwijderen of blokkeren in je browser. Blokkeer je de inlogcookies, dan kun je niet inloggen bij Mafix. Gaan we ooit analyse- of marketingcookies gebruiken, dan vragen we eerst je toestemming en passen we dit beleid aan. Meer over je gegevens lees je in het <Link href="/privacy">privacybeleid</Link>.
       </p>
     ),
   },
 ];
 
 export default function CookiesPage() {
-  return <LegalDocument title="Cookiebeleid" current="/cookies" intro="Welke cookies en lokale opslag Mavix gebruikt, en waarom. Kort gezegd: alleen wat nodig is, geen tracking." sections={sections} />;
+  return <LegalDocument title="Cookiebeleid" current="/cookies" intro="Welke cookies en lokale opslag Mafix gebruikt, en waarom. Kort gezegd: alleen wat nodig is, geen tracking." sections={sections} />;
 }

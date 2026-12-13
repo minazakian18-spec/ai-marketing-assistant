@@ -69,7 +69,7 @@ export function SendPanel({ campaign }: { campaign: EmailCampaign }) {
           ) : (
             <>
               <strong>{pre.recipients}</strong> {pre.recipients === 1 ? "ontvanger" : "ontvangers"} met aantoonbare toestemming in “{campaign.audience}”.
-              {!!pre.withoutConsent && ` ${pre.withoutConsent} ${pre.withoutConsent === 1 ? "contact krijgt" : "contacten krijgen"} deze e-mail niet: daarvan heeft Mavix geen inschrijving via een aanmeldformulier.`}
+              {!!pre.withoutConsent && ` ${pre.withoutConsent} ${pre.withoutConsent === 1 ? "contact krijgt" : "contacten krijgen"} deze e-mail niet: daarvan heeft Mafix geen inschrijving via een aanmeldformulier.`}
             </>
           )}
         </p>
@@ -114,7 +114,7 @@ export function SendPanel({ campaign }: { campaign: EmailCampaign }) {
       >
         {confirm === "send"
           ? `“${campaign.subject}” gaat nu naar ${pre?.recipients ?? 0} ontvangers met toestemming. Iedere e-mail bevat een afmeldlink. Versturen kun je niet terugdraaien.`
-          : "Mavix stuurt één testmail naar het e-mailadres van je eigen account. Klanten ontvangen niets."}
+          : "Mafix stuurt één testmail naar het e-mailadres van je eigen account. Klanten ontvangen niets."}
       </ConfirmDialog>
     </section>
   );

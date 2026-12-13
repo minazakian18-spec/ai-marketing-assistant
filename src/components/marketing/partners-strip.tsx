@@ -5,9 +5,9 @@ import Image from "next/image";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { Reveal } from "./reveal";
 
-// Business showcase under the hero. Only Telepizza really builds Mavix with
+// Business showcase under the hero. Only Telepizza really builds Mafix with
 // us (real: true). All other cards are clearly labelled, fictional examples
-// that show which kinds of businesses Mavix is designed for: no quotes,
+// that show which kinds of businesses Mafix is designed for: no quotes,
 // numbers or results are attributed to them.
 type Business = { name: string; kind: string; place: string; logo: string; tag: string; tone: string; real?: boolean; plate?: string };
 
@@ -18,14 +18,14 @@ const BUSINESSES: Business[] = [
   { name: "Studio Marlow", kind: "Kapsalon", place: "Amsterdam-Zuid", logo: "/showcase/studio-marlow.svg", tag: "Instagram-carrousels", tone: "#f1ebe2" },
   { name: "Volt Mobile", kind: "Telefoon- en elektronicawinkel", place: "Eindhoven", logo: "/showcase/volt-mobile.svg", tag: "Email AI", tone: "#e2effd" },
   { name: "De Korenaar", kind: "Bakkerij en koffiebar", place: "Leiden", logo: "/showcase/de-korenaar.svg", tag: "Nieuwsbrieven", tone: "#f7ecd8" },
-  { name: "FORMA", kind: "Personal training", place: "Den Haag", logo: "/showcase/forma.svg", tag: "Mavix Agent", tone: "#eef7dc" },
+  { name: "FORMA", kind: "Personal training", place: "Den Haag", logo: "/showcase/forma.svg", tag: "Mafix Agent", tone: "#eef7dc" },
   { name: "Wilde Weide", kind: "Bloemenatelier", place: "Groningen", logo: "/showcase/wilde-weide.svg", tag: "Review AI", tone: "#fbe7ee" },
 ];
 
 function Card({ b }: { b: Business }) {
   return (
     <li className="hs-biz" style={{ ["--tone" as string]: b.tone }}>
-      <span className={"hs-biz-badge" + (b.real ? " is-real" : "")}>{b.real ? "Bouwt mee aan Mavix" : "Voorbeeld"}</span>
+      <span className={"hs-biz-badge" + (b.real ? " is-real" : "")}>{b.real ? "Bouwt mee aan Mafix" : "Voorbeeld"}</span>
       <span className="hs-biz-logo" style={b.plate ? { background: b.plate } : undefined}>
         <Image src={b.logo} alt={`Logo van ${b.name}`} width={84} height={84} loading="eager" unoptimized />
       </span>
@@ -49,11 +49,11 @@ export function PartnersStrip() {
             <br />
             <span>Ontworpen voor jouw bedrijf.</span>
           </h2>
-          <p>Mavix groeit mee met wat lokale ondernemers echt nodig hebben: van de pizzeria op de hoek tot de kapsalon in de straat. Telepizza Amstelveen bouwt als beta-partner mee; de andere bedrijven zijn voorbeelden van zaken waarvoor Mavix is ontworpen.</p>
+          <p>Mafix groeit mee met wat lokale ondernemers echt nodig hebben: van de pizzeria op de hoek tot de kapsalon in de straat. Telepizza Amstelveen bouwt als beta-partner mee; de andere bedrijven zijn voorbeelden van zaken waarvoor Mafix is ontworpen.</p>
         </Reveal>
       </div>
       <div className={"hs-marquee" + (paused ? " is-paused" : "")}>
-        <ul className="hs-marquee-track" aria-label="Bedrijven waarvoor Mavix is ontworpen">
+        <ul className="hs-marquee-track" aria-label="Bedrijven waarvoor Mafix is ontworpen">
           {BUSINESSES.map((b) => (
             <Card key={b.name} b={b} />
           ))}

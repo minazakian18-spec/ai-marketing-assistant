@@ -8,12 +8,12 @@ type Preference = { event_type: string; channel: string; enabled: boolean };
 type Notice = { id: string; title: string; body: string; read_at: string | null };
 
 // Grouped by what the notification is about. Billing events are left out:
-// Mavix has no payments during the private beta.
+// Mafix has no payments during the private beta.
 const GROUPS: { title: string; description: string; events: [string, string][] }[] = [
   { title: "Inbox en klanten", description: "Nieuwe gesprekken van je gekoppelde kanalen.", events: [["new_conversation", "Nieuw gesprek in de Inbox"]] },
   {
     title: "Content en automatisering",
-    description: "Wanneer Mavix iets voor je klaarzet of een planning afloopt.",
+    description: "Wanneer Mafix iets voor je klaarzet of een planning afloopt.",
     events: [
       ["content_ready", "Content klaar voor goedkeuring"],
       ["content_published", "Content gepubliceerd"],
@@ -39,7 +39,7 @@ const GROUPS: { title: string; description: string; events: [string, string][] }
     ],
   },
 ];
-const CHANNEL_LABEL: Record<string, string> = { IN_APP: "In Mavix", EMAIL: "E-mail", WHATSAPP: "WhatsApp", SMS: "Sms" };
+const CHANNEL_LABEL: Record<string, string> = { IN_APP: "In Mafix", EMAIL: "E-mail", WHATSAPP: "WhatsApp", SMS: "Sms" };
 
 export default function NotificationsPage() {
   const [preferences, setPreferences] = useState<Preference[]>([]);

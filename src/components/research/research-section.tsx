@@ -138,7 +138,7 @@ export function ResearchSection() {
       {demo ? (
         demoReport ? (
           <>
-            <p className="rs-demo">Voorbeeld in de testmodus, alleen op basis van je voorbeeldprofiel. Met een echt account neemt Mavix ook je reviews, Google-profiel en website mee.</p>
+            <p className="rs-demo">Voorbeeld in de testmodus, alleen op basis van je voorbeeldprofiel. Met een echt account neemt Mafix ook je reviews, Google-profiel en website mee.</p>
             <ResearchReportView report={demoReport} onAsk={async (q) => answerFromReport(q, demoReport)} />
           </>
         ) : (
@@ -148,7 +148,7 @@ export function ResearchSection() {
         !error && <p className="rs-note">Laden…</p>
       ) : running ? (
         <div className="rs-progress" role="status" aria-live="polite">
-          <p className="rs-progress-title">Mavix onderzoekt {kind === "restaurant" ? "je restaurant" : "je bedrijf"}… dit duurt meestal minder dan een minuut.</p>
+          <p className="rs-progress-title">Mafix onderzoekt {kind === "restaurant" ? "je restaurant" : "je bedrijf"}… dit duurt meestal minder dan een minuut.</p>
           <ol>
             {RESEARCH_STAGES.map((s, i) => {
               const at = RESEARCH_STAGES.findIndex((x) => x.id === current?.stage);
@@ -201,7 +201,7 @@ export function ResearchSection() {
               {current.error || "Het vorige onderzoek kon niet worden afgerond."} Je kunt het opnieuw proberen; dit telt niet als nieuw onderzoek.
             </p>
           )}
-          <p>Mavix bekijkt je Brand Hub, content en e-mail, en je Google-profiel en website als die gekoppeld zijn. Je rapport blijft bewaard.</p>
+          <p>Mafix bekijkt je Brand Hub, content en e-mail, en je Google-profiel en website als die gekoppeld zijn. Je rapport blijft bewaard.</p>
           {earlier.length > 0 && (
             <p className="rs-note">
               Eerder onderzoek:{" "}

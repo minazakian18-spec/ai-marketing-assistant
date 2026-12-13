@@ -6,7 +6,7 @@ import { IconButton } from "@/components/ui";
 
 const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
-// "Nieuwe e-mail": sent through the workspace's Gmail via the Mavix backend
+// "Nieuwe e-mail": sent through the workspace's Gmail via the Mafix backend
 // (POST /api/inbox/gmail/send). The server validates again and blocks header
 // injection; the thread is added to the Inbox after Gmail accepts it.
 export function NewEmailDialog({

@@ -9,7 +9,7 @@ import { activeCampaignCounts, type SourceBlock } from "@/lib/insights";
 import { monthToDate, unavailableState } from "@/lib/dashboard-overview";
 
 // Dashboard "Overzicht": four key figures. Label, number, change against the
-// previous period and a sparkline. Only measured data: Mavix's own records
+// previous period and a sparkline. Only measured data: Mafix's own records
 // and the /api/insights sources. Every card says where its number comes
 // from and over which period, and tells a real zero apart from "not
 // connected", "still loading" and "temporarily unavailable".
@@ -115,7 +115,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       ...(!loading && !hasReach ? { ...(search ? unavailableState(search) : { stateTitle: "Tijdelijk niet beschikbaar", cta: "Bekijken" }), reason: search?.reason || "De zoekresultaten konden niet worden geladen.", href: search?.href || "/account/integraties" } : {}),
     };
 
-    // 2. Posts really published through Mavix (Instagram or Facebook).
+    // 2. Posts really published through Mafix (Instagram or Facebook).
     const published = posts
       .filter((p) => p.status === "published" || p.instagram?.mediaId || p.facebook?.postId)
       .map((p) => ms(p.instagram?.publishedAt || p.facebook?.publishedAt || p.date))
@@ -127,8 +127,8 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       value: month.value,
       previous: month.previous,
       series: daily(published),
-      source: "Via Mavix op Instagram en Facebook · lijn: laatste 30 dagen",
-      zeroNote: "Nog niets geplaatst deze maand. Alleen posts die via Mavix zijn geplaatst tellen mee.",
+      source: "Via Mafix op Instagram en Facebook · lijn: laatste 30 dagen",
+      zeroNote: "Nog niets geplaatst deze maand. Alleen posts die via Mafix zijn geplaatst tellen mee.",
       compare: "t.o.v. dezelfde dagen vorige maand",
       state: month.value === 0 && month.previous === 0 ? "zero" : "ok",
     };

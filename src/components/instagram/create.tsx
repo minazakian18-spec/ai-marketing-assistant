@@ -50,10 +50,10 @@ import { CAPTION_LIMIT, HASHTAG_LIMIT, hashtagCount, instagramCaption, publishPr
 // Content Studio for Instagram, in three steps on one page:
 //   1. what you make (post or carousel), 2. the goal of this post (with an
 //   optional weekly plan: Monday awareness, Friday offer, ...), 3. one brief.
-// From that one brief Mavix writes the caption and makes a branded image: the
+// From that one brief Mafix writes the caption and makes a branded image: the
 // business's own photos (Brand Hub) are the references, so the picture shows
 // its real products and place, never a random look-alike. Without own photos
-// Mavix makes no AI image (it asks for photos or an own picture instead).
+// Mafix makes no AI image (it asks for photos or an own picture instead).
 // The result opens in an editor with a live preview; edits autosave.
 
 // A post is always image + caption (Instagram has no text-only posts). Older
@@ -157,7 +157,7 @@ export function CreateStudio({
   // What happens with the own photo: used as it is, or adjusted with AI in the house style.
   const [ownMode, setOwnMode] = useState<"as-is" | "ai">("as-is");
   // Where the AI image is made: one of the Brand Hub location photos, or "auto"
-  // (Mavix picks the best spot for the brief, or none).
+  // (Mafix picks the best spot for the brief, or none).
   const [where, setWhere] = useState<string>("auto");
   const locations = profile.locations || {};
   const locationIds = LOCATION_SHOTS.filter((x) => locations[x.id]).map((x) => x.id);
@@ -172,7 +172,7 @@ export function CreateStudio({
   const linked = linkedImage(post, photos);
   const hasOwn = photos.some((p) => p !== linked);
   // Branded images: the business's own photos are the references. Without
-  // them Mavix makes no AI image (no random pictures of someone else's shop).
+  // them Mafix makes no AI image (no random pictures of someone else's shop).
   const brandPhotos = (profile.media || []).slice(0, Math.min(BRAND_REFERENCE_MAX, plan?.inspirationMax ?? 1));
   const autoApplies = AUTO_IMAGE_TYPES.includes(type) && brandPhotos.length > 0;
   const imageLoading = imageState.state === "loading";
@@ -292,7 +292,7 @@ export function CreateStudio({
           setAlternatives([]);
           setStatus("saved");
           setView("edit");
-          setMessage(imageComing ? "Caption klaar. Mavix maakt nu een beeld met jouw producten…" : again ? "Nieuwe versie gemaakt en opgeslagen als concept." : "Concept gemaakt en opgeslagen.");
+          setMessage(imageComing ? "Caption klaar. Mafix maakt nu een beeld met jouw producten…" : again ? "Nieuwe versie gemaakt en opgeslagen als concept." : "Concept gemaakt en opgeslagen.");
           if (imageComing) {
             setBusy("image");
             setImageState({ state: "loading" });
@@ -303,7 +303,7 @@ export function CreateStudio({
       // Own photo + "Pas aan met AI": one click, no separate instruction needed.
       if (hasOwn && ownMode === "ai" && r.media[0]) {
         setBusy("image");
-        setMessage("Caption klaar. Mavix past je foto nu aan in jouw huisstijl…");
+        setMessage("Caption klaar. Mafix past je foto nu aan in jouw huisstijl…");
         try {
           const image = await generateImage({ mode: "edit", brief: (prompt.trim() + ". Maak de foto mooier en professioneler in de huisstijl van het merk; houd het product en de zaak herkenbaar.").slice(0, 900), format: type === "Story" ? "story" : "square", photo: r.media[0], useBrand: true });
           const next = [image, ...r.media].slice(0, 4);
@@ -326,7 +326,7 @@ export function CreateStudio({
   // The branded image for this concept: the brief plus the business's own
   // photos as references (products, interior, packaging must match).
   function aiImage(brief: string) {
-    if (!brandPhotos.length) return Promise.reject(new Error("Voeg eerst een paar foto's van je zaak of producten toe. Mavix maakt alleen beelden van jóuw bedrijf."));
+    if (!brandPhotos.length) return Promise.reject(new Error("Voeg eerst een paar foto's van je zaak of producten toe. Mafix maakt alleen beelden van jóuw bedrijf."));
     const shot = where === "auto" ? suggestLocation(brief, locationIds) : where;
     const scene = shot && locations[shot] ? { photo: locations[shot], label: shotById(shot)?.label || "de zaak" } : undefined;
     return generateImage({ mode: "generate", brief, format: type === "Story" ? "story" : "square", useBrand: true, references: brandPhotos, referenceKind: "brand", location: scene });
@@ -400,7 +400,7 @@ export function CreateStudio({
   async function saveBrandPhotos(added: string[]) {
     if (!added.length) return;
     const media = [...new Set([...(profile.media || []), ...added])].slice(0, 12);
-    if (await save({ ...data, profile: { ...data.profile, media } })) setMessage("Foto's van je zaak opgeslagen in Brand Hub. Mavix gebruikt ze voor elk beeld.");
+    if (await save({ ...data, profile: { ...data.profile, media } })) setMessage("Foto's van je zaak opgeslagen in Brand Hub. Mafix gebruikt ze voor elk beeld.");
     else setError("De foto's konden niet worden opgeslagen.");
   }
   async function addBrandPhotos(files: File[]) {
@@ -429,7 +429,7 @@ export function CreateStudio({
   async function keepImage(media: string[], fresh?: Post, aiImage?: string) {
     const now = new Date().toISOString();
     const base: Post = fresh || post || { id: crypto.randomUUID(), prompt: prompt.trim().slice(0, 1000), caption: "", hashtags: "", status: "draft", date: date || "", createdAt: now, variant: 0, contentType: type, source: "manual", media: [] };
-    // aiImage = the image Mavix just made; otherwise keep the existing link while it is still selected.
+    // aiImage = the image Mafix just made; otherwise keep the existing link while it is still selected.
     const link = aiImage || linkedImage(base, media);
     const next: Post = fresh ? { ...fresh, media, aiImage: link, updatedAt: now } : { ...base, caption, hashtags, date, media, aiImage: link, updatedAt: now };
     setStatus("saving");
@@ -469,7 +469,7 @@ export function CreateStudio({
     const now = new Date().toISOString();
     setPost({ id: crypto.randomUUID(), prompt: prompt.trim(), caption: "", hashtags: "", status: "draft", date: date || "", createdAt: now, updatedAt: now, variant: 0, contentType: type, source: "manual", media: photos });
     setStatus("idle");
-    setMessage("Schrijf je caption. Mavix slaat je concept automatisch op.");
+    setMessage("Schrijf je caption. Mafix slaat je concept automatisch op.");
     window.setTimeout(() => document.getElementById("ig-caption")?.focus(), 50);
   }
 
@@ -505,7 +505,7 @@ export function CreateStudio({
       } else if (results[0]) {
         remember();
         setCaption(results[0]);
-        setMessage("Mavix AI heeft je tekst aangepast. Controleer het resultaat.");
+        setMessage("Mafix AI heeft je tekst aangepast. Controleer het resultaat.");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Aanpassen is niet gelukt. Je tekst is niet gewijzigd.");
@@ -621,12 +621,12 @@ export function CreateStudio({
         </div>
       )}
       {!post && hasOwn && (
-        <div className="cs-own-mode" role="radiogroup" aria-label="Wat doet Mavix met je foto?">
+        <div className="cs-own-mode" role="radiogroup" aria-label="Wat doet Mafix met je foto?">
           <button type="button" role="radio" aria-checked={ownMode === "as-is"} disabled={!!busy} onClick={() => setOwnMode("as-is")}>
             <Check size={14} aria-hidden="true" />
             <span>
               <strong>Gebruik mijn foto zoals hij is</strong>
-              <small>Mavix schrijft alleen de caption.</small>
+              <small>Mafix schrijft alleen de caption.</small>
             </span>
           </button>
           <button type="button" role="radio" aria-checked={ownMode === "ai"} disabled={!!busy} onClick={() => setOwnMode("ai")}>
@@ -683,7 +683,7 @@ export function CreateStudio({
             <span className="cs-where-auto" aria-hidden="true">
               <Wand2 size={14} />
             </span>
-            Mavix kiest
+            Mafix kiest
           </button>
           {locationIds.map((id) => (
             <button key={id} type="button" role="radio" aria-checked={where === id} disabled={!!busy} onClick={() => setWhere(id)}>
@@ -701,21 +701,21 @@ export function CreateStudio({
     </div>
   ) : null;
 
-  // What Mavix will do with the brief, said plainly before the first click.
+  // What Mafix will do with the brief, said plainly before the first click.
   const imagePlanNote = hasOwn ? (
     <p className="cs-plan-note">
-      <Check size={14} aria-hidden="true" /> {ownMode === "ai" ? "Mavix schrijft de caption en past je foto aan in jouw huisstijl." : "Mavix schrijft de caption bij jouw eigen foto."}
+      <Check size={14} aria-hidden="true" /> {ownMode === "ai" ? "Mafix schrijft de caption en past je foto aan in jouw huisstijl." : "Mafix schrijft de caption bij jouw eigen foto."}
     </p>
   ) : brandPhotos.length ? (
     <p className="cs-plan-note">
-      <Camera size={14} aria-hidden="true" /> Mavix schrijft de caption én maakt een beeld met jóuw producten en zaak, op basis van {brandPhotos.length === 1 ? "je foto" : `${brandPhotos.length} foto's`} uit Brand Hub.
+      <Camera size={14} aria-hidden="true" /> Mafix schrijft de caption én maakt een beeld met jóuw producten en zaak, op basis van {brandPhotos.length === 1 ? "je foto" : `${brandPhotos.length} foto's`} uit Brand Hub.
     </p>
   ) : (
     <div className="cs-brand-nudge">
       <Camera size={18} aria-hidden="true" />
       <div>
         <strong>Voeg eerst 1 tot 3 foto&apos;s van je zaak toe</strong>
-        <span>Mavix maakt alleen beelden van jóuw producten en jóuw zaak, nooit een willekeurige stockfoto. Kies een paar foto&apos;s van je producten, je interieur of je gevel, van je computer of uit je Bibliotheek. Je kunt ze later aanpassen in Brand Hub.</span>
+        <span>Mafix maakt alleen beelden van jóuw producten en jóuw zaak, nooit een willekeurige stockfoto. Kies een paar foto&apos;s van je producten, je interieur of je gevel, van je computer of uit je Bibliotheek. Je kunt ze later aanpassen in Brand Hub.</span>
       </div>
       <div className="cs-brand-actions">
       <button type="button" className="button secondary" disabled={!!busy} onClick={() => setBrandPickerOpen(true)}>
@@ -846,7 +846,7 @@ export function CreateStudio({
                 <label className="cs-field">
                   <span>Product of dienst</span>
                   <select value={product} onChange={(e) => setProduct(e.target.value)}>
-                    <option value="">Mavix kiest op basis van je opdracht</option>
+                    <option value="">Mafix kiest op basis van je opdracht</option>
                     {products.map((p, i) => (
                       <option key={i}>{p}</option>
                     ))}
@@ -902,7 +902,7 @@ export function CreateStudio({
                 </div>
               ) : post ? (
                 <div className={"cs-result" + (generating ? " is-busy" : "")} aria-busy={generating}>
-                  <div className="cs-ai-bar" role="toolbar" aria-label="Tekst aanpassen met Mavix AI">
+                  <div className="cs-ai-bar" role="toolbar" aria-label="Tekst aanpassen met Mafix AI">
                     {CONTENT_EDIT_LABELS.slice(0, 3).map(([action, label]) => (
                       <button key={action} type="button" className="cs-chip" disabled={!!busy || !caption.trim()} onClick={() => void edit(action)}>
                         {label}
@@ -937,7 +937,7 @@ export function CreateStudio({
                     </label>
                     {busy === "edit" && (
                       <span className="cs-ai-busy" role="status">
-                        <Mavi size={14} state="thinking" tone="brand" live /> Mavix AI past je tekst aan…
+                        <Mavi size={14} state="thinking" tone="brand" live /> Mafix AI past je tekst aan…
                       </span>
                     )}
                     {history.length > 0 && busy !== "edit" && (
@@ -1043,7 +1043,7 @@ export function CreateStudio({
                     {fromCalendar ? "Publicatiemoment" : "Inplannen (optioneel)"}
                   </label>
                   <input id="ig-date" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} aria-describedby="ig-checks" />
-                  {video && <p className="cs-hint">Dit concept is een video-idee. Mavix maakt nog geen videobestanden.</p>}
+                  {video && <p className="cs-hint">Dit concept is een video-idee. Mafix maakt nog geen videobestanden.</p>}
                   {!ideas && checks.length > 0 && (
                     <ul id="ig-checks" className="cs-checks" aria-label="Controle voor Instagram">
                       {checks.map((c) => (
@@ -1125,7 +1125,7 @@ export function CreateStudio({
                       <strong>{(profile.name || "jouwbedrijf").toLowerCase().replace(/\s+/g, "")}</strong> {caption}
                     </p>
                   ) : (
-                    <p className="ig-phone-muted">Je caption verschijnt hier zodra Mavix AI een concept heeft gemaakt.</p>
+                    <p className="ig-phone-muted">Je caption verschijnt hier zodra Mafix AI een concept heeft gemaakt.</p>
                   )}
                   {hashtags && <p className="ig-phone-tags">{hashtags}</p>}
                 </div>
@@ -1204,7 +1204,7 @@ export function CreateStudio({
               {editOpen && photos[0] && (
                 <div className="cs-edit-panel">
                   <label className="cs-label" htmlFor="ig-edit-brief">
-                    Wat moet Mavix aan deze foto aanpassen?
+                    Wat moet Mafix aan deze foto aanpassen?
                   </label>
                   <textarea id="ig-edit-brief" rows={2} maxLength={800} value={editBrief} placeholder="Bijvoorbeeld: maak de achtergrond lichter en voeg een zomers terras toe" onChange={(e) => setEditBrief(e.target.value)} />
                   <div className="cs-brief-bar">
@@ -1276,7 +1276,7 @@ function WeekPlanEditor({ plan, busy, onSave, onClose }: { plan: Record<string, 
   const dirty = JSON.stringify(draft) !== JSON.stringify(plan);
   return (
     <div className="cs-weekplan" role="group" aria-label="Weekplan">
-      <p>Geef elke dag een eigen doel. Kies je een datum voor een post, dan stelt Mavix dat doel voor. Dagen zonder doel laat je leeg.</p>
+      <p>Geef elke dag een eigen doel. Kies je een datum voor een post, dan stelt Mafix dat doel voor. Dagen zonder doel laat je leeg.</p>
       <div className="cs-weekplan-grid">
         {DAYS.map(([key, label]) => (
           <label key={key}>

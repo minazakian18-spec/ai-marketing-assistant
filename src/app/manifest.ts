@@ -3,8 +3,8 @@ import { SITE_DESCRIPTION } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mavix",
-    short_name: "Mavix",
+    name: "Mafix",
+    short_name: "Mafix",
     description: SITE_DESCRIPTION,
     start_url: "/dashboard",
     display: "standalone",

@@ -24,8 +24,8 @@ function key() {
 }
 
 export function elevenMessage(status: number, code = "") {
-  if (status === 401 || status === 403) return "De stemprovider weigert de sleutel van Mavix. Er is niets afgeschreven.";
-  if (status === 402 || /insufficient|quota/i.test(code)) return "Het tegoed van Mavix bij de stemprovider is op. Er is niets afgeschreven; probeer het later opnieuw.";
+  if (status === 401 || status === 403) return "De stemprovider weigert de sleutel van Mafix. Er is niets afgeschreven.";
+  if (status === 402 || /insufficient|quota/i.test(code)) return "Het tegoed van Mafix bij de stemprovider is op. Er is niets afgeschreven; probeer het later opnieuw.";
   if (status === 404) return "Deze stem bestaat niet meer. Kies een andere stem.";
   if (status === 422 || status === 400) return "Deze tekst of instelling wordt niet geaccepteerd door de stemprovider.";
   if (status === 429) return "De stemprovider is even druk. Probeer het over een minuut opnieuw.";

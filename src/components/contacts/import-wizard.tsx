@@ -107,12 +107,12 @@ export function ImportWizard({
         <>
           <p className="field-note">
             We vonden {sheet.rows.length} rijen in &ldquo;{fileName}
-            &rdquo;. Koppel elke kolom aan een Mavix-veld.
+            &rdquo;. Koppel elke kolom aan een Mafix-veld.
           </p>
           <div className="import-mapping-table">
             <span className="import-mapping-head">Kolom in bestand</span>
             <span />
-            <span className="import-mapping-head">Mavix-veld</span>
+            <span className="import-mapping-head">Mafix-veld</span>
             {sheet.headers.map((header) => (
               <Fragment key={header}>
                 <span className="import-mapping-column">

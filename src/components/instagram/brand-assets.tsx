@@ -11,7 +11,7 @@ export function BrandAssets() {
     <section className="panel ig-brand-assets">
       <div className="section-heading">
         <div>
-          <h2>Bronnen voor Mavix Autopilot</h2>
+          <h2>Bronnen voor Mafix Autopilot</h2>
           <p>Vul je marketinggeheugen aan. Deze gegevens blijven lokaal.</p>
         </div>
       </div>

@@ -123,12 +123,12 @@ export function GoogleAnalytics() {
             {busy === "connect" ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Plug size={15} aria-hidden="true" />}
             {status.status === "reconnect_required" ? "Opnieuw verbinden" : "Koppel Google Analytics"}
           </button>
-          <p className="ads-connect-note">Log in met het Google-account waarmee je Google Analytics gebruikt. Mavix leest alleen mee en wijzigt niets.</p>
+          <p className="ads-connect-note">Log in met het Google-account waarmee je Google Analytics gebruikt. Mafix leest alleen mee en wijzigt niets.</p>
         </div>
       ) : status.status !== "connected" ? (
         <div className="ads-connect-pick">
           <p>
-            Ingelogd als <strong>{status.email}</strong>. Kies welke website (property) Mavix mag lezen:
+            Ingelogd als <strong>{status.email}</strong>. Kies welke website (property) Mafix mag lezen:
           </p>
           {props === null ? (
             !error && <p className="ads-connect-note">Properties laden…</p>

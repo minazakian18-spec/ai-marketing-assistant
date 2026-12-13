@@ -146,7 +146,7 @@ export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolea
           );
         })}
       </section>
-      <p className="pr-beta-note">Mavix is in besloten beta. Je kiest een pakket bij je aanvraag; na een persoonlijke kennismaking zetten we je werkruimte klaar. Er wordt pas iets afgeschreven als betaalde abonnementen openen.</p>
+      <p className="pr-beta-note">Mafix is in besloten beta. Je kiest een pakket bij je aanvraag; na een persoonlijke kennismaking zetten we je werkruimte klaar. Er wordt pas iets afgeschreven als betaalde abonnementen openen.</p>
 
       {/* Plan finder */}
       <section className="pr-finder" aria-labelledby="pr-finder-title">
@@ -171,7 +171,7 @@ export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolea
           {(
             [
               ["seo", "Ik wil SEO Intelligence met AI-adviezen"],
-              ["agent", "Ik wil de Mavix Agent gebruiken"],
+              ["agent", "Ik wil de Mafix Agent gebruiken"],
               ["advice", "Ik wil persoonlijk marketingadvies"],
             ] as const
           ).map(([k, label]) => (
@@ -238,7 +238,7 @@ export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolea
       <section className="pr-compare" id="vergelijk" aria-labelledby="pr-compare-title">
         <div className="pr-compare-head">
           <div>
-            <h2 id="pr-compare-title">Vergelijk alle Mavix-abonnementen</h2>
+            <h2 id="pr-compare-title">Vergelijk alle Mafix-abonnementen</h2>
             <p>Ontdek alle functies en mogelijkheden. Bekijk precies wat je extra krijgt wanneer je kiest voor Growth of Premium.</p>
           </div>
           <div className="pr-compare-tools">

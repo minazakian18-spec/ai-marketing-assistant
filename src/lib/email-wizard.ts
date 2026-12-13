@@ -55,7 +55,7 @@ export function contentFields(type: EmailTypeId | "") {
 
 /**
  * Prices, percentages and codes in a generated text that the owner did not
- * give (topic, offer, code, extra, Brand Hub offers). Mavix never invents an
+ * give (topic, offer, code, extra, Brand Hub offers). Mafix never invents an
  * offer: these are shown as a warning so the owner checks them before sending.
  */
 export function inventedClaims(text: string, sources: string[]): string[] {
@@ -220,7 +220,7 @@ export function generationKey(o: { type: string; audience: string; topic: string
 
 // ------------------------------------------------------------------ audience
 
-/** Contact groups Mavix knows, with the stored (stable) segment name as id. */
+/** Contact groups Mafix knows, with the stored (stable) segment name as id. */
 export const BASE_AUDIENCES: { id: string; label: string; hint: string; group?: string }[] = [
   { id: "Alle contacten", label: "Alle contacten", hint: "Iedereen die zich heeft aangemeld" },
   { id: "VIP klanten", label: "Vaste klanten", hint: "Je trouwe klanten", group: "Vaste klanten" },
@@ -242,7 +242,7 @@ const norm = (e: string) => e.trim().toLowerCase();
 
 /**
  * Contacts in an audience, split by opt-in. Only "optIn" receive the e-mail:
- * a signup through a Mavix form (consentOf "proven"), exactly as the server
+ * a signup through a Mafix form (consentOf "proven"), exactly as the server
  * selects recipients. Unsubscribed contacts are not counted at all.
  */
 export function audienceCounts(audience: string, contacts: Contact[]) {
@@ -313,7 +313,7 @@ const productNames = (p: ProfileLike) =>
 /**
  * Topic ideas without AI (test mode, or when AI is not reachable): built from
  * the e-mail type, the Brand Hub, the season and upcoming Dutch holidays.
- * Ideas are directions for the owner; Mavix never states an offer as fact.
+ * Ideas are directions for the owner; Mafix never states an offer as fact.
  */
 export function emailTopicIdeas(type: EmailTypeId, profile: ProfileLike, now: Date): TopicIdea[] {
   const { season, seasonHint, occasions } = ideaMoments(now);

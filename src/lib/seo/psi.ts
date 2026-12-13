@@ -1,6 +1,6 @@
 import type { FieldMetric, Metric, PsiResult } from "./types";
 
-// Google PageSpeed Insights v5 response -> the values Mavix stores. Only
+// Google PageSpeed Insights v5 response -> the values Mafix stores. Only
 // values present in the response are kept; missing ones stay missing.
 // "lab" = Lighthouse run by Google during the scan; "field" = Chrome UX
 // Report data from real visitors over the last 28 days (when available).
@@ -43,7 +43,7 @@ const LABEL = { mobile: "mobiel", desktop: "desktop" } as const;
 
 /**
  * Turns a failed PageSpeed Insights response into an honest, specific
- * explanation. `keySet` tells whether Mavix sent its own API key; without one
+ * explanation. `keySet` tells whether Mafix sent its own API key; without one
  * Google's shared anonymous quota applies and is usually exhausted.
  */
 export function psiFailure(status: number, body: unknown, strategy: "mobile" | "desktop", keySet: boolean): Failure {
@@ -59,7 +59,7 @@ export function psiFailure(status: number, body: unknown, strategy: "mobile" | "
       code: "quota",
       error: keySet
         ? `De ${daily ? "dagelijkse" : "tijdelijke"} limiet van Google PageSpeed Insights is bereikt (${s}). ${daily ? "Probeer het morgen opnieuw of verhoog de limiet in Google Cloud." : "Probeer het over een paar minuten opnieuw."}`
-        : `Google PageSpeed Insights gaf geen meting (${s}): de gedeelde gratis limiet van Google is op. Mavix heeft hiervoor een eigen API-sleutel nodig (PAGESPEED_API_KEY).`,
+        : `Google PageSpeed Insights gaf geen meting (${s}): de gedeelde gratis limiet van Google is op. Mafix heeft hiervoor een eigen API-sleutel nodig (PAGESPEED_API_KEY).`,
     };
   }
   if (status === 403 || /API key not valid|has not been used|is disabled|API_KEY_INVALID|PERMISSION_DENIED/i.test(message + reason))

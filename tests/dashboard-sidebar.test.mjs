@@ -10,8 +10,8 @@ test("dashboard: 'Welkom, {bedrijfsnaam}', then the first name, then a generic g
   const { dashboardGreeting, DASHBOARD_INTRO } = serverLoader({})("src/lib/dashboard-data.ts");
   assert.equal(dashboardGreeting("Bakkerij Zon", "Sam"), "Welkom, Bakkerij Zon");
   assert.equal(dashboardGreeting("  ", "Sam"), "Welkom, Sam");
-  assert.equal(dashboardGreeting("", ""), "Welkom bij Mavix");
-  assert.equal(dashboardGreeting(null, undefined), "Welkom bij Mavix");
+  assert.equal(dashboardGreeting("", ""), "Welkom bij Mafix");
+  assert.equal(dashboardGreeting(null, undefined), "Welkom bij Mafix");
   assert.ok(DASHBOARD_INTRO.length < 90, "short subtitle");
   const page = fs.readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
   assert.match(page, /dashboardGreeting\(data\.profile\.name, data\.account\.firstName\)/, "follows the active workspace's profile");

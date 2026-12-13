@@ -65,7 +65,7 @@ const RULES: Record<AdminAction, Rule> = {
     to: "awaiting_payment",
     check: (a) => (a.demo_completed_at ? null : "Markeer eerst dat de demo heeft plaatsgevonden."),
   },
-  // Only for payments received outside Mavix (bank transfer); audited.
+  // Only for payments received outside Mafix (bank transfer); audited.
   confirm_payment_manually: { from: ["awaiting_payment"], to: "payment_confirmed", payment: "paid" },
   waive_payment: { from: ["awaiting_payment"], to: "payment_confirmed", payment: "waived" },
   activate: {

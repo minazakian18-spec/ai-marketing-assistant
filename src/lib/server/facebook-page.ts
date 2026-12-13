@@ -39,8 +39,8 @@ export const facebookApproved = () => process.env.META_FACEBOOK_PAGES_APPROVED =
 
 type Creds = { access_token: string; user_token?: string; page_id?: string; obtained_at?: number };
 type Page = { id: string; name: string; access_token: string; tasks?: string[]; category?: string };
-export const PAGE_TAKEN = "Deze Facebook-pagina is al gekoppeld aan een andere Mavix-werkruimte. Ontkoppel hem daar eerst.";
-const SETUP = "De Facebook-koppeling wordt nog ingericht in Mavix. Probeer het later opnieuw.";
+export const PAGE_TAKEN = "Deze Facebook-pagina is al gekoppeld aan een andere Mafix-werkruimte. Ontkoppel hem daar eerst.";
+const SETUP = "De Facebook-koppeling wordt nog ingericht in Mafix. Probeer het later opnieuw.";
 
 /** Database refusals that mean "the facebook provider does not exist yet" (migration not applied). */
 const notMigrated = (e: { code?: string } | null) => e?.code === "23514";
@@ -62,7 +62,7 @@ async function completeFacebook(code: string) {
   if (typeof short.access_token !== "string" || !short.access_token) throw new HttpError(502, "Meta gaf geen toegang terug.");
   const info = (await metaJson(graph("/debug_token?" + new URLSearchParams({ input_token: short.access_token, access_token: appId + "|" + secret })))).data as { app_id?: string; type?: string; is_valid?: boolean; scopes?: string[]; data_access_expires_at?: number } | undefined;
   if (!info?.is_valid || String(info.app_id) !== appId) throw new HttpError(400, "De Facebook-autorisatie kon niet worden gecontroleerd. Probeer opnieuw.");
-  if (info.type !== "USER") throw new HttpError(400, 'De Meta-configuratie voor Facebook gebruikt een verkeerd tokentype. Mavix heeft "User access token" nodig.');
+  if (info.type !== "USER") throw new HttpError(400, 'De Meta-configuratie voor Facebook gebruikt een verkeerd tokentype. Mafix heeft "User access token" nodig.');
   const granted = Array.isArray(info.scopes) ? info.scopes.map(String) : [];
   const long = await metaJson(graph("/oauth/access_token?" + new URLSearchParams({ grant_type: "fb_exchange_token", client_id: appId, client_secret: secret, fb_exchange_token: short.access_token })));
   const userToken = String(long.access_token || "");
@@ -139,16 +139,16 @@ export async function facebookPublishTarget(workspaceId: string): Promise<{ page
 
 /** Whether this workspace can publish to Facebook right now (own Page, or the Page behind Instagram). */
 export async function facebookCapability(workspaceId: string): Promise<{ ready: boolean; code: string; message: string; account?: string }> {
-  if (process.env.FACEBOOK_PUBLISHING === "off") return { ready: false, code: "disabled", message: "Publiceren naar Facebook is tijdelijk uitgeschakeld door Mavix." };
+  if (process.env.FACEBOOK_PUBLISHING === "off") return { ready: false, code: "disabled", message: "Publiceren naar Facebook is tijdelijk uitgeschakeld door Mafix." };
   const st = await facebookStatus(workspaceId);
   if (st.status === "connected") return { ready: true, code: "ready", message: "Klaar om te publiceren.", account: st.page?.name };
   if (st.instagramPage) return { ready: true, code: "ready", message: "Klaar om te publiceren via de pagina van je Instagram-koppeling.", account: st.instagramPage };
-  if (st.status === "awaiting_meta") return { ready: false, code: "awaiting_meta", message: "Meta heeft de machtigingen voor Facebook-pagina's nog niet aan Mavix gegeven (App Review). Je kunt Facebook-posts al voorbereiden en inplannen." };
+  if (st.status === "awaiting_meta") return { ready: false, code: "awaiting_meta", message: "Meta heeft de machtigingen voor Facebook-pagina's nog niet aan Mafix gegeven (App Review). Je kunt Facebook-posts al voorbereiden en inplannen." };
   if (st.status === "missing_permissions") return { ready: false, code: "permission", message: "Niet alle Facebook-machtigingen zijn gegeven. Koppel je pagina opnieuw en sta alle gevraagde toegang toe." };
   if (st.status === "expired") return { ready: false, code: "reconnect", message: "De toegang tot je Facebook-pagina is verlopen. Koppel je pagina opnieuw." };
   if (st.status === "reconnect_required") return { ready: false, code: "reconnect", message: "Koppel je Facebook-pagina opnieuw." };
-  if (st.status === "selection_required") return { ready: false, code: "reconnect", message: "Kies eerst welke Facebook-pagina Mavix gebruikt (Integraties)." };
-  if (st.status === "not_configured") return { ready: false, code: "not_configured", message: "Facebook-koppelingen zijn in Mavix nog niet ingericht." };
+  if (st.status === "selection_required") return { ready: false, code: "reconnect", message: "Kies eerst welke Facebook-pagina Mafix gebruikt (Integraties)." };
+  if (st.status === "not_configured") return { ready: false, code: "not_configured", message: "Facebook-koppelingen zijn in Mafix nog niet ingericht." };
   return { ready: false, code: "not_connected", message: "Koppel eerst je Facebook-pagina bij Integraties." };
 }
 

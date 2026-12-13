@@ -1,4 +1,4 @@
-/* Mavix design system (loaded last in the app layout).
+/* Mafix design system (loaded last in the app layout).
    One set of tokens and shared component rules so every module looks like the
    same product: light neutral surfaces, dark readable text, dark-purple
    headings, one accent, 1px borders, restrained shadows, 150-250ms motion.
@@ -917,7 +917,7 @@ button:focus-visible > .cs-chip, .cs-chip:focus-visible { outline: none; box-sha
 .cs-weekplan-grid label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ds-text-2); }
 .cs-weekplan-grid select { height: 34px; padding: 0 10px; border: 1px solid var(--ds-border); border-radius: 9px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: var(--ds-text); }
 
-/* The one brief: a calm input with the Mavix light running round it on focus. */
+/* The one brief: a calm input with the Mafix light running round it on focus. */
 .cs-step-brief .cs-brief { padding: 14px 16px; border-radius: 16px; background: #fff; }
 .cs-brief.is-compact { padding: 10px 12px; }
 .cs-brief:focus-within { border-color: rgba(109, 40, 217, 0.28); box-shadow: 0 10px 30px -18px rgba(76, 29, 149, 0.35); }

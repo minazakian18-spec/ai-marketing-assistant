@@ -3,7 +3,7 @@ import { adminClient } from "./supabase";
 import { emailProvider } from "./notifications";
 
 // One place that delivers a notification on every channel the member chose in
-// Account > Meldingen: in Mavix, by e-mail (Resend) and by WhatsApp (Twilio).
+// Account > Meldingen: in Mafix, by e-mail (Resend) and by WhatsApp (Twilio).
 // Delivery problems never break the action that caused the notification.
 //
 // WhatsApp (Twilio): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and
@@ -17,7 +17,7 @@ export type NotifyInput = {
   event: string;
   title: string;
   body: string;
-  /** Path in Mavix the notification links to, e.g. "/inbox". */
+  /** Path in Mafix the notification links to, e.g. "/inbox". */
   link?: string;
   entity?: { type: string; id: string };
 };
@@ -53,16 +53,16 @@ export async function notify(n: NotifyInput) {
         inApp.map((recipient_id) => ({ workspace_id: n.workspaceId, recipient_id, event_type: n.event, title: n.title.slice(0, 200), body: n.body.slice(0, 500), ...(n.entity ? { related_entity_type: n.entity.type, related_entity_id: n.entity.id } : {}) })),
       );
     const link = n.link ? (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "") + n.link : "";
-    const text = n.body + (link ? `\n\nOpen in Mavix: ${link}` : "") + "\n\nJe ontvangt dit bericht omdat je dit hebt aangezet in Mavix (Account > Meldingen).";
+    const text = n.body + (link ? `\n\nOpen in Mafix: ${link}` : "") + "\n\nJe ontvangt dit bericht omdat je dit hebt aangezet in Mafix (Account > Meldingen).";
     for (const userId of by("EMAIL")) {
       const { data } = await db.auth.admin.getUserById(userId);
       const email = data?.user?.email;
-      if (email) await emailProvider.send(email, "Mavix: " + n.title, text, `notify-${n.event}-${userId}-${n.entity?.id || Date.now()}`).catch(() => null);
+      if (email) await emailProvider.send(email, "Mafix: " + n.title, text, `notify-${n.event}-${userId}-${n.entity?.id || Date.now()}`).catch(() => null);
     }
     const whatsapp = by("WHATSAPP");
     if (whatsapp.length && whatsappConfigured()) {
       const { data: people } = await db.from("profiles").select("id,phone").in("id", whatsapp);
-      for (const p of people || []) if (p.phone) await sendWhatsApp(String(p.phone), "Mavix: " + n.title, n.body).catch(() => null);
+      for (const p of people || []) if (p.phone) await sendWhatsApp(String(p.phone), "Mafix: " + n.title, n.body).catch(() => null);
     }
   } catch {
     console.error(JSON.stringify({ event: "notify_failed", type: n.event }));

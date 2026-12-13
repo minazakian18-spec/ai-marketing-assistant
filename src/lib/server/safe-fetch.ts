@@ -10,7 +10,7 @@ import https from "node:https";
 // the connection is pinned to the validated address (no DNS rebinding),
 // redirects are re-validated, and time and size are limited.
 
-export const MAVIX_UA = "MavixBot/1.0 (+https://mavix.webbo-solutions.nl)";
+export const MAVIX_UA = "MafixBot/1.0 (+https://mavix.webbo-solutions.nl)";
 
 function privateV4(ip: string) {
   const [a, b] = ip.split(".").map(Number);

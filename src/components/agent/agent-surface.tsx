@@ -13,21 +13,21 @@ const SUGGESTIONS = [
 ];
 
 // The dashboard's Agent: one input, the primary entry point. Asking here
-// opens the persistent Mavix Agent workspace with this prompt as the first
+// opens the persistent Mafix Agent workspace with this prompt as the first
 // message.
 export function AgentSurface() {
   const { ask, busy } = useAgent();
   return (
     <section className="agent-surface" aria-labelledby="agent-surface-title">
       <h2 id="agent-surface-title" className="agent-surface-label">
-        <Mavi size={14} /> Mavix Agent
+        <Mavi size={14} /> Mafix Agent
       </h2>
       <AgentComposer
         size="large"
         busy={busy}
         attachments={false}
         onSubmit={(text) => ask(text)}
-        placeholder="Vraag Mavix iets of geef een opdracht"
+        placeholder="Vraag Mafix iets of geef een opdracht"
         suggestions={SUGGESTIONS}
       />
     </section>

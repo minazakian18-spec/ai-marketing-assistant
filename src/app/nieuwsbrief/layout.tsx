@@ -9,7 +9,7 @@ export default function NewsletterLayout({ children }: { children: React.ReactNo
   return (
     <main className="nl-page">
       <div className="nl-card">{children}</div>
-      <p className="nl-foot">Aanmelding verwerkt door Mavix</p>
+      <p className="nl-foot">Aanmelding verwerkt door Mafix</p>
     </main>
   );
 }

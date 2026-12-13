@@ -61,7 +61,7 @@ export function MarketingFooter() {
           ))}
         </div>
         <div className="mkt-footer-bottom">
-          <span>© {new Date().getFullYear()} Mavix. Alle rechten voorbehouden.</span>
+          <span>© {new Date().getFullYear()} Mafix. Alle rechten voorbehouden.</span>
           <div className="mkt-footer-legal">
             <Link href="/privacy">Privacy</Link>
             <Link href="/voorwaarden">Voorwaarden</Link>

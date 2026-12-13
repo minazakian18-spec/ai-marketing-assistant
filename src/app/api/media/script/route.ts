@@ -13,7 +13,7 @@ const input = z.object({
   language: z.enum(["nl", "en"]),
 });
 
-// A voice-over script or a video prompt, written by Mavix' AI with the Brand
+// A voice-over script or a video prompt, written by Mafix' AI with the Brand
 // Hub as context. Counts as one AI text (the existing text credits), not as
 // media credits: no video or audio is made here.
 export async function POST(request: Request) {

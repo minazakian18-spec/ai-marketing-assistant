@@ -62,7 +62,7 @@ export function ContextPanel({
     try {
       setSummary((await onSummary()) || "");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mavix kon geen samenvatting maken.");
+      setError(e instanceof Error ? e.message : "Mafix kon geen samenvatting maken.");
     } finally {
       setBusy(false);
     }
@@ -106,10 +106,10 @@ export function ContextPanel({
         <p className="ib-muted">
           {contact ? (
             <>
-              Gekoppeld aan Mavix-contact <Link href="/contacten">{contact.name}</Link>
+              Gekoppeld aan Mafix-contact <Link href="/contacten">{contact.name}</Link>
             </>
           ) : (
-            "Geen overeenkomend Mavix-contact."
+            "Geen overeenkomend Mafix-contact."
           )}
         </p>
       </Section>
@@ -180,7 +180,7 @@ export function ContextPanel({
         ) : (
           <button type="button" className="button secondary ib-small" disabled={busy} onClick={() => void summarize()}>
             <Mavi size={14} state={busy ? "thinking" : "idle"} />
-            {busy ? "Mavix vat samen…" : "Samenvatten met Mavix"}
+            {busy ? "Mafix vat samen…" : "Samenvatten met Mafix"}
           </button>
         )}
         {error && (

@@ -1,15 +1,15 @@
 import type { Contact } from "./types";
 
-// Smart segments in Contacts, built only from fields Mavix actually stores
+// Smart segments in Contacts, built only from fields Mafix actually stores
 // (consent records, status, source, phone, name). No guessing about people.
 
 export type Consent = "proven" | "stated" | "pending" | "none";
 
 /**
- * Marketing consent as Mavix can prove it:
- *   proven  = newsletter signup through a Mavix form (recorded evidence);
+ * Marketing consent as Mafix can prove it:
+ *   proven  = newsletter signup through a Mafix form (recorded evidence);
  *   stated  = marked "Ingeschreven" by the user (import or by hand) without a
- *             signup record; campaigns via Mavix do NOT go to these contacts;
+ *             signup record; campaigns via Mafix do NOT go to these contacts;
  *   pending = signup not confirmed yet / "Niet bevestigd";
  *   none    = unsubscribed.
  */
@@ -22,7 +22,7 @@ export function consentOf(c: Contact): Consent {
 
 export const CONSENT_LABEL: Record<Consent, string> = {
   proven: "Aantoonbaar ingeschreven via formulier",
-  stated: "Door jou als ingeschreven gemarkeerd; ontvangt geen campagnes via Mavix",
+  stated: "Door jou als ingeschreven gemarkeerd; ontvangt geen campagnes via Mafix",
   pending: "Nog niet bevestigd",
   none: "Uitgeschreven",
 };

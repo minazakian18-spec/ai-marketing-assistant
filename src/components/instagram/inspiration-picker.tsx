@@ -62,7 +62,7 @@ export function InspirationPicker({ value, onChange, max, disabled }: { value: s
           {value.length} van {max}
         </small>
       </div>
-      <p className="cs-hint">Voeg voorbeelden toe van afbeeldingen waarvan je de stijl mooi vindt. Mavix gebruikt ze als inspiratie om een nieuwe afbeelding te maken; ze worden niet gekopieerd.</p>
+      <p className="cs-hint">Voeg voorbeelden toe van afbeeldingen waarvan je de stijl mooi vindt. Mafix gebruikt ze als inspiratie om een nieuwe afbeelding te maken; ze worden niet gekopieerd.</p>
       {room > 0 && (
         <div
           className={"cs-dropzone" + (over ? " is-over" : "")}

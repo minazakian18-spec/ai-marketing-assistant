@@ -5,7 +5,7 @@ export function GenerationSkeleton({ email = false }: { email?: boolean }) {
     <div className={"generation-skeleton " + (email ? "email-skeleton" : "")} role="status" aria-live="polite">
       <div className="generation-label">
         <Mavi size={22} state="thinking" tone="brand" live />
-        <strong>Mavix AI schrijft je {email ? "e-mail" : "content"}…</strong>
+        <strong>Mafix AI schrijft je {email ? "e-mail" : "content"}…</strong>
         <small>Op basis van je Brand Hub. Dit duurt meestal een paar seconden.</small>
       </div>
       <div className="skeleton-preview" aria-hidden="true">

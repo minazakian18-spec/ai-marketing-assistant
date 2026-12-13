@@ -4,7 +4,7 @@ import { Check, Loader2, Plug } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 
 // Step 3 on /ads: log in with Google, then choose which Google Ads account
-// Mavix may read. Server: src/lib/server/google-ads.ts.
+// Mafix may read. Server: src/lib/server/google-ads.ts.
 type Status = { connected: boolean; status: string; email: string | null; customerId: string | null };
 type Account = { id: string; label: string };
 const fmt = (id: string) => `${id.slice(0, 3)}-${id.slice(3, 6)}-${id.slice(6)}`;
@@ -71,7 +71,7 @@ export function GoogleAdsConnect({ onChange }: { onChange?: (connected: boolean)
             {busy === "connect" ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <Plug size={15} aria-hidden="true" />}
             {status.status === "reconnect_required" ? "Opnieuw verbinden" : "Koppel Google Ads"}
           </button>
-          <p className="ads-connect-note">Je logt in met het Google-account waarmee je in Google Ads werkt en geeft Mavix leestoegang. Mavix wijzigt niets in je campagnes.</p>
+          <p className="ads-connect-note">Je logt in met het Google-account waarmee je in Google Ads werkt en geeft Mafix leestoegang. Mafix wijzigt niets in je campagnes.</p>
         </>
       ) : status.status === "connected" ? (
         <div className="ads-connect-done">
@@ -87,7 +87,7 @@ export function GoogleAdsConnect({ onChange }: { onChange?: (connected: boolean)
       ) : (
         <div className="ads-connect-pick">
           <p>
-            Ingelogd als <strong>{status.email}</strong>. Kies welk Google Ads-account Mavix mag lezen:
+            Ingelogd als <strong>{status.email}</strong>. Kies welk Google Ads-account Mafix mag lezen:
           </p>
           {accounts === null ? (
             !error && <p className="ads-connect-note">Accounts laden…</p>

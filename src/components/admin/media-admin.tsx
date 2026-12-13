@@ -379,7 +379,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
           void save({ ...form, enabled: true });
         }}
       >
-        Klanten kunnen dan video&apos;s en voice-overs maken. Elke opdracht kost Mavix echt geld bij Higgsfield of ElevenLabs, tot het maandbudget van {usd.format(form.globalMonthlyBudgetUsd)}. Zet dit pas aan na een test met een vastgesteld testbudget.
+        Klanten kunnen dan video&apos;s en voice-overs maken. Elke opdracht kost Mafix echt geld bij Higgsfield of ElevenLabs, tot het maandbudget van {usd.format(form.globalMonthlyBudgetUsd)}. Zet dit pas aan na een test met een vastgesteld testbudget.
       </ConfirmDialog>
     </section>
   );

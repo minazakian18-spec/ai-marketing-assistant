@@ -10,7 +10,7 @@ import { DraftMenu } from "@/components/studio/draft-menu";
 import { brandGaps, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type CreateOption, type DraftKey } from "@/lib/studio";
 import { CONTENT_KINDS, CONTENT_STATUSES, DATE_RANGES, inRange, type ContentKind, type ContentStatus, type DateRange } from "@/lib/studio-board";
 
-// Content Studio → Alle content: everything made in Mavix in one list
+// Content Studio → Alle content: everything made in Mafix in one list
 // (Instagram posts and stories, Facebook posts, e-mails, extra texts), read
 // from the records the calendar, Social and E-mail use. Filter on type,
 // status and date; drafts can be renamed, copied and removed here.
@@ -55,7 +55,7 @@ export function AllContent() {
     <>
       {gaps.length > 0 && (
         <p className="sx-hint">
-          Mavix schrijft beter met een complete Brand Hub. Nog niet ingevuld: {gaps.map((g) => g.label.toLowerCase()).join(", ")}. <Link href="/brand-hub">Brand Hub openen</Link>
+          Mafix schrijft beter met een complete Brand Hub. Nog niet ingevuld: {gaps.map((g) => g.label.toLowerCase()).join(", ")}. <Link href="/brand-hub">Brand Hub openen</Link>
         </p>
       )}
 
@@ -197,7 +197,7 @@ export function AllContent() {
         )}
         {items.length > 0 && (
           <p className="st2-foot">
-            Ingeplande content zie je ook in de <Link href="/calendar">kalender</Link>. &quot;Wacht op goedkeuring&quot; zijn concepten die Mavix voor je klaarzette; jij keurt ze goed of past ze aan.
+            Ingeplande content zie je ook in de <Link href="/calendar">kalender</Link>. &quot;Wacht op goedkeuring&quot; zijn concepten die Mafix voor je klaarzette; jij keurt ze goed of past ze aan.
           </p>
         )}
       </section>

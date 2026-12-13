@@ -1,4 +1,4 @@
-# Ontwerpaudit Mavix (december 2026)
+# Ontwerpaudit Mafix (december 2026)
 
 **Datum:** 8 december 2026, branch `feature/mavix-professional-ux-redesign`.
 
@@ -39,16 +39,16 @@
 | Social / E-mail | Engelse termen "Click rate", "Engagement", "Email Contacts" | Inconsistente terminologie | Klikratio, Interactie, Contacten | M | Opgelost |
 | Social / E-mail / Reviews | Opvultekst "Jouw blik maakt het verschil" | Generieke marketingtaal | "Concepten die op jouw akkoord wachten" | L | Opgelost |
 | Reviews (testmodus) | Gemiddelde score en "Automatisch beantwoord" twee keer getoond (strip en kaarten) | Dubbele informatie | Eén cijferrij met 5 waarden | H | Opgelost |
-| Reviews | Concept van Mavix in een paarse kaart; "AI-conceptreactie" en "Regenereren" | AI visueel apart en anders benoemd dan elders | Grijs voorstelblok met dun accentstreepje; "Voorstel van Mavix", "Nieuw voorstel" | M | Opgelost |
-| Reviews (live) | Voorstel en Verbeter waren gewone secundaire knoppen met sparkle; "Beantwoord met Mavix" primair in de filterbalk | AI-acties niet herkenbaar; te veel primaire knoppen | Variant `ai` met het Mavix-teken | M | Opgelost (niet live getest) |
+| Reviews | Concept van Mafix in een paarse kaart; "AI-conceptreactie" en "Regenereren" | AI visueel apart en anders benoemd dan elders | Grijs voorstelblok met dun accentstreepje; "Voorstel van Mafix", "Nieuw voorstel" | M | Opgelost |
+| Reviews (live) | Voorstel en Verbeter waren gewone secundaire knoppen met sparkle; "Beantwoord met Mafix" primair in de filterbalk | AI-acties niet herkenbaar; te veel primaire knoppen | Variant `ai` met het Mafix-teken | M | Opgelost (niet live getest) |
 | Contacten | Rijen 77px | Lage informatiedichtheid | Tabelsysteem, 30px-knoppen in cellen | H | Opgelost (rijen met tweeregelige status 64px) |
 | Inzichten | Secties zonder tussenruimte (koppen plakten tegen blokken) | Leest als één brij | 32px tussen secties | H | Opgelost |
 | Inzichten | Kolom van maximaal 980px | Kwart van het scherm leeg | Volle contentbreedte | M | Opgelost |
 | Zijbalk | Groepslabels even zwaar en donker als items | Zwakke hiërarchie | Rustigere labels; iconen 16px | L | Opgelost |
-| Brand Hub | "Verbeter met Mavix" als losse pil met sparkle | Andere stijl dan overige AI-acties | Variant `ai`, Mavix-teken | L | Opgelost |
-| Google Ads | Knop "Nieuwe advertentie-ideeën" met sparkle | Generiek AI-teken | Mavix-teken | L | Opgelost |
+| Brand Hub | "Verbeter met Mafix" als losse pil met sparkle | Andere stijl dan overige AI-acties | Variant `ai`, Mafix-teken | L | Opgelost |
+| Google Ads | Knop "Nieuwe advertentie-ideeën" met sparkle | Generiek AI-teken | Mafix-teken | L | Opgelost |
 | Google Ads | Gearceerde grafiekbalken als voorbeeld zonder koppeling | Lijkt op een grafiek terwijl er geen data is | Nog niet aangepast; voorstel: lege staat met tekst | M | Open |
-| Mavix Agent | Mascotte groot boven een gecentreerde vraag; werkruimte in een kader | Bewuste merkkeuze, geen fout | Ongewijzigd gelaten (alleen schaduw weg via tokens) | L | Bewust gelaten |
+| Mafix Agent | Mascotte groot boven een gecentreerde vraag; werkruimte in een kader | Bewuste merkkeuze, geen fout | Ongewijzigd gelaten (alleen schaduw weg via tokens) | L | Bewust gelaten |
 | Inbox | Compacte, functionele indeling | — | Alleen tokens (titel 20px) | — | Goed |
 | Kalender | Google Agenda-achtige weergave werkt goed | — | Alleen tokens; regressie (verborgen knop) gevonden en hersteld | — | Goed |
 | Integraties | Duidelijke statussen; vaste kolommen | — | Alleen tokens | — | Goed |

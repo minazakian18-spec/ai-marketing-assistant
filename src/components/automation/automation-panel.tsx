@@ -55,7 +55,7 @@ export function AutomationPanel({ module }: { module: "social" | "email" | "revi
       <h2 id={"au-" + module}>
         <Zap size={16} aria-hidden="true" /> Wat draait er echt?
       </h2>
-      <p className="au-intro">Je instellingen hieronder zijn voorkeuren. Mavix handelt alleen zelfstandig als je dat hier uitdrukkelijk toestaat en de koppeling het toelaat.</p>
+      <p className="au-intro">Je instellingen hieronder zijn voorkeuren. Mafix handelt alleen zelfstandig als je dat hier uitdrukkelijk toestaat en de koppeling het toelaat.</p>
       {demo ? (
         <ul className="au-list">
           {WORKFLOWS.filter((w) => w.module === module).map((w) => (
@@ -117,12 +117,12 @@ export function AutomationPanel({ module }: { module: "social" | "email" | "revi
       <ConfirmDialog
         open={!!confirm}
         onClose={() => setConfirm(null)}
-        title={confirm?.configured ? "Toestemming intrekken?" : "Mavix toestemming geven?"}
+        title={confirm?.configured ? "Toestemming intrekken?" : "Mafix toestemming geven?"}
         confirmLabel={confirm?.configured ? "Intrekken" : "Toestemming geven"}
         onConfirm={() => confirm && void toggle(confirm)}
       >
         {confirm?.configured
-          ? "Mavix doet dit daarna niet meer zelfstandig. Je kunt alles nog steeds met de hand doen."
+          ? "Mafix doet dit daarna niet meer zelfstandig. Je kunt alles nog steeds met de hand doen."
           : `${confirm?.label}: ${confirm?.description} Alleen goedgekeurde items worden meegenomen, en elke actie wordt vastgelegd. Je kunt dit altijd weer uitzetten.`}
       </ConfirmDialog>
     </section>

@@ -886,7 +886,7 @@
 .cal-unplanned-text small svg { color: #7c3aed; }
 .cal-unplanned-more { margin: 6px 6px 0; font-size: 12.5px; }
 
-/* Detail panel notice for content Mavix prepared */
+/* Detail panel notice for content Mafix prepared */
 .cal-panel-notice { display: flex; gap: 8px; align-items: flex-start; margin: 0 20px 4px; padding: 10px 12px; border-radius: 10px; background: #fef3e2; color: #7a3d05; font-size: 13px; line-height: 1.45; }
 .cal-panel-notice svg { flex-shrink: 0; margin-top: 2px; }
 

@@ -46,7 +46,7 @@ focus keyword (title, H1, description, text).
 measured". Category score = weighted average of its measured checks. Overall =
 weighted average of measured categories: technical 30, content 25, performance
 20, mobile 10, security 10, accessibility 5. Unmeasured categories are left out
-(the others weigh proportionally more). Labelled as a Mavix score, not a Google
+(the others weigh proportionally more). Labelled as a Mafix score, not a Google
 score; bands 90/50 like Lighthouse. The dashboard shows every check, its weight
 and result ("Hoe berekenen we dit?").
 
@@ -99,7 +99,7 @@ is normally exhausted. Confirmed on 16 Oct 2026: an anonymous request answers
 "Niet gemeten" for performance. Set a key: Google Cloud → APIs & Services →
 enable "PageSpeed Insights API" → Credentials → API key (restrict it to that
 API) → Hostinger environment variable `PAGESPEED_API_KEY` → redeploy. The free
-quota with a key is about 25,000 requests per day (Mavix uses 2 per analysis).
+quota with a key is about 25,000 requests per day (Mafix uses 2 per analysis).
 
 Errors are classified (`psiFailure` in `src/lib/seo/psi.ts`): quota, config
 (invalid key / API not enabled), page (Google could not load the page),

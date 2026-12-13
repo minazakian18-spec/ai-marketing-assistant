@@ -167,7 +167,7 @@ export function WorkspaceProvider({
     } catch (e) {
       // fetch itself failing (offline, connection reset) gives a browser
       // message in English; say what happened in plain Dutch.
-      setError(e instanceof TypeError ? "Geen verbinding met Mavix. Je wijziging is niet opgeslagen; probeer het opnieuw." : e instanceof Error ? e.message : "Opslaan mislukt.");
+      setError(e instanceof TypeError ? "Geen verbinding met Mafix. Je wijziging is niet opgeslagen; probeer het opnieuw." : e instanceof Error ? e.message : "Opslaan mislukt.");
       setSaveState("error");
       return false;
     } finally {
@@ -228,11 +228,11 @@ export function WorkspaceProvider({
           <MaviAvatar size={56} />
           <strong>{access === "suspended" ? "Toegang gepauzeerd" : "Bedankt voor uw aanvraag!"}</strong>
           {access === "suspended" ? (
-            <p>De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mavix als u denkt dat dit niet klopt.</p>
+            <p>De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix als u denkt dat dit niet klopt.</p>
           ) : (
             <>
               <p>
-                Wij hebben uw aanvraag voor Mavix ontvangen. Uw account wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons
+                Wij hebben uw aanvraag voor Mafix ontvangen. Uw account wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons
                 bericht per e-mail.
               </p>
               <p>U hoeft voorlopig niets te doen. Er is nog niets afgeschreven: betalen gebeurt pas na goedkeuring.</p>

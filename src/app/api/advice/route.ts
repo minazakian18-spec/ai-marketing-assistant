@@ -3,9 +3,9 @@ import { workspace, failure, limited, sameOrigin, HttpError } from "@/lib/server
 import { adminClient } from "@/lib/server/supabase";
 import { workspacePlan } from "@/lib/server/plan";
 
-// Premium: one personal 20-minute marketing call with someone from Mavix per
+// Premium: one personal 20-minute marketing call with someone from Mafix per
 // billing period (not with the AI). Booking happens in the owner's own agenda
-// tool: MAVIX_ADVICE_BOOKING_URL (https). Without it Mavix says booking is
+// tool: MAVIX_ADVICE_BOOKING_URL (https). Without it Mafix says booking is
 // not open yet and never invents available slots. Unused calls do not carry over.
 
 const bookingUrl = () => {
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const s = await status(auth.workspaceId);
     if (!s.entitled) throw new HttpError(402, "Het persoonlijke marketingadvies hoort bij Premium.");
     const url = bookingUrl();
-    if (!url) throw new HttpError(503, "Afspraken inplannen is nog niet geopend. Mavix neemt contact met je op om een moment te kiezen.");
+    if (!url) throw new HttpError(503, "Afspraken inplannen is nog niet geopend. Mafix neemt contact met je op om een moment te kiezen.");
     if (s.used) throw new HttpError(409, `Je hebt het adviesgesprek van deze periode al ingepland. Vanaf ${new Date(s.periodEnd).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })} kun je een nieuw gesprek plannen.`);
     await adminClient().from("audit_logs").insert({ workspace_id: auth.workspaceId, actor_id: auth.user.id, event: "advice_call_booked", created_at: new Date().toISOString() });
     return NextResponse.json({ url }, { headers: { "Cache-Control": "no-store" } });

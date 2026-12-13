@@ -11,11 +11,11 @@ import type { EmailCampaign } from "../email-model";
 import type { Campaign } from "../campaigns";
 
 // Marketing results for Insights, only from measured sources:
-//   - Mavix itself: content made, approved, really published/sent;
+//   - Mafix itself: content made, approved, really published/sent;
 //   - Google Search Console (when a property is linked in SEO Intelligence);
 //   - Google Business Profile reviews (when connected);
-//   - e-mail campaigns sent through Mavix (provider delivery events);
-//   - Instagram publications done through Mavix (reach/engagement need an
+//   - e-mail campaigns sent through Mafix (provider delivery events);
+//   - Instagram publications done through Mafix (reach/engagement need an
 //     extra Meta permission, so they are reported as not available).
 // Every block says where its numbers come from; a source that cannot deliver
 // says why instead of showing zeros.
@@ -59,11 +59,11 @@ export async function insights(workspaceId: string, now = Date.now()) {
   const activeCampaigns = activeCampaignCounts((ws.campaigns || []) as Campaign[], posts, mails).total;
   const blocks: SourceBlock[] = [];
 
-  // Mavix activity (always measured: it is the workspace's own data).
+  // Mafix activity (always measured: it is the workspace's own data).
   const created = (d?: string) => (d ? Date.parse(d) : NaN);
   blocks.push({
     id: "activity",
-    source: "Mavix",
+    source: "Mafix",
     title: "Je marketingactiviteit",
     available: true,
     syncedAt: new Date().toISOString(),
@@ -117,7 +117,7 @@ export async function insights(workspaceId: string, now = Date.now()) {
   // E-mail delivery (provider events of real sends).
   const since = new Date(now - 30 * DAY).toISOString();
   const { data: runs, count, error: runsError } = await db().from("email_campaign_runs").select("id,sent,created_at", { count: "exact" }).eq("workspace_id", workspaceId).eq("kind", "send").gte("created_at", since);
-  const emailUnavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mavix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : "Nog geen campagne verstuurd via Mavix in de afgelopen 30 dagen.", href: "/email" });
+  const emailUnavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mafix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : "Nog geen campagne verstuurd via Mafix in de afgelopen 30 dagen.", href: "/email" });
   if (runsError || (count ?? 0) > (runs?.length ?? 0)) emailUnavailable(true);
   else if (!runs?.some((run) => run.sent > 0)) emailUnavailable(false);
   else {
@@ -127,7 +127,7 @@ export async function insights(workspaceId: string, now = Date.now()) {
     if (error || (deliveries ?? 0) > d.length) emailUnavailable(true);
     else blocks.push({
       id: "email",
-      source: "E-mail via Mavix",
+      source: "E-mail via Mafix",
       title: "E-mailresultaten",
       available: true,
       syncedAt: d.reduce<string | undefined>((latest, item) => item.updated_at && (!latest || item.updated_at > latest) ? item.updated_at : latest, undefined),
@@ -143,15 +143,15 @@ export async function insights(workspaceId: string, now = Date.now()) {
     });
   }
 
-  // Instagram: Mavix knows its own publications; reach needs instagram_manage_insights.
+  // Instagram: Mafix knows its own publications; reach needs instagram_manage_insights.
   blocks.push({
     id: "instagram",
     source: "Instagram",
     title: "Instagram-bereik en interacties",
     available: false,
     reasonCode: connected("instagram") ? "approval_required" : issue("instagram") ?? "unavailable",
-    reason: connected("instagram") ? "Bereik, likes en reacties leest Mavix nog niet uit: daarvoor is een extra Meta-toestemming (instagram_manage_insights) nodig." : "Koppel Instagram. Bereik en interacties volgen zodra Meta de extra toestemming heeft goedgekeurd.",
+    reason: connected("instagram") ? "Bereik, likes en reacties leest Mafix nog niet uit: daarvoor is een extra Meta-toestemming (instagram_manage_insights) nodig." : "Koppel Instagram. Bereik en interacties volgen zodra Meta de extra toestemming heeft goedgekeurd.",
     href: connected("instagram") ? "/social" : "/account/integraties",
   });
-  return { generatedAt: new Date(now).toISOString(), blocks, dashboard: { activeCampaigns: { value: activeCampaigns, previous: null, asOf: new Date(now).toISOString(), source: "Mavix" } } };
+  return { generatedAt: new Date(now).toISOString(), blocks, dashboard: { activeCampaigns: { value: activeCampaigns, previous: null, asOf: new Date(now).toISOString(), source: "Mafix" } } };
 }

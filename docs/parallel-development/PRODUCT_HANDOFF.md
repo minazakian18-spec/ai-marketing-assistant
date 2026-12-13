@@ -1,4 +1,4 @@
-# Productverfijning Mavix — overdracht (10 december 2026)
+# Productverfijning Mafix — overdracht (10 december 2026)
 
 Branch: `feature/mavix-product-refinement` (worktree `C:\Documents\mavix-product`).
 Base commit: `9608218` (= `origin/main` na het terugdraaien van de productronde van 10 december; de code is daarmee gelijk aan `3a383e8`, de grote productupdate).
@@ -17,7 +17,7 @@ Uit de inventarisatie (code + lokale demo, alle pagina's bekeken):
 | 2 | Twee verschillende Brand Hub-scores: Brand Hub toonde `completion()` (20 velden), dashboard/Google Ads/Inzichten/Agent `readiness()` (7 checks). Op de demo: 0% vs 14%. | `src/lib/brand-strategy.ts` vs `src/lib/instagram-model.ts` |
 | 3 | To-do "Gmail opnieuw koppelen" linkte naar de algemene Integraties-pagina en zei altijd "verlopen", ongeacht de echte status. Voortgang "0/6" en "Nog 5 stappen" gooiden onboarding en urgente herstelacties door elkaar. | `src/lib/dashboard-todos.ts`, `todos.tsx` |
 | 4 | "Wacht op goedkeuring" met meerdere concepten linkte alleen naar het eerste concept. | idem |
-| 5 | Mavix Agent-tool `get_brand_context` meldde tone of voice altijd als ontbrekend (verkeerde veldnaam `toneOfVoice`). | `src/lib/server/agent/tools.ts` |
+| 5 | Mafix Agent-tool `get_brand_context` meldde tone of voice altijd als ontbrekend (verkeerde veldnaam `toneOfVoice`). | `src/lib/server/agent/tools.ts` |
 | 6 | Brand Hub zei niet per stap welke modules de informatie gebruiken; ontbrekende velden zonder reden. | `src/components/brand-hub/brand-hub.tsx` |
 | 7 | Contacten → "Gebruik in campagne" stuurde een eigen segment of tag door als "Alle contacten"; geen actie "e-mail naar dit segment"; geen telling van geldige ontvangers in Contacten. | `src/components/contacts/contacts-manager.tsx`, `src/lib/contact-data.ts` |
 | 8 | Social: `post.publishResults` werd door geen enkel scherm gelezen; bij gedeeltelijk succes zag de gebruiker één gecombineerde fouttekst en een knop "Nu publiceren" zonder dat duidelijk was dat alleen het open platform opnieuw gaat. | `src/components/instagram/publish.tsx` |
@@ -38,7 +38,7 @@ Gezien maar bewust niet aangepast (zie §3 en §11): Gmail-polling in de Inbox i
 
 ## 3. Bewust behouden
 
-Mavix-logo, huisstijl, kleuren, lettertype, zijbalk, paginahiërarchie, routes, Mavix Agent (uiterlijk en sneltoetsen), dashboardkaarten (alle vier, plus to-do's, Google Reviews, Instagram, Aankomende planning), Brand Hub-stappen en -velden, Contacten-tabel/import/export/filters, Bibliotheek, Content Studio-tabs, Social-editor en Post/Story per platform, e-mailwizard (5 stappen, ongewijzigd behalve één hintregel), Contentkalender (weergaven, filters, slepen), Video Studio, Inbox-kanalen, Google Ads-tabs, Reviews, SEO Intelligence (niet aangeraakt), Instellingen/Beheer. Geen nieuwe kleuren, geen nieuwe componentenbibliotheek, geen nieuwe opslag.
+Mafix-logo, huisstijl, kleuren, lettertype, zijbalk, paginahiërarchie, routes, Mafix Agent (uiterlijk en sneltoetsen), dashboardkaarten (alle vier, plus to-do's, Google Reviews, Instagram, Aankomende planning), Brand Hub-stappen en -velden, Contacten-tabel/import/export/filters, Bibliotheek, Content Studio-tabs, Social-editor en Post/Story per platform, e-mailwizard (5 stappen, ongewijzigd behalve één hintregel), Contentkalender (weergaven, filters, slepen), Video Studio, Inbox-kanalen, Google Ads-tabs, Reviews, SEO Intelligence (niet aangeraakt), Instellingen/Beheer. Geen nieuwe kleuren, geen nieuwe componentenbibliotheek, geen nieuwe opslag.
 
 ## 4. Nieuwe gerichte toevoegingen
 

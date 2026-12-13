@@ -126,7 +126,7 @@ const RESERVE_ERRORS: [RegExp, number, string][] = [
   [/insufficient_credits/, 402, "Je media-credits zijn op voor deze periode. Ze worden aangevuld aan het begin van je volgende periode."],
   [/daily_limit/, 429, "Je hebt de daglimiet voor media-credits bereikt. Morgen kun je weer verder."],
   [/too_many_active/, 429, "Er lopen al een paar opdrachten tegelijk. Wacht tot er een klaar is."],
-  [/global_budget/, 503, "Video en voice zijn tijdelijk gepauzeerd: het maandbudget van Mavix is bereikt. Je credits blijven bewaard."],
+  [/global_budget/, 503, "Video en voice zijn tijdelijk gepauzeerd: het maandbudget van Mafix is bereikt. Je credits blijven bewaard."],
 ];
 
 /** Reserves before the provider is called; throws a clear HttpError when it cannot. */
@@ -160,7 +160,7 @@ export async function settleCredits(o: { jobId: string; status: "completed" | "f
   });
   if (error) {
     console.error(JSON.stringify({ event: "media_settle_failed", job: o.jobId, code: error.code }));
-    throw new HttpError(503, "De afrekening van deze opdracht is niet gelukt; Mavix probeert het opnieuw.");
+    throw new HttpError(503, "De afrekening van deze opdracht is niet gelukt; Mafix probeert het opnieuw.");
   }
   return Number(data);
 }

@@ -25,7 +25,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={120}>
             <p className="mkt-hero2-lede">
-              Beheer je content, klantberichten, reviews en advertenties vanuit één omgeving. Mavix AI schrijft mee in
+              Beheer je content, klantberichten, reviews en advertenties vanuit één omgeving. Mafix AI schrijft mee in
               jouw stijl, jij houdt de regie.
             </p>
           </Reveal>
@@ -35,7 +35,7 @@ export function Hero() {
                 Plan een demo
               </Link>
               <Link href="/#product" className="mkt-link-arrow">
-                Ontdek Mavix <ArrowRight size={16} aria-hidden="true" />
+                Ontdek Mafix <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <p className="mkt-hero2-note">
@@ -64,7 +64,7 @@ const NAV = [
 
 function HeroProduct() {
   return (
-    <figure className="hp" aria-label="Illustratie van het Mavix-dashboard met voorbeeldgegevens">
+    <figure className="hp" aria-label="Illustratie van het Mafix-dashboard met voorbeeldgegevens">
       <div className="hp-window" aria-hidden="true">
         <div className="hp-top">
           <span className="hp-logo">
@@ -117,7 +117,7 @@ function HeroProduct() {
                 <p className="hp-stars">★★★★★</p>
                 <p className="hp-quote">“Heerlijk desembrood en altijd vriendelijk geholpen.”</p>
                 <div className="hp-reply">
-                  <span>Voorstel van Mavix</span>
+                  <span>Voorstel van Mafix</span>
                   Dank je wel! Fijn dat het brood zo goed bevalt. Tot snel in de winkel.
                 </div>
                 <div className="hp-btns">

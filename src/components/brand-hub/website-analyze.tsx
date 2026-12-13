@@ -21,7 +21,7 @@ export function WebsiteAnalyze({ profile, onApply, compact = false }: { profile:
   async function run() {
     setError("");
     setResult(null);
-    if (isBrowserDemo()) return setError("In de testmodus analyseert Mavix geen websites.");
+    if (isBrowserDemo()) return setError("In de testmodus analyseert Mafix geen websites.");
     setBusy(true);
     const r = await fetch("/api/brand/analyze", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({ url: website }) });
     const d = await r.json().catch(() => ({}));
@@ -57,7 +57,7 @@ export function WebsiteAnalyze({ profile, onApply, compact = false }: { profile:
       <div className="bh-analyze-head">
         <div>
           <strong>Website analyseren</strong>
-          <small>Nieuwe producten of diensten? Mavix leest je website opnieuw en stelt je actuele aanbod voor.</small>
+          <small>Nieuwe producten of diensten? Mafix leest je website opnieuw en stelt je actuele aanbod voor.</small>
         </div>
         <button type="button" className="button secondary" disabled={busy || !website} onClick={() => void run()}>
           {busy ? <Loader2 size={15} className="int-spin" aria-hidden="true" /> : <ScanSearch size={15} aria-hidden="true" />}
@@ -70,7 +70,7 @@ export function WebsiteAnalyze({ profile, onApply, compact = false }: { profile:
           {error}
         </p>
       )}
-      {result && !rows.length && <p className="bh-hint">Mavix vond op je website geen nieuwe gegevens.</p>}
+      {result && !rows.length && <p className="bh-hint">Mafix vond op je website geen nieuwe gegevens.</p>}
       {result && rows.length > 0 && (
         <fieldset className="bh-import-list">
           <legend>

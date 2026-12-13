@@ -1,7 +1,7 @@
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { Reveal } from "./reveal";
 
-// Platforms Mavix connects with. Some connections still wait for approval by
+// Platforms Mafix connects with. Some connections still wait for approval by
 // Google or Meta; the app shows the live status per connection.
 const integrations: { brand: Brand; name: string; use: string; soon?: boolean }[] = [
   { brand: "google_business", name: "Google Bedrijfsprofiel", use: "Reviews lezen en beantwoorden" },
@@ -21,7 +21,7 @@ export function IntegrationsStrip() {
           <h2 className="mkt-h2" id="int-title">
             Koppel de tools die je al gebruikt.
           </h2>
-          <p className="hs-lead">Je verbindt je accounts één keer met je werkruimte. Daarna werkt Mavix met je eigen reviews, berichten en agenda, zonder overtypen.</p>
+          <p className="hs-lead">Je verbindt je accounts één keer met je werkruimte. Daarna werkt Mafix met je eigen reviews, berichten en agenda, zonder overtypen.</p>
         </Reveal>
         <Reveal>
           <ul className="int-grid">
@@ -37,7 +37,7 @@ export function IntegrationsStrip() {
           ))}
           </ul>
         </Reveal>
-        <p className="int-note">Een aantal koppelingen wacht nog op goedkeuring van Google of Meta. In Mavix zie je per koppeling precies wat al werkt.</p>
+        <p className="int-note">Een aantal koppelingen wacht nog op goedkeuring van Google of Meta. In Mafix zie je per koppeling precies wat al werkt.</p>
       </div>
     </section>
   );

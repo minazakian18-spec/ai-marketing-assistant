@@ -17,7 +17,7 @@ const creditsOf = (feature: string) => (FEATURE_ACTION[feature] ? ACTIONS[FEATUR
 // 202610120001). Order: quota check -> concurrency/duplicate guard -> request
 // -> tokens recorded. Prompts and outputs are never stored, only counts.
 //
-// Costs: Mavix only multiplies tokens by prices you configure
+// Costs: Mafix only multiplies tokens by prices you configure
 // Costs: tokens x the OpenAI price of the model that answered (PRICES).
 // For a model not in the table, AI_PRICE_INPUT/OUTPUT_PER_MTOK is used.
 // A global monthly budget (AI_GLOBAL_MONTHLY_BUDGET_USD, default 8 of the
@@ -146,9 +146,9 @@ export function takeStep(allowUnmeteredTest = false) {
   const s = als.getStore();
   if (!s) {
     if (allowUnmeteredTest) return;
-    throw new HttpError(503, "Mavix kan de kosten van deze AI-aanvraag niet bewaken.");
+    throw new HttpError(503, "Mafix kan de kosten van deze AI-aanvraag niet bewaken.");
   }
-  if (s.steps <= 0) throw new HttpError(429, "Mavix heeft te veel stappen nodig voor deze vraag. Maak de vraag kleiner.");
+  if (s.steps <= 0) throw new HttpError(429, "Mafix heeft te veel stappen nodig voor deze vraag. Maak de vraag kleiner.");
   s.steps--;
 }
 
@@ -339,13 +339,13 @@ export async function metered<T>(
   if (checkError) refusal = fail(checkError);
   else if (snapshot.globalCost > l.globalMonthlyMicroUsd) {
     console.error(JSON.stringify({ event: "ai_global_budget_reached" }));
-    refusal = new HttpError(503, "Het AI-budget van Mavix voor deze maand is bereikt. Er is niets gegenereerd.");
+    refusal = new HttpError(503, "Het AI-budget van Mafix voor deze maand is bereikt. Er is niets gegenereerd.");
   } else if (snapshot.workspaceTokens >= limit) {
-    refusal = new HttpError(429, "Het AI-tegoed van deze maand is op. Neem contact op met Mavix om het te verhogen.");
+    refusal = new HttpError(429, "Het AI-tegoed van deze maand is op. Neem contact op met Mafix om het te verhogen.");
   } else if (snapshot.daily > l.dailyRequestsPerUser) {
     refusal = new HttpError(429, "Je hebt vandaag het maximale aantal AI-verzoeken gebruikt. Morgen kun je verder.");
   } else if (snapshot.running > l.concurrentPerUser) {
-    refusal = new HttpError(429, "Mavix is nog bezig met je vorige verzoek. Even geduld.");
+    refusal = new HttpError(429, "Mafix is nog bezig met je vorige verzoek. Even geduld.");
   } else if (creditsUsed > wp.plan.credits) {
     const remaining = Math.max(0, wp.plan.credits - (creditsUsed - cost));
     refusal = new PlanError(`Je AI-tegoed is op: er ${remaining === 1 ? "is" : "zijn"} nog ${remaining} van de ${wp.plan.credits} credits over en deze actie kost ${cost}. Je tegoed vernieuwt op ${renews}.${hint}`, upgradeFor(wp.planId, action)?.id || null);

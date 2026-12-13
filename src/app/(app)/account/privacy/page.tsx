@@ -6,7 +6,7 @@ import { SubpageHeader } from "@/components/page-layout";
 import { downloadFile } from "@/lib/download";
 import { authRequest } from "@/lib/auth-client";
 
-// Security and privacy: only what Mavix really supports. Password changes go
+// Security and privacy: only what Mafix really supports. Password changes go
 // through the e-mailed reset link; signing out ends every session.
 export default function PrivacyPage() {
   const [confirmation, setConfirmation] = useState("");
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             <h2>
               <KeyRound size={18} aria-hidden="true" /> Inloggen
             </h2>
-            <p>Mavix bewaart je wachtwoord nooit zelf; het wordt beheerd door onze beveiligde inlogdienst.</p>
+            <p>Mafix bewaart je wachtwoord nooit zelf; het wordt beheerd door onze beveiligde inlogdienst.</p>
           </div>
         </div>
         <div className="account-panel-body">
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
               <Trash2 size={18} aria-hidden="true" /> Verwijdering aanvragen
             </h2>
             <p>
-              Vraag verwijdering van je account en persoonlijke gegevens aan. Je verzoek komt direct bij de beheerders van Mavix binnen; we controleren het en voeren het binnen één maand uit. Zie ook <Link href="/gegevens-verwijderen">Gegevens verwijderen</Link>.
+              Vraag verwijdering van je account en persoonlijke gegevens aan. Je verzoek komt direct bij de beheerders van Mafix binnen; we controleren het en voeren het binnen één maand uit. Zie ook <Link href="/gegevens-verwijderen">Gegevens verwijderen</Link>.
             </p>
           </div>
           <button

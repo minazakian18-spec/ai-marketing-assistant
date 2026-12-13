@@ -8,7 +8,7 @@ import { AgentComposer } from "@/components/agent-composer";
 import { useAgent } from "./agent-provider";
 
 // Quick-ask slide-over on every app page. It does not keep a separate chat:
-// a question opens the persistent Mavix Agent workspace and continues there.
+// a question opens the persistent Mafix Agent workspace and continues there.
 export function AgentPanel() {
   const { ask, panelOpen, closePanel } = useAgent();
   const panel = useRef<HTMLElement>(null);
@@ -34,17 +34,17 @@ export function AgentPanel() {
         ref={panel}
         className={"agent-panel" + (panelOpen ? " is-open" : "")}
         role="dialog"
-        aria-label="Mavix Agent"
+        aria-label="Mafix Agent"
         aria-hidden={!panelOpen}
         inert={!panelOpen}
       >
         <header className="agent-panel-head">
           <MaviAvatar size={30} />
           <div>
-            <strong>Mavix Agent</strong>
-            <span>Je gesprekken worden bewaard in Mavix Agent</span>
+            <strong>Mafix Agent</strong>
+            <span>Je gesprekken worden bewaard in Mafix Agent</span>
           </div>
-          <Link href="/agent" className="ui-icon-button" aria-label="Mavix Agent openen" title="Mavix Agent openen" onClick={closePanel}>
+          <Link href="/agent" className="ui-icon-button" aria-label="Mafix Agent openen" title="Mafix Agent openen" onClick={closePanel}>
             <Maximize2 size={15} />
           </Link>
           <IconButton label="Sluiten" onClick={closePanel}>
@@ -57,7 +57,7 @@ export function AgentPanel() {
           </div>
         </div>
         <div className="agent-panel-foot">
-          <AgentComposer size="compact" attachments={false} onSubmit={(text) => ask(text)} placeholder="Vraag Mavix iets" />
+          <AgentComposer size="compact" attachments={false} onSubmit={(text) => ask(text)} placeholder="Vraag Mafix iets" />
         </div>
       </aside>
     </>

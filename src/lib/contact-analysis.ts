@@ -21,7 +21,7 @@ export const phoneKey = (p?: string) => {
 };
 export const lastActivity = (c: Contact) => c.lastActivityAt || c.newsletter?.subscribedAt || c.createdAt;
 
-/** Segments Mavix e-mail marketing already understands (segmentForGroup in contact-data.ts). */
+/** Segments Mafix e-mail marketing already understands (segmentForGroup in contact-data.ts). */
 export const ANALYSIS_SEGMENTS = ["Nieuw", "Vaste klanten", "Inactief", "Klant"] as const;
 export type AnalysisSegment = (typeof ANALYSIS_SEGMENTS)[number];
 export const SEGMENT_HELP: Record<AnalysisSegment, string> = {
@@ -32,7 +32,7 @@ export const SEGMENT_HELP: Record<AnalysisSegment, string> = {
 };
 
 /**
- * Rule-based segment for one contact, from data Mavix actually stores:
+ * Rule-based segment for one contact, from data Mafix actually stores:
  * added within 30 days = Nieuw; no activity for 90+ days = Inactief; known
  * for 180+ days and active within 60 = Vaste klanten; otherwise Klant.
  */

@@ -114,7 +114,7 @@ export function readWorkspace(): Workspace {
           : structuredClone(sampleReviews()),
       }
     : structuredClone(emptyWorkspace.review);
-  // Invalid Mavix calendar events are dropped rather than failing the load.
+  // Invalid Mafix calendar events are dropped rather than failing the load.
   if (merged.calendar)
     merged.calendar = {
       events: Array.isArray(merged.calendar.events)

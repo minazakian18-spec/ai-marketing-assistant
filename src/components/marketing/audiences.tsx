@@ -19,7 +19,7 @@ const audiences = [
   },
 ];
 
-// Who Mavix is for: plain descriptions of the real use cases.
+// Who Mafix is for: plain descriptions of the real use cases.
 export function Audiences() {
   return (
     <section className="mkt-section-tight" id="voor-wie" aria-labelledby="voor-wie-title">
@@ -28,7 +28,7 @@ export function Audiences() {
           <h2 className="mkt-h2" id="voor-wie-title">
             Gemaakt voor lokale ondernemers.
           </h2>
-          <p className="mkt-lede">Je hebt geen marketingafdeling nodig om professioneel zichtbaar te zijn. Mavix doet het voorbereidende werk; jij kent je klanten en houdt de regie.</p>
+          <p className="mkt-lede">Je hebt geen marketingafdeling nodig om professioneel zichtbaar te zijn. Mafix doet het voorbereidende werk; jij kent je klanten en houdt de regie.</p>
         </Reveal>
         <div className="mkt-steps-grid">
           {audiences.map((a, i) => (

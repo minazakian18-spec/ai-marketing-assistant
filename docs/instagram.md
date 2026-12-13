@@ -1,6 +1,6 @@
 # Instagram (Instagram API with Facebook Login)
 
-Instagram DMs reach the Mavix Inbox through **Facebook Login for Business**,
+Instagram DMs reach the Mafix Inbox through **Facebook Login for Business**,
 using the existing Meta app. The Instagram professional account (Business or
 Creator) must be linked to a Facebook Page the user can manage. Publishing
 (posts, Reels) is phase 2; the permission can already be granted.
@@ -9,7 +9,7 @@ Creator) must be linked to a Facebook Page the user can manage. Publishing
 
 **Facebook Login for Business → Configurations:** the configuration in
 `META_INSTAGRAM_CONFIG_ID` must use the token type **User access token**.
-Mavix inspects every token with `debug_token` and refuses anything that is not
+Mafix inspects every token with `debug_token` and refuses anything that is not
 a `USER` token for this app (for example a System-user token): nothing is
 stored and the user sees `error=token_type`; the server logs
 `instagram_config_token_type`.
@@ -85,7 +85,7 @@ errors (429, 5xx) never disconnect. Tokens never reach the browser or logs.
 index on the Instagram account id for active connections. It first lists any
 existing duplicates and stops without changing data. Connecting an account that
 is active elsewhere returns 409 "Dit Instagram-account is al gekoppeld aan een
-andere Mavix-werkruimte. Ontkoppel het daar eerst."
+andere Mafix-werkruimte. Ontkoppel het daar eerst."
 
 ## Environment (Hostinger)
 

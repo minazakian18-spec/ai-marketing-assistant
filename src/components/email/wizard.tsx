@@ -81,11 +81,11 @@ import { SendPanel } from "./send-panel";
 const TYPE_ICON: Record<EmailTypeId, typeof Gift> = { offer: Tag, newsletter: Newspaper, product: Sparkles, event: PartyPopper, winback: Heart, thanks: Gift };
 const STEP_TITLE = ["Wat is het doel van je e-mail?", "Voor wie is deze e-mail?", "Wat wil je vertellen?", "Hoe klinkt je e-mail?", "Afronding", "Controleren en versturen"];
 const STEP_LEAD = [
-  "Kies wat het beste past. Mavix stemt de tekst daarop af.",
+  "Kies wat het beste past. Mafix stemt de tekst daarop af.",
   "Kies één of meer groepen uit je Contacten. Alleen mensen die zelf toestemming gaven (opt-in) krijgen je e-mail.",
   "Schrijf in je eigen woorden wat je wilt vertellen. Een paar woorden is genoeg; vul alleen in wat bij je doel hoort.",
   "Overgenomen uit je merkstem in de Brand Hub. Pas alleen aan wat voor deze e-mail anders moet.",
-  "De laatste details en een samenvatting. Daarna schrijft Mavix je e-mail in één keer.",
+  "De laatste details en een samenvatting. Daarna schrijft Mafix je e-mail in één keer.",
   "Kies een onderwerpregel, lees de tekst na en verstuur of plan je e-mail.",
 ];
 const QUICK_EDITS: [ContentEditAction, string][] = [
@@ -365,7 +365,7 @@ export function EmailWizard({
       setHero(image);
       updateW({ image: "ai" });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mavix kon nu geen afbeelding maken. Probeer het later opnieuw.");
+      setError(e instanceof Error ? e.message : "Mafix kon nu geen afbeelding maken. Probeer het later opnieuw.");
     } finally {
       setBusy("");
     }
@@ -421,7 +421,7 @@ export function EmailWizard({
       latest.current = { ...latest.current, content: next, subjects: options, w: wiz, cta: s.cta.trim() || c.cta };
       await persist("draft", plannedDate, { variant });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Mavix kon de e-mail nu niet schrijven. Probeer het opnieuw.");
+      setError(e instanceof Error ? e.message : "Mafix kon de e-mail nu niet schrijven. Probeer het opnieuw.");
     } finally {
       setBusy("");
     }
@@ -472,7 +472,7 @@ export function EmailWizard({
     touch();
   }
 
-  // Server check (real accounts): can Mavix send, and how many recipients with recorded opt-in.
+  // Server check (real accounts): can Mafix send, and how many recipients with recorded opt-in.
   const recordId = record?.id;
   useEffect(() => {
     if (demo || step !== RESULT_STEP) return;
@@ -575,7 +575,7 @@ export function EmailWizard({
       if (!savedRecord) throw new Error("Inplannen is niet gelukt. Probeer het opnieuw.");
       latest.current.done = "scheduled";
       setDone("scheduled");
-      setDoneInfo(`Ingepland voor ${fmtDate(scheduleAt)}. Je ziet hem ook in de kalender. Mavix verstuurt hem op dat moment als je automatisch versturen hebt aangezet bij Automatisering; anders vraagt Mavix je om te bevestigen.`);
+      setDoneInfo(`Ingepland voor ${fmtDate(scheduleAt)}. Je ziet hem ook in de kalender. Mafix verstuurt hem op dat moment als je automatisch versturen hebt aangezet bij Automatisering; anders vraagt Mafix je om te bevestigen.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Inplannen is niet gelukt.");
     } finally {
@@ -807,12 +807,12 @@ export function EmailWizard({
                 <>
                   Je schrijft de tekst zelf, na de laatste stap.{" "}
                   <button type="button" className="ew-inline" onClick={() => updateW({ manual: false })}>
-                    Toch Mavix laten schrijven
+                    Toch Mafix laten schrijven
                   </button>
                 </>
               ) : (
                 <>
-                  Mavix schrijft de e-mail pas als je na de laatste stap op “Genereer e-mail” klikt. Prijzen en acties verzint Mavix niet.{" "}
+                  Mafix schrijft de e-mail pas als je na de laatste stap op “Genereer e-mail” klikt. Prijzen en acties verzint Mafix niet.{" "}
                   <button type="button" className="ew-inline" onClick={() => updateW({ manual: true })}>
                     Liever zelf schrijven?
                   </button>
@@ -834,7 +834,7 @@ export function EmailWizard({
             <label className="pw-field">
               Product of dienst
               <select value={w.product} onChange={(e) => updateW({ product: e.target.value })}>
-                <option value="">Mavix kiest zelf (of geen)</option>
+                <option value="">Mafix kiest zelf (of geen)</option>
                 {products.map((p) => (
                   <option key={p}>{p}</option>
                 ))}
@@ -867,7 +867,7 @@ export function EmailWizard({
               )}
             </div>
             )}
-            {(fields.offer || fields.code) && <p className="ew-hint">Vul een aanbieding of code alleen in als je die echt hebt. Mavix verzint er nooit zelf een.</p>}
+            {(fields.offer || fields.code) && <p className="ew-hint">Vul een aanbieding of code alleen in als je die echt hebt. Mafix verzint er nooit zelf een.</p>}
 
             <fieldset className="ew-image">
               <legend>Afbeelding</legend>
@@ -906,7 +906,7 @@ export function EmailWizard({
                 </button>
                 <button type="button" className="pw-chip" disabled={!!busy} onClick={() => void makeImage()} aria-busy={busy === "image"}>
                   {busy === "image" ? <Loader2 className="pw-spin" size={15} aria-hidden="true" /> : <Wand2 size={15} aria-hidden="true" />}
-                  {busy === "image" ? "Mavix maakt je afbeelding…" : "Laat Mavix een afbeelding maken"}
+                  {busy === "image" ? "Mafix maakt je afbeelding…" : "Laat Mafix een afbeelding maken"}
                 </button>
                 {hero && (
                   <button
@@ -992,7 +992,7 @@ export function EmailWizard({
               </div>
             </fieldset>
             <p className="ew-hint">
-              {profile.voice?.trim() ? <>Je merkstem in de Brand Hub: “{profile.voice.trim().slice(0, 120)}”.</> : <>Nog geen merkstem in je <Link href="/brand-hub">Brand Hub</Link>; Mavix begint met vriendelijk en je-vorm.</>}
+              {profile.voice?.trim() ? <>Je merkstem in de Brand Hub: “{profile.voice.trim().slice(0, 120)}”.</> : <>Nog geen merkstem in je <Link href="/brand-hub">Brand Hub</Link>; Mafix begint met vriendelijk en je-vorm.</>}
             </p>
           </div>
         )}
@@ -1044,7 +1044,7 @@ export function EmailWizard({
                 <dd>{[cta.trim() ? "knop “" + cta.trim() + "”" : "geen knop", finish.deadline && "deadline " + niceDate(finish.deadline), finish.contact.trim() && "met contactgegevens", "afzender " + (finish.sender.trim() || profile.name || "je bedrijf")].filter(Boolean).join(" · ")}</dd>
               </dl>
             </section>
-            {!w.manual && <p className="ew-hint">Mavix schrijft je e-mail in één keer; dat telt mee voor je AI-gebruik. Daarna kun je alles nog aanpassen. Er wordt niets verstuurd tot je dat zelf bevestigt.</p>}
+            {!w.manual && <p className="ew-hint">Mafix schrijft je e-mail in één keer; dat telt mee voor je AI-gebruik. Daarna kun je alles nog aanpassen. Er wordt niets verstuurd tot je dat zelf bevestigt.</p>}
           </div>
         )}
 
@@ -1052,7 +1052,7 @@ export function EmailWizard({
           (busy === "generate" && !content.body.trim() ? (
             <div className="pw-generating" role="status">
               <Loader2 className="pw-spin" size={22} aria-hidden="true" />
-              Mavix schrijft je e-mail…
+              Mafix schrijft je e-mail…
             </div>
           ) : (
             <>
@@ -1067,7 +1067,7 @@ export function EmailWizard({
                     <p className="ew-note">
                       Je hebt in een eerdere stap iets aangepast.{" "}
                       <button type="button" className="ew-inline" disabled={!!busy} onClick={() => void generate()}>
-                        Laat Mavix de tekst opnieuw schrijven
+                        Laat Mafix de tekst opnieuw schrijven
                       </button>
                     </p>
                   )}
@@ -1103,7 +1103,7 @@ export function EmailWizard({
                     Tekst van je e-mail
                     <textarea rows={12} maxLength={10000} value={content.body} placeholder={w.manual ? "Schrijf hier je e-mail. Begin met een begroeting, bijvoorbeeld: Hoi [voornaam]," : ""} onChange={(e) => change(setContent)({ ...content, body: e.target.value })} />
                   </label>
-                  <div className="pw-chips" role="toolbar" aria-label="Tekst aanpassen met Mavix">
+                  <div className="pw-chips" role="toolbar" aria-label="Tekst aanpassen met Mafix">
                     <button type="button" className="pw-chip" disabled={!!busy || !content.body.trim()} onClick={() => void tweak("subject")}>
                       Alleen onderwerp
                     </button>
@@ -1122,7 +1122,7 @@ export function EmailWizard({
                     )}
                     <button type="button" className="pw-chip" disabled={!!busy} onClick={() => void generate()} aria-busy={busy === "generate"}>
                       {busy === "generate" ? <Loader2 className="pw-spin" size={14} aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
-                      {content.body.trim() ? "Opnieuw schrijven" : "Laat Mavix schrijven"}
+                      {content.body.trim() ? "Opnieuw schrijven" : "Laat Mafix schrijven"}
                     </button>
                   </div>
                   {ctaOptions.length > 0 && (
@@ -1147,11 +1147,11 @@ export function EmailWizard({
                   )}
                   {busy === "edit" && (
                     <p className="ew-hint" role="status">
-                      Mavix past je tekst aan…
+                      Mafix past je tekst aan…
                     </p>
                   )}
                   <p className="ew-lock">
-                    <Lock size={14} aria-hidden="true" /> Onderaan elke e-mail zet Mavix automatisch een afmeldlink. Die is verplicht en kun je niet weghalen. Afmeldingen verwerkt Mavix vanzelf in Contacten.
+                    <Lock size={14} aria-hidden="true" /> Onderaan elke e-mail zet Mafix automatisch een afmeldlink. Die is verplicht en kun je niet weghalen. Afmeldingen verwerkt Mafix vanzelf in Contacten.
                   </p>
                 </div>
                 <MailPreview profile={profile} content={content} cta={cta} hero={hero} device={device} setDevice={setDevice} />
@@ -1177,7 +1177,7 @@ export function EmailWizard({
                     Nu versturen
                   </button>
                   {demo ? (
-                    <small className="ew-hint">In de testmodus verstuurt Mavix niets. Inplannen en bewaren kan wel.</small>
+                    <small className="ew-hint">In de testmodus verstuurt Mafix niets. Inplannen en bewaren kan wel.</small>
                   ) : (
                     preflight &&
                     !preflight.capability.ready && <small className="ew-hint">{preflight.capability.message} Inplannen en bewaren kan wel.</small>
@@ -1253,7 +1253,7 @@ export function EmailWizard({
         >
           {confirm === "send"
             ? `“${content.subject}” gaat nu naar ${recipientCount} ${recipientCount === 1 ? "ontvanger" : "ontvangers"} met opt-in in ${audienceLabel(audience)}. Iedere e-mail bevat een afmeldlink. Versturen kun je niet terugdraaien.`
-            : "Mavix stuurt één testmail naar het e-mailadres van je eigen account. Klanten ontvangen niets."}
+            : "Mafix stuurt één testmail naar het e-mailadres van je eigen account. Klanten ontvangen niets."}
         </ConfirmDialog>
       </section>
     </>

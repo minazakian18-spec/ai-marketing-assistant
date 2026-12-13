@@ -1,6 +1,6 @@
 // Curated Google Ads knowledge for "Nieuwe advertentie-ideeën".
 //
-// Why a curated list (not RAG over scraped pages, not a trained model): Mavix
+// Why a curated list (not RAG over scraped pages, not a trained model): Mafix
 // needs a small, reviewed set of stable rules that the AI must follow and can
 // cite. Each entry is a short Dutch summary of official Google Ads guidance,
 // with the source title, a link to Google's own help (search link, so it keeps

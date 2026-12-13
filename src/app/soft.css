@@ -1,7 +1,7 @@
 /* Soft layer (27-11-2026), loaded after minimal.css and before theme.css.
    A calm control-panel look: a light grey canvas, borderless white cards
    with large rounded corners, pill-shaped buttons, airy spacing, a quiet
-   sidebar and top bar. Mavix purple stays the accent; titles stay dark
+   sidebar and top bar. Mafix purple stays the accent; titles stay dark
    purple (project rule). Status colours are untouched. */
 
 .app-shell {
@@ -86,7 +86,7 @@
   letter-spacing: -0.01em;
 }
 
-/* Buttons: pills. Primary stays Mavix purple; secondary is a soft grey pill. */
+/* Buttons: pills. Primary stays Mafix purple; secondary is a soft grey pill. */
 .app-shell .button {
   border-radius: 999px;
   font-weight: 600;
@@ -136,7 +136,7 @@
   box-shadow: 0 12px 32px rgba(24, 22, 40, 0.12);
 }
 
-/* ---------- Mavix Agent: a calm chat workspace ---------- */
+/* ---------- Mafix Agent: a calm chat workspace ---------- */
 .app-shell .ag {
   height: calc(100dvh - 120px);
   border: 0;
@@ -476,7 +476,7 @@
   .adm-drawer { padding: 18px 16px; }
 }
 
-/* Agent welcome: the turning Mavix mark (components/agent/mavix-orb.tsx). */
+/* Agent welcome: the turning Mafix mark (components/agent/mavix-orb.tsx). */
 .mx-orb { position: relative; display: grid; place-items: center; perspective: 520px; cursor: grab; touch-action: none; user-select: none; margin-bottom: 8px; }
 .mx-orb:active { cursor: grabbing; }
 .mx-orb-body { position: relative; width: 78%; height: 78%; transform-style: preserve-3d; transform: rotateX(var(--rx, -12deg)) rotateY(var(--ry, 20deg)); }

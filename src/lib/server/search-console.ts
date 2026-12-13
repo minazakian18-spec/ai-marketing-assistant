@@ -120,7 +120,7 @@ async function gsc<T>(workspaceId: string, path: string, init: RequestInit = {})
     if (r.status === 403) {
       const reason = JSON.stringify(d).toLowerCase();
       if (reason.includes("accessnotconfigured") || reason.includes("service_disabled") || reason.includes("has not been used"))
-        throw new HttpError(503, "De Search Console API is nog niet ingeschakeld voor dit Mavix-project.");
+        throw new HttpError(503, "De Search Console API is nog niet ingeschakeld voor dit Mafix-project.");
       throw new HttpError(403, "Dit Google-account heeft geen toegang tot deze Search Console-property.");
     }
     if (r.status === 429) throw new HttpError(429, "Te veel aanvragen bij Google. Probeer het later opnieuw.");

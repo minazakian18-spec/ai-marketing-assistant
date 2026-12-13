@@ -11,7 +11,7 @@ const demos = [
     icon: Star,
     steps: [
       ["Klant schrijft een Google-review", "Positief of negatief, met of zonder tekst."],
-      ["Review komt binnen bij Mavix", "Automatisch gesynchroniseerd via Google Business Profile."],
+      ["Review komt binnen bij Mafix", "Automatisch gesynchroniseerd via Google Business Profile."],
       ["AI analyseert toon en inhoud", "Sterren, sentiment en type klacht worden herkend."],
       ["AI stelt een persoonlijke reactie voor", "Geen twee reacties zijn hetzelfde."],
       ["Jij keurt goed, of Full Pilot regelt het", "Op basis van de regels die jij instelt."],
@@ -27,7 +27,7 @@ const demos = [
     icon: Instagram,
     steps: [
       ["Jij geeft een kort idee", "“Maak een post over onze zomercollectie.”"],
-      ["Mavix gebruikt je Brand Hub", "Merkstem, doelgroep en producten worden meegenomen."],
+      ["Mafix gebruikt je Brand Hub", "Merkstem, doelgroep en producten worden meegenomen."],
       ["AI maakt caption, hashtags en beeldconcept", "Afgestemd op doel en doelgroep."],
       ["Jij bekijkt en past aan", "Volledige controle voor publicatie."],
       ["Content verschijnt in de kalender", "Ingepland op het beste moment."],
@@ -41,7 +41,7 @@ const demos = [
     icon: Mail,
     steps: [
       ["Kies doel en doelgroep", "Nieuwsbrief, promotie of follow-up."],
-      ["Mavix combineert context", "Merkstem, product en gewenste toon en lengte."],
+      ["Mafix combineert context", "Merkstem, product en gewenste toon en lengte."],
       ["AI schrijft onderwerp, body en CTA", "Klaar om te bekijken."],
       ["Jij keurt goed en plant in", "Verstuurd op het moment dat jij kiest."],
     ],
@@ -76,7 +76,7 @@ export function ProductDemo() {
             <span className="mkt-eyebrow">Zo werkt het echt</span>
             <h2 className="mkt-h2">Eén werkruimte, vier AI-collega&apos;s</h2>
             <p className="mkt-lede">
-              Wissel tussen kanalen en zie precies hoe Mavix van idee naar
+              Wissel tussen kanalen en zie precies hoe Mafix van idee naar
               resultaat gaat.
             </p>
           </div>
@@ -84,7 +84,7 @@ export function ProductDemo() {
         <div
           className="mkt-demo-tabs"
           role="tablist"
-          aria-label="Kies een Mavix-onderdeel"
+          aria-label="Kies een Mafix-onderdeel"
         >
           {demos.map((d) => (
             <button

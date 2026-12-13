@@ -5,7 +5,7 @@ import type { StoredPage } from "@/lib/seo/types";
 import { KIND_LABEL, classifyPage, intentionalNoindex, type PageKind } from "@/lib/seo/classify";
 import { pathOf } from "./seo-parts";
 
-// Every page Mavix analysed, with the measured facts and its kind (home,
+// Every page Mafix analysed, with the measured facts and its kind (home,
 // ordinary page, archive, legal, sample...). The default view shows the pages
 // that matter for search; all results stay available under "Alle pagina's".
 

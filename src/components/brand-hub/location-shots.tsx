@@ -15,7 +15,7 @@ async function albumId(): Promise<string | null> {
   const d = await r.json().catch(() => ({}));
   const found = (d.albums || []).find((a: { id: string; name: string }) => a.name === LOCATION_ALBUM);
   if (found) return found.id;
-  const c = await fetch("/api/library/albums", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: LOCATION_ALBUM, description: "Foto's van je zaak per perspectief, gebruikt door Mavix voor AI-beelden." }) });
+  const c = await fetch("/api/library/albums", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: LOCATION_ALBUM, description: "Foto's van je zaak per perspectief, gebruikt door Mafix voor AI-beelden." }) });
   const created = await c.json().catch(() => ({}));
   return c.ok ? created.id : null;
 }
@@ -68,7 +68,7 @@ export function LocationShots({ profile, setProfile }: { profile: Profile; setPr
           <strong>
             {done} van {LOCATION_SHOTS.length}
           </strong>{" "}
-          foto&apos;s. Hoe meer perspectieven, hoe echter Mavix je zaak in beeld brengt.
+          foto&apos;s. Hoe meer perspectieven, hoe echter Mafix je zaak in beeld brengt.
         </span>
       </div>
       <p className="loc-intro">Maak de foto&apos;s met je telefoon, liggend, overdag en zonder herkenbare gasten. Elke foto toont je zaak vanuit een andere hoek. Bij Social kies je straks op welke plek een post wordt gemaakt.</p>

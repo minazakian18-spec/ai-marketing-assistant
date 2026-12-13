@@ -1,4 +1,4 @@
-// Video and voice models Mavix offers, shared by the studio UI and the server.
+// Video and voice models Mafix offers, shared by the studio UI and the server.
 // Only models whose request schema is published by the provider are listed,
 // and only with the settings that schema documents. Prices are never final:
 // see media-pricing.ts (estimate first, reserve a safe maximum, settle after).
@@ -229,7 +229,7 @@ export type VideoInput = {
   cfgScale?: number;
   negativePrompt?: string;
   promptOptimizer?: boolean;
-  /** Library file ids (Mavix library), turned into provider URLs on the server. */
+  /** Library file ids (Mafix library), turned into provider URLs on the server. */
   imageFileId?: string;
   imageFileIds?: string[];
   videoFileId?: string;

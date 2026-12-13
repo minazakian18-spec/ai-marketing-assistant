@@ -2,7 +2,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 
 // Soft light gliding around the rounded border of an AI input (dashboard and
-// Mavix Agent). Styles: "glow-border" in motion.css.
+// Mafix Agent). Styles: "glow-border" in motion.css.
 //
 // An SVG rect lies on the border's centre line. The light is a set of dashes
 // on that rect, all centred on the same point and of decreasing length, so

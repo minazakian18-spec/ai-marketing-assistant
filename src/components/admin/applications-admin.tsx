@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui";
 import { ACTION_LABEL, PAYMENT_LABEL, STATUS_LABEL, allowedActions, type AdminAction, type ApplicationStatus, type PaymentStatus } from "@/lib/applications";
 
-// Demo requests and account applications for Mavix staff. Shows only the
+// Demo requests and account applications for Mafix staff. Shows only the
 // actions the server will accept (src/lib/applications.ts); the server checks
 // them again, so a modified request cannot skip a step.
 
@@ -44,9 +44,9 @@ const PLAN: Record<string, string> = Object.fromEntries(PLAN_IDS.map((id) => [id
 const date = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const CONFIRM: Partial<Record<AdminAction, string>> = {
   approve: "Aanvraag goedkeuren? De klant krijgt (als e-mail is ingesteld) een bericht om een account aan te maken.",
-  confirm_payment_manually: "Bevestig je dat de betaling buiten Mavix is ontvangen? Dit wordt vastgelegd.",
+  confirm_payment_manually: "Bevestig je dat de betaling buiten Mafix is ontvangen? Dit wordt vastgelegd.",
   waive_payment: "Deze klant zonder online betaling verder laten gaan (pilot of handmatige factuur)? Dit wordt vastgelegd.",
-  activate: "Account activeren? De werkruimte van deze klant krijgt toegang tot Mavix.",
+  activate: "Account activeren? De werkruimte van deze klant krijgt toegang tot Mafix.",
   suspend: "Toegang van deze klant pauzeren?",
 };
 

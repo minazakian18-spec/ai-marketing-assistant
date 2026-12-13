@@ -82,7 +82,7 @@ function get(url: URL, addr: { address: string; family: number }, o: { maxBytes:
       },
     );
     req.on("timeout", () => req.destroy(new Error("timeout")));
-    req.on("error", (e) => reject(e instanceof HttpError ? e : new HttpError(504, "Het resultaat kon niet op tijd worden opgehaald. Mavix probeert het opnieuw.")));
+    req.on("error", (e) => reject(e instanceof HttpError ? e : new HttpError(504, "Het resultaat kon niet op tijd worden opgehaald. Mafix probeert het opnieuw.")));
     req.end();
   });
 }

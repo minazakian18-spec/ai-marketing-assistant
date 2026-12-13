@@ -36,9 +36,9 @@ const PRODUCT: { title: string; items: Item[] }[] = [
     ],
   },
   {
-    title: "Mavix AI",
+    title: "Mafix AI",
     items: [
-      { href: "/#werkruimte", label: "Mavix Agent", text: "Vraag het in gewone taal, Mavix zet het klaar" },
+      { href: "/#werkruimte", label: "Mafix Agent", text: "Vraag het in gewone taal, Mafix zet het klaar" },
       { href: "/#brand-hub", label: "Brand Hub", text: "Het geheugen van je merk voor alle AI-teksten" },
     ],
   },
@@ -115,7 +115,7 @@ export function MarketingNav() {
     <>
       <header className={"mkt-nav mkt-nav-v2" + (scrolled ? " mkt-nav-scrolled" : "")}>
         <div className="mkt-nav-inner">
-          <Link href="/" aria-label="Mavix, naar de homepage" className="mkt-nav-brand">
+          <Link href="/" aria-label="Mafix, naar de homepage" className="mkt-nav-brand">
             <Brand />
           </Link>
           <nav className="mkt-nav-links" aria-label="Navigatie">
@@ -175,7 +175,7 @@ export function MarketingNav() {
               }}
             >
               <Mavi size={15} />
-              Vraag Mavix
+              Vraag Mafix
             </button>
             <Link href="/login" className="mkt-nav-login-link">
               Inloggen

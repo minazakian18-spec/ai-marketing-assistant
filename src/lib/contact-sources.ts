@@ -3,7 +3,7 @@ import type { Contact } from "./types";
 // Where a contact came from in business terms (an order platform, the website,
 // added by hand). Stored as Contact.origin: a preset id below, or a custom
 // label the user typed. Separate from Contact.source, which records how the
-// record entered Mavix (manual, import, newsletter form) and stays as it is.
+// record entered Mafix (manual, import, newsletter form) and stays as it is.
 export type SourcePreset = { id: string; label: string; tone: string };
 
 export const SOURCE_PRESETS: SourcePreset[] = [

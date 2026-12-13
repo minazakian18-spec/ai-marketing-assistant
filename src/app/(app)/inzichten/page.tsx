@@ -64,7 +64,7 @@ function InsightsPage() {
         {tab === "email" && (
           <>
             <ResultBlocks {...props} only={["email"]} title="E-mailcampagnes" />
-            <p className="ins-note">Alleen campagnes die via Mavix zijn verstuurd tellen mee. Gewone Gmail-berichten zijn geen marketingcampagnes en worden hier niet gemeten.</p>
+            <p className="ins-note">Alleen campagnes die via Mafix zijn verstuurd tellen mee. Gewone Gmail-berichten zijn geen marketingcampagnes en worden hier niet gemeten.</p>
           </>
         )}
         {tab === "social" && <ResultBlocks {...props} only={["instagram", "activity"]} title="Social media" />}
@@ -72,7 +72,7 @@ function InsightsPage() {
         {tab === "reviews" && <ReviewInsights />}
         {tab === "ai" && (
           <>
-            <p className="ins-note">AI-inzichten zijn een interpretatie door Mavix van je gemeten gegevens en openbare informatie. Controleer ze voordat je er beslissingen op baseert.</p>
+            <p className="ins-note">AI-inzichten zijn een interpretatie door Mafix van je gemeten gegevens en openbare informatie. Controleer ze voordat je er beslissingen op baseert.</p>
             <ResearchSection />
           </>
         )}

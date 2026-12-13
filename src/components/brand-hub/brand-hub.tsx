@@ -45,8 +45,8 @@ const ICONS = [Building2, Package, Users, Megaphone, Palette, Camera, Target];
 const LAST = STEPS.length;
 const WHY: Record<number, { title: string; text: string; points: string[] }> = {
   1: {
-    title: "Zo leert Mavix je bedrijf kennen",
-    text: "Met je naam, branche en omschrijving begrijpt Mavix wat je doet. Mavix noemt alleen wat jij hier invult en verzint geen feiten.",
+    title: "Zo leert Mafix je bedrijf kennen",
+    text: "Met je naam, branche en omschrijving begrijpt Mafix wat je doet. Mafix noemt alleen wat jij hier invult en verzint geen feiten.",
     points: [
       "Wordt gebruikt in posts, e-mails, antwoorden op berichten en reviews",
       "Haal je gegevens van je website op om tijd te besparen",
@@ -54,15 +54,15 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
   },
   2: {
     title: "Je aanbod, helder op een rij",
-    text: "Mavix gebruikt je producten en diensten in posts, e-mails en antwoorden. Wat je uniek maakt, zorgt dat je content niet klinkt als die van de concurrent.",
+    text: "Mafix gebruikt je producten en diensten in posts, e-mails en antwoorden. Wat je uniek maakt, zorgt dat je content niet klinkt als die van de concurrent.",
     points: [
       "Zet je belangrijkste product of dienst bovenaan",
-      "Mavix noemt geen prijzen of acties die jij niet invult",
+      "Mafix noemt geen prijzen of acties die jij niet invult",
     ],
   },
   3: {
     title: "Schrijven voor de juiste klant",
-    text: "Hoe beter Mavix je klant kent, hoe beter de woorden, voorbeelden en het moment van je content aansluiten.",
+    text: "Hoe beter Mafix je klant kent, hoe beter de woorden, voorbeelden en het moment van je content aansluiten.",
     points: [
       "Beschrijf één typische klant: wie, waar en wanneer",
       "Meerdere doelgroepen? Die voeg je later toe in het overzicht onder Doelgroepen en producten in detail",
@@ -70,7 +70,7 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
   },
   4: {
     title: "Je merkstem in elke tekst",
-    text: "Toon, aanspreekvorm en persoonlijkheid bepalen hoe Mavix schrijft. Woorden die je wilt vermijden, gebruikt Mavix nooit.",
+    text: "Toon, aanspreekvorm en persoonlijkheid bepalen hoe Mafix schrijft. Woorden die je wilt vermijden, gebruikt Mafix nooit.",
     points: [
       "Geldt voor Instagram, e-mail, Inbox-antwoorden en reviewreacties",
       "Een kanaal met eigen instellingen (zoals reviewtoon) gaat voor",
@@ -85,8 +85,8 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
     ],
   },
   6: {
-    title: "Zo weet Mavix hoe je zaak eruitziet",
-    text: "Met foto's vanuit verschillende hoeken maakt Mavix AI-beelden op jouw echte locatie, in plaats van een willekeurig restaurant.",
+    title: "Zo weet Mafix hoe je zaak eruitziet",
+    text: "Met foto's vanuit verschillende hoeken maakt Mafix AI-beelden op jouw echte locatie, in plaats van een willekeurig restaurant.",
     points: [
       "Bij Social kies je op welke plek de foto wordt gemaakt",
       "De foto's staan ook in je Bibliotheek, album Locatiefoto's",
@@ -95,7 +95,7 @@ const WHY: Record<number, { title: string; text: string; points: string[] }> = {
   },
   7: {
     title: "Content met een doel",
-    text: "Je hoofddoel en kanalen bepalen waar Mavix de nadruk op legt. De call-to-action wordt standaard gebruikt als je per post niets anders kiest.",
+    text: "Je hoofddoel en kanalen bepalen waar Mafix de nadruk op legt. De call-to-action wordt standaard gebruikt als je per post niets anders kiest.",
     points: [
       "Lopende aanbiedingen worden alleen genoemd zoals jij ze invult",
       "Je kunt je doelen altijd aanpassen",
@@ -113,7 +113,7 @@ const MODULE: Record<string, { label: string; href: string }> = {
   ads: { label: "Google Ads", href: "/ads" },
   studio: { label: "Content Studio", href: "/studio" },
   media: { label: "Video Studio", href: "/media" },
-  agent: { label: "Mavix Agent", href: "/agent" },
+  agent: { label: "Mafix Agent", href: "/agent" },
 };
 export const USED_IN: Record<number, string[]> = {
   1: ["social", "email", "reviews", "inbox", "ads", "studio", "agent"],
@@ -127,7 +127,7 @@ export const USED_IN: Record<number, string[]> = {
 // Why a missing field matters, in one line (only where the step text does not say it already).
 const FIELD_WHY: Record<string, string> = {
   Website: "nodig voor knoppen in e-mails en advertenties die naar je site linken",
-  Omschrijving: "zonder omschrijving blijft Mavix algemeen",
+  Omschrijving: "zonder omschrijving blijft Mafix algemeen",
   Doelgroep: "bepaalt de woorden en voorbeelden in je content",
   Toon: "bepaalt hoe elke tekst klinkt",
   "Woorden om te vermijden": "voorkomt woorden die niet bij je passen",
@@ -135,7 +135,7 @@ const FIELD_WHY: Record<string, string> = {
   Merkkleuren: "voor carrousels en afbeeldingen in je huisstijl",
   "Locatiefoto's (minstens 5)": "voor AI-beelden op je echte locatie",
   "Call-to-action": "standaardknop onder posts en mails",
-  Kanalen: "waar Mavix de nadruk op legt",
+  Kanalen: "waar Mafix de nadruk op legt",
 };
 
 function UsedIn({ step, compact = false }: { step: number; compact?: boolean }) {
@@ -426,12 +426,12 @@ export function BrandHub() {
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok)
-        throw new Error(d.error || "Mavix kon geen voorbeeld schrijven.");
+        throw new Error(d.error || "Mafix kon geen voorbeeld schrijven.");
       setAi(d);
       setPreviewProfile(draft);
     } catch (e) {
       setPreviewError(
-        e instanceof Error ? e.message : "Mavix kon geen voorbeeld schrijven.",
+        e instanceof Error ? e.message : "Mafix kon geen voorbeeld schrijven.",
       );
     } finally {
       setPreviewBusy(false);
@@ -836,7 +836,7 @@ function Overview({
             <h2>{profile.name || "Je merk"}</h2>
             <p>
               {profile.description ||
-                "Vertel in Brand Hub wat je bedrijf doet, zodat Mavix in jouw stem kan schrijven."}
+                "Vertel in Brand Hub wat je bedrijf doet, zodat Mafix in jouw stem kan schrijven."}
             </p>
             {c.percent < 100 && (
               <p className="bh-hint">
@@ -922,7 +922,7 @@ function Overview({
           <ImageIcon size={16} aria-hidden="true" /> Doelgroepen en producten in detail
         </h2>
         <p className="bh-hint">
-          Doelgroepsegmenten en productkaarten geven Mavix nog meer houvast,
+          Doelgroepsegmenten en productkaarten geven Mafix nog meer houvast,
           bijvoorbeeld voor posts over één product of één klantgroep.
         </p>
         <SegmentsManager />

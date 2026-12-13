@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 export const THEMES = [
   { id: "licht", label: "Licht", text: "Rustig en helder, de standaard." },
   { id: "donker", label: "Donker", text: "Prettig voor je ogen, 's avonds of in een donkere ruimte." },
-  { id: "paars", label: "Paars", text: "De Mavix-kleuren: een paarse zijbalk op een zachte achtergrond." },
+  { id: "paars", label: "Paars", text: "De Mafix-kleuren: een paarse zijbalk op een zachte achtergrond." },
 ] as const;
 export type Theme = (typeof THEMES)[number]["id"];
 

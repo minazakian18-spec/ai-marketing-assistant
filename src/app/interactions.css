@@ -1,4 +1,4 @@
-/* Mavix interaction tokens: quiet motion, stable layout, visible keyboard focus. */
+/* Mafix interaction tokens: quiet motion, stable layout, visible keyboard focus. */
 :root {
   --motion-fast: 160ms;
   --motion-base: 220ms;
@@ -311,7 +311,7 @@ select {
 .email-create-grid .ig-prompt-card + .ig-section-title {
   margin-top: 25px;
 }
-/* Keep secondary copy legible without changing Mavix's violet palette. */
+/* Keep secondary copy legible without changing Mafix's violet palette. */
 .ig-mode-selector small,
 .ig-quick-grid small,
 .email-envelope p,

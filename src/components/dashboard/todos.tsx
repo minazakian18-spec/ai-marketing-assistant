@@ -78,7 +78,7 @@ export function DashboardTodos({ todos }: { todos: Todo[] }) {
           </span>
           <div>
             <strong>Je bent helemaal bij</strong>
-            <p>Mavix laat het je hier weten zodra er iets nieuws op je wacht.</p>
+            <p>Mafix laat het je hier weten zodra er iets nieuws op je wacht.</p>
           </div>
         </div>
       )}

@@ -126,7 +126,7 @@ export function SeoDashboard() {
       const text: Record<string, string> = {
         connected: "Google Search Console is gekoppeld.",
         denied: "Je hebt geen toestemming gegeven. Er is niets gekoppeld.",
-        permission: "Mavix kreeg geen leestoegang tot Search Console. Koppel opnieuw en sta de toegang toe.",
+        permission: "Mafix kreeg geen leestoegang tot Search Console. Koppel opnieuw en sta de toegang toe.",
         offline_access: "Google gaf geen blijvende toegang. Koppel opnieuw.",
         expired: "De koppelpoging is verlopen. Probeer het opnieuw.",
         failed: "Koppelen is niet gelukt. Probeer het later opnieuw.",
@@ -295,7 +295,7 @@ export function SeoDashboard() {
       <SeoLayout>
         <section className="ui-card seo-hero">
           <h2>SEO-analyse werkt met een echt account</h2>
-          <p>In de testmodus voert Mavix geen analyses uit en verstuurt het geen websiteadressen. Log in met je account om je website echt te laten analyseren.</p>
+          <p>In de testmodus voert Mafix geen analyses uit en verstuurt het geen websiteadressen. Log in met je account om je website echt te laten analyseren.</p>
         </section>
       </SeoLayout>
     );
@@ -325,7 +325,7 @@ export function SeoDashboard() {
           </span>
           <h2>{overview.sites.length ? "Website toevoegen" : "Hoe vindbaar is je website?"}</h2>
           <p>
-            Mavix bekijkt je website zoals een zoekmachine dat doet: titels, beschrijvingen, koppen, links, snelheid, mobiel gebruik en beveiliging. Je krijgt een duidelijke lijst met
+            Mafix bekijkt je website zoals een zoekmachine dat doet: titels, beschrijvingen, koppen, links, snelheid, mobiel gebruik en beveiliging. Je krijgt een duidelijke lijst met
             verbeterpunten, van belangrijk naar minder belangrijk.
           </p>
           {canManage ? (
@@ -336,7 +336,7 @@ export function SeoDashboard() {
               </label>
               <label>
                 <span>
-                  Belangrijkste zoekwoord <small>(optioneel)</small> <Info label="Wat is een zoekwoord?">Het woord of de woorden waarop je gevonden wilt worden, bijvoorbeeld &quot;italiaans restaurant gouda&quot;. Mavix controleert of het op je homepage staat.</Info>
+                  Belangrijkste zoekwoord <small>(optioneel)</small> <Info label="Wat is een zoekwoord?">Het woord of de woorden waarop je gevonden wilt worden, bijvoorbeeld &quot;italiaans restaurant gouda&quot;. Mafix controleert of het op je homepage staat.</Info>
                 </span>
                 <input placeholder="italiaans restaurant gouda" value={form.keyword} onChange={(e) => setForm({ ...form, keyword: e.target.value })} maxLength={80} />
               </label>
@@ -356,7 +356,7 @@ export function SeoDashboard() {
             <p className="seo-note">Een eigenaar of beheerder van deze werkruimte kan een website toevoegen.</p>
           )}
           <p className="seo-note">
-            Mavix bekijkt maximaal 10 pagina&apos;s (30 na verificatie), respecteert robots.txt en wacht tussen verzoeken. De snelheid wordt gemeten met Google PageSpeed Insights.
+            Mafix bekijkt maximaal 10 pagina&apos;s (30 na verificatie), respecteert robots.txt en wacht tussen verzoeken. De snelheid wordt gemeten met Google PageSpeed Insights.
           </p>
         </section>
       )}
@@ -472,7 +472,7 @@ export function SeoDashboard() {
                   <ScoreRing value={report.scores.overall} size={132} />
                   <div className="seo-overall-text">
                     <h2>
-                      {completeness?.complete ? "Mavix SEO-score" : "Voorlopige Mavix SEO-score"} <ToneBadge score={report.scores.overall} />
+                      {completeness?.complete ? "Mafix SEO-score" : "Voorlopige Mafix SEO-score"} <ToneBadge score={report.scores.overall} />
                       {delta !== null && delta !== 0 && (
                         <span className={"seo-delta " + (delta > 0 ? "is-up" : "is-down")} title="Verschil met de vorige analyse">
                           {delta > 0 ? <ArrowUpRight size={13} aria-hidden="true" /> : <ArrowDownRight size={13} aria-hidden="true" />}
@@ -483,7 +483,7 @@ export function SeoDashboard() {
                     </h2>
                     <p>
                       Gebaseerd op {report.checks.filter((c) => c.ratio !== null).length} gemeten controles op {report.site.crawl.crawled}{" "}
-                      {report.site.crawl.crawled === 1 ? "pagina" : "pagina's"}. Dit is een score van Mavix, geen officiële Google-score; Google publiceert geen SEO-score.
+                      {report.site.crawl.crawled === 1 ? "pagina" : "pagina's"}. Dit is een score van Mafix, geen officiële Google-score; Google publiceert geen SEO-score.
                     </p>
                     {completeness && (
                       <div className={"seo-coverage" + (completeness.complete ? " is-complete" : "")}>
@@ -591,7 +591,7 @@ export function SeoDashboard() {
             <section className="ui-card seo-keyword">
               <label>
                 <span>
-                  Belangrijkste zoekwoord <Info label="Wat doet het zoekwoord?">Mavix controleert of dit woord in de titel, H1, beschrijving en tekst van je homepage staat, en gebruikt het bij tekstvoorstellen.</Info>
+                  Belangrijkste zoekwoord <Info label="Wat doet het zoekwoord?">Mafix controleert of dit woord in de titel, H1, beschrijving en tekst van je homepage staat, en gebruikt het bij tekstvoorstellen.</Info>
                 </span>
                 <input
                   defaultValue={site.focusKeyword}
@@ -621,7 +621,7 @@ export function SeoDashboard() {
               <li>Tot 30 pagina&apos;s per analyse in plaats van 10.</li>
               <li>Automatische analyses elke week of maand.</li>
             </ul>
-            <p>Kies één manier. Mavix controleert het daarna zelf door je homepage of het bestand op te halen; je kunt de code daarna laten staan.</p>
+            <p>Kies één manier. Mafix controleert het daarna zelf door je homepage of het bestand op te halen; je kunt de code daarna laten staan.</p>
             <h3>1. Code in de &lt;head&gt; van je homepage</h3>
             <pre className="seo-code">{`<meta name="mavix-site-verification" content="${site.verificationToken}">`}</pre>
             <CopyButton text={`<meta name="mavix-site-verification" content="${site.verificationToken}">`} small />
@@ -720,7 +720,7 @@ function HowCalculated({ report }: { report: ScanReport }) {
           </div>
         ))}
       </div>
-      <p className="seo-note">Prestaties en de Lighthouse-toegankelijkheidsscore komen van Google PageSpeed Insights (labmeting). Alle andere controles meet Mavix zelf tijdens de analyse.</p>
+      <p className="seo-note">Prestaties en de Lighthouse-toegankelijkheidsscore komen van Google PageSpeed Insights (labmeting). Alle andere controles meet Mafix zelf tijdens de analyse.</p>
       {CHECKS.length !== report.checks.length && <p className="seo-note">Deze analyse is gemaakt met een eerdere versie van de controles.</p>}
     </div>
   );

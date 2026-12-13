@@ -61,7 +61,7 @@ export type Post = {
   contentType?: ContentType;
   source?: "manual" | "autopilot";
   media?: string[];
-  /** The image in `media` that Mavix made for this concept's prompt (src/lib/post-image.ts). */
+  /** The image in `media` that Mafix made for this concept's prompt (src/lib/post-image.ts). */
   aiImage?: string;
   videoMode?: string;
   duration?: number;
@@ -134,7 +134,7 @@ export type Contact = {
   company?: string;
   group?: string;
   status: ContactStatus;
-  /** How the record entered Mavix; "sync" = a linked source (Google Sheet, website form). */
+  /** How the record entered Mafix; "sync" = a linked source (Google Sheet, website form). */
   source: "manual" | "import" | "sample" | "newsletter" | "sync";
   /** Business source folder, e.g. "thuisbezorgd" or a custom label (src/lib/contact-sources.ts). */
   origin?: string;
@@ -190,7 +190,7 @@ export type Workspace = {
   account: Account;
   notifications: Notifications;
   integrations: Integrations;
-  // Events in Mavix' own calendars (src/lib/calendar/local.ts).
+  // Events in Mafix' own calendars (src/lib/calendar/local.ts).
   calendar?: { events: LocalCalendarEvent[] };
   // Marketing copy made in Content Studio (src/lib/studio.ts).
   copies?: MarketingCopy[];

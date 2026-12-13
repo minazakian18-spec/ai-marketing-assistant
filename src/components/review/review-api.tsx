@@ -4,8 +4,8 @@ import type { GoogleReview } from "@/lib/reviews/google";
 import { call } from "./live-card-call";
 
 /**
- * The actions a review card and "Beantwoord met Mavix" perform. Real accounts
- * use Mavix' API (Google stays the source of truth); test mode passes a local
+ * The actions a review card and "Beantwoord met Mafix" perform. Real accounts
+ * use Mafix' API (Google stays the source of truth); test mode passes a local
  * implementation so the same screens can be tried without Google.
  */
 export type ReviewApi = {
@@ -13,7 +13,7 @@ export type ReviewApi = {
   improve: (id: string, draft: string, style?: string) => Promise<string>;
   reply: (id: string, comment: string, onlyIfUnanswered?: boolean) => Promise<{ reply: GoogleReview["reply"]; skipped?: boolean }>;
   removeReply: (id: string) => Promise<void>;
-  /** Removes a reply Mavix prepared for approval ("Overslaan"). */
+  /** Removes a reply Mafix prepared for approval ("Overslaan"). */
   skipDraft: (id: string) => Promise<void>;
 };
 

@@ -10,10 +10,10 @@ import "../marketing-theme.css";
 import "../home.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Mavix — AI-marketingsoftware voor reviews, Instagram en e-mail",
+  title: "Mafix — AI-marketingsoftware voor reviews, Instagram en e-mail",
   absoluteTitle: true,
   description:
-    "Mavix is je AI-marketingassistent voor kleine en middelgrote bedrijven. Beantwoord Google-reviews, maak en plan Instagram-content en verstuur e-mailcampagnes vanuit één werkruimte.",
+    "Mafix is je AI-marketingassistent voor kleine en middelgrote bedrijven. Beantwoord Google-reviews, maak en plan Instagram-content en verstuur e-mailcampagnes vanuit één werkruimte.",
   path: "/",
 });
 

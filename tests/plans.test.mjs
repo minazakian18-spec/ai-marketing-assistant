@@ -79,7 +79,7 @@ const quiet = (t) => {
   t.mock.method(console, "error", () => {});
 };
 
-test("Starter: no Mavix Agent, no Inbox AI; Growth: Inbox AI, no Agent; Premium: Agent", async (t) => {
+test("Starter: no Mafix Agent, no Inbox AI; Growth: Inbox AI, no Agent; Premium: Agent", async (t) => {
   quiet(t);
   const s = env({ plan: "starter" });
   await assert.rejects(s.run("agent"), (e) => e.status === 402 && /Premium/.test(e.message));
@@ -181,7 +181,7 @@ test("Premium advice call: Premium only, honest without booking link, once per p
 test("pricing content: honest availability, Agent only in Premium, FAQ, differences filter", () => {
   const c = pure("src/lib/pricing-content.ts");
   const row = (label) => c.uniqueRows().find((r) => r.label === label);
-  assert.deepEqual(row("Mavix Agent").values, { starter: false, growth: false, autopilot: true });
+  assert.deepEqual(row("Mafix Agent").values, { starter: false, growth: false, autopilot: true });
   assert.deepEqual(row("Google Ads-campagnes").values, { starter: "soon", growth: "soon", autopilot: "soon" }, "not sold as available");
   assert.equal(row("Automatisch publiceren op Instagram").values.autopilot, "soon");
   assert.equal(row("AI-credits per maand").values.growth, 600);
@@ -203,7 +203,7 @@ test("pricing content: honest availability, Agent only in Premium, FAQ, differen
   };
   for (const [label, [s, g, p]] of Object.entries(exact)) assert.deepEqual(row(label).values, { starter: s, growth: g, autopilot: p }, label);
   assert.equal(c.differs(row("Dashboard")), false);
-  assert.equal(c.differs(row("Mavix Agent")), true);
+  assert.equal(c.differs(row("Mafix Agent")), true);
   assert.ok(c.FAQ.length >= 23);
   assert.ok(!c.FAQ.some((f) => /gratis proef|24\/7|geld terug/i.test(f.a)), "no unsupported promises");
   assert.ok(c.CATEGORIES.find((x) => x.id === "key").open && c.CATEGORIES.find((x) => x.id === "credits").open);

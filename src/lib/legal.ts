@@ -1,9 +1,9 @@
-// Facts about the legal entity behind Mavix, used by every legal page.
+// Facts about the legal entity behind Mafix, used by every legal page.
 // Fill these in once they are confirmed; until then the pages say plainly
 // that the detail follows, instead of showing an invented value.
 export const LEGAL = {
-  /** Legal name of the company that operates Mavix. */
-  entity: "Webbo Solutions (eenmanszaak), handelend onder de naam Mavix" as string | null,
+  /** Legal name of the company that operates Mafix. */
+  entity: "Webbo Solutions (eenmanszaak), handelend onder de naam Mafix" as string | null,
   /** KvK (Chamber of Commerce) number. */
   kvk: "91819423" as string | null,
   /** Registered business address. */

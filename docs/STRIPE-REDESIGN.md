@@ -1,4 +1,4 @@
-# Mavix — herontwerp in Stripe-richting (december 2026)
+# Mafix — herontwerp in Stripe-richting (december 2026)
 
 Branch: `feature/mavix-stripe-inspired-redesign`
 Commits: deel 1 `c1be91d` (app-schil, ontwerpsysteem, kernmodules), deel 2 `e23a5e3` (publieke site), deel 3 (app-modules, statussen, prestaties, documentatie).
@@ -6,8 +6,8 @@ Niet gepusht en niet gedeployed; dat gebeurt pas na akkoord van de eigenaar.
 
 ## 1. Wat er is bekeken
 
-- **Stripe**: de publieke site (home, productpagina's, prijzen) en de documentatie. Bekeken op opbouw, ritme, typografie, knoppen, formulieren en tabellen. Het Stripe Dashboard is **niet** bekeken, want daarvoor is een login nodig. Er zijn geen assets, lettertypen of code van Stripe overgenomen. Mavix gebruikt Inter, de eigen indigo uit het logo (#5a3fd9) en eigen illustraties in HTML.
-- **Mavix**: alle publieke pagina's en alle app-modules in testmodus. De gebruiker gebruikte daarbij een geïsoleerd Chrome-profiel; bestaande browserdata zijn niet aangeraakt. Elke pagina is voor en na de wijziging vastgelegd met screenshots op 1440 px, en een selectie op 1920/1366/1024/768/390 px.
+- **Stripe**: de publieke site (home, productpagina's, prijzen) en de documentatie. Bekeken op opbouw, ritme, typografie, knoppen, formulieren en tabellen. Het Stripe Dashboard is **niet** bekeken, want daarvoor is een login nodig. Er zijn geen assets, lettertypen of code van Stripe overgenomen. Mafix gebruikt Inter, de eigen indigo uit het logo (#5a3fd9) en eigen illustraties in HTML.
+- **Mafix**: alle publieke pagina's en alle app-modules in testmodus. De gebruiker gebruikte daarbij een geïsoleerd Chrome-profiel; bestaande browserdata zijn niet aangeraakt. Elke pagina is voor en na de wijziging vastgelegd met screenshots op 1440 px, en een selectie op 1920/1366/1024/768/390 px.
 
 ## 2. Checklist van de opdracht
 
@@ -16,7 +16,7 @@ Niet gepusht en niet gedeployed; dat gebeurt pas na akkoord van de eigenaar.
 | Eén ontwerpsysteem (Inter, titel 26px, body 14px, knoppen met alle staten, velden, tabellen, tabs, dialogen, lege/laad-/foutstaten) | Klaar. Zie `docs/DESIGN-SYSTEM.md` |
 | AI-slop weg (paarse verlopen, gloed, icoontegels, stippen, nep-trends) | Klaar in app en publieke site |
 | Header met Product-megamenu (Marketing / Klantcommunicatie / Groei en prestaties / AI), Oplossingen, Integraties, Prijzen, Inloggen, Demo aanvragen | Klaar. Werkt met hover, klik, toetsenbord, Escape en focusherstel |
-| Hero "Alle marketing. Eén intelligent platform." met "Plan een demo" en "Ontdek Mavix" | Klaar |
+| Hero "Alle marketing. Eén intelligent platform." met "Plan een demo" en "Ontdek Mafix" | Klaar |
 | Prijspagina zonder verzonnen prijzen | Klaar. De prijzen komen ongewijzigd uit de bestaande `PLANS`-configuratie |
 | Inlogpagina | Klaar |
 | Zijbalk 220–250px met groepen | Klaar: 232px, met de groepen algemeen / Marketing / Groei / Bedrijf |
@@ -27,7 +27,7 @@ Niet gepusht en niet gedeployed; dat gebeurt pas na akkoord van de eigenaar.
 | Content Studio als creatieve werkplek | Klaar: kanaalkaarten zonder icoontegels, rustige sectietitels |
 | Automatisering bij Social en E-mail als "Binnenkort" | Klaar |
 | Reviews-overzicht met alleen cijfers | Klaar |
-| Reviewacties Beantwoorden / Voorstel van Mavix / Verbeter met Mavix | Klaar. Bestond al en is ongewijzigd |
+| Reviewacties Beantwoorden / Voorstel van Mafix / Verbeter met Mafix | Klaar. Bestond al en is ongewijzigd |
 | Google Ads met gegroepeerde cijfers en gestructureerde AI-voorstellen | Gegroepeerde cijfers: klaar. Voorstellen: in code gestructureerd, met soort, inspanning, kerncijfers, budget en stappen. **Niet visueel gecontroleerd**: hiervoor is een gekoppeld Ads-account nodig |
 | Inzichten in tabbladen | Klaar |
 | Brand Hub stap voor stap | Klaar. De stappen bestonden al (`brand-steps.tsx`); ze volgen nu de nieuwe tokens. De structuur is niet gewijzigd |
@@ -64,7 +64,7 @@ De volledige beschrijving staat in `docs/DESIGN-SYSTEM.md`.
 | Inloggen / Registreren / Wachtwoord | Lichte introductiekolom en rustige formulierkolom; demo-knop als secundaire actie met een uitleg op één regel. Lege Suspense-fallback vervangen, waardoor de layoutverschuiving (CLS 0,26) weg is |
 | Demo aanvragen | Formulierafstanden en de consentregel gerepareerd |
 | Dashboard | Titel met datum, compacte Agent-invoer, overzichtsblok dat eerlijk "Nog geen gegevens" toont, to-do's en planning |
-| Mavix Agent | Geen startknoppen; voorbeelden als placeholder |
+| Mafix Agent | Geen startknoppen; voorbeelden als placeholder |
 | Inbox | Eén filtermenu in plaats van vier mappen; statuslabels volgens de nieuwe woordenschat |
 | Contacten | Overgenomen in de nieuwe tokens (tabel, chips, velden) |
 | Content Studio | Kanaalkaarten zonder tegels, sectietitels 16/600, voettekst met verwijzing naar de Brand Hub |

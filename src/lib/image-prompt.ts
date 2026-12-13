@@ -1,6 +1,6 @@
 // Prompt for AI images (OpenAI Images API). The user's brief is the subject;
 // Brand Hub data is OPTIONAL context for style, identity, audience and
-// colours. Nothing from Brand Hub is required: without it Mavix still makes
+// colours. Nothing from Brand Hub is required: without it Mafix still makes
 // a new image from the brief alone. Business photos are never required.
 
 export type ImageFormat = "square" | "portrait" | "story";

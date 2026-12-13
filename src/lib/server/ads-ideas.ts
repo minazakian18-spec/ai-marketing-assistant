@@ -10,7 +10,7 @@ import { IDEA_FOCUS, knowledgeFor, type AdsIdea, type Confidence, type IdeaFocus
 // (src/lib/ads-knowledge.ts). The model may only cite knowledge ids it was
 // given; unknown ids are dropped. Proposals only: nothing changes in Google Ads.
 
-const SYSTEM = `You are Mavix, a senior Google Ads strategist for small local businesses in the Netherlands. You write in clear, friendly Dutch for an owner who is not a marketer.
+const SYSTEM = `You are Mafix, a senior Google Ads strategist for small local businesses in the Netherlands. You write in clear, friendly Dutch for an owner who is not a marketer.
 
 Inputs:
 - <business_context>: the Brand Hub (business, audience, tone, products, goals, website).
@@ -86,7 +86,7 @@ const list = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v.map((
 /** Ad texts: Google refuses a headline over 30 or a description over 90 characters, so longer ones are dropped, never cut off mid-word. */
 export const fitting = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x.trim() : "")).filter((x) => x && x.length <= max).slice(0, n) : []);
 
-/** What the owner tells Mavix before the AI call (all optional, short). */
+/** What the owner tells Mafix before the AI call (all optional, short). */
 export type IdeasBrief = { product?: string; goal?: string; landingPage?: string; region?: string };
 export function ideasBrief(v: unknown): IdeasBrief {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;

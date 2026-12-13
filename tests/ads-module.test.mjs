@@ -32,7 +32,7 @@ test("Google Ads: clean empty states per connection state, including waiting for
   for (const s of ["demo", "disconnected", "choose", "reconnect", "approval"]) assert.ok(mod.includes(`${s}: { icon`), s);
   assert.match(mod, /Wacht op goedkeuring van Google/);
   assert.match(data, /wacht nog op toegang/, "matches the server's message for an unapproved developer token");
-  assert.match(fs.readFileSync("src/lib/server/google-ads.ts", "utf8"), /Mavix wacht nog op toegang tot de Google Ads API/);
+  assert.match(fs.readFileSync("src/lib/server/google-ads.ts", "utf8"), /Mafix wacht nog op toegang tot de Google Ads API/);
   assert.match(mod, /nooit voorbeeldcijfers/);
   assert.doesNotMatch(mod + data, /Math\.random|faker|sampleReport|mockReport/, "no invented numbers");
 });

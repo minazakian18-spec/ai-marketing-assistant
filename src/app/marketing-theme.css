@@ -1,5 +1,5 @@
 /* Public site design layer (2026-12): the editorial discipline of a mature
-   technology company. White and pale-slate sections, navy type, one Mavix
+   technology company. White and pale-slate sections, navy type, one Mafix
    indigo (from the logo) for actions, product illustrations as the visual
    interest, no purple glows or gradient text. Loaded after marketing.css and
    home-showcase.css; every rule is scoped under .mkt so it settles them. */
@@ -378,7 +378,7 @@
   background: #fff;
   isolation: isolate;
 }
-/* A slanted band of Mavix purple behind the product (the login panel's
+/* A slanted band of Mafix purple behind the product (the login panel's
    colours, no blue or cyan). The gradient layer is twice as wide and slides with a
    transform, so the drift runs on the compositor without repainting. It
    stands still with reduced motion. */
@@ -843,7 +843,7 @@
 }
 
 /* ---------- Login, demo and application pages ----------
-   The introduction column stays fully Mavix purple (owner's choice,
+   The introduction column stays fully Mafix purple (owner's choice,
    2026-12-09): marketing.css draws the purple panel and the white form sheet
    that overlaps it. These rules only stop the shared .mkt heading colour from
    turning its text navy. */

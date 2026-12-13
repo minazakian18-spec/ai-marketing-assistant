@@ -171,11 +171,11 @@ function Improve({
         }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Mavix kon geen voorstel maken.");
+      if (!r.ok) throw new Error(d.error || "Mafix kon geen voorstel maken.");
       setSuggestion(d.suggestion);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Mavix kon geen voorstel maken.",
+        e instanceof Error ? e.message : "Mafix kon geen voorstel maken.",
       );
     } finally {
       setBusy(false);
@@ -194,7 +194,7 @@ function Improve({
         ) : (
           <Mavi size={13} />
         )}
-        Verbeter met Mavix
+        Verbeter met Mafix
       </button>
       {error && <p className="bh-error">{error}</p>}
       {suggestion && (
@@ -317,7 +317,7 @@ function StepProducts({
       <Field
         label="Wat maakt jou anders dan anderen?"
         optional
-        hint="Je unieke kenmerken (USP's). Mavix gebruikt ze om je content onderscheidend te maken."
+        hint="Je unieke kenmerken (USP's). Mafix gebruikt ze om je content onderscheidend te maken."
       >
         <textarea
           rows={3}
@@ -474,7 +474,7 @@ export function StepVoice({
         <Field
           label="Woorden of uitdrukkingen om te vermijden"
           optional
-          hint="Mavix gebruikt deze woorden nooit."
+          hint="Mafix gebruikt deze woorden nooit."
         >
           <input
             value={v.avoidWords}
@@ -488,7 +488,7 @@ export function StepVoice({
         <div className="bh-tone-preview-head">
           <div>
             <strong>Zo klinkt je merk</strong>
-            <p>Laat Mavix een voorbeeld schrijven met deze instellingen.</p>
+            <p>Laat Mafix een voorbeeld schrijven met deze instellingen.</p>
           </div>
           <button
             type="button"
@@ -917,7 +917,7 @@ export function StepGoals({
         <Field
           label="Lopende aanbiedingen"
           optional
-          hint="Eén per regel, met voorwaarden. Mavix verzint nooit zelf aanbiedingen."
+          hint="Eén per regel, met voorwaarden. Mafix verzint nooit zelf aanbiedingen."
         >
           <textarea
             rows={3}

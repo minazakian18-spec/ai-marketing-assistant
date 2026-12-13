@@ -1,4 +1,4 @@
-# Mavix ontwerpsysteem
+# Mafix ontwerpsysteem
 
 Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron van waarheid:
 
@@ -17,11 +17,11 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
   - Alleen wat zweeft krijgt een schaduw: menu's, popovers, dialogen en meldingen.
   - Op de publieke site krijgen ook de productillustraties een schaduw.
 - **Geen decoratie:** geen kleurverlopen, gloed, stippen of tegels achter iconen.
-  - Eén uitzondering: de schuine Mavix-kleurband in de hero en op de inlogpagina's.
+  - Eén uitzondering: de schuine Mafix-kleurband in de hero en op de inlogpagina's.
 - **Kleur:** paars (`#5a3fd9`, uit het logo) is een accent voor:
   - de primaire actie;
   - de actieve staat;
-  - Mavix AI.
+  - Mafix AI.
 
   Elke andere kleur heeft een betekenis.
 - **Eerlijkheid:**
@@ -61,7 +61,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 | `primary` | Eén per scherm of werkstroom: Opslaan, Publiceren, Versturen |
 | `secondary` | Ondersteunende acties |
 | `ghost` | Lage prioriteit en werkbalken |
-| `ai` | Acties van Mavix AI, met het Mavix-teken (`<Mavi size={14} />`), zonder verloop |
+| `ai` | Acties van Mafix AI, met het Mafix-teken (`<Mavi size={14} />`), zonder verloop |
 | `danger`, `danger-outline`, `danger-text` | Verwijderen en ontkoppelen, van nadrukkelijk naar subtiel |
 | `is-small` | 28px, met iconen van 14px |
 
@@ -113,7 +113,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 ## Indeling van de app
 
 - **Zijbalk** (232px, achtergrond `#f9fafb`):
-  - Groepen: zonder label (Dashboard, Mavix Agent, Inbox, Contacten), dan Marketing, Groei en Bedrijf. Daaronder Instellingen en het account.
+  - Groepen: zonder label (Dashboard, Mafix Agent, Inbox, Contacten), dan Marketing, Groei en Bedrijf. Daaronder Instellingen en het account.
   - Items zijn 32px, 14/500; actief betekent een licht accent en accenttekst.
   - Groepslabels zijn 12/600, zonder hoofdletters.
 - **Bovenbalk** (56px): zijbalkknop, de zoekbalk (sneltoets "/", springt naar pagina's en instellingen), de Agent-knop en het accountmenu. Geen broodkruimel en geen nepknoppen.
@@ -138,8 +138,8 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 De oude tokens (`--gradient-primary`, `--color-primary-dark` en de `--pr-*` van de prijspagina) wijzen naar deze waarden, zodat de bestaande secties meegaan.
 
 - **Header:**
-  - Product-megamenu met de groepen Marketing, Klantcommunicatie, Groei en prestaties, en Mavix AI;
-  - verder Oplossingen, Integraties, Prijzen, Vraag Mavix, Inloggen en Demo aanvragen;
+  - Product-megamenu met de groepen Marketing, Klantcommunicatie, Groei en prestaties, en Mafix AI;
+  - verder Oplossingen, Integraties, Prijzen, Vraag Mafix, Inloggen en Demo aanvragen;
   - hover opent het menu, klikken houdt het open, Escape sluit het en de focus keert terug.
 - **Hero:**
   - titel `clamp(42px, 5.4vw, 72px)` op 600;
@@ -154,4 +154,4 @@ De oude tokens (`--gradient-primary`, `--color-primary-dark` en de `--pr-*` van 
 
 - **Interface:** Lucide, 16px (14px in compacte knoppen). Zonder gekleurde tegel erachter.
 - **Merklogo's:** de officiële logo's via `BrandIcon`.
-- **Mavix-teken** (`Mavi`): markeert AI-acties.
+- **Mafix-teken** (`Mavi`): markeert AI-acties.

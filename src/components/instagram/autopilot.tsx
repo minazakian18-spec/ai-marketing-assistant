@@ -133,7 +133,7 @@ export function AutopilotSettings({
           />
           <Toggle
             label="Vraag per item toestemming"
-            description="Aan: elk item komt eerst in de goedkeuringswachtrij. Uit: Mavix publiceert direct binnen je regels."
+            description="Aan: elk item komt eerst in de goedkeuringswachtrij. Uit: Mafix publiceert direct binnen je regels."
             checked={form.requireApproval}
             onChange={(requireApproval) => update({ requireApproval })}
           />
@@ -146,8 +146,8 @@ export function AutopilotSettings({
           )}
           <p className="field-note">
             {form.requireApproval
-              ? "Mavix maakt automatisch Instagram-content volgens jouw schema. Jij keurt goed voordat iets wordt gepubliceerd."
-              : "Mavix bedenkt, maakt, plant en publiceert zelfstandig binnen jouw ingestelde regels."}
+              ? "Mafix maakt automatisch Instagram-content volgens jouw schema. Jij keurt goed voordat iets wordt gepubliceerd."
+              : "Mafix bedenkt, maakt, plant en publiceert zelfstandig binnen jouw ingestelde regels."}
           </p>
           <p className="field-note">
             Dit is een simulatie. Er draait geen achtergrondtaak en er
@@ -204,8 +204,8 @@ export function AutopilotSettings({
             ))}
           </fieldset>
           <Toggle
-            label="Laat Mavix de beste tijden kiezen"
-            description="In deze demo gebruikt Mavix 18:00 als voorbeeldtijd."
+            label="Laat Mafix de beste tijden kiezen"
+            description="In deze demo gebruikt Mafix 18:00 als voorbeeldtijd."
             checked={form.bestTimes}
             onChange={(bestTimes) => update({ bestTimes })}
           />
@@ -250,7 +250,7 @@ export function AutopilotSettings({
               </label>
             ))}
             <p className="field-note">
-              Mavix gebruikt deze verdeling als richtlijn en houdt rekening met
+              Mafix gebruikt deze verdeling als richtlijn en houdt rekening met
               eerder geplaatste content om herhaling te voorkomen. In deze demo
               worden de overige percentages automatisch herverdeeld;
               inhoudelijke optimalisatie volgt later.
@@ -270,7 +270,7 @@ export function AutopilotSettings({
             </div>
             <div className="ig-rules">
               <fieldset>
-                <legend>Mavix mag</legend>
+                <legend>Mafix mag</legend>
                 {Object.entries(allowedLabels).map(([key, label]) => (
                   <Toggle
                     key={key}
@@ -283,7 +283,7 @@ export function AutopilotSettings({
                 ))}
               </fieldset>
               <fieldset>
-                <legend>Mavix mag niet</legend>
+                <legend>Mafix mag niet</legend>
                 {Object.entries(forbiddenLabels).map(([key, label]) => (
                   <Toggle
                     key={key}
@@ -426,7 +426,7 @@ export function AutopilotSettings({
           <p>
             Simuleer één week met de instellingen hiernaast. Met &apos;Vraag
             per item toestemming&apos; aan komt nieuwe content in de
-            goedkeuringswachtrij; staat de toggle uit, dan plant Mavix
+            goedkeuringswachtrij; staat de toggle uit, dan plant Mafix
             mockcontent direct in, tenzij informatie ontbreekt.
           </p>
           <button

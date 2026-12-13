@@ -3,7 +3,7 @@ import { z } from "zod";
 import { platformAdmin, failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { actOnApplication, listApplications } from "@/lib/server/applications";
 
-// Mavix staff only (public.platform_admins): review demo requests and account
+// Mafix staff only (public.platform_admins): review demo requests and account
 // applications. Every change goes through the transition rules on the server;
 // the browser cannot set a status directly.
 

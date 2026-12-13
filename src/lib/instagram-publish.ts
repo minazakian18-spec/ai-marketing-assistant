@@ -2,7 +2,7 @@ import type { Post } from "./types";
 import { isMediaRef } from "./media-ref.ts";
 import { amsterdamToUtc } from "./automation.ts";
 
-// Rules of Instagram's Content Publishing API that Mavix checks before a post
+// Rules of Instagram's Content Publishing API that Mafix checks before a post
 // can be scheduled or published (browser and server use the same checks).
 // Source: Meta "Content Publishing" docs: JPEG images, caption at most 2,200
 // characters, at most 30 hashtags, carousels of 2 to 10 items, image aspect
@@ -37,12 +37,12 @@ export function publishProblems(p: Pick<Post, "caption" | "hashtags" | "media" |
   const caption = instagramCaption(p);
   const media = p.media || [];
   if (p.contentType && !["Post", "Image", "Carousel", "Story"].includes(p.contentType))
-    out.push(`${p.contentType} kan Mavix nog niet publiceren. Alleen foto's, carrousels en stories worden ondersteund.`);
+    out.push(`${p.contentType} kan Mafix nog niet publiceren. Alleen foto's, carrousels en stories worden ondersteund.`);
   if (p.contentType === "Story" && media.length > 1) out.push("Een story heeft precies één foto.");
   if (!media.length) out.push("Voeg minstens één foto toe. Instagram publiceert geen berichten zonder beeld.");
   if (media.length > CAROUSEL_MAX) out.push(`Een carrousel heeft maximaal ${CAROUSEL_MAX} foto's.`);
   // Photos are Bibliotheek references (checked on the server) or older data URLs.
-  if (media.some((m) => !IMAGE.test(m) && !isMediaRef(m))) out.push("Gebruik JPG-, PNG- of WebP-foto's. Video's kan Mavix nog niet publiceren.");
+  if (media.some((m) => !IMAGE.test(m) && !isMediaRef(m))) out.push("Gebruik JPG-, PNG- of WebP-foto's. Video's kan Mafix nog niet publiceren.");
   if (media.some((m) => IMAGE.test(m) && Math.floor((m.length - m.indexOf(",") - 1) * 0.75) > IMAGE_BYTES_MAX)) out.push("Een foto is groter dan 8 MB.");
   if (caption.length > CAPTION_LIMIT) out.push(`Tekst en hashtags samen zijn ${caption.length} tekens; Instagram staat er ${CAPTION_LIMIT} toe.`);
   if (hashtagCount(caption) > HASHTAG_LIMIT) out.push(`Gebruik maximaal ${HASHTAG_LIMIT} hashtags.`);
