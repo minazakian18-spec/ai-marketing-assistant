@@ -1,6 +1,7 @@
 import "server-only";
 import { adminClient } from "./supabase";
-import { emailProvider } from "./notifications";
+import { sendNotice } from "./email";
+import { effectiveEnabled } from "../notification-defaults";
 
 // One place that delivers a notification on every channel the member chose in
 // Account > Meldingen: in Mafix, by e-mail (Resend) and by WhatsApp (Twilio).
@@ -20,6 +21,8 @@ export type NotifyInput = {
   /** Path in Mafix the notification links to, e.g. "/inbox". */
   link?: string;
   entity?: { type: string; id: string };
+  /** Stable key so a repeated run never e-mails twice (e.g. "2026-W50"). */
+  dedupe?: string;
 };
 
 export const whatsappConfigured = () => !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM);
@@ -44,20 +47,25 @@ async function sendWhatsApp(to: string, title: string, body: string) {
 export async function notify(n: NotifyInput) {
   try {
     const db = adminClient();
-    const { data: prefs } = await db.from("notification_preferences").select("user_id,channel").eq("workspace_id", n.workspaceId).eq("event_type", n.event).eq("enabled", true);
-    if (!prefs?.length) return;
-    const by = (channel: string) => [...new Set(prefs.filter((p) => p.channel === channel).map((p) => p.user_id as string))];
+    // Every member gets it on the channels that are on for them: their saved
+    // choice, or the default (src/lib/notification-defaults.ts).
+    const [{ data: members }, { data: saved }] = await Promise.all([
+      db.from("workspace_members").select("user_id").eq("workspace_id", n.workspaceId),
+      db.from("notification_preferences").select("user_id,event_type,channel,enabled").eq("workspace_id", n.workspaceId).eq("event_type", n.event),
+    ]);
+    const ids = [...new Set((members || []).map((m) => m.user_id as string))];
+    const on = (userId: string, channel: string) => effectiveEnabled((saved || []).filter((p) => p.user_id === userId) as { event_type: string; channel: string; enabled: boolean }[], n.event, channel);
+    const by = (channel: string) => ids.filter((id) => on(id, channel));
     const inApp = by("IN_APP");
     if (inApp.length)
       await db.from("notifications").insert(
         inApp.map((recipient_id) => ({ workspace_id: n.workspaceId, recipient_id, event_type: n.event, title: n.title.slice(0, 200), body: n.body.slice(0, 500), ...(n.entity ? { related_entity_type: n.entity.type, related_entity_id: n.entity.id } : {}) })),
       );
-    const link = n.link ? (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "") + n.link : "";
-    const text = n.body + (link ? `\n\nOpen in Mafix: ${link}` : "") + "\n\nJe ontvangt dit bericht omdat je dit hebt aangezet in Mafix (Account > Meldingen).";
+    const link = n.link ? (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "") + n.link : undefined;
     for (const userId of by("EMAIL")) {
       const { data } = await db.auth.admin.getUserById(userId);
       const email = data?.user?.email;
-      if (email) await emailProvider.send(email, "Mafix: " + n.title, text, `notify-${n.event}-${userId}-${n.entity?.id || Date.now()}`).catch(() => null);
+      if (email) await sendNotice(email, { title: n.title, body: n.body, link, key: `notify-${n.event}-${userId}-${n.entity?.id || n.dedupe || Date.now()}` });
     }
     const whatsapp = by("WHATSAPP");
     if (whatsapp.length && whatsappConfigured()) {

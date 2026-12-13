@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { DemoContact } from "@/components/auth/demo-contact";
 
 export const metadata: Metadata = { title: "Aanvraag ontvangen", robots: { index: false, follow: false } };
 
@@ -26,7 +27,11 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       <div className="mkt-thanks" role="status">
         <CheckCircle2 size={28} aria-hidden="true" />
         {demo ? (
-          <p>Er is nog niets afgesproken of vastgelegd. Je hoeft nu niets te doen.</p>
+          <>
+            <p>Je ontvangt een bevestiging per e-mail. Er is nog niets afgesproken; wij nemen contact met je op.</p>
+            <p>Wil je niet wachten? Bel ons of plan zelf een moment.</p>
+            <DemoContact compact />
+          </>
         ) : (
           <>
             <p>Uw aanvraag wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons bericht per e-mail.</p>
