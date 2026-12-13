@@ -1,3 +1,4 @@
+import {originAllowed} from '@/lib/origin';
 import 'server-only';
 import {cookies} from 'next/headers';
 import {NextResponse} from 'next/server';
@@ -31,7 +32,8 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
 // Mafix staff (public.platform_admins), checked with the service role. Never
 // derived from an e-mail address or a client-supplied flag.
 export async function platformAdmin(){const {user}=await identity();const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data)throw new HttpError(403,'Geen toegang.');return {user};}
-export function sameOrigin(request:Request){if(request.headers.get('origin')!==appUrl())throw new HttpError(403,'Ongeldige aanvraag.');}
+// CSRF check (see src/lib/origin.ts): only pages of this site may post.
+export function sameOrigin(request:Request){if(!originAllowed(request.headers.get('origin'),{appUrl:appUrl(),host:request.headers.get('x-forwarded-host')||request.headers.get('host'),extra:process.env.ALLOWED_ORIGINS,production:process.env.NODE_ENV==='production'}))throw new HttpError(403,'Ongeldige aanvraag.');}
 export async function limited(key:string,limit=20){const {data,error}=await adminClient().rpc('consume_rate_limit',{p_key:key,p_limit:limit,p_window:60});if(error)throw new HttpError(503,'Probeer het later opnieuw.');if(!data)throw new HttpError(429,'Te veel aanvragen. Probeer het later opnieuw.');}
 export async function audit(workspaceId:string,userId:string,event:string){const {error}=await adminClient().from('audit_logs').insert({workspace_id:workspaceId,actor_id:userId,event});if(error)throw new HttpError(503,'Actie kon niet worden geregistreerd.');}
 export function failure(error:unknown){const known=error instanceof HttpError;console.error(JSON.stringify({event:'request_failed',code:known?error.status:503}));return NextResponse.json({error:known?error.message:'Deze functie is nog niet beschikbaar. Probeer het later opnieuw.',...(error instanceof AccessPendingError?{access:error.access}:{}),...(known&&error.status===402?{plan_limit:true,upgrade:(error as {upgrade?:string|null}).upgrade??null}:{})},{status:known?error.status:503,headers:{'Cache-Control':'no-store'}});}
