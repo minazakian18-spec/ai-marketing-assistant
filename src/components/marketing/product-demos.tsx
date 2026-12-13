@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { Bookmark, CalendarDays, Check, Clock, FileText, Heart, MessageCircle, MoreHorizontal, Send, Star, ToggleLeft } from "lucide-react";
+import { Bookmark, CalendarDays, Check, Clock, FileText, MessageCircle, MoreHorizontal, Send, Star, ToggleLeft } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { InView } from "./in-view";
+import { DemoLike } from "./demo-like";
 
 // Product illustrations for the homepage. They mirror real Mafix screens; all
 // names, reviews, posts and e-mails are illustrative examples and are labelled
@@ -74,7 +75,7 @@ export function SocialDemo() {
           <Image src="/showcase/social-pizza-post.svg" alt="Voorbeeldpost: het plan is één stukje pizza, de werkelijkheid is een hele pizza" width={400} height={400} unoptimized />
         </div>
         <div className="hs-ig-icons" aria-hidden="true">
-          <Heart size={19} />
+          <DemoLike />
           <MessageCircle size={19} />
           <Send size={19} />
           <Bookmark size={19} className="hs-ig-save" />

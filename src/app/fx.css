@@ -155,6 +155,347 @@
   .hp-success { right: 8px; bottom: 56px; }
 }
 
+/* ===== Homepage + app micro-interactions (20-effect set) ===== */
+
+/* 6 + 7: icon swap and drawn success check (hero publish button) */
+.fx-iconswap {
+  position: relative;
+  display: inline-grid;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.fx-iconswap > * {
+  grid-area: 1 / 1;
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
+}
+.fx-icon-b {
+  opacity: 0;
+  transform: scale(0.3) rotate(-45deg);
+}
+.is-done .fx-icon-a {
+  opacity: 0;
+  transform: scale(0.3) rotate(45deg);
+}
+.is-done .fx-icon-b {
+  opacity: 1;
+  transform: none;
+}
+.fx-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+.is-done .fx-check path {
+  animation: fx-draw 0.4s 0.1s ease-out forwards;
+}
+@keyframes fx-draw {
+  to { stroke-dashoffset: 0; }
+}
+.hp-publish.is-busy .fx-icon-a {
+  animation: fx-fly 0.65s ease-in;
+}
+@keyframes fx-fly {
+  60% { transform: translate(6px, -6px) scale(0.8); opacity: 0; }
+  61% { transform: translate(-6px, 6px) scale(0.8); opacity: 0; }
+}
+
+/* 18: like button */
+.fx-like {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.fx-like.is-on {
+  color: #ef4444;
+}
+.fx-like.is-on svg {
+  animation: fx-heart 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes fx-heart {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.fx-like-burst {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.fx-like.is-on .fx-like-burst {
+  animation: fx-ring-burst 0.5s ease-out;
+}
+@keyframes fx-ring-burst {
+  0% { box-shadow: 0 0 0 0 rgb(239 68 68 / 0.55); }
+  100% { box-shadow: 0 0 0 12px rgb(239 68 68 / 0); }
+}
+
+/* 8: avatar group hover (plan cards) */
+.fx-avatars {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 14px;
+}
+.fx-avatars > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  transition: margin 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.fx-avatars > span:first-child {
+  margin-left: 0;
+}
+.fx-avatars small {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--mkt-muted, #64748b);
+}
+li:hover > .fx-avatars > span {
+  margin-left: 2px;
+}
+li:hover > .fx-avatars > span:first-child {
+  margin-left: 0;
+}
+.fx-avatars > span:hover {
+  transform: translateY(-4px) scale(1.1);
+}
+
+/* 9: card stack hover (pricing cards) */
+.mkt .fx-stack > li {
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s, opacity 0.35s;
+}
+@media (hover: hover) {
+  .mkt .fx-stack:hover > li {
+    opacity: 0.75;
+    transform: scale(0.98);
+  }
+  .mkt .fx-stack > li:hover {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 24px 48px -16px rgb(30 27 75 / 0.28);
+  }
+}
+
+/* 14: shimmer text (beta line) */
+.mkt .fx-shimmer {
+  background: linear-gradient(100deg, var(--mkt-accent, #5b3fd6) 35%, #c4b5fd 50%, var(--mkt-accent, #5b3fd6) 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fx-shimmer 3.2s linear infinite;
+}
+@keyframes fx-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+/* 15: organic shimmer (slow blobs in the hero band) */
+.fx-blob {
+  position: absolute;
+  z-index: 1;
+  width: 46vw;
+  height: 46vw;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.45;
+  mix-blend-mode: screen;
+}
+.fx-blob-1 {
+  top: -20%;
+  right: -10%;
+  background: #f0abfc;
+  animation: fx-blob 18s ease-in-out infinite alternate;
+}
+.fx-blob-2 {
+  bottom: -30%;
+  right: 20%;
+  background: #93c5fd;
+  animation: fx-blob 22s ease-in-out -6s infinite alternate-reverse;
+}
+@keyframes fx-blob {
+  0% { transform: translate(0, 0) scale(1); border-radius: 45% 55% 60% 40%; }
+  50% { transform: translate(-8vw, 6vh) scale(1.15); border-radius: 60% 40% 45% 55%; }
+  100% { transform: translate(4vw, -4vh) scale(0.9); border-radius: 50% 50% 40% 60%; }
+}
+
+/* 13: text reveal for section headings that scroll in */
+.mkt .mkt-reveal-in :is(h2) {
+  animation: fx-text-reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fx-text-reveal {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(0.4em); }
+  to { clip-path: inset(0 0 -10% 0); transform: none; }
+}
+
+/* 5: gooey plus reveal (FAQ) */
+.mkt .mkt-faq-item summary svg {
+  border-radius: 50%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.3s, color 0.3s;
+}
+.mkt .mkt-faq-item[open] summary svg {
+  transform: rotate(135deg);
+  background: var(--mkt-accent, #5b3fd6);
+  color: #fff;
+  animation: fx-goo 0.5s ease-out;
+}
+@keyframes fx-goo {
+  0% { border-radius: 50%; scale: 1; }
+  35% { border-radius: 40% 60% 55% 45%; scale: 1.25 0.85; }
+  65% { scale: 0.92 1.1; }
+  100% { border-radius: 50%; scale: 1; }
+}
+.mkt .mkt-faq-item[open] > :not(summary) {
+  animation: fx-faq-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fx-faq-in {
+  from { opacity: 0; transform: translateY(-6px); filter: blur(3px); }
+}
+
+/* 16: dropdown menu morph (Product menu grows out of its button) */
+.mkt .mkt-mega {
+  transform-origin: 40px 0;
+  animation: fx-morph 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes fx-morph {
+  from { opacity: 0; transform: scale(0.35, 0.1); border-radius: 22px; clip-path: inset(0 70% 80% 0 round 22px); }
+  to { clip-path: inset(0 0 0 0 round 12px); }
+}
+
+/* 19: learn more hover */
+.mkt .mkt-link-arrow,
+.mkt .home-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 0.3s ease;
+}
+.mkt .mkt-link-arrow:hover,
+.mkt .home-link:hover {
+  background-size: 100% 1.5px;
+}
+.mkt .home-link svg {
+  transition: transform 0.2s ease;
+}
+.mkt .home-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* 12: skeleton loader and reveal (example post image, app skeletons) */
+.hs-demo .hs-ig-media {
+  background: linear-gradient(100deg, #eeeaf8 30%, #f8f6ff 50%, #eeeaf8 70%) 0 0 / 250% 100%;
+  animation: fx-shimmer 1.4s linear infinite;
+}
+.hs-demo .hs-ig-media img {
+  opacity: 0;
+}
+.hs-demo.is-in .hs-ig-media img {
+  animation: fx-img-reveal 0.7s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes fx-img-reveal {
+  from { opacity: 0; filter: blur(12px); transform: scale(1.04); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+.int-skeleton,
+.int-loc-skeleton span {
+  background: linear-gradient(100deg, #f1f0f5 30%, #faf9fd 50%, #f1f0f5 70%) 0 0 / 250% 100% !important;
+  animation: fx-shimmer 1.3s linear infinite !important;
+}
+
+/* 11: input clear with dissolve (agent composer) */
+.composer-field {
+  position: relative;
+}
+.fx-dissolve {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  padding: inherit;
+  font: inherit;
+  white-space: pre-wrap;
+  pointer-events: none;
+  animation: fx-dissolve 0.6s ease-out forwards;
+}
+@keyframes fx-dissolve {
+  to { opacity: 0; filter: blur(8px); transform: translateY(-10px) scale(1.03); letter-spacing: 0.08em; }
+}
+
+/* 10: error state shake */
+.field-error,
+.composer-error,
+.fx-shake {
+  animation: fx-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes fx-shake {
+  15%, 85% { transform: translateX(-2px); }
+  30%, 70% { transform: translateX(4px); }
+  45%, 55% { transform: translateX(-5px); }
+}
+
+/* 17: toast open/close */
+.mafix-toast {
+  overflow: hidden;
+  animation: fx-toast-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) !important;
+}
+.mafix-toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--color-primary, #6d28d9);
+  opacity: 0.35;
+  transform-origin: left;
+  animation: fx-toast-timer 4s linear forwards;
+}
+.mafix-toast:hover::after,
+.mafix-toast:focus-within::after {
+  animation-play-state: paused;
+}
+.mafix-toast[data-state="closed"] {
+  animation: fx-toast-out 0.16s ease-in forwards !important;
+}
+@keyframes fx-toast-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.92); }
+}
+@keyframes fx-toast-out {
+  to { opacity: 0; transform: translateX(30px) scale(0.96); }
+}
+@keyframes fx-toast-timer {
+  to { transform: scaleX(0); }
+}
+
+/* 20: checkbox check */
+input[type="checkbox"] {
+  accent-color: var(--color-primary, #6d28d9);
+}
+input[type="checkbox"]:checked {
+  animation: fx-check-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes fx-check-pop {
+  50% { transform: scale(1.25); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fx-iconswap > *, .fx-check path, .fx-like svg, .fx-like-burst, .fx-avatars > span, .fx-stack > li, .fx-shimmer, .fx-blob, .mkt-reveal-in h2, .mkt-faq-item summary svg, .mkt-faq-item > *, .mkt-mega, .hs-ig-media, .fx-dissolve, .field-error, .composer-error, .fx-shake, .mafix-toast, .mafix-toast::after, input[type="checkbox"] { animation: none !important; transition: none !important; }
+  .hs-demo .hs-ig-media img { opacity: 1 !important; }
+  .fx-dissolve { display: none; }
   .fx-tilt, .fx-count, .fx-swap-word, .hp-success, .hp-publish { animation: none !important; transition: none !important; transform: none !important; }
 }

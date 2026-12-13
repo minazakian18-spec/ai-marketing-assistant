@@ -122,10 +122,14 @@ export function AgentComposer({
     setFiles(files.filter((x) => x.id !== id));
   }
 
+  // The sent text dissolves out of the field (fx.css "fx-dissolve").
+  const [ghost, setGhost] = useState<{ text: string; key: number } | null>(null);
+
   function submit(e?: FormEvent) {
     e?.preventDefault();
     if (busy || (!text.trim() && !files.length)) return;
     onSubmit(text.trim(), files, { webSearch, deepResearch });
+    if (text.trim()) setGhost({ text, key: Date.now() });
     setText("");
     setFiles([]);
     setError("");
@@ -208,6 +212,11 @@ export function AgentComposer({
             }
           }}
         />
+        {ghost && (
+          <span key={ghost.key} className="fx-dissolve" aria-hidden="true" onAnimationEnd={() => setGhost(null)}>
+            {ghost.text}
+          </span>
+        )}
         {rotating && <RotatingPrompt prompts={suggestions!} hidden={!!text || files.length > 0} onCurrent={setSuggestion} />}
       </div>
       {error && (

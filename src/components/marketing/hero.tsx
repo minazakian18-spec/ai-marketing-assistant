@@ -12,7 +12,10 @@ import { HeroPublishButton } from "./hero-publish";
 export function Hero() {
   return (
     <section className="mkt-hero2" id="overzicht">
-      <div className="mkt-hero2-band" aria-hidden="true" />
+      <div className="mkt-hero2-band" aria-hidden="true">
+        <span className="fx-blob fx-blob-1" />
+        <span className="fx-blob fx-blob-2" />
+      </div>
       <div className="mkt-container mkt-hero2-grid">
         <div className="mkt-hero2-copy">
           <Reveal>

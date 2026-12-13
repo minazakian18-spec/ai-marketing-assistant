@@ -346,6 +346,9 @@ export function HomeAllInOne() {
   );
 }
 
+const AVATAR_COLORS = ["#5b3fd6", "#0f766e", "#db2777", "#d97706", "#2563eb"];
+const AVATAR_LETTERS = "ASMJL";
+
 export function HomePricing() {
   return (
     <section className="home-section" id="prijzen" aria-labelledby="home-price-title">
@@ -355,7 +358,7 @@ export function HomePricing() {
           <p>Prijzen per maand, exclusief btw. Tijdens de besloten beta betalen deelnemers niets.</p>
         </Reveal>
         <Reveal>
-          <ul className="home-plans">
+          <ul className="home-plans fx-stack">
             {PLAN_IDS.map((id) => {
               const p = PLANS[id];
               return (
@@ -365,6 +368,16 @@ export function HomePricing() {
                     {p.recommended && <span className="home-plan-badge">Aanbevolen</span>}
                   </div>
                   <p className="home-plan-for">{p.audience}</p>
+                  <div className="fx-avatars" aria-label={p.users + (p.users === 1 ? " gebruiker" : " gebruikers")}>
+                    {Array.from({ length: p.users }, (_, i) => (
+                      <span key={i} style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }} aria-hidden="true">
+                        {AVATAR_LETTERS[i]}
+                      </span>
+                    ))}
+                    <small>
+                      {p.users} {p.users === 1 ? "gebruiker" : "gebruikers"}
+                    </small>
+                  </div>
                   <p className="home-plan-price">
                     <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
                   </p>

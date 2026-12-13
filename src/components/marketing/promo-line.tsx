@@ -5,5 +5,5 @@ const PROMO_TEXT = "Besloten beta: gratis meedoen. Vraag toegang aan.";
 
 export function PromoLine() {
   if (!PROMO_TEXT) return null;
-  return <p className="mkt-promo-line">{PROMO_TEXT}</p>;
+  return <p className="mkt-promo-line fx-shimmer">{PROMO_TEXT}</p>;
 }
