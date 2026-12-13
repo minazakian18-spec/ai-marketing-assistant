@@ -499,3 +499,32 @@ input[type="checkbox"]:checked {
   .fx-dissolve { display: none; }
   .fx-tilt, .fx-count, .fx-swap-word, .hp-success, .hp-publish { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+/* FAQ: actions under the heading and a referral link in each answer */
+.mkt .fq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.mkt .fq-ask {
+  gap: 8px;
+}
+.mkt .fq-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(91 63 214 / 0.08);
+  color: var(--mkt-accent, #5b3fd6);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, gap 0.2s;
+}
+.mkt .fq-link:hover {
+  gap: 10px;
+  background: rgb(91 63 214 / 0.14);
+}

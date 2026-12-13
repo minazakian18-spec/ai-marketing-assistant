@@ -6,6 +6,7 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Mavi } from "@/components/mavi";
 import { AgentDrawer } from "./agent-drawer";
+import { OPEN_AGENT_EVENT } from "./ask-mafix-button";
 
 // Product menu: the modules that exist today, grouped the way a business
 // thinks about marketing. Every link has a real destination on this site.
@@ -57,6 +58,12 @@ export function MarketingNav() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const closeAgent = useCallback(() => setAgentOpen(false), []);
+  // Buttons elsewhere on the page (FAQ) open the same chat.
+  useEffect(() => {
+    const open = () => setAgentOpen(true);
+    window.addEventListener(OPEN_AGENT_EVENT, open);
+    return () => window.removeEventListener(OPEN_AGENT_EVENT, open);
+  }, []);
   const productRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
 

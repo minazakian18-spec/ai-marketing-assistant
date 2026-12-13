@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/marketing/hero";
-import { Faq } from "@/components/marketing/faq";
+import { Faq, homeFaq } from "@/components/marketing/faq";
 import { BrandHubFeature } from "@/components/marketing/brand-hub-feature";
 import { HashScroll } from "@/components/marketing/hash-scroll";
 import { HomeAllInOne, HomeAudiences, HomeControl, HomeCta, HomePricing, HomeProduct, HomeProof, HomeWorkspace } from "@/components/marketing/home-sections";
@@ -39,7 +39,7 @@ export default function MarketingHome() {
       <HomeAudiences />
       <HomeAllInOne />
       <HomePricing />
-      <Faq layout="split" />
+      <Faq layout="split" items={homeFaq} allLink />
       <HomeCta />
     </main>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Send, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
+import { generalFaq, type FaqItem } from "./faq";
 
 type Message = { role: "agent" | "user"; text: string; link?: { href: string; label: string } };
 
@@ -18,6 +19,22 @@ const WELCOME: Message = {
   role: "agent",
   text: "Hoi! Ik ben de Mafix Agent. Waarmee kan ik je vandaag helpen?",
 };
+
+// Best matching FAQ entry by shared meaningful words (at least two, or one
+// long one), so the chat can answer everything that is on /faq.
+const STOP = new Set("de het een en of ik je jij mijn mafix wat hoe kan kun is zijn voor van met in op aan te bij die dat wel niet er".split(" "));
+const words = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
+function bestFaq(q: string): FaqItem | null {
+  const qw = words(q);
+  let best: FaqItem | null = null;
+  let score = 0;
+  for (const f of generalFaq) {
+    const fw = new Set(words(f.q + " " + f.a));
+    const s = qw.reduce((n, w) => n + (fw.has(w) || [...fw].some((x) => x.startsWith(w.slice(0, 5)) && w.length > 5) ? (w.length > 6 ? 2 : 1) : 0), 0) + qw.filter((w) => words(f.q).includes(w)).length * 2;
+    if (s > score) [best, score] = [f, s];
+  }
+  return score >= 2 ? best : null;
+}
 
 // Frontend demo: answers are matched locally on keywords, no AI backend.
 function reply(question: string): Message {
@@ -49,9 +66,12 @@ function reply(question: string): Message {
       role: "agent",
       text: "Met E-mail AI schrijf je campagnes en nieuwsbrieven en bekijk je ze voor desktop en mobiel. Versturen naar je ontvangers komt beschikbaar zodra het verzenddomein is ingericht.",
     };
+  const hit = bestFaq(q);
+  if (hit) return { role: "agent", text: hit.a, link: hit.link };
   return {
     role: "agent",
-    text: "Goede vraag! In deze demo kan ik vooral vragen beantwoorden over prijzen, Review AI, Instagram, e-mail en hoe je begint.",
+    text: "Goede vraag! Daar heb ik nog geen antwoord op. Kijk bij de veelgestelde vragen of plan een demo, dan beantwoorden we hem persoonlijk.",
+    link: { href: "/faq", label: "Alle veelgestelde vragen" },
   };
 }
 
