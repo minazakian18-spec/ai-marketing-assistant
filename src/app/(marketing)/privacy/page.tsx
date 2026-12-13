@@ -132,7 +132,7 @@ const sections: LegalSection[] = [
                   <code>openid</code>, <code>email</code>, <code>profile</code>
                 </td>
                 <td>Je naam, e-mailadres en Google-account-ID</td>
-                <td>Inloggen en laten zien welk Google-account gekoppeld is.</td>
+                <td>Inloggen met Google (naam, e-mailadres) en laten zien welk Google-account gekoppeld is (alleen e-mailadres en account-ID).</td>
               </tr>
               <tr>
                 <td>
@@ -161,6 +161,20 @@ const sections: LegalSection[] = [
                 </td>
                 <td>Alleen het versturen van e-mail</td>
                 <td>E-mails en antwoorden versturen vanaf je eigen adres, als jij op Versturen klikt. Mavix leest, wijzigt of verwijdert je e-mail niet.</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>analytics.readonly</code>
+                </td>
+                <td>Bezoekerscijfers van je website uit Google Analytics</td>
+                <td>Laten zien hoeveel mensen je website bezoeken. Alleen lezen; we wijzigen niets.</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>adwords</code>
+                </td>
+                <td>Je Google Ads-accounts, campagnes en hun resultaten</td>
+                <td>Je campagnes en resultaten tonen. Mavix leest alleen; het maakt of wijzigt geen campagnes of budgetten.</td>
               </tr>
             </tbody>
           </table>

@@ -19,10 +19,10 @@ import { cleanupCalendar } from "./calendar";
 // same account and the same grant; disconnecting revokes that grant at Google
 // and clears all four rows.
 
+// No "profile": Mavix only needs the account id and verified email (userinfo sub/email).
 export const GOOGLE_SCOPES = [
   "openid",
   "email",
-  "profile",
   "https://www.googleapis.com/auth/business.manage",
   "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/webmasters.readonly",

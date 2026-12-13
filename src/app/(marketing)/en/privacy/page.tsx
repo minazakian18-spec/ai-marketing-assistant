@@ -12,11 +12,13 @@ export const metadata: Metadata = pageMetadata({
 
 // English version of /privacy. Keep the two in step.
 const SCOPES: [string, string, string][] = [
-  ["openid, email, profile", "Your name, email address and Google account ID", "Signing in and showing which Google account is connected."],
+  ["openid, email, profile", "Your name, email address and Google account ID", "Signing in with Google (name, email) and showing which Google account is connected (email and account ID only)."],
   ["business.manage", "Your Business Profile, its locations and the reviews on it", "Showing reviews and posting your replies. You approve every reply, or turn on automatic replies yourself."],
   ["calendar.events", "Events in your primary calendar", "Showing your marketing plan and adding the events you create in Mavix to your calendar."],
   ["webmasters.readonly", "Search performance of your website (clicks, impressions, queries)", "Showing how your website is found in Google. Read-only; we never change anything."],
   ["gmail.send", "Sending email only", "Sending emails and replies from your own address when you click Send. Mavix does not read, modify or delete your email."],
+  ["analytics.readonly", "Visitor numbers of your website from Google Analytics", "Showing how many people visit your website. Read-only; we never change anything."],
+  ["adwords", "Your Google Ads accounts, campaigns and their results", "Showing your campaigns and results. Mavix only reads; it does not create or change campaigns or budgets."],
 ];
 
 const sections: LegalSection[] = [
