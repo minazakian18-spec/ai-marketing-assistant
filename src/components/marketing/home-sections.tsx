@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS, euro } from "@/lib/plans";
-import { ALSO_IN_MAFIX, CHECKED, TOOL_PRICES } from "@/lib/tool-prices";
+import { siBrevo, siBuffer, siSemrush } from "simple-icons";
+import { ALSO_IN_MAFIX, CHECKED, TOOL_PRICES, TOOLS_TOTAL_EUR, USD_TO_EUR, type ToolLogo } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
 import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
 
@@ -263,16 +264,37 @@ export function HomeWorkspace() {
 
 /* ---------- All in one workspace: what you would otherwise arrange apart ---------- */
 
-// Real prices of separate tools (see src/lib/tool-prices.ts for sources and
-// the check date). No total and no "cheaper" claim.
+const SI_LOGOS = { buffer: siBuffer, brevo: siBrevo, semrush: siSemrush } as const;
+
+function ToolMark({ logo, name }: { logo: ToolLogo; name: string }) {
+  if ("icon" in logo) {
+    const icon = SI_LOGOS[logo.icon];
+    return (
+      <svg className="home-aio-logo" width={32} height={32} viewBox="-4 -4 32 32" role="img" aria-label={name}>
+        <path d={icon.path} fill={"#" + icon.hex} />
+      </svg>
+    );
+  }
+  return (
+    <span className="home-aio-logo is-mono" style={{ background: logo.color }} role="img" aria-label={name}>
+      {logo.monogram}
+    </span>
+  );
+}
+
+// Prices of separate tools (see src/lib/tool-prices.ts for sources, the check
+// date and the dollar rate) against one Mafix Growth subscription.
 export function HomeAllInOne() {
   const growth = PLANS.growth;
+  const times = Math.floor((TOOLS_TOTAL_EUR / growth.monthlyPrice) * 10) / 10;
   return (
     <section className="home-section home-aio" id="alles-in-een" aria-labelledby="home-aio-title">
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-aio-title">Alles in één werkruimte.</h2>
-          <p>Wat je anders met losse tools regelt, doe je in Mafix op één plek, met je merk en je klanten bij elkaar.</p>
+          <p>
+            Wat je anders met {TOOL_PRICES.length} losse abonnementen regelt, doe je in Mafix op één plek. Geen gewissel tussen apps en logins: je merk, je content en je klanten staan bij elkaar.
+          </p>
         </Reveal>
         <Reveal>
           <div className="home-aio-grid">
@@ -281,12 +303,21 @@ export function HomeAllInOne() {
               <ul>
                 {TOOL_PRICES.map((t) => (
                   <li key={t.tool}>
-                    <span>{t.task}</span>
-                    <strong>{t.tool}</strong>
-                    <small>{t.price}</small>
+                    <ToolMark logo={t.logo} name={t.tool} />
+                    <span className="home-aio-tool">
+                      <small>{t.task}</small>
+                      <strong>{t.tool}</strong>
+                    </span>
+                    <span className="home-aio-price">{t.price}</span>
                   </li>
                 ))}
               </ul>
+              <p className="home-aio-total">
+                <span>
+                  {TOOL_PRICES.length} abonnementen, {TOOL_PRICES.length} logins
+                </span>
+                <strong>ca. {euro(TOOLS_TOTAL_EUR)} per maand</strong>
+              </p>
             </div>
             <div className="home-aio-mafix">
               <h3>In Mafix {growth.name}</h3>
@@ -300,10 +331,13 @@ export function HomeAllInOne() {
               <p className="home-plan-price">
                 <strong>{euro(growth.monthlyPrice)}</strong> per maand, exclusief btw
               </p>
+              <p className="home-aio-win">
+                Losse tools kosten ruim {String(times).replace(".", ",")}× zoveel. En je bent veel minder tijd kwijt: één werkruimte die je merk al kent.
+              </p>
             </div>
           </div>
           <p className="home-aio-note">
-            Prijzen van andere tools zoals vermeld op hun officiële prijspagina, bij maandelijkse betaling, bekeken op {CHECKED}. Prijzen kunnen wijzigen.
+            Goedkoopste betaalde pakket van elke tool bij maandelijkse betaling, bekeken op {CHECKED}. Dollarprijzen omgerekend tegen $1 = €{String(USD_TO_EUR).replace(".", ",")}. Prijzen kunnen wijzigen en verschillen per land; in Mafix gelden de limieten van je pakket.
           </p>
         </Reveal>
       </div>
