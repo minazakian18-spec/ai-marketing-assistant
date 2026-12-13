@@ -3,13 +3,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { SubpageHeader } from "@/components/page-layout";
 import { notificationChannels } from "@/lib/security";
+import { effectiveEnabled, isAlwaysOn } from "@/lib/notification-defaults";
 
 type Preference = { event_type: string; channel: string; enabled: boolean };
 type Notice = { id: string; title: string; body: string; read_at: string | null };
 
-// Grouped by what the notification is about. Billing events are left out:
-// Mafix has no payments during the private beta.
+// Grouped by what the notification is about. Defaults and always-on
+// e-mails come from src/lib/notification-defaults.ts (same as the server).
 const GROUPS: { title: string; description: string; events: [string, string][] }[] = [
+  { title: "Wekelijks overzicht", description: "Elke maandagochtend je resultaten van de afgelopen week.", events: [["weekly_insights", "Wekelijkse inzichten"]] },
   { title: "Inbox en klanten", description: "Nieuwe gesprekken van je gekoppelde kanalen.", events: [["new_conversation", "Nieuw gesprek in de Inbox"]] },
   {
     title: "Content en automatisering",
@@ -31,10 +33,20 @@ const GROUPS: { title: string; description: string; events: [string, string][] }
     ],
   },
   {
-    title: "Koppelingen en beveiliging",
-    description: "Problemen die je aandacht nodig hebben.",
+    title: "Abonnement en betalingen",
+    description: "Je abonnement, betalingen en facturen.",
+    events: [
+      ["subscription_changed", "Abonnement gestart, gewijzigd of beëindigd"],
+      ["payment_succeeded", "Betaling ontvangen"],
+      ["payment_failed", "Betaling niet gelukt"],
+    ],
+  },
+  {
+    title: "Waarschuwingen en beveiliging",
+    description: "Problemen die je aandacht nodig hebben. E-mails over je wachtwoord en beveiliging kun je niet uitzetten.",
     events: [
       ["integration_disconnected", "Koppeling verbroken of verlopen"],
+      ["password_changed", "Wachtwoord gewijzigd"],
       ["security_alert", "Beveiligingsmelding"],
     ],
   },
@@ -138,15 +150,17 @@ export default function NotificationsPage() {
                 <span className="st-pref-label">{label}</span>
                 <span className="st-pref-switches">
                   {usable.map((channel) => {
-                    const on = preferences.some((p) => p.event_type === event && p.channel === channel && p.enabled);
+                    const on = effectiveEnabled(preferences, event, channel);
+                    const locked = isAlwaysOn(event, channel);
                     const key = event + channel;
                     return (
                       <label key={channel} className="st-switch">
                         <input
                           type="checkbox"
                           role="switch"
-                          disabled={!!busy}
+                          disabled={!!busy || locked}
                           checked={on}
+                          title={locked ? "Altijd aan voor je veiligheid" : undefined}
                           onChange={(e) => update(key, { action: "preference", event_type: event, channel, enabled: e.target.checked })}
                         />
                         <span className="st-switch-track" aria-hidden="true" />

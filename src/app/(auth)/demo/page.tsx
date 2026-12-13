@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ApplicationForm } from "@/components/auth/application-form";
+import { DemoContact } from "@/components/auth/demo-contact";
 import { pageMetadata } from "@/lib/site";
 
 // Public, indexable: the first step for a new customer.
@@ -27,6 +28,7 @@ export default function DemoPage() {
         </p>
       }
     >
+      <DemoContact />
       <ApplicationForm kind="demo" />
     </AuthShell>
   );

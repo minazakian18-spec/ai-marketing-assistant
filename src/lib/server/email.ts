@@ -1,6 +1,7 @@
 import { PLAN_IDS, PLANS } from "../plans";
 import "server-only";
 import { appUrl } from "./supabase";
+import { DEMO_PHONE, demoBookingUrl } from "../contact";
 
 // Transactional e-mail for account events (Resend HTTP API, the provider the
 // newsletter confirmation already uses). Server-side only; the key is read
@@ -49,7 +50,8 @@ export function render(template: TemplateName, d: TemplateData): Rendered {
       return {
         subject: "We hebben je demo-aanvraag ontvangen",
         heading: "Bedankt voor je demo-aanvraag",
-        paragraphs: [hi, "We hebben je aanvraag voor een demo van Mafix ontvangen. We nemen binnen twee werkdagen contact met je op om een moment af te spreken.", "Er is nog niets vastgelegd of afgesproken; je hoeft nu niets te doen."],
+        paragraphs: [hi, "We hebben je aanvraag voor een demo van Mafix ontvangen. We nemen binnen twee werkdagen contact met je op om een moment af te spreken.", `Wil je niet wachten? Bel ons op ${DEMO_PHONE.display}${demoBookingUrl() ? " of kies zelf een moment via de knop hieronder" : ""}.`, "Er is nog niets vastgelegd of afgesproken; je hoeft nu niets te doen."],
+        ...(demoBookingUrl() ? { cta: { label: "Plan zelf een moment", href: demoBookingUrl() } } : {}),
       };
     case "demo_confirmed":
       return {
@@ -109,7 +111,7 @@ export function render(template: TemplateName, d: TemplateData): Rendered {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function toHtml(r: Rendered) {
+export function toHtml(r: Rendered, footer = "Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mafix. Dit is geen marketingbericht.") {
   const paras = r.paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#2b2838">${esc(p)}</p>`).join("");
   const cta = r.cta
     ? `<p style="margin:22px 0 6px"><a href="${esc(r.cta.href)}" style="display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:10px">${esc(r.cta.label)}</a></p>`
@@ -120,7 +122,7 @@ export function toHtml(r: Rendered) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #ece9f3">
 <tr><td style="padding:28px 28px 8px"><div style="font-size:20px;font-weight:700;color:#2e1065">Mafix</div></td></tr>
 <tr><td style="padding:8px 28px 28px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#18122b">${esc(r.heading)}</h1>${paras}${cta}</td></tr>
-<tr><td style="padding:16px 28px 24px;border-top:1px solid #ece9f3;font-size:12px;line-height:1.5;color:#8a8796">Je ontvangt dit bericht omdat er iets is gewijzigd aan je aanvraag of account bij Mafix. Dit is geen marketingbericht.</td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid #ece9f3;font-size:12px;line-height:1.5;color:#8a8796">${esc(footer)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -157,4 +159,25 @@ export async function sendTemplate(template: TemplateName, data: TemplateData, i
   }
   console.error(JSON.stringify({ event: "email_failed", template }));
   return { sent: false, reason: "provider niet bereikbaar" };
+}
+
+/**
+ * E-mail for an in-app notification (Account > Meldingen), in the same layout
+ * as the account e-mails. Never throws.
+ */
+export async function sendNotice(to: string, n: { title: string; body: string; link?: string; key: string }): Promise<boolean> {
+  if (!emailConfigured()) return false;
+  const r: Rendered = { subject: "Mafix: " + n.title, heading: n.title, paragraphs: n.body.split(/\n{2,}/), ...(n.link ? { cta: { label: "Openen in Mafix", href: n.link } } : {}) };
+  const footer = "Je ontvangt dit bericht door je instellingen in Mafix. Aanpassen kan onder Account > Meldingen.";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + process.env.EMAIL_API_KEY, "Content-Type": "application/json", "Idempotency-Key": n.key.slice(0, 256) },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject: r.subject, html: toHtml(r, footer), text: toText(r) + "\n" + footer, ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}) }),
+      signal: AbortSignal.timeout(10000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
