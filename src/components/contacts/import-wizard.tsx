@@ -5,10 +5,10 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import {
   buildImportPreview,
   guessMapping,
-  mavixFields,
-  mavixFieldLabel,
+  mafixFields,
+  mafixFieldLabel,
   toImportedContacts,
-  type MavixField,
+  type MafixField,
   type ParsedSheet,
 } from "@/lib/contact-import";
 import type { Contact } from "@/lib/types";
@@ -37,7 +37,7 @@ export function ImportWizard({
   onImport: (contacts: Contact[], updated: Contact[], summary: ImportSummary) => void;
 }) {
   const [step, setStep] = useState<"map" | "preview">("map");
-  const [mapping, setMapping] = useState<Record<string, MavixField | "">>({});
+  const [mapping, setMapping] = useState<Record<string, MafixField | "">>({});
   const [mappingError, setMappingError] = useState("");
   const [consented, setConsented] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -125,15 +125,15 @@ export function ImportWizard({
                   onChange={(e) => {
                     setMapping({
                       ...mapping,
-                      [header]: e.target.value as MavixField | "",
+                      [header]: e.target.value as MafixField | "",
                     });
                     setMappingError("");
                   }}
                 >
                   <option value="">Niet importeren</option>
-                  {mavixFields.map((f) => (
+                  {mafixFields.map((f) => (
                     <option key={f} value={f}>
-                      {mavixFieldLabel[f]}
+                      {mafixFieldLabel[f]}
                     </option>
                   ))}
                 </select>
@@ -168,7 +168,7 @@ export function ImportWizard({
               <input type="checkbox" checked={merge} onChange={(e) => setMerge(e.target.checked)} />
               <span>
                 Samenvoegen: vul lege gegevens aan bij {merges.length} bestaande {merges.length === 1 ? "contact" : "contacten"} (bijvoorbeeld{" "}
-                {merges[0].contact.email}: {merges[0].changed.map((k) => mavixFieldLabel[k as MavixField] || k).join(", ").toLowerCase()}). Ingevulde gegevens en
+                {merges[0].contact.email}: {merges[0].changed.map((k) => mafixFieldLabel[k as MafixField] || k).join(", ").toLowerCase()}). Ingevulde gegevens en
                 toestemming blijven zoals ze zijn.
               </span>
             </label>

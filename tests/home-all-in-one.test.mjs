@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { TOOL_PRICES, CHECKED, ALSO_IN_MAVIX } from "../src/lib/tool-prices.ts";
+import { TOOL_PRICES, CHECKED, ALSO_IN_MAFIX } from "../src/lib/tool-prices.ts";
 
 // Homepage "Alles in één werkruimte": only verified prices, with the check
 // date in the code, no total and no "cheaper" claim.
@@ -12,7 +12,7 @@ test("only verified tools, each with an official source and a price", () => {
     assert.match(t.price, /^[$€]\d+ per (kanaal per )?maand$/);
   }
   assert.equal(CHECKED, "13 december 2026");
-  assert.ok(ALSO_IN_MAVIX.length >= 3);
+  assert.ok(ALSO_IN_MAFIX.length >= 3);
   const src = fs.readFileSync("src/lib/tool-prices.ts", "utf8");
   assert.match(src, /Checked on 13 December 2026/);
 });

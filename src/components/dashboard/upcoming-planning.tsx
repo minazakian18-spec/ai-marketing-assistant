@@ -14,7 +14,7 @@ export type PlanItem = {
   href: string;
 };
 
-const HIDDEN_KEY = "mavix.calendar.hidden.v1";
+const HIDDEN_KEY = "mafix.calendar.hidden.v1";
 const DAYS = 14;
 
 function label(item: PlanItem) {

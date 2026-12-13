@@ -167,7 +167,7 @@ test("tone preview requires authorization and strips private fields before gener
     },
   })("src/app/api/brand/preview/route.ts");
   const request = (body) =>
-    new Request("https://mavix.test/api/brand/preview", {
+    new Request("https://mafix.test/api/brand/preview", {
       method: "POST",
       body: JSON.stringify(body),
     });

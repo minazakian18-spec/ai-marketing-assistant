@@ -165,7 +165,7 @@
   display: inline-flex;
   align-items: center;
 }
-.mkt .mkt-nav-v2 :is(.mavix-wordmark, .mavix-brand) {
+.mkt .mkt-nav-v2 :is(.mafix-wordmark, .mafix-brand) {
   color: var(--mkt-ink);
 }
 .mkt .mkt-nav-v2 .mkt-nav-links {
@@ -847,7 +847,7 @@
    2026-12-09): marketing.css draws the purple panel and the white form sheet
    that overlaps it. These rules only stop the shared .mkt heading colour from
    turning its text navy. */
-.mkt .mkt-auth-visual :is(h2, .mavix-wordmark) {
+.mkt .mkt-auth-visual :is(h2, .mafix-wordmark) {
   color: #fff;
 }
 .mkt .mkt-auth-visual p {

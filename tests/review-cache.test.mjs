@@ -8,7 +8,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // Reviews page reads one fast query instead of walking every Google page on
 // each cold load. Google is mocked; the database is the in-memory fixture.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const MANAGE = "https://www.googleapis.com/auth/business.manage";
 const REVIEWS = "https://mybusiness.googleapis.com/v4/accounts/1/locations/11/reviews";
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status });

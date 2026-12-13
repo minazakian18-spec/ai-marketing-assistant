@@ -10,7 +10,7 @@
 --   - 1 rij in integration_connections met provider 'whatsapp' (status
 --     connected, versleuteld token, metadata.wabaId).
 --   - 0 WhatsApp-gesprekken en 0 WhatsApp-berichten in de Inbox.
--- De Mavix-code gebruikt WhatsApp niet meer; deze stap ruimt alleen op.
+-- De Mafix-code gebruikt WhatsApp niet meer; deze stap ruimt alleen op.
 
 begin;
 

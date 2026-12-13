@@ -17,7 +17,7 @@ const PATHS = [
   "M4.5 11.8 6.8 10a3 3 0 0 1 3.6.1l13.8 11a5 5 0 0 1 1.9 3.9v8.4a3 3 0 0 1-4.8 2.4L5 22.8a5.3 5.3 0 0 1-2-4.1v-3a5 5 0 0 1 1.5-3.9Z",
   "m30.5 6.4 5.4-3.5A2 2 0 0 1 39 4.6v24.7a4 4 0 0 1-1.8 3.3l-5.1 3.5a2 2 0 0 1-3.1-1.7V9.7a4 4 0 0 1 1.5-3.3Z",
 ];
-// Same stops as public/mavix-mark.svg.
+// Same stops as public/mafix-mark.svg.
 const GRADIENTS: [string, number, number, number, number, [number, string][]][] = [
   ["a", 4, 12, 14, 37, [[0, "#38249C"], [1, "#7752EF"]]],
   ["b", 22, 11, 19, 31, [[0, "#A786FF"], [1, "#6B45DB"]]],

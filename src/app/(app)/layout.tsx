@@ -44,13 +44,13 @@ export default async function AppGroupLayout({
     if (!user) redirect("/login?session=expired");
   }
   const jar = await cookies();
-  const saved = jar.get("mavix-theme")?.value;
+  const saved = jar.get("mafix-theme")?.value;
   const sidebarCollapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
   const theme = saved === "donker" || saved === "paars" ? saved : "licht";
   return (
     <WorkspaceProvider demo={demo}>
       {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
-      <span hidden id="mavix-theme" data-theme-flag={theme} />
+      <span hidden id="mafix-theme" data-theme-flag={theme} />
       <AppShell initialCollapsed={sidebarCollapsed}>{children}</AppShell>
     </WorkspaceProvider>
   );

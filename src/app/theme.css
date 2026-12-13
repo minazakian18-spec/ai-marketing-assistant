@@ -1,68 +1,68 @@
 /* App themes (Account > Weergave): licht (default), donker and paars.
-   The app layout renders a hidden #mavix-theme flag from the mavix-theme
+   The app layout renders a hidden #mafix-theme flag from the mafix-theme
    cookie; html:has() picks it up, so it only applies inside the app. */
 
 /* Donker: one smart inversion of the whole app, so every page (also ones with
    hard-coded white surfaces) turns dark at once. Photos, video and logos are
    inverted back so they keep their real colours. */
-html:has(#mavix-theme[data-theme-flag="donker"]) {
+html:has(#mafix-theme[data-theme-flag="donker"]) {
   background: #111018;
   filter: invert(0.93) hue-rotate(180deg);
 }
-html:has(#mavix-theme[data-theme-flag="donker"]) :is(img, video, canvas, picture, iframe, [style*="background-image"], .brand-icon, .keep-colors) {
+html:has(#mafix-theme[data-theme-flag="donker"]) :is(img, video, canvas, picture, iframe, [style*="background-image"], .brand-icon, .keep-colors) {
   filter: invert(1) hue-rotate(180deg);
 }
-html:has(#mavix-theme[data-theme-flag="donker"]) body::before {
+html:has(#mafix-theme[data-theme-flag="donker"]) body::before {
   display: none;
 }
-html:has(#mavix-theme[data-theme-flag="donker"]) .app-shell {
+html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell {
   --min-shadow: none;
 }
-html:has(#mavix-theme[data-theme-flag="donker"]) .app-shell * {
+html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell * {
   box-shadow: none !important;
 }
 
 /* Paars: a deep purple frame (sidebar and top bar) around a soft lavender
    canvas; cards stay white so text keeps its contrast. */
-html:has(#mavix-theme[data-theme-flag="paars"]) {
+html:has(#mafix-theme[data-theme-flag="paars"]) {
   background: #efe9fd;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) body::before {
+html:has(#mafix-theme[data-theme-flag="paars"]) body::before {
   background:
     radial-gradient(900px 500px at 10% -10%, rgba(124, 58, 237, 0.22), transparent 60%),
     radial-gradient(800px 480px at 100% 0%, rgba(76, 29, 149, 0.16), transparent 60%),
     linear-gradient(180deg, #f3eefe 0%, #ece4fd 100%);
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell {
   --min-canvas: transparent;
   --min-line: #ddd2fa;
   --min-accent-soft: #ede5fe;
   background: transparent;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar {
   background: #2e0c74;
   border-right-color: transparent;
   color: #f1ebff;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(a, button, span, p, strong, small, h2, h3, svg) {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(a, button, span, p, strong, small, h2, h3, svg) {
   color: #ece4ff;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(.nav-group-label, .nav-section-title, small) {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(.nav-group-label, .nav-section-title, small) {
   color: #c4b2f5;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:hover {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:hover {
   background: rgba(255, 255, 255, 0.1);
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item[aria-current="page"],
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item.active {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item[aria-current="page"],
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item.active {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item[aria-current="page"] *,
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item.active * {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item[aria-current="page"] *,
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item.active * {
   color: #fff;
 }
-html:has(#mavix-theme[data-theme-flag="paars"]) .app-shell .topbar {
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .topbar {
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(10px);
   border-bottom-color: #ddd2fa;

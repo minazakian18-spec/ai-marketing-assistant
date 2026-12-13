@@ -227,7 +227,7 @@ export function PublishButton({ post, capability, choose = true }: { post: Post;
     if (!r.ok) return setError(d.error || "Publiceren is niet gelukt. Er is niets gepubliceerd.");
     // Partly published: say per platform what did not work; the open one can be retried.
     if (d.status === "partial") setError(Object.entries((d.results || {}) as Record<string, { status: string; error?: string }>).filter(([, v]) => v.status === "failed").map(([k, v]) => (k === "facebook" ? "Facebook" : "Instagram") + ": " + (v.error || "niet gelukt")).join(" ") || "Niet op alle platformen geplaatst.");
-    window.dispatchEvent(new Event("mavix:workspace-reload"));
+    window.dispatchEvent(new Event("mafix:workspace-reload"));
   }
 
   return (

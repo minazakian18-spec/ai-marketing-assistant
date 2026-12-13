@@ -116,7 +116,7 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
   - Google stuurt de gebruiker daarom terug naar `https://<project>.supabase.co/auth/v1/callback`.
   - Op het Google-scherm staat dan "doorgaan naar llwfsghipxkddwkgdsuy.supabase.co".
 - **Drie aparte zaken:**
-  1. **Custom domain voor Supabase Auth**, bijvoorbeeld `auth.mavix.nl` (betaalde add-on bij Supabase [A]). Daarmee toont Google je eigen domein in plaats van supabase.co.
+  1. **Custom domain voor Supabase Auth**, bijvoorbeeld `auth.mafix.nl` (betaalde add-on bij Supabase [A]). Daarmee toont Google je eigen domein in plaats van supabase.co.
   2. **Branding op het toestemmingsscherm:** de app-naam "Mafix" en het logo verschijnen pas na merkverificatie door Google.
   3. **App-verificatie** voor scopes. Voor gewoon inloggen met `openid email profile` is dat niet nodig, wel voor de integratiescopes hierboven.
 - **Veilig migratieplan (nog niets gewijzigd):**
@@ -153,7 +153,7 @@ Zolang een Google-app niet geverifieerd is, ziet een klant een waarschuwing ("Go
   2. Dien `https://mavix.webbo-solutions.nl/sitemap.xml` in.
   3. Gebruik URL-inspectie → "Indexering aanvragen" voor `/`, `/pricing` en `/demo`.
   4. Lange termijn:
-     - een eigen domein (bijvoorbeeld mavix.nl);
+     - een eigen domein (bijvoorbeeld mafix.nl);
      - pagina's per branche en per functie, zoals "AI voor restaurants" en "Google-reviews beantwoorden";
      - vermeldingen en links vanaf partners (bijvoorbeeld de Telepizza-website);
      - na publicatie van de definitieve juridische teksten: `/legal/*` aan de sitemap toevoegen.

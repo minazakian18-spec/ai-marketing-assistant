@@ -6,7 +6,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // Content Studio campaigns: records, links, versions, validation, the
 // generate route (auth, metering, sanitizing) and the workspace PUT checks.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const lib = serverLoader({})("src/lib/campaigns.ts");
 
 const draft = {

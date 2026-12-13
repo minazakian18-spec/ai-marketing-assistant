@@ -168,18 +168,18 @@
   transform: none;
 }
 .mavi-avatar .mavi,
-.mavix-brand .mavix-mark {
+.mafix-brand .mafix-mark {
   transition:
     transform var(--dur-panel) var(--ease-out),
     filter var(--dur-panel) ease;
 }
 .mavi-avatar:hover .mavi,
-.mavix-brand:hover .mavix-mark {
+.mafix-brand:hover .mafix-mark {
   transform: scale(1.045);
   filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.35));
 }
 /* Sidebar and header wordmark: a barely visible breath. */
-.mavix-brand .mavix-mark {
+.mafix-brand .mafix-mark {
   animation: mx-breathe 6s ease-in-out infinite;
   transform-origin: 50% 60%;
 }
@@ -495,7 +495,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mavix-brand .mavix-mark {
+  .mafix-brand .mafix-mark {
     animation: none;
   }
   /* Reduced motion: no travelling light. While typing or thinking the
@@ -515,13 +515,13 @@
     transition: none !important;
   }
   .mavi-avatar .mavi,
-  .mavix-brand .mavix-mark,
+  .mafix-brand .mafix-mark,
   .app-shell .button,
   .app-shell a:is(.ui-card, .studio-option, .dash-action, .st-channel, .lb-draft) {
     transition: none;
   }
   .mavi-avatar:hover .mavi,
-  .mavix-brand:hover .mavix-mark,
+  .mafix-brand:hover .mafix-mark,
   .app-shell .button:hover:not(:disabled),
   .app-shell a:is(.ui-card, .studio-option, .dash-action):hover {
     transform: none;

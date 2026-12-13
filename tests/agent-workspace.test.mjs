@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
 const OpenAI = createRequire(import.meta.url)("openai").default;
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const KEY = "sk-test-fixture-agent";
 
 // Two users in workspace w1, one user in workspace w2.

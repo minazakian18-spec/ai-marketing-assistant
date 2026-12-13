@@ -3,14 +3,14 @@ import { z } from "zod";
 import { audit, failure, HttpError, limited, sameOrigin, workspace } from "@/lib/server/access";
 import { adminClient, appUrl } from "@/lib/server/supabase";
 import { newPublicKey, publicSource, SOURCE_COLUMNS, tableError, type SourceRow } from "@/lib/server/contact-sync";
-import { sheetRef, mavixFields } from "@/lib/contact-import";
+import { sheetRef, mafixFields } from "@/lib/contact-import";
 
 // Contacten → Bronnen: list and link contact sources. A Google Sheet needs
 // the customer's confirmation that they may use these contacts; a website
 // form gets a public key for /api/contacts/intake.
 
 const MAX_SOURCES = 10;
-const field = z.enum(["", ...mavixFields] as [string, ...string[]]);
+const field = z.enum(["", ...mafixFields] as [string, ...string[]]);
 const input = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("google_sheet"),

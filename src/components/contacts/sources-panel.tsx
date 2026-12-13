@@ -4,7 +4,7 @@ import { ArrowRight, Code2, FileInput, Globe, Pause, Play, Plus, RefreshCw, Shee
 import { Menu } from "@/components/menu";
 import { CtDialog } from "./ct-dialog";
 import { NewsletterForms } from "./newsletter-forms";
-import { mavixFields, mavixFieldLabel, sheetRef, type MavixField } from "@/lib/contact-import";
+import { mafixFields, mafixFieldLabel, sheetRef, type MafixField } from "@/lib/contact-import";
 
 // Contacten → Bronnen: linked sources that keep the contacts up to date.
 // Live: /api/contacts/sources (+ hourly cron /api/cron/contacts). Test mode:
@@ -19,7 +19,7 @@ export type SourceView = {
   active: boolean;
   publicKey: string | null;
   sheetId: string | null;
-  mapping: Record<string, MavixField | ""> | null;
+  mapping: Record<string, MafixField | ""> | null;
   newsletterFormId?: string | null;
   nextSyncAt: string;
   lastSyncAt: string | null;
@@ -30,7 +30,7 @@ export type SourceView = {
 };
 type Form = { id: string; name: string; consent_text: string; double_opt_in: boolean };
 
-const DEMO_KEY = "mavix.demo.contactSources";
+const DEMO_KEY = "mafix.demo.contactSources";
 const KIND: Record<SourceView["kind"], string> = { google_sheet: "Google Sheet", webform: "Websiteformulier" };
 const when = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -331,8 +331,8 @@ function SheetDialog({ demo, onClose, onCreated }: { demo: boolean; onClose: () 
   const [name, setName] = useState("Google Sheet");
   const [url, setUrl] = useState("");
   const [frequency, setFrequency] = useState<Frequency>("weekly");
-  const [preview, setPreview] = useState<{ headers: string[]; rows: number; mapping: Record<string, MavixField | ""> } | null>(null);
-  const [mapping, setMapping] = useState<Record<string, MavixField | "">>({});
+  const [preview, setPreview] = useState<{ headers: string[]; rows: number; mapping: Record<string, MafixField | ""> } | null>(null);
+  const [mapping, setMapping] = useState<Record<string, MafixField | "">>({});
   const [permission, setPermission] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -343,8 +343,8 @@ function SheetDialog({ demo, onClose, onCreated }: { demo: boolean; onClose: () 
     setBusy(true);
     try {
       const p = demo
-        ? { headers: ["Voornaam", "Achternaam", "E-mail", "Telefoon"], rows: 0, mapping: { Voornaam: "firstName", Achternaam: "lastName", "E-mail": "email", Telefoon: "phone" } as Record<string, MavixField | ""> }
-        : await api<{ headers: string[]; rows: number; mapping: Record<string, MavixField | ""> }>("/api/contacts/sources/preview", { method: "POST", body: JSON.stringify({ url }) });
+        ? { headers: ["Voornaam", "Achternaam", "E-mail", "Telefoon"], rows: 0, mapping: { Voornaam: "firstName", Achternaam: "lastName", "E-mail": "email", Telefoon: "phone" } as Record<string, MafixField | ""> }
+        : await api<{ headers: string[]; rows: number; mapping: Record<string, MafixField | ""> }>("/api/contacts/sources/preview", { method: "POST", body: JSON.stringify({ url }) });
       setPreview(p);
       setMapping(p.mapping);
       setStep("map");
@@ -412,11 +412,11 @@ function SheetDialog({ demo, onClose, onCreated }: { demo: boolean; onClose: () 
               <Fragment key={h}>
                 <span className="ct-mapping-col">{h || "(zonder naam)"}</span>
                 <ArrowRight size={14} aria-hidden="true" />
-                <select aria-label={"Koppeling voor kolom " + h} value={mapping[h] || ""} onChange={(e) => setMapping({ ...mapping, [h]: e.target.value as MavixField | "" })}>
+                <select aria-label={"Koppeling voor kolom " + h} value={mapping[h] || ""} onChange={(e) => setMapping({ ...mapping, [h]: e.target.value as MafixField | "" })}>
                   <option value="">Niet gebruiken</option>
-                  {mavixFields.map((f) => (
+                  {mafixFields.map((f) => (
                     <option key={f} value={f}>
-                      {mavixFieldLabel[f]}
+                      {mafixFieldLabel[f]}
                     </option>
                   ))}
                 </select>

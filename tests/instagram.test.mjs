@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 import { createRequire } from "node:module";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const APP_ID = "1234567890";
 const CONFIG_ID = "555000555";
 const SECRET = "meta-app-secret-fixture";
@@ -314,7 +314,7 @@ test("several accounts next to a working connection: it keeps working until the 
   assert.ok(!c.metadata.pendingAuth.includes(USER_TOKEN), "parked authorization is encrypted");
   const list = await (await f.action("accounts")).json();
   assert.deepEqual(list.accounts.map((a) => a.id), ["178001", "178002"]);
-  const overview = await (await f.load("src/app/api/integrations/route.ts").GET(new Request("https://mavix.test/api/integrations"))).json();
+  const overview = await (await f.load("src/app/api/integrations/route.ts").GET(new Request("https://mafix.test/api/integrations"))).json();
   const ig = overview.connections.find((c) => c.provider === "instagram");
   assert.equal(ig.status, "connected");
   assert.ok(!("pendingAuth" in ig.metadata), "the parked authorization never reaches the browser");

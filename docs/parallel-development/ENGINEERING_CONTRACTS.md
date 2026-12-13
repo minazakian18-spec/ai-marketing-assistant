@@ -7,7 +7,7 @@ Basis `96082184ff83cf719f2715d6936c3606a4d5b924`. Engineeringbranch `feature/mav
 | Contract | Gedrag |
 |---|---|
 | `GET /api/workspace` | `{data,version,role,draftScope}`. Scope is `workspaceId:userId`, uit serverautorisatie. Geen geheim of machtiging. |
-| `PUT /api/workspace` | Client stuurt `X-Mavix-Scope` en bestaande `{data,version}`. Versie- of contextconflict geeft HTTP 409, `code: "version_conflict"`. Een ongeldige regel blijft een eigen fout. Header blijft optioneel voor oudere clients gedurende de overgang. Voor oude tabs geldt de bescherming pas wanneer ze de bijgewerkte client laden. |
+| `PUT /api/workspace` | Client stuurt `X-Mafix-Scope` en bestaande `{data,version}`. Versie- of contextconflict geeft HTTP 409, `code: "version_conflict"`. Een ongeldige regel blijft een eigen fout. Header blijft optioneel voor oudere clients gedurende de overgang. Voor oude tabs geldt de bescherming pas wanneer ze de bijgewerkte client laden. |
 | `GET /api/integrations` | Bestaande `connections` plus `scope`; rijen hebben een additionele `issue`. Optionele scopeheader wordt vóór ophalen gecontroleerd. Behandel HTTP-fouten als onbekend. |
 | `useConnections()` | `loaded` uitsluitend na succes of demo, `error?` bij mislukking, `status(provider)` geeft `unknown` zolang niets is vastgesteld. 30 seconden cache per actieve scope, inclusief deduplicatie van gelijktijdige vragen. `invalidateConnections()` gebruikt een signaal zonder accountgegevens naar andere tabs. |
 | `GET /api/integrations/health` | Gezondheidsstatus `temporary` met `issue: temporary | quota`. Accountselectie, machtiging en verloren toegang blijven verschillende statussen. |

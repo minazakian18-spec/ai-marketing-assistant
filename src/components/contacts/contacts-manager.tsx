@@ -174,7 +174,7 @@ export function ContactsManager() {
     const blob = new Blob([contactsCsv(list, sourceName)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `mavix-contacten-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `mafix-contacten-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setMessage(`${plural(list.length, "contact", "contacten")} geëxporteerd.`);
@@ -273,7 +273,7 @@ export function ContactsManager() {
       </p>
 
       {tab === "sources" ? (
-        <SourcesPanel demo={demo} business={data.profile.name} onMessage={setMessage} onSynced={() => window.dispatchEvent(new Event("mavix:workspace-reload"))} />
+        <SourcesPanel demo={demo} business={data.profile.name} onMessage={setMessage} onSynced={() => window.dispatchEvent(new Event("mafix:workspace-reload"))} />
       ) : contacts.length === 0 ? (
         <section className="ct-card ct-empty is-large">
           <span className="ct-empty-icon" aria-hidden="true">

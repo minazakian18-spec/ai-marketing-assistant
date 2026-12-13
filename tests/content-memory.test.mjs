@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { serverLoader } from "./helpers/server-loader.mjs";
-import { summarize, mavixResult, nextFollowers, goalOf, isGoal, DEFAULT_GOAL, MEMORY, memoryOf } from "../src/lib/content-memory.ts";
+import { summarize, mafixResult, nextFollowers, goalOf, isGoal, DEFAULT_GOAL, MEMORY, memoryOf } from "../src/lib/content-memory.ts";
 
 // Mafix memory: content_performance + content_memory, database mocked.
 const NOW = new Date("2026-12-12T12:00:00Z");
@@ -11,11 +11,11 @@ const ago = (d, h = 9) => {
   x.setUTCHours(h, 0, 0, 0);
   return x.toISOString();
 };
-const post = (id, d, likes, comments, extra = {}) => ({ id, platform: "instagram", at: ago(d), format: "photo", caption: "Post " + id, permalink: "", likes, comments, mavix: false, ...extra });
+const post = (id, d, likes, comments, extra = {}) => ({ id, platform: "instagram", at: ago(d), format: "photo", caption: "Post " + id, permalink: "", likes, comments, mafix: false, ...extra });
 const MIXED = [
-  post("r1", 3, 300, 40, { format: "reel", caption: "Wat vind jij van ons nieuwe brood?", mavix: true }),
-  post("r2", 10, 260, 30, { format: "reel", caption: "Welke kies jij?", mavix: true }),
-  post("r3", 15, 200, 20, { format: "reel", caption: "Wie proeft mee?", mavix: true }),
+  post("r1", 3, 300, 40, { format: "reel", caption: "Wat vind jij van ons nieuwe brood?", mafix: true }),
+  post("r2", 10, 260, 30, { format: "reel", caption: "Welke kies jij?", mafix: true }),
+  post("r3", 15, 200, 20, { format: "reel", caption: "Wie proeft mee?", mafix: true }),
   post("p1", 5, 20, 1),
   post("p2", 12, 18, 0),
   post("p3", 20, 25, 2),
@@ -41,14 +41,14 @@ test("summary: short Dutch lines from measured posts; nothing below the minimum"
 test("Resultaat met Mafix: Mafix posts against the rest, followers since first measurement", () => {
   const followers = nextFollowers(nextFollowers({}, { instagram: 1000 }, new Date("2026-12-01T10:00:00Z")), { instagram: 1080, facebook: 50 }, NOW);
   assert.deepEqual(followers.instagram, { first: 1000, firstAt: "2026-12-01T10:00:00.000Z", latest: 1080, latestAt: NOW.toISOString() });
-  const r = mavixResult(MIXED, followers, NOW);
-  assert.deepEqual([r.mavix.posts, r.other.posts], [3, 3]);
+  const r = mafixResult(MIXED, followers, NOW);
+  assert.deepEqual([r.mafix.posts, r.other.posts], [3, 3]);
   assert.ok(r.difference > 100);
   assert.deepEqual(r.followers.map((f) => [f.platform, f.change]), [["instagram", 80]]);
   // Facebook was first measured just now: no change shown yet.
   assert.equal(r.followers.length, 1);
   // Too few on one side: no percentage.
-  assert.equal(mavixResult(MIXED.slice(0, 4), {}, NOW).difference, null);
+  assert.equal(mafixResult(MIXED.slice(0, 4), {}, NOW).difference, null);
   // Invalid counts are ignored, the first measurement is kept.
   assert.deepEqual(nextFollowers(followers, { instagram: null, facebook: -3 }, NOW), followers);
 });
@@ -83,7 +83,7 @@ test("recordPerformance: stores numbers, marks Mafix posts, keeps the goal, refr
   t.mock.method(console, "warn", () => {});
   const { db, writes } = fakeDb({ memory: { goal: "engagement", summary: [], followers: { instagram: { first: 900, firstAt: "2026-11-01T00:00:00.000Z", latest: 950, latestAt: "2026-12-01T00:00:00.000Z" } }, summarized_at: null } });
   const mem = loadMemory(db);
-  const ig = [{ ...MIXED[0], id: "m1" }, ...MIXED.slice(1)].map(({ mavix, ...p }) => p);
+  const ig = [{ ...MIXED[0], id: "m1" }, ...MIXED.slice(1)].map(({ mafix, ...p }) => p);
   await mem.recordPerformance("ws", { instagram: { state: "connected", account: { name: "@b", followers: 1000, posts: 6 }, posts: ig, reachAvailable: false }, facebook: { state: "not_connected", posts: [], reachAvailable: false }, fetchedAt: NOW.toISOString() });
   const perf = writes.find((w) => w.table === "content_performance");
   assert.equal(perf.opts.onConflict, "workspace_id,platform,external_id");

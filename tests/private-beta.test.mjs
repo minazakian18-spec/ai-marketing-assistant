@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 
 function setup(tables, userId = "u1") {
   const db = memoryDb(tables);

@@ -39,7 +39,7 @@ test("upcoming moments cross the year boundary and the season follows the month"
 test("rule ideas (test mode) use the moments and a product, skip existing titles and invent no offers", () => {
   const ideas = board.ruleIdeas({ productList: [{ name: "kerstbrood" }] }, new Date(2026, 11, 9));
   assert.ok(ideas.length >= 3);
-  assert.ok(ideas.every((i) => i.source === "mavix" && i.title.length <= 160));
+  assert.ok(ideas.every((i) => i.source === "mafix" && i.title.length <= 160));
   assert.ok(ideas.some((i) => i.occasion === "Kerst" && i.title.includes("kerstbrood")));
   assert.ok(!ideas.some((i) => /%|€|korting/i.test(i.title)), "no invented discounts or prices");
   const again = board.ruleIdeas({ productList: [{ name: "kerstbrood" }] }, new Date(2026, 11, 9), ideas);

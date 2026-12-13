@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { workspacePlan } from "./plan";
-import { guessMapping, mapRows, mergeSynced, parseCsv, type MavixField, type ParsedSheet, type SyncResult } from "../contact-import";
+import { guessMapping, mapRows, mergeSynced, parseCsv, type MafixField, type ParsedSheet, type SyncResult } from "../contact-import";
 import type { Contact } from "../types";
 
 // Contacten → Bronnen: linked sources synchronised into the workspace contacts
@@ -22,7 +22,7 @@ export type SourceRow = {
   workspace_id: string;
   kind: SourceKind;
   name: string;
-  config: { sheetId?: string; gid?: string; mapping?: Record<string, MavixField | "">; newsletterFormId?: string };
+  config: { sheetId?: string; gid?: string; mapping?: Record<string, MafixField | "">; newsletterFormId?: string };
   public_key: string | null;
   frequency: Frequency;
   active: boolean;
@@ -71,7 +71,7 @@ export async function previewSheet(sheetId: string, gid: string) {
   return { headers: sheet.headers, rows: sheet.rows.length, sample: sheet.rows.slice(0, 3), mapping: guessMapping(sheet.headers) };
 }
 
-async function rowsFor(source: SourceRow): Promise<{ rows: Partial<Record<MavixField, string>>[]; itemIds: string[]; touch: boolean }> {
+async function rowsFor(source: SourceRow): Promise<{ rows: Partial<Record<MafixField, string>>[]; itemIds: string[]; touch: boolean }> {
   if (source.kind === "google_sheet") {
     const { sheetId, gid, mapping } = source.config;
     if (!sheetId || !mapping || !Object.values(mapping).includes("email")) throw new HttpError(400, "Deze bron mist een kolom voor het e-mailadres.");

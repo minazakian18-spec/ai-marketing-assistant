@@ -24,4 +24,4 @@ export const TOOL_PRICES: ToolPrice[] = [
 ];
 
 /** What Mafix Growth also covers, without a verified separate price. */
-export const ALSO_IN_MAVIX = ["Google-reviews beantwoorden", "Klantberichten in één inbox", "SEO-advies voor je website", "Je merk en tone of voice op één plek"];
+export const ALSO_IN_MAFIX = ["Google-reviews beantwoorden", "Klantberichten in één inbox", "SEO-advies voor je website", "Je merk en tone of voice op één plek"];

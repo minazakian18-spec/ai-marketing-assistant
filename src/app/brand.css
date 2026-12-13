@@ -1,4 +1,4 @@
-.mavix-brand {
+.mafix-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -6,42 +6,42 @@
   color: var(--color-primary);
   white-space: nowrap;
 }
-.mavix-mark {
+.mafix-mark {
   display: block;
   width: 35px;
   height: 35px;
   flex-shrink: 0;
 }
-.mavix-wordmark {
+.mafix-wordmark {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 25px;
   font-weight: 700;
   letter-spacing: -1px;
   line-height: 1.2;
 }
-.brand .mavix-brand {
+.brand .mafix-brand {
   gap: 10px;
 }
-.mobile-toggle .mavix-brand {
+.mobile-toggle .mafix-brand {
   gap: 8px;
 }
-.mobile-toggle .mavix-mark {
+.mobile-toggle .mafix-mark {
   width: 29px;
   height: 29px;
 }
-.mobile-toggle .mavix-wordmark {
+.mobile-toggle .mafix-wordmark {
   font-size: 22px;
   letter-spacing: -0.8px;
 }
-.signed-out-page .mavix-brand {
+.signed-out-page .mafix-brand {
   margin: 0 auto 25px;
 }
-.signed-out-page .mavix-mark {
+.signed-out-page .mafix-mark {
   width: 42px;
   height: 42px;
 }
-.signed-out-page .mavix-wordmark {
+.signed-out-page .mafix-wordmark {
   font-size: 30px;
 }
 
-.mavix-brand { color: var(--color-primary-dark); }
+.mafix-brand { color: var(--color-primary-dark); }

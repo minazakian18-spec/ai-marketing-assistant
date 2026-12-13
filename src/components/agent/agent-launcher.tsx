@@ -16,7 +16,7 @@ export function AgentLauncher() {
       className={"agent-launcher" + (panelOpen || onPage ? " is-active" : "")}
       aria-haspopup="dialog"
       aria-expanded={panelOpen}
-      aria-controls="mavix-agent-panel"
+      aria-controls="mafix-agent-panel"
       title="Mafix Agent (Ctrl+J)"
       onClick={() => {
         if (onPage) {

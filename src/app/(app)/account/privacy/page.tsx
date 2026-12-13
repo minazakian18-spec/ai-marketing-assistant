@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       if (!r.ok) throw new Error(b.error || "Deze actie is niet gelukt.");
       if (remove) setMessage(b.message);
       else {
-        downloadFile("mavix-export.json", JSON.stringify(b, null, 2), "application/json");
+        downloadFile("mafix-export.json", JSON.stringify(b, null, 2), "application/json");
         setMessage("Je export is gedownload.");
       }
     } catch (e) {

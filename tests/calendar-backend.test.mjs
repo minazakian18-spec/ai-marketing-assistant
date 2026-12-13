@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const callback = origin + "/api/integrations/google_calendar/callback";
-const cookieName = "mavix_oauth_google_calendar";
+const cookieName = "mafix_oauth_google_calendar";
 const eventInput = {
   title: "Meeting",
   allDay: true,
@@ -245,9 +245,9 @@ test("callback rejects wrong browser, expired state, switched workspace and deni
   f.tables.oauth_states.at(-1).expires_at = "2000-01-01";
   assert.equal((await f.complete(url)).status, 400);
   url = await f.start();
-  f.jar.set("mavix-workspace", { value: "w2" });
+  f.jar.set("mafix-workspace", { value: "w2" });
   assert.equal((await f.complete(url)).status, 403);
-  f.jar.delete("mavix-workspace");
+  f.jar.delete("mafix-workspace");
   url = await f.start();
   const denied = await f.action(
     "callback",
@@ -463,9 +463,9 @@ test("tenant membership, connector ownership, anonymous requests and mutation CS
   const f = setup(t);
   await f.connect();
   f.requests.length = 0;
-  f.jar.set("mavix-workspace", { value: "w2" });
+  f.jar.set("mafix-workspace", { value: "w2" });
   assert.equal((await f.action("calendars")).status, 403);
-  f.jar.delete("mavix-workspace");
+  f.jar.delete("mafix-workspace");
   f.state.user = { id: "u2" };
   f.tables.workspace_members.push({
     user_id: "u2",

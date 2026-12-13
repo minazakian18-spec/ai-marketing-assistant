@@ -1,6 +1,6 @@
 # Productverfijning Mafix — overdracht (10 december 2026)
 
-Branch: `feature/mavix-product-refinement` (worktree `C:\Documents\mavix-product`).
+Branch: `feature/mavix-product-refinement` (worktree `C:\Documents\mafix-product`).
 Base commit: `9608218` (= `origin/main` na het terugdraaien van de productronde van 10 december; de code is daarmee gelijk aan `3a383e8`, de grote productupdate).
 Codex werkt parallel op `feature/mavix-engineering-refinement` en moet dezelfde base gebruiken.
 Niets is gemerged naar `main`, niets gepusht, niets gedeployd. Geen migraties, geen wijzigingen aan productiedata.
@@ -55,7 +55,7 @@ Zie `git diff --stat 9608218..HEAD` (31 bestanden, +564/−138). Componenten: da
 
 ## 6. Visuele voor- en na-beoordeling
 
-Gecontroleerd in de lokale demo (cookie `mavix-local-demo=1`) op 1920, 1440, 768 en 390 px; 1024 px via de responsive pane. Geen horizontale overflow op dashboard, Brand Hub en Contacten. De overzichtskaarten blijven vier naast elkaar (desktop), twee (tablet), één (mobiel), zelfde hoogte-ritme als voorheen; tekst per kaart is langer maar binnen dezelfde kaart. Brand Hub-chips wrappen netjes in het zijpaneel en op de kaarten. De knop "E-mail naar dit segment" staat op desktop naast Exporteren. Geen enkele wijziging pakte visueel slechter uit dan het origineel; er is niets teruggedraaid.
+Gecontroleerd in de lokale demo (cookie `mafix-local-demo=1`) op 1920, 1440, 768 en 390 px; 1024 px via de responsive pane. Geen horizontale overflow op dashboard, Brand Hub en Contacten. De overzichtskaarten blijven vier naast elkaar (desktop), twee (tablet), één (mobiel), zelfde hoogte-ritme als voorheen; tekst per kaart is langer maar binnen dezelfde kaart. Brand Hub-chips wrappen netjes in het zijpaneel en op de kaarten. De knop "E-mail naar dit segment" staat op desktop naast Exporteren. Geen enkele wijziging pakte visueel slechter uit dan het origineel; er is niets teruggedraaid.
 Niet visueel gecontroleerd met echte data: Integraties-kaarten in "Actie vereist" (demo heeft geen koppelingen), gedeeltelijk gepubliceerde posts (geen echt Meta-account).
 
 ## 7. Benodigde backendcontracten (voor Codex)

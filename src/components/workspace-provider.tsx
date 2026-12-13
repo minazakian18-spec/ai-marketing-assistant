@@ -15,6 +15,11 @@ import { Toast } from "@/components/toast";
 import { MaviAvatar } from "@/components/mavi";
 import { authRequest } from "@/lib/auth-client";
 import type { Workspace } from "@/lib/types";
+import { moveBrowserStorage } from "@/lib/legacy-names";
+
+// Before any component reads storage: move settings saved under the old
+// Mavix names (see src/lib/legacy-names.ts).
+moveBrowserStorage();
 export type SaveState = "idle" | "saving" | "saved" | "error";
 const Context = createContext<{
   data: Workspace;
@@ -120,10 +125,10 @@ export function WorkspaceProvider({
         })
         .catch(() => {});
     };
-    window.addEventListener("mavix:workspace-reload", reload);
+    window.addEventListener("mafix:workspace-reload", reload);
     return () => {
       active = false;
-      window.removeEventListener("mavix:workspace-reload", reload);
+      window.removeEventListener("mafix:workspace-reload", reload);
     };
   }, [demo]);
   async function save(next: Workspace, message = "Wijzigingen opgeslagen") {
@@ -149,7 +154,7 @@ export function WorkspaceProvider({
       }
       const response = await fetch("/api/workspace", {
         method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Mavix-Scope": draftScope },
+        headers: { "Content-Type": "application/json", "X-Mafix-Scope": draftScope },
         body: JSON.stringify({ data: next, version: version.current }),
       });
       const result = await response.json().catch(() => ({}));

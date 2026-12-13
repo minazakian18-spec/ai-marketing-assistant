@@ -553,7 +553,7 @@ export function EmailWizard({
       latest.current.done = "sent";
       setDone("sent");
       setDoneInfo(d.status === "partial" ? `Verstuurd naar ${d.sent} van ${d.recipients} ontvangers. Een deel is niet gelukt; de cijfers staan in het overzicht.` : `Verstuurd naar ${d.sent} ${d.sent === 1 ? "ontvanger" : "ontvangers"}.`);
-      window.dispatchEvent(new Event("mavix:workspace-reload"));
+      window.dispatchEvent(new Event("mafix:workspace-reload"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Versturen is niet gelukt.");
     } finally {

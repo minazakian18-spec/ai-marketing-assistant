@@ -17,7 +17,7 @@ for 4 minutes counts as interrupted.
 
 Crawler (`src/lib/server/seo.ts`, `crawlSite`):
 
-1. robots.txt first (RFC 9309 groups, MavixBot else `*`, longest match, Allow
+1. robots.txt first (RFC 9309 groups, MafixBot else `*`, longest match, Allow
    wins ties, wildcards; 5xx = disallow all). If the start page is disallowed,
    no page is fetched.
 2. Start page: status, redirects, HTTPS, HSTS, nosniff; http:// → https:// test.

@@ -11,7 +11,7 @@ import { hash } from "./crypto";
 import { toCalendarItems } from "@/lib/calendar-data";
 import type { Workspace } from "@/lib/types";
 import {
-  MAVIX_TZ,
+  MAFIX_TZ,
   addDays,
   zonedToUtc,
   contentEventBody,
@@ -698,7 +698,7 @@ async function mirrorContent(
     result.removed++;
   }
   for (const item of plan.create.slice(0, 50)) {
-    const body = contentEventBody(item, MAVIX_TZ);
+    const body = contentEventBody(item, MAFIX_TZ);
     const created = await google<GoogleEvent>(
       ctx,
       `/calendars/${enc(meta.id)}/events`,
@@ -723,7 +723,7 @@ async function mirrorContent(
     result.created++;
   }
   for (const { item, link } of plan.update.slice(0, 50)) {
-    const body = contentEventBody(item, MAVIX_TZ);
+    const body = contentEventBody(item, MAFIX_TZ);
     try {
       await google(ctx, eventPath(link.calendar_id, link.provider_event_id), {
         method: "PATCH",

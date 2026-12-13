@@ -58,7 +58,7 @@ const SORTS: [Sort, string][] = [
   ["name", "Naam"],
   ["size", "Grootte"],
 ];
-const VIEW_KEY = "mavix.library.view";
+const VIEW_KEY = "mafix.library.view";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init?.body && typeof init.body === "string" ? { ...init, headers: { "Content-Type": "application/json" } } : init);
@@ -215,7 +215,7 @@ export default function LibraryPage() {
     try {
       const d = await api<{ moved: number; stored: number; remaining: number }>("/api/library/migrate-media", { method: "POST", body: "{}" });
       setMessage(`${d.stored} ${d.stored === 1 ? "foto" : "foto's"} in de Bibliotheek gezet.` + (d.remaining ? ` Nog ${d.remaining} te gaan: klik nog een keer.` : ""));
-      window.dispatchEvent(new Event("mavix:workspace-reload"));
+      window.dispatchEvent(new Event("mafix:workspace-reload"));
       await load();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Verplaatsen is niet gelukt.");

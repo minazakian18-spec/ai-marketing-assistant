@@ -18,7 +18,7 @@ import { matchesChannel, toCalendarItems, type CalendarItem, type CalendarStatus
 import type { Post } from "@/lib/types";
 import { campaignError, type EmailCampaign } from "@/lib/email-model";
 import { isBrowserDemo } from "@/lib/demo";
-import { MAVIX_TZ, addDays, zonedParts, zonedToUtc, type ClientEvent, type EventInput } from "@/lib/calendar/core";
+import { MAFIX_TZ, addDays, zonedParts, zonedToUtc, type ClientEvent, type EventInput } from "@/lib/calendar/core";
 import { CalendarDetailPanel } from "@/components/calendar/detail-panel";
 import { TimeGrid } from "@/components/calendar/time-grid";
 import { MonthGrid } from "@/components/calendar/month-grid";
@@ -30,7 +30,7 @@ import {
   dayKey,
   fromKey,
   googleEntries,
-  mavixEntries,
+  mafixEntries,
   periodLabel,
   shiftAnchor,
   startOfDay,
@@ -62,7 +62,7 @@ const VIEWS: [View, string][] = [
 ];
 /** Default publishing time when unplanned content is dropped on a whole day. */
 const DEFAULT_TIME = { Instagram: "18:00", "E-mail": "10:00" } as const;
-const HIDDEN_KEY = "mavix.calendar.hidden.v1";
+const HIDDEN_KEY = "mafix.calendar.hidden.v1";
 
 type Settings = { mirror: boolean; mirrorCalendarId: string };
 type Conn =
@@ -143,7 +143,7 @@ export default function CalendarPage() {
   const [now, setNow] = useState(() => new Date());
   const [conn, setConn] = useState<Conn>({ state: "loading" });
   const [hidden, setHidden] = useState<string[]>([]);
-  const [showMavix, setShowMavix] = useState(true);
+  const [showMafix, setShowMafix] = useState(true);
   const [channel, setChannel] = useState<ChannelFilter>("all");
   // Empty = every status. The legend chips toggle statuses on and off.
   const [statuses, setStatuses] = useState<CalendarStatus[]>([]);
@@ -180,7 +180,7 @@ export default function CalendarPage() {
     if (window.matchMedia("(max-width: 760px)").matches) setView("agenda");
     try {
       setHidden(JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]"));
-      setShowMavix(localStorage.getItem(HIDDEN_KEY + ".mavix") !== "0");
+      setShowMafix(localStorage.getItem(HIDDEN_KEY + ".mafix") !== "0");
     } catch {
       /* Preferences are optional. */
     }
@@ -401,7 +401,7 @@ export default function CalendarPage() {
     const dateValue = dateKey + "T" + time;
     // Planned content keeps the existing rule: a scheduled item needs a future
     // moment, judged in Dutch time (the time Mafix publishes in), not the browser's.
-    if (item.status === "scheduled" && zonedToUtc(dateKey, time, MAVIX_TZ) <= Date.now()) {
+    if (item.status === "scheduled" && zonedToUtc(dateKey, time, MAFIX_TZ) <= Date.now()) {
       setToast("Ingeplande content moet een moment in de toekomst hebben. Kies een latere datum of tijd.");
       return;
     }
@@ -420,7 +420,7 @@ export default function CalendarPage() {
     mirrorAfterChange();
   }
   async function approveItem(item: CalendarItem) {
-    const future = !!item.date && zonedToUtc(item.date, item.time || "00:00", MAVIX_TZ) > Date.now();
+    const future = !!item.date && zonedToUtc(item.date, item.time || "00:00", MAFIX_TZ) > Date.now();
     if (item.source.kind === "post") {
       const post = data.posts.find((p) => p.id === item.source.id);
       if (!post) return;
@@ -513,18 +513,18 @@ export default function CalendarPage() {
   const shownLocal = localEvents.filter((e) => !hidden.includes(e.calendarId) && inRange(e, range.start, range.end)).map(toClientEvent);
   const entries: Entry[] = [
     ...googleEntries([...(connected ? events.filter((e) => visibleIds.includes(e.calendarId)) : []), ...shownLocal], allCalendars),
-    ...(showMavix ? mavixEntries(filteredItems) : []),
+    ...(showMafix ? mafixEntries(filteredItems) : []),
   ];
 
   function select(entry: Entry) {
-    if (entry.kind === "mavix" && entry.item) return setSelected(entry.item);
+    if (entry.kind === "mafix" && entry.item) return setSelected(entry.item);
     if (entry.google) setPopover(entry.google);
   }
   // Clicking an empty slot first asks what to plan (appointment or content).
   function create(start: Date, end: Date, allDay: boolean, dateOnly = allDay) {
     setPlan({ start, end, allDay, dateOnly, at: lastPointer.current });
   }
-  const planSlot = (p: NonNullable<typeof plan>) => (p.dateOnly ? { date: dayKey(p.start) } : zonedParts(p.start.getTime(), MAVIX_TZ));
+  const planSlot = (p: NonNullable<typeof plan>) => (p.dateOnly ? { date: dayKey(p.start) } : zonedParts(p.start.getTime(), MAFIX_TZ));
   const planLabel = (p: NonNullable<typeof plan>) =>
     p.start.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }) + (p.dateOnly ? "" : " · " + timeKey(p.start));
   function createNow() {
@@ -534,8 +534,8 @@ export default function CalendarPage() {
     create(s, new Date(s.getTime() + 3600000), false);
   }
   function move(entry: Entry, start: number, end: number) {
-    if (entry.kind === "mavix" && entry.item) {
-      const p = zonedParts(start, MAVIX_TZ);
+    if (entry.kind === "mafix" && entry.item) {
+      const p = zonedParts(start, MAFIX_TZ);
       return void moveItem(entry.item, p.date, p.time);
     }
     const e = entry.google!;
@@ -667,12 +667,12 @@ export default function CalendarPage() {
                 <label>
                   <input
                     type="checkbox"
-                    checked={showMavix}
+                    checked={showMafix}
                     style={{ accentColor: "#6d28d9" }}
                     onChange={(e) => {
-                      setShowMavix(e.target.checked);
+                      setShowMafix(e.target.checked);
                       try {
-                        localStorage.setItem(HIDDEN_KEY + ".mavix", e.target.checked ? "1" : "0");
+                        localStorage.setItem(HIDDEN_KEY + ".mafix", e.target.checked ? "1" : "0");
                       } catch {
                         /* Optional. */
                       }
@@ -952,7 +952,7 @@ export default function CalendarPage() {
         <EventPopover
           event={popover}
           calendar={popoverCalendar}
-          source={isLocalCalendar(popover.calendarId) ? "mavix" : "google"}
+          source={isLocalCalendar(popover.calendarId) ? "mafix" : "google"}
           onClose={() => setPopover(null)}
           onEdit={() => {
             setEditor({ mode: "edit", event: popover });

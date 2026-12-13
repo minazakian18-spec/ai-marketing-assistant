@@ -21,7 +21,7 @@ function ConnectVisual() {
   return (
     <InView className="hs-how-visual hs-connect">
       <div className="hs-connect-hub" aria-hidden="true">
-        <Image src="/mavix-mark.svg" alt="" width={44} height={44} />
+        <Image src="/mafix-mark.svg" alt="" width={44} height={44} />
       </div>
       <ul className="hs-connect-tiles">
         {CHANNELS.map((c, i) => (

@@ -39,7 +39,7 @@ export const SERVICES: { provider: GoogleService; scope: string; label: string; 
 
 type Token = { access_token: string; refresh_token?: string; expires_in: number; scope?: string };
 const PROVIDER = "google";
-const COOKIE = "mavix_oauth_google";
+const COOKIE = "mafix_oauth_google";
 const redirectUri = () => appUrl() + "/api/integrations/google/callback";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const back = (query: string) => new NextResponse(null, { status: 303, headers: { ...headers, Location: appUrl() + "/account/integraties?" + query } });

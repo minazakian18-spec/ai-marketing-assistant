@@ -30,7 +30,7 @@ export function AgentPanel() {
     <>
       {panelOpen && <div className="agent-panel-scrim" onClick={closePanel} aria-hidden="true" />}
       <aside
-        id="mavix-agent-panel"
+        id="mafix-agent-panel"
         ref={panel}
         className={"agent-panel" + (panelOpen ? " is-open" : "")}
         role="dialog"

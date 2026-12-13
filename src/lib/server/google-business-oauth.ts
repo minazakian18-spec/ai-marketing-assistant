@@ -28,7 +28,7 @@ import {
 // powers both the profile and Google Reviews.
 
 const provider = "google_business";
-const cookieName = "mavix_oauth_google_business";
+const cookieName = "mafix_oauth_google_business";
 const redirectUri = () => appUrl() + "/api/integrations/google_business/callback";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const json = (value: unknown) => NextResponse.json(value, { headers });

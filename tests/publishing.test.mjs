@@ -8,7 +8,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // permissions and review/calendar helpers. No real provider is ever called:
 // fetch is mocked and every test asserts what would have been sent.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 process.env.OAUTH_ENCRYPTION_KEY = randomBytes(32).toString("base64");
 process.env.INSTAGRAM_APP_ID = "123";
 process.env.INSTAGRAM_APP_SECRET = "fixture-secret";

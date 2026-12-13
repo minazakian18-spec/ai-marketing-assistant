@@ -848,9 +848,9 @@
 
 /* Items: status = left bar + soft tint; concept slightly dashed, review gets an amber dot */
 .cal-chip { position: relative; transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
-.cal-chip.is-mavix { padding-top: 3px; padding-bottom: 3px; border-radius: 6px; }
-.cal-chip.is-mavix:hover { box-shadow: inset 3px 0 0 var(--chip), 0 2px 6px rgba(20, 18, 30, 0.1); transform: translateY(-1px); }
-.cal-chip.is-mavix { box-shadow: inset 3px 0 0 var(--chip); }
+.cal-chip.is-mafix { padding-top: 3px; padding-bottom: 3px; border-radius: 6px; }
+.cal-chip.is-mafix:hover { box-shadow: inset 3px 0 0 var(--chip), 0 2px 6px rgba(20, 18, 30, 0.1); transform: translateY(-1px); }
+.cal-chip.is-mafix { box-shadow: inset 3px 0 0 var(--chip); }
 .cal-chip[data-status="draft"] { background: #f6f5fa; box-shadow: inset 3px 0 0 var(--chip), inset 0 0 0 1px #e4e1ef; }
 .cal-chip[data-status="published"] span { color: var(--app-text-2); }
 .cal-chip-ai { flex-shrink: 0; margin-left: auto; color: #7c3aed !important; }
@@ -899,5 +899,5 @@
   .cal-legend-chip { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cal-chip, .cal-chip.is-mavix:hover, .cal-unplanned-list button, .cal-unplanned-list button:hover, .mg-add, .cal-legend-chip { transition: none; transform: none; }
+  .cal-chip, .cal-chip.is-mafix:hover, .cal-unplanned-list button, .cal-unplanned-list button:hover, .mg-add, .cal-legend-chip { transition: none; transform: none; }
 }

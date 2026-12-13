@@ -164,12 +164,12 @@
   display: flex;
   align-items: center;
 }
-.mkt-nav .mavix-mark {
+.mkt-nav .mafix-mark {
   transition:
     width 280ms var(--ease-premium),
     height 280ms var(--ease-premium);
 }
-.mkt-nav .mavix-wordmark {
+.mkt-nav .mafix-wordmark {
   transition:
     font-size 280ms var(--ease-premium),
     color 280ms var(--ease-premium);
@@ -315,11 +315,11 @@
   padding-top: 8px;
   padding-bottom: 8px;
 }
-.mkt-nav-scrolled .mavix-mark {
+.mkt-nav-scrolled .mafix-mark {
   width: 28px;
   height: 28px;
 }
-.mkt-nav-scrolled .mavix-wordmark {
+.mkt-nav-scrolled .mafix-wordmark {
   font-size: 21px;
 }
 .mkt-nav-scrolled .mkt-agent-btn {
@@ -339,7 +339,7 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.mkt-nav-dark .mavix-wordmark {
+.mkt-nav-dark .mafix-wordmark {
   color: #fff;
 }
 .mkt-nav-dark .mkt-nav-links a,
@@ -364,8 +364,8 @@
 @media (prefers-reduced-motion: reduce) {
   .mkt-nav,
   .mkt-nav-inner,
-  .mkt-nav .mavix-mark,
-  .mkt-nav .mavix-wordmark {
+  .mkt-nav .mafix-mark,
+  .mkt-nav .mafix-wordmark {
     transition: none;
   }
 }
@@ -1178,7 +1178,7 @@
   color: #fff;
   border-bottom-right-radius: 4px;
 }
-.mkt-chat-mavix {
+.mkt-chat-mafix {
   align-self: flex-start;
   background: #fff;
   border: 1px solid var(--border);
@@ -1934,7 +1934,7 @@
   max-width: 420px;
   line-height: 1.25;
 }
-.mkt-auth-visual .mavix-wordmark {
+.mkt-auth-visual .mafix-wordmark {
   color: #fff;
 }
 .mkt-auth-visual p {

@@ -1,5 +1,5 @@
 import type { CalendarItem, CalendarStatus } from "@/lib/calendar-data";
-import { MAVIX_TZ, zonedToUtc, type ClientEvent } from "@/lib/calendar/core";
+import { MAFIX_TZ, zonedToUtc, type ClientEvent } from "@/lib/calendar/core";
 
 export type View = "day" | "week" | "month" | "agenda";
 
@@ -14,7 +14,7 @@ export type GoogleCalendar = {
 // One thing on the calendar: a Google event or a piece of Mafix content.
 export type Entry = {
   key: string;
-  kind: "google" | "mavix";
+  kind: "google" | "mafix";
   title: string;
   start: number; // ms instant
   end: number;
@@ -44,7 +44,7 @@ export const addDaysLocal = (d: Date, n: number) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 export const startOfWeek = (d: Date) => addDaysLocal(startOfDay(d), -((d.getDay() + 6) % 7));
 export const browserTimeZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || MAVIX_TZ;
+  Intl.DateTimeFormat().resolvedOptions().timeZone || MAFIX_TZ;
 
 export function visibleRange(view: View, anchor: Date) {
   if (view === "day") return { start: startOfDay(anchor), end: addDaysLocal(anchor, 1) };
@@ -133,14 +133,14 @@ export const STATUS_LEGEND: { id: CalendarStatus; label: string; also?: Calendar
 
 // Mafix content is scheduled in Amsterdam wall-clock time; convert to instants.
 // Only content with a planned date appears; rejected content is not planned.
-export function mavixEntries(items: CalendarItem[]): Entry[] {
+export function mafixEntries(items: CalendarItem[]): Entry[] {
   return items
     .filter((i) => i.date && i.status !== "rejected")
     .map((i) => {
-      const start = zonedToUtc(i.date, i.time || "09:00", MAVIX_TZ);
+      const start = zonedToUtc(i.date, i.time || "09:00", MAFIX_TZ);
       return {
         key: "m:" + i.id,
-        kind: "mavix",
+        kind: "mafix",
         title: i.title || i.contentType,
         start,
         end: start + 30 * 60000,

@@ -109,7 +109,7 @@ export function parsePage(input: {
   })();
 
   const title = stripTags(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "");
-  const robotsMeta = [metaContent(head, "robots"), metaContent(head, "mavixbot")].filter(Boolean).join(", ").toLowerCase();
+  const robotsMeta = [metaContent(head, "robots"), metaContent(head, "mafixbot"), metaContent(head, "mavixbot")].filter(Boolean).join(", ").toLowerCase();
   const xRobotsTag = (headers["x-robots-tag"] || "").toLowerCase();
   const directives = robotsMeta + "," + xRobotsTag;
   let canonical: string | null = null;

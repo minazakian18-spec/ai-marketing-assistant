@@ -4,7 +4,7 @@ import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 import { transition, allowedActions } from "../src/lib/applications.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const quiet = (t) => {
   t.mock.method(console, "info", () => {});
   t.mock.method(console, "error", () => {});

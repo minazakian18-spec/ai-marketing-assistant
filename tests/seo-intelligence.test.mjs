@@ -11,7 +11,7 @@ import { classifyPage, intentionalNoindex, isPrimary } from "../src/lib/seo/clas
 import { analysisCompleteness } from "../src/lib/seo/completeness.ts";
 import { compareChecks, scoreDelta } from "../src/lib/seo/compare.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const HTML = `<!doctype html><html lang="nl"><head><title>Italiaans restaurant in Gouda | Trattoria Test</title>
 <meta name="description" content="Verse pasta en pizza uit de houtoven in het centrum van Gouda. Reserveer online of bestel om af te halen.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="/"></head>

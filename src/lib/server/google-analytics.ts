@@ -14,7 +14,7 @@ import { oauthStateMatches } from "../security";
 
 const PROVIDER = "google_analytics";
 const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
-const COOKIE = "mavix_oauth_google_analytics";
+const COOKIE = "mafix_oauth_google_analytics";
 type Token = { access_token: string; refresh_token?: string; expires_in: number; scope?: string; obtained_at?: number };
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const redirectUri = () => appUrl() + "/api/integrations/google_analytics/callback";

@@ -8,7 +8,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // isolation, slide helpers, download ZIP and the pricing comparison.
 // OpenAI is mocked; no real request or cost.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 process.env.OPENAI_API_KEY = "sk-test-fixture-carousel";
 process.env.AI_IMAGE_WORKSPACES = "w1";
 process.env.AI_DAILY_REQUESTS_PER_USER = "1000";

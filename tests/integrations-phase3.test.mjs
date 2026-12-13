@@ -40,13 +40,13 @@ test("Google Ads and Google Business Profile are separate: Ads is in development
   assert.match(ads.summary, /Google Ads API/);
   const gbp = healthFor({ provider: "google_business", platformReady: true, connection: conn("api_access_required") });
   assert.equal(gbp.status, "waiting");
-  assert.equal(gbp.actor, "mavix");
+  assert.equal(gbp.actor, "mafix");
   assert.doesNotMatch(gbp.summary, /Ads/);
 });
 
 test("e-mail sending reports the platform switch honestly, without a customer OAuth step", () => {
   const off = healthFor({ provider: "email_sending", platformReady: false, pendingApproval: "Testmails werken. Echte campagnes versturen staat nog uit.", connection: null });
-  assert.deepEqual([off.status, off.actor, off.next], ["not_configured", "mavix", null]);
+  assert.deepEqual([off.status, off.actor, off.next], ["not_configured", "mafix", null]);
   assert.match(off.summary, /Testmails werken/);
   assert.equal(healthFor({ provider: "email_sending", platformReady: true, connection: null }).status, "connected");
 });

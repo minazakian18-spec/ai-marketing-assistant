@@ -1,6 +1,6 @@
 import "server-only";
 import { adminClient } from "./supabase";
-import { DEFAULT_GOAL, isGoal, mavixResult, nextFollowers, summarize, type ContentGoal, type FollowerMemory, type Memory, type MemoryView, type PerformancePost } from "../content-memory";
+import { DEFAULT_GOAL, isGoal, mafixResult, nextFollowers, summarize, type ContentGoal, type FollowerMemory, type Memory, type MemoryView, type PerformancePost } from "../content-memory";
 import type { SocialFormat, SocialInsights } from "../social-analysis";
 
 // Mafix memory on the server (migration 20261213010821_content_memory.sql).
@@ -16,7 +16,7 @@ const warn = (what: string, e: unknown) => {
 };
 
 type Row = { platform: "instagram" | "facebook"; external_id: string; published_at: string; format: SocialFormat; caption: string; permalink: string | null; likes: number; comments: number; shares: number | null; reach: number | null; made_with_mavix: boolean };
-const toPost = (r: Row): PerformancePost => ({ id: r.external_id, platform: r.platform, at: r.published_at, format: r.format, caption: r.caption, permalink: r.permalink || "", likes: r.likes, comments: r.comments, ...(r.shares != null ? { shares: r.shares } : {}), ...(r.reach != null ? { reach: r.reach } : {}), mavix: r.made_with_mavix });
+const toPost = (r: Row): PerformancePost => ({ id: r.external_id, platform: r.platform, at: r.published_at, format: r.format, caption: r.caption, permalink: r.permalink || "", likes: r.likes, comments: r.comments, ...(r.shares != null ? { shares: r.shares } : {}), ...(r.reach != null ? { reach: r.reach } : {}), mafix: r.made_with_mavix });
 
 async function recentRows(workspaceId: string): Promise<PerformancePost[]> {
   const since = new Date(Date.now() - 120 * 86400000).toISOString();
@@ -74,7 +74,7 @@ export async function memoryFor(workspaceId: string): Promise<Memory | null> {
 export async function memoryView(workspaceId: string): Promise<MemoryView> {
   try {
     const [row, posts] = await Promise.all([memoryRow(workspaceId), recentRows(workspaceId)]);
-    return { available: true, goal: isGoal(row?.goal) ? row.goal : DEFAULT_GOAL, summary: lines(row?.summary), summarizedAt: row?.summarized_at || null, result: mavixResult(posts, (row?.followers || {}) as FollowerMemory) };
+    return { available: true, goal: isGoal(row?.goal) ? row.goal : DEFAULT_GOAL, summary: lines(row?.summary), summarizedAt: row?.summarized_at || null, result: mafixResult(posts, (row?.followers || {}) as FollowerMemory) };
   } catch (e) {
     warn("view", e);
     return { available: false, goal: DEFAULT_GOAL, summary: [], summarizedAt: null, result: null };

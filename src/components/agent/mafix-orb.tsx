@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 // The Mafix mark as a slowly turning glossy object on the Agent welcome
 // screen. Drag it with the mouse or a finger to spin it; it keeps turning on
 // its own afterwards. Reduced motion: a still mark.
-export function MavixOrb({ size = 96 }: { size?: number }) {
+export function MafixOrb({ size = 96 }: { size?: number }) {
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = stage.current;
@@ -62,9 +62,9 @@ export function MavixOrb({ size = 96 }: { size?: number }) {
     <div className="mx-orb" ref={stage} style={{ width: size, height: size }} aria-hidden="true">
       <div className="mx-orb-body">
         {/* eslint-disable-next-line @next/next/no-img-element -- local SVG mark */}
-        <img src="/mavix-mark.svg" alt="" draggable={false} className="mx-orb-front" />
+        <img src="/mafix-mark.svg" alt="" draggable={false} className="mx-orb-front" />
         {/* eslint-disable-next-line @next/next/no-img-element -- local SVG mark */}
-        <img src="/mavix-mark.svg" alt="" draggable={false} className="mx-orb-back" />
+        <img src="/mafix-mark.svg" alt="" draggable={false} className="mx-orb-back" />
       </div>
       <span className="mx-orb-shadow" />
     </div>

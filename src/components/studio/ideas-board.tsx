@@ -15,11 +15,11 @@ import { KIND_ICON } from "./all-content";
 // click opens the content editor (or the campaign builder) with the idea
 // filled in; nothing is published from here.
 
-type Filter = "open" | "own" | "mavix" | "used";
+type Filter = "open" | "own" | "mafix" | "used";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "open", label: "Open" },
   { id: "own", label: "Eigen ideeën" },
-  { id: "mavix", label: "Van Mafix" },
+  { id: "mafix", label: "Van Mafix" },
   { id: "used", label: "Gebruikt" },
 ];
 const channelLabel = (c?: IdeaChannel) => CREATE_OPTIONS.find((o) => o.id === c)?.label;
@@ -53,7 +53,7 @@ export function IdeasBoard() {
       const known = new Set(ideas.map((i) => i.title.toLowerCase()));
       const fresh: Idea[] = r.ideas
         .filter((i) => !known.has(i.title.toLowerCase()))
-        .map((i) => ({ id: crypto.randomUUID(), title: i.title.slice(0, 160), note: i.note.slice(0, 1000) || undefined, occasion: i.occasion.slice(0, 60) || undefined, channel: i.channel, source: "mavix", createdAt: now, updatedAt: now }));
+        .map((i) => ({ id: crypto.randomUUID(), title: i.title.slice(0, 160), note: i.note.slice(0, 1000) || undefined, occasion: i.occasion.slice(0, 60) || undefined, channel: i.channel, source: "mafix", createdAt: now, updatedAt: now }));
       if (!fresh.length) {
         setMessage("Mafix vond geen nieuwe ideeën die nog niet op je bord staan.");
         return;
@@ -196,7 +196,7 @@ export function IdeasBoard() {
             return (
               <li key={i.id} className={"sx-idea" + (i.usedAt ? " is-used" : "")}>
                 <div className="sx-idea-top">
-                  <span className={"sx-badge is-" + i.source}>{i.source === "mavix" ? "Mafix" : "Eigen idee"}</span>
+                  <span className={"sx-badge is-" + i.source}>{i.source === "mafix" ? "Mafix" : "Eigen idee"}</span>
                   {i.occasion && <span className="sx-badge">{i.occasion}</span>}
                   {i.usedAt && <span className="sx-badge is-used">Gebruikt</span>}
                   <span className="sx-idea-tools">

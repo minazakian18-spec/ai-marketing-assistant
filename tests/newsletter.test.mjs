@@ -7,7 +7,7 @@ import { mergeSubscribers, normalizeEmail, isNewsletterContact } from "../src/li
 import { contactValid } from "../src/lib/contact-data.ts";
 import { toImportedContacts } from "../src/lib/contact-import.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const KEY_A = "formkeyAAAAAAAAAAAAAAAAAAAAAAAA";
 const KEY_B = "formkeyBBBBBBBBBBBBBBBBBBBBBBBB";
 const sub = (over = {}) => ({

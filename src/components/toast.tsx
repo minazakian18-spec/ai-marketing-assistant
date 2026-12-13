@@ -27,7 +27,7 @@ export function Toast({
   }, [message, paused, closing]);
   return (
     <div
-      className="mavix-toast"
+      className="mafix-toast"
       data-state={closing ? "closed" : "open"}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

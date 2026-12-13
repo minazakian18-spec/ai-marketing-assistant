@@ -372,7 +372,7 @@ test("webhooks: route verifies, processes once and checks the status API", async
   t.hf.status = { status: "completed", videoUrl: "https://cdn.example.com/out.mp4" };
   const body = JSON.stringify({ request_id: "req-1", status: "completed", payload: { video: { url: "https://attacker.example/x.mp4" } } });
   const h = signed(secret, body);
-  const req = (headers) => new Request("https://mavix.test/api/media/webhooks/higgsfield", { method: "POST", body, headers: { "webhook-id": headers.id, "webhook-timestamp": headers.timestamp, "webhook-signature": headers.signature || "" } });
+  const req = (headers) => new Request("https://mafix.test/api/media/webhooks/higgsfield", { method: "POST", body, headers: { "webhook-id": headers.id, "webhook-timestamp": headers.timestamp, "webhook-signature": headers.signature || "" } });
   assert.equal((await route.POST(req({ ...h, signature: "v1,AAAA" }))).status, 401);
   assert.equal((await route.POST(req(h))).status, 200);
   await Promise.all(queue.map((fn) => fn()));

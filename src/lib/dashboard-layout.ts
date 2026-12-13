@@ -13,7 +13,7 @@ export const DASHBOARD_BLOCKS = [
 export type DashboardBlock = (typeof DASHBOARD_BLOCKS)[number]["id"];
 export type DashboardLayout = { order: DashboardBlock[]; hidden: DashboardBlock[] };
 
-export const DASHBOARD_LAYOUT_KEY = "mavix.dashboard.layout.v1";
+export const DASHBOARD_LAYOUT_KEY = "mafix.dashboard.layout.v1";
 const IDS = DASHBOARD_BLOCKS.map((b) => b.id) as DashboardBlock[];
 export const DEFAULT_LAYOUT: DashboardLayout = { order: [...IDS], hidden: [] };
 

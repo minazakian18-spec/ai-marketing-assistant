@@ -266,7 +266,7 @@ select {
   width: 120px;
   margin-top: 15px;
 }
-.mavix-toast {
+.mafix-toast {
   position: fixed;
   bottom: 25px;
   right: 25px;
@@ -286,15 +286,15 @@ select {
   font-size: 13px;
   color: var(--color-text-secondary);
 }
-.mavix-toast > svg {
+.mafix-toast > svg {
   color: var(--color-primary);
   flex-shrink: 0;
 }
-.mavix-toast > span {
+.mafix-toast > span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.mavix-toast button {
+.mafix-toast button {
   border: 0;
   background: transparent;
   color: var(--color-text-secondary);
@@ -383,7 +383,7 @@ select {
     background: #f4f0fb;
     color: var(--color-text);
   }
-  .mavix-toast button:hover {
+  .mafix-toast button:hover {
     background: #f3eff8;
   }
 }
@@ -469,7 +469,7 @@ select {
   }
 }
 @media (max-width: 650px) {
-  .mavix-toast {
+  .mafix-toast {
     bottom: 16px;
     right: 16px;
     font-size: 12px;
@@ -973,7 +973,7 @@ select {
     clip-path: inset(0 0 0 0);
   }
 }
-.mavix-toast[data-state="closed"] {
+.mafix-toast[data-state="closed"] {
   animation: toast-exit 160ms ease forwards;
   pointer-events: none;
 }

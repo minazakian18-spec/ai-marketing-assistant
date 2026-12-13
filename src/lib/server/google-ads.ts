@@ -23,7 +23,7 @@ import { IDEA_FOCUS, type IdeaFocus } from "../ads-knowledge";
 
 const PROVIDER = "google_ads";
 const SCOPE = "https://www.googleapis.com/auth/adwords";
-const COOKIE = "mavix_oauth_google_ads";
+const COOKIE = "mafix_oauth_google_ads";
 type Token = { access_token: string; refresh_token?: string; expires_in: number; scope?: string; obtained_at?: number };
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const redirectUri = () => appUrl() + "/api/integrations/google_ads/callback";

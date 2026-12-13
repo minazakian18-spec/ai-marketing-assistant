@@ -48,7 +48,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
     // One-time move of the older browser-only setting into the cookie.
     if (document.cookie.includes(SIDEBAR_COOKIE + "=")) return;
     try {
-      if (window.localStorage.getItem("mavix.sidebar.collapsed") === "1") {
+      if (window.localStorage.getItem("mafix.sidebar.collapsed") === "1") {
         setCollapsed(true);
         rememberSidebar(true);
       }
@@ -60,7 +60,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
     setCollapsed(next);
     rememberSidebar(next);
     try {
-      window.localStorage.setItem("mavix.sidebar.collapsed", next ? "1" : "0");
+      window.localStorage.setItem("mafix.sidebar.collapsed", next ? "1" : "0");
     } catch {
       /* the cookie still remembers it */
     }
@@ -204,7 +204,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
                   setSidebarCollapsed(false);
                 }}
               >
-                <img className="mavix-mark" src="/mavix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
+                <img className="mafix-mark" src="/mafix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
               </button>
             ) : (
               <Link
@@ -213,8 +213,8 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
                 aria-label={(workspaceName || "Mafix") + ", naar het dashboard"}
               >
                 <img
-                  className="mavix-mark"
-                  src="/mavix-mark.svg"
+                  className="mafix-mark"
+                  src="/mafix-mark.svg"
                   width={28}
                   height={28}
                   alt=""

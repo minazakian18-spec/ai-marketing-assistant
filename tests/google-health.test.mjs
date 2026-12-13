@@ -9,7 +9,7 @@ import { scheduleState, postTitle } from "../src/lib/instagram-publish.ts";
 // invalid_grant marks a connection as expired, owners get a notification.
 // P0-2: one definition of upcoming / missed for scheduled posts.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
 
 function setup(t, grant = "ok") {

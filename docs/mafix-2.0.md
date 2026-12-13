@@ -51,7 +51,7 @@ Daarna is `/beheer` voor jou beschikbaar. Beheerrechten staan alleen in de datab
 
 ### Lokaal testen met een eigen ontwikkelsleutel
 
-1. platform.openai.com → project **Mafix** (of een apart project "Mafix dev") → API keys → *Create new secret key*, met een eigen naam zoals `mavix-local`.
+1. platform.openai.com → project **Mafix** (of een apart project "Mafix dev") → API keys → *Create new secret key*, met een eigen naam zoals `mafix-local`.
 2. Zet in `C:\Documents\AIMI\.env.local` (staat in `.gitignore`, wordt nooit gecommit): `OPENAI_API_KEY=<je ontwikkelsleutel>` en eventueel `AI_GLOBAL_MONTHLY_BUDGET_USD=1`.
 3. Herstart `npm run dev`. Plak de sleutel nooit in een chat.
 ## 5. Opslaan

@@ -35,7 +35,7 @@ import { Markdown } from "./markdown";
 import { UpgradeNotice, usePlan } from "@/components/plan-gate";
 import { useAgent } from "./agent-provider";
 import { useWorkspace } from "@/components/workspace-provider";
-import { MavixOrb } from "./mavix-orb";
+import { MafixOrb } from "./mafix-orb";
 
 // Starting points in the empty state. Each one is a question Mafix can
 // answer from the workspace (Brand Hub, reviews, inbox, planning, SEO).
@@ -382,7 +382,7 @@ export function AgentWorkspace() {
       ...(r.body.message ? [r.body.message] : []),
     ]);
     // Open Mafix screens load the workspace again, so the new drafts show up.
-    if (a.status === "done") window.dispatchEvent(new Event("mavix:workspace-reload"));
+    if (a.status === "done") window.dispatchEvent(new Event("mafix:workspace-reload"));
   }
   async function commitRename() {
     if (!renaming) return;
@@ -671,7 +671,7 @@ export function AgentWorkspace() {
                     {project.instructions ? " · Mafix volgt de instructies van dit project." : ""}
                   </p>
                 )}
-                <MavixOrb size={48} />
+                <MafixOrb size={48} />
                 <h2>{firstName ? `Waar kan ik mee helpen, ${firstName}?` : "Waar kan ik mee helpen?"}</h2>
                 <p>Mafix kent je Brand Hub, planning, reviews en inbox. Kies een voorbeeld of stel je eigen vraag.</p>
                 <ul className="ag-suggestions" aria-label="Voorbeeldvragen">

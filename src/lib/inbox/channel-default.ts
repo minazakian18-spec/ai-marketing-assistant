@@ -4,7 +4,7 @@ import type { Channel } from "./shared";
 // decides which one when the Inbox opens.
 
 export const CHANNEL_ORDER: Channel[] = ["instagram", "messenger", "gmail"];
-export const INBOX_CHANNEL_KEY = "mavix.inbox.channel";
+export const INBOX_CHANNEL_KEY = "mafix.inbox.channel";
 
 type State = "not_connected" | "connected" | "reconsent" | "reconnect" | "selection" | "error";
 

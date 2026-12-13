@@ -6,7 +6,7 @@ import type { Entry } from "./model";
 // Mafix tasks, a repeat glyph for recurring Google events and a plain
 // calendar glyph for other appointments.
 export function EntryIcon({ entry }: { entry: Entry }) {
-  if (entry.kind === "mavix")
+  if (entry.kind === "mafix")
     return entry.channel === "E-mail" ? <Mail size={11} aria-label="E-mail" /> : <SocialIcons platforms={entry.item?.platforms} size={11} />;
   if (entry.calendarId === "mavix:tasks") return <CheckSquare size={11} aria-label="Taak" />;
   if (entry.google?.recurringEventId) return <Repeat size={11} aria-label="Terugkerende afspraak" />;

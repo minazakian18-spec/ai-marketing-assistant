@@ -10,7 +10,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // reviews are never posted unattended; never twice; every decision recorded.
 // Google and OpenAI are mocked.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const MANAGE = "https://www.googleapis.com/auth/business.manage";
 const REVIEWS = "https://mybusiness.googleapis.com/v4/accounts/1/locations/11/reviews";
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });

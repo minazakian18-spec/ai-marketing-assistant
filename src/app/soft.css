@@ -267,7 +267,7 @@
   .app-shell.is-collapsed .main-shell {
     margin-left: 64px;
   }
-  .app-shell.is-collapsed .sidebar :is(.mavix-wordmark, .side-nav-label, .sidebar-user-text, .sidebar-close, .nav-item > span:not(.nav-badge)) {
+  .app-shell.is-collapsed .sidebar :is(.mafix-wordmark, .side-nav-label, .sidebar-user-text, .sidebar-close, .nav-item > span:not(.nav-badge)) {
     display: none;
   }
   /* Logo: only the mark, centred. */
@@ -279,7 +279,7 @@
     margin: 0 0 12px;
     padding: 0;
   }
-  .app-shell.is-collapsed .sidebar .sidebar-top > .brand .mavix-brand {
+  .app-shell.is-collapsed .sidebar .sidebar-top > .brand .mafix-brand {
     display: grid;
     place-items: center;
     gap: 0;
@@ -476,7 +476,7 @@
   .adm-drawer { padding: 18px 16px; }
 }
 
-/* Agent welcome: the turning Mafix mark (components/agent/mavix-orb.tsx). */
+/* Agent welcome: the turning Mafix mark (components/agent/mafix-orb.tsx). */
 .mx-orb { position: relative; display: grid; place-items: center; perspective: 520px; cursor: grab; touch-action: none; user-select: none; margin-bottom: 8px; }
 .mx-orb:active { cursor: grabbing; }
 .mx-orb-body { position: relative; width: 78%; height: 78%; transform-style: preserve-3d; transform: rotateX(var(--rx, -12deg)) rotateY(var(--ry, 20deg)); }

@@ -14,7 +14,7 @@ import {
 import { calendarStatus, listCalendars, cleanupCalendar } from "./calendar";
 
 const provider = "google_calendar";
-const cookieName = "mavix_oauth_google_calendar";
+const cookieName = "mafix_oauth_google_calendar";
 const redirectUri = () =>
   appUrl() + "/api/integrations/google_calendar/callback";
 const headers = {

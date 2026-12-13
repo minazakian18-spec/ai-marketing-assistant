@@ -10,7 +10,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // reference; owners/admins only; metered at the image model price, with the
 // worst case counted when the outcome is unknown. No real request is made.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 process.env.OPENAI_API_KEY = "sk-test-fixture-images";
 delete process.env.OPENAI_IMAGE_MODEL;
 process.env.AI_IMAGE_WORKSPACES = "w1"; // closed test: only the test workspace

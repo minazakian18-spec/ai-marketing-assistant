@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS, euro } from "@/lib/plans";
-import { ALSO_IN_MAVIX, CHECKED, TOOL_PRICES } from "@/lib/tool-prices";
+import { ALSO_IN_MAFIX, CHECKED, TOOL_PRICES } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
 import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
 
@@ -288,10 +288,10 @@ export function HomeAllInOne() {
                 ))}
               </ul>
             </div>
-            <div className="home-aio-mavix">
+            <div className="home-aio-mafix">
               <h3>In Mafix {growth.name}</h3>
               <ul>
-                {[...TOOL_PRICES.map((t) => t.task), ...ALSO_IN_MAVIX].map((task) => (
+                {[...TOOL_PRICES.map((t) => t.task), ...ALSO_IN_MAFIX].map((task) => (
                   <li key={task}>
                     <Check size={15} aria-hidden="true" /> {task}
                   </li>

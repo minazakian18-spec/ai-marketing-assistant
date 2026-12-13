@@ -29,7 +29,7 @@ export function EntryChip({
       type="button"
       draggable={draggable}
       onDragStart={onDragStart}
-      className={"cal-chip" + (entry.allDay ? " is-allday" : "") + (entry.kind === "mavix" ? " is-mavix" : "")}
+      className={"cal-chip" + (entry.allDay ? " is-allday" : "") + (entry.kind === "mafix" ? " is-mafix" : "")}
       data-status={entry.status}
       style={{ ["--chip" as string]: entry.color }}
       onClick={onClick}

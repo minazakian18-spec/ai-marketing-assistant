@@ -29,7 +29,7 @@ export type CalendarItem = {
   /** The media is a video from Video & Voice (shown with a player, not as an image). */
   mediaVideo?: boolean;
   caption: string;
-  createdBy: "user" | "mavix-ai";
+  createdBy: "user" | "mafix-ai";
   automated: boolean;
   href: string;
   variant: number;
@@ -77,7 +77,7 @@ function postToItem(p: Post, agent: Set<string>): CalendarItem {
     mediaUrl: p.media?.[0] || "",
     ...(p.videoMode === "Video Studio" ? { mediaVideo: true } : {}),
     caption: p.caption,
-    createdBy: p.source === "autopilot" ? "mavix-ai" : "user",
+    createdBy: p.source === "autopilot" ? "mafix-ai" : "user",
     automated: p.source === "autopilot",
     href: "/studio/maken?post=" + encodeURIComponent(p.id),
     variant: p.variant,
@@ -99,7 +99,7 @@ function emailToItem(c: EmailCampaign, agent: Set<string>): CalendarItem {
     time,
     mediaUrl: c.hero || "",
     caption: c.subject,
-    createdBy: c.source === "autopilot" ? "mavix-ai" : "user",
+    createdBy: c.source === "autopilot" ? "mafix-ai" : "user",
     automated: c.source === "autopilot",
     href: "/email?tab=assist&campaign=" + encodeURIComponent(c.id),
     variant: c.variant,

@@ -9,7 +9,7 @@ import { runChecks, computeScores, CATEGORY_WEIGHT } from "../src/lib/seo/checks
 import { buildRecommendations } from "../src/lib/seo/recommendations.ts";
 import { parsePsi } from "../src/lib/seo/psi.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const nextServer = createRequire(import.meta.url)("next/server");
 
 // ---------------------------------------------------------------- robots.txt
@@ -22,11 +22,11 @@ Allow: /admin/public
 Disallow: /*.pdf$
 Crawl-delay: 30
 
-User-agent: MavixBot
+User-agent: MafixBot
 Disallow: /private
 Sitemap: https://example.com/sitemap.xml`);
   assert.deepEqual(r.sitemaps, ["https://example.com/sitemap.xml"]);
-  // MavixBot has its own group: only /private applies to us.
+  // MafixBot has its own group: only /private applies to us.
   assert.equal(robotsAllowed(r, "/admin"), true);
   assert.equal(robotsAllowed(r, "/private/x"), false);
   // Other crawlers use "*".

@@ -7,8 +7,8 @@ import { InView } from "./in-view";
 // names, reviews, posts and e-mails are illustrative examples and are labelled
 // as such, never presented as customers or results.
 
-function MavixMark({ size = 13 }: { size?: number }) {
-  return <Image src="/mavix-mark.svg" alt="" width={size} height={size} unoptimized aria-hidden="true" />;
+function MafixMark({ size = 13 }: { size?: number }) {
+  return <Image src="/mafix-mark.svg" alt="" width={size} height={size} unoptimized aria-hidden="true" />;
 }
 
 function Stars({ n = 5 }: { n?: number }) {
@@ -40,7 +40,7 @@ export function ReviewDemo() {
       </div>
       <div className="hs-reply">
         <span className="hs-reply-label">
-          <MavixMark /> Voorstel van Mafix
+          <MafixMark /> Voorstel van Mafix
         </span>
         <p>
           <span className="hs-type">Wat leuk om te lezen, Sanne! Fijn dat de truffelpizza zo goed beviel.</span>{" "}

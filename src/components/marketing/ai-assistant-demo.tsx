@@ -20,7 +20,7 @@ export function AiAssistantDemo() {
             <div className="mkt-chat-bubble mkt-chat-user">
               Maak een Instagram-campagne voor onze nieuwe zomermenukaart.
             </div>
-            <div className="mkt-chat-bubble mkt-chat-mavix">
+            <div className="mkt-chat-bubble mkt-chat-mafix">
               <Sparkles size={14} style={{ marginRight: 6, verticalAlign: -2 }} />
               Ik heb 5 postconcepten gemaakt op basis van je Brand Hub en ze
               voor volgende week ingepland. Bekijk en keur ze goed in je

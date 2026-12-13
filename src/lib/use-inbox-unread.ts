@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { isBrowserDemo } from "@/lib/demo";
 
-export const INBOX_UNREAD_EVENT = "mavix:inbox-unread";
+export const INBOX_UNREAD_EVENT = "mafix:inbox-unread";
 
 // Every component that shows the badge (desktop and mobile sidebar) shares
 // one request: a count younger than 20 seconds, or one still loading, is reused.

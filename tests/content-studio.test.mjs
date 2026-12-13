@@ -4,7 +4,7 @@ import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 import { studioItems, studioCounts, brandGaps, copyValid, CHANNELS, COPY_KINDS } from "../src/lib/studio.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const KEY = "sk-test-fixture-studio";
 const now = "2026-10-12T10:00:00.000Z";
 

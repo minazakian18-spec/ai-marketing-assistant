@@ -40,7 +40,7 @@ import { WebsiteAnalyze } from "./website-analyze";
 // Drafts are kept in this browser while typing and saved to the workspace on
 // every "Opslaan en verder".
 
-const DRAFT_KEY = "mavix.brandhub.draft.v1";
+const DRAFT_KEY = "mafix.brandhub.draft.v1";
 const ICONS = [Building2, Package, Users, Megaphone, Palette, Camera, Target];
 const LAST = STEPS.length;
 const WHY: Record<number, { title: string; text: string; points: string[] }> = {

@@ -8,7 +8,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // storage, SEO scans), the Premium advice call and the pricing content.
 // No real AI request or payment is made.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 process.env.AI_DAILY_REQUESTS_PER_USER = "1000"; // these tests make many requests; the daily cap has its own tests
 const pure = serverLoader({});
 const plans = pure("src/lib/plans.ts");
@@ -170,10 +170,10 @@ test("Premium advice call: Premium only, honest without booking link, once per p
   const p = env({ plan: "autopilot" });
   delete process.env.MAVIX_ADVICE_BOOKING_URL;
   assert.equal((await call(p, "POST")).status, 503, "no invented slots without a booking link");
-  process.env.MAVIX_ADVICE_BOOKING_URL = "https://cal.example.test/mavix";
+  process.env.MAVIX_ADVICE_BOOKING_URL = "https://cal.example.test/mafix";
   const first = await call(p, "POST");
   assert.equal(first.status, 200);
-  assert.equal((await first.json()).url, "https://cal.example.test/mavix");
+  assert.equal((await first.json()).url, "https://cal.example.test/mafix");
   assert.equal((await call(p, "POST")).status, 409, "one call per period");
   delete process.env.MAVIX_ADVICE_BOOKING_URL;
 });

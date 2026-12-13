@@ -108,4 +108,4 @@ export function pageLabel(path: string, extra: readonly (readonly [string, strin
 }
 
 /** Cookie with the folded desktop sidebar ("collapsed" | "open"), read by the (app) layout so the first paint is right. */
-export const SIDEBAR_COOKIE = "mavix-sidebar";
+export const SIDEBAR_COOKIE = "mafix-sidebar";

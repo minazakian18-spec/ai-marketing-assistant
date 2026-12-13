@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 // Account > Weergave: licht, donker or paars. Stored per browser in the
-// mavix-theme cookie; src/app/(app)/layout.tsx renders it as the #mavix-theme
+// mafix-theme cookie; src/app/(app)/layout.tsx renders it as the #mafix-theme
 // flag that src/app/theme.css styles from, so it applies at once.
 export const THEMES = [
   { id: "licht", label: "Licht", text: "Rustig en helder, de standaard." },
@@ -14,16 +14,16 @@ export type Theme = (typeof THEMES)[number]["id"];
 export function ThemePicker() {
   const [theme, setTheme] = useState<Theme>("licht");
   useEffect(() => {
-    const t = document.getElementById("mavix-theme")?.dataset.themeFlag as Theme | undefined;
+    const t = document.getElementById("mafix-theme")?.dataset.themeFlag as Theme | undefined;
     if (t && THEMES.some((x) => x.id === t)) setTheme(t);
   }, []);
 
   function choose(t: Theme) {
     setTheme(t);
-    const flag = document.getElementById("mavix-theme");
+    const flag = document.getElementById("mafix-theme");
     if (flag) flag.dataset.themeFlag = t;
     // eslint-disable-next-line react-hooks/immutability -- writing the browser cookie is the point here
-    document.cookie = `mavix-theme=${t}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `mafix-theme=${t}; path=/; max-age=31536000; samesite=lax`;
   }
 
   return (
@@ -49,15 +49,15 @@ export function ThemePicker() {
 export function ThemeSwatches() {
   const [theme, setTheme] = useState<Theme>("licht");
   useEffect(() => {
-    const t = document.getElementById("mavix-theme")?.dataset.themeFlag as Theme | undefined;
+    const t = document.getElementById("mafix-theme")?.dataset.themeFlag as Theme | undefined;
     if (t && THEMES.some((x) => x.id === t)) setTheme(t);
   }, []);
   function choose(t: Theme) {
     setTheme(t);
-    const flag = document.getElementById("mavix-theme");
+    const flag = document.getElementById("mafix-theme");
     if (flag) flag.dataset.themeFlag = t;
     // eslint-disable-next-line react-hooks/immutability -- writing the browser cookie is the point here
-    document.cookie = `mavix-theme=${t}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `mafix-theme=${t}; path=/; max-age=31536000; samesite=lax`;
   }
   return (
     <div className="theme-swatches" role="radiogroup" aria-label="Thema">

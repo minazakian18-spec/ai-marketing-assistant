@@ -40,7 +40,7 @@ export function mergeArgs(video: string, voice: string, out: string, o: { keepOr
 export async function mergeVoiceOver(video: Buffer, voice: Buffer, o: { keepOriginal: boolean; voiceVolume: number; maxBytes: number }) {
   const bin = process.env.FFMPEG_PATH;
   if (!bin) throw new HttpError(503, "Samenvoegen is op deze server nog niet ingericht.");
-  const dir = await mkdtemp(path.join(tmpdir(), "mavix-merge-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mafix-merge-"));
   try {
     const v = path.join(dir, "video.mp4");
     const a = path.join(dir, "voice.mp3");

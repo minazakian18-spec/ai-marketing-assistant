@@ -154,9 +154,9 @@ test("campaigns with wizard progress, library images and subject options stay va
 test("every campaign e-mail has an unsubscribe link; without one nothing is rendered", () => {
   const c = { subject: "Hoi", preview: "", body: "Tekst", cta: "", ctaUrl: "", hero: "" };
   assert.throws(() => send.renderCampaignEmail(c, { business: "Zon", address: "", unsubscribeUrl: "" }), /afmeldlink/);
-  const m = send.renderCampaignEmail(c, { business: "Zon", address: "", unsubscribeUrl: "https://mavix.test/nieuwsbrief/afmelden?token=abc" });
-  assert.match(m.html, /href="https:\/\/mavix\.test\/nieuwsbrief\/afmelden\?token=abc"[^>]*>Afmelden</);
-  assert.match(m.text, /Afmelden: https:\/\/mavix\.test/);
+  const m = send.renderCampaignEmail(c, { business: "Zon", address: "", unsubscribeUrl: "https://mafix.test/nieuwsbrief/afmelden?token=abc" });
+  assert.match(m.html, /href="https:\/\/mafix\.test\/nieuwsbrief\/afmelden\?token=abc"[^>]*>Afmelden</);
+  assert.match(m.text, /Afmelden: https:\/\/mafix\.test/);
 });
 
 test("the wizard UI: five steps, progress bar, back/next, no 'Meer opties', unsubscribe note, test mail and planning", () => {
@@ -177,7 +177,7 @@ test("the wizard UI: five steps, progress bar, back/next, no 'Meer opties', unsu
 
 // ------------------------------------------------------------------ server
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 process.env.OAUTH_ENCRYPTION_KEY ||= randomBytes(32).toString("base64");
 
 function serverEnv(tables) {

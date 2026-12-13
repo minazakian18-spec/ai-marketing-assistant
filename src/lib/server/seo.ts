@@ -17,7 +17,7 @@ import type { PsiResult, ScanReport, SiteFacts, StoredPage } from "../seo/types"
 // polls it. Limits keep every scan small and polite:
 // - only the website's own host (www and non-www), http(s) on 80/443, every
 //   hop validated against private networks (safe-fetch);
-// - robots.txt (MavixBot, else *) and crawl-delay are respected;
+// - robots.txt (MafixBot, else *) and crawl-delay are respected;
 // - at most PAGE_LIMIT pages, a delay between requests, per-request timeouts
 //   and size limits, and an overall time budget;
 // - at most DAILY_SCANS scans per workspace per 24 hours (crawl + Google API cost).

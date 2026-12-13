@@ -15,10 +15,10 @@ export const isGoal = (v: unknown): v is ContentGoal => CONTENT_GOALS.some((g) =
 export const goalOf = (id: unknown) => CONTENT_GOALS.find((g) => g.id === id) || CONTENT_GOALS[0];
 
 /** Key under which storedProfile attaches the Memory (never serialised). */
-export const MEMORY = Symbol.for("mavix.memory");
+export const MEMORY = Symbol.for("mafix.memory");
 export const memoryOf = (profile: Record<string, unknown> | null | undefined) => (profile ? ((profile as Record<symbol, unknown>)[MEMORY] as Memory | undefined) : undefined);
 
-export type PerformancePost = SocialPost & { mavix: boolean };
+export type PerformancePost = SocialPost & { mafix: boolean };
 export type FollowerMemory = Partial<Record<SocialPlatform, { first: number; firstAt: string; latest: number; latestAt: string }>>;
 export type Memory = { goal: ContentGoal; summary: string[] };
 
@@ -45,16 +45,16 @@ export function summarize(posts: SocialPost[], now = new Date()): string[] {
   return out.slice(0, 6);
 }
 
-export type MavixResult = {
-  mavix: { posts: number; avg: number };
+export type MafixResult = {
+  mafix: { posts: number; avg: number };
   other: { posts: number; avg: number };
   /** % difference in interaction per post, only when both sides have MIN_POSTS. */
   difference: number | null;
-  reach: { mavix: number | null; other: number | null };
+  reach: { mafix: number | null; other: number | null };
   followers: { platform: SocialPlatform; first: number; firstAt: string; latest: number; change: number }[];
 };
 
-export type MemoryView = { available: boolean; goal: ContentGoal; summary: string[]; summarizedAt: string | null; result: MavixResult | null };
+export type MemoryView = { available: boolean; goal: ContentGoal; summary: string[]; summarizedAt: string | null; result: MafixResult | null };
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const avgReach = (ps: SocialPost[]) => {
@@ -63,21 +63,21 @@ const avgReach = (ps: SocialPost[]) => {
 };
 
 /** Posts placed with Mafix against the rest (last 90 days, at least a day old), plus follower change since the first measurement. */
-export function mavixResult(posts: PerformancePost[], followers: FollowerMemory, now = new Date()): MavixResult {
+export function mafixResult(posts: PerformancePost[], followers: FollowerMemory, now = new Date()): MafixResult {
   const t = now.getTime();
   const recent = posts.filter((p) => {
     const age = t - Date.parse(p.at);
     return age >= 86400000 && age <= 90 * 86400000;
   });
-  const m = recent.filter((p) => p.mavix);
-  const o = recent.filter((p) => !p.mavix);
+  const m = recent.filter((p) => p.mafix);
+  const o = recent.filter((p) => !p.mafix);
   const ma = avg(m.map(interactions));
   const oa = avg(o.map(interactions));
   return {
-    mavix: { posts: m.length, avg: Math.round(ma) },
+    mafix: { posts: m.length, avg: Math.round(ma) },
     other: { posts: o.length, avg: Math.round(oa) },
     difference: m.length >= MIN_POSTS && o.length >= MIN_POSTS && oa > 0 ? Math.round((ma / oa - 1) * 100) : null,
-    reach: { mavix: avgReach(m), other: avgReach(o) },
+    reach: { mafix: avgReach(m), other: avgReach(o) },
     followers: (["instagram", "facebook"] as const).flatMap((platform) => {
       const f = followers[platform];
       if (!f || t - Date.parse(f.firstAt) < 86400000) return [];

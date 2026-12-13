@@ -7,7 +7,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // A's real ids: nothing is returned, changed or signed. Real route handlers;
 // only Supabase, cookies and storage are in memory.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const FILE = "11111111-1111-4111-8111-111111111111";
 const REPORT = "22222222-2222-4222-8222-222222222222";
 const CONV = "33333333-3333-4333-8333-333333333333";

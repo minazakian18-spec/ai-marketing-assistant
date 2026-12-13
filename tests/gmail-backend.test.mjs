@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const callback = origin + "/api/integrations/gmail/callback";
 const fixtureMessage = (id = "m1", over = {}) => ({
   id,
@@ -143,7 +143,7 @@ test("Gmail OAuth requests only Gmail scopes, PKCE, offline access and explicit 
     new Set(url.searchParams.get("scope").split(" ")),
     new Set(f.creds.GMAIL_SCOPES),
   );
-  assert.equal(f.jar.get("mavix_oauth_gmail").options.httpOnly, true);
+  assert.equal(f.jar.get("mafix_oauth_gmail").options.httpOnly, true);
 });
 test("callback stores encrypted credentials and safe status; state cannot be replayed", async (t) => {
   const f = setup(t),
@@ -283,7 +283,7 @@ test("disconnect blocks late callback and late refresh; does not revoke Google g
 });
 test("foreign workspace cookie, unauthenticated session and member connect are rejected before provider calls", async (t) => {
   const f = setup(t);
-  f.jar.set("mavix-workspace", { value: "w2" });
+  f.jar.set("mafix-workspace", { value: "w2" });
   assert.equal((await f.action("status")).status, 403);
   f.jar.clear();
   f.state.user = null;

@@ -15,8 +15,8 @@ export type Idea = {
   id: string;
   title: string;
   note?: string;
-  /** "own": written by the customer; "mavix": suggested by Mafix (AI or, in test mode, rules). */
-  source: "own" | "mavix";
+  /** "own": written by the customer; "mafix": suggested by Mafix (AI or, in test mode, rules). */
+  source: "own" | "mafix";
   /** The moment it was suggested for, e.g. "Koningsdag" or "Herfst". */
   occasion?: string;
   channel?: IdeaChannel;
@@ -47,7 +47,7 @@ export function ideaValid(i: unknown): i is Idea {
     str(v.id, 80, 1) &&
     str(v.title, 160, 1) &&
     (v.note === undefined || str(v.note, 1000)) &&
-    (v.source === "own" || v.source === "mavix") &&
+    (v.source === "own" || v.source === "mafix") &&
     (v.occasion === undefined || str(v.occasion, 60)) &&
     (v.channel === undefined || IDEA_CHANNELS.includes(v.channel)) &&
     (v.usedAt === undefined || str(v.usedAt, 40)) &&
@@ -177,10 +177,10 @@ export function ruleIdeas(profile: ProfileLike, now: Date, existing: Pick<Idea, 
     note: `${o.name} valt op ${new Date(o.date + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" })}. Denk aan ${o.hint}.`,
     occasion: o.name,
     channel: channels[n % channels.length],
-    source: "mavix",
+    source: "mafix",
   }));
-  out.push({ title: `${season}: een kijkje achter de schermen`, note: `Laat zien hoe het er bij jou aan toegaat in de ${season.toLowerCase()}: ${seasonHint}.`, occasion: season, channel: "story", source: "mavix" });
-  out.push({ title: "Stel je team of jezelf voor", note: "Mensen kopen bij mensen. Vertel kort wie er achter het bedrijf zit en waarom je doet wat je doet.", channel: "instagram", source: "mavix" });
+  out.push({ title: `${season}: een kijkje achter de schermen`, note: `Laat zien hoe het er bij jou aan toegaat in de ${season.toLowerCase()}: ${seasonHint}.`, occasion: season, channel: "story", source: "mafix" });
+  out.push({ title: "Stel je team of jezelf voor", note: "Mensen kopen bij mensen. Vertel kort wie er achter het bedrijf zit en waarom je doet wat je doet.", channel: "instagram", source: "mafix" });
   return out.filter((i) => !taken.has(i.title.toLowerCase()));
 }
 

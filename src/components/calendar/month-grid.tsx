@@ -7,8 +7,8 @@ import { EntryChip } from "./entry-chip";
 const MAX = 3;
 const WEEKDAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 /** Drag payloads: an entry already on the calendar, or unplanned content from the tray. */
-export const DRAG_ENTRY = "text/mavix-entry";
-export const DRAG_UNPLANNED = "text/mavix-unplanned";
+export const DRAG_ENTRY = "text/mafix-entry";
+export const DRAG_UNPLANNED = "text/mafix-unplanned";
 
 export function MonthGrid({
   anchor,

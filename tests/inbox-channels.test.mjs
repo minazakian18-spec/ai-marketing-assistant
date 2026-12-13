@@ -4,7 +4,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const nextServer = createRequire(import.meta.url)("next/server");
 let n = 0;
 const conv = (workspace_id, provider, at, over = {}) => ({

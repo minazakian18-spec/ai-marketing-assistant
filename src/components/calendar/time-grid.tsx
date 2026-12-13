@@ -185,7 +185,7 @@ export function TimeGrid({
                     <button
                       key={entry.key}
                       type="button"
-                      className={"tg-event" + (entry.kind === "mavix" ? " is-mavix" : "") + (active ? " is-dragging" : "") + (entry.editable ? "" : " is-readonly")}
+                      className={"tg-event" + (entry.kind === "mafix" ? " is-mafix" : "") + (active ? " is-dragging" : "") + (entry.editable ? "" : " is-readonly")}
                       data-status={entry.status}
                       style={{
                         top,

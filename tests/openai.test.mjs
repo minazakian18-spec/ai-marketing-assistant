@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
 const OpenAI = createRequire(import.meta.url)("openai").default;
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const FAKE_KEY = "sk-test-fixture-000000000000";
 
 function setup(tables, { role = "OWNER", access = "approved" } = {}) {

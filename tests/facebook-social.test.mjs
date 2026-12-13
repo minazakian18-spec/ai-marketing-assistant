@@ -86,7 +86,7 @@ test("Facebook status: 'Goedkeuring vereist' only after a real attempt without a
     const WS = "11111111-1111-4111-8111-111111111111";
     const tables = { integration_connections: [] };
     const db = memoryDb(tables);
-    const load = serverLoader({ [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => "https://mavix.test" } });
+    const load = serverLoader({ [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => "https://mafix.test" } });
     const { facebookStatus } = load("src/lib/server/facebook-page.ts");
     // Never tried: not connected, not "waiting for Meta".
     assert.equal((await facebookStatus(WS)).status, "disconnected");

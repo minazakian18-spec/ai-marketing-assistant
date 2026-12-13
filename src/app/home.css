@@ -724,13 +724,13 @@
   margin-top: 48px;
 }
 .mkt .home-aio-apart,
-.mkt .home-aio-mavix {
+.mkt .home-aio-mafix {
   padding: 28px;
   border: 1px solid var(--mkt-line);
   border-radius: 8px;
   background: #fff;
 }
-.mkt .home-aio-mavix {
+.mkt .home-aio-mafix {
   border-color: var(--mkt-accent);
   box-shadow: inset 0 0 0 1px var(--mkt-accent);
 }
@@ -769,17 +769,17 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.mkt .home-aio-mavix ul {
+.mkt .home-aio-mafix ul {
   gap: 10px;
 }
-.mkt .home-aio-mavix li {
+.mkt .home-aio-mafix li {
   display: flex;
   gap: 10px;
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--mkt-ink);
 }
-.mkt .home-aio-mavix li svg {
+.mkt .home-aio-mafix li svg {
   flex: none;
   margin-top: 3px;
   color: var(--mkt-accent);

@@ -830,7 +830,7 @@ export function buildGmailReply(input: {
       "base64url",
     );
   }
-  const boundary = input.boundary || "mavix_" + randomBytes(12).toString("hex");
+  const boundary = input.boundary || "mafix_" + randomBytes(12).toString("hex");
   headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`);
   const parts = [
     `--${boundary}`,

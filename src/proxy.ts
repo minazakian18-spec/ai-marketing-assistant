@@ -2,6 +2,7 @@ import {DEMO_COOKIE, demoSession} from '@/lib/demo';
 import {supabaseUrl,supabasePublicKey} from '@/lib/supabase-config';
 import {requiresAuthentication} from '@/lib/security';
 import {siteUrl} from '@/lib/site';
+import {cookieMoves} from '@/lib/legacy-names';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 // Public marketing pages need no session work: skipping the Supabase call
@@ -18,7 +19,18 @@ function canonicalRedirect(request:NextRequest){
  if(canonical.hostname!==host.slice(4))return null;
  return NextResponse.redirect(new URL(request.nextUrl.pathname+request.nextUrl.search,canonical),308);
 }
+// Cookies saved under the old Mavix names move to the Mafix names: the request
+// already carries the new name (so server code reads only new names) and the
+// response stores it in the browser and clears the old one.
 export async function proxy(request:NextRequest) {
+ const moves=cookieMoves(request.cookies.getAll().map(c=>c.name));
+ for(const m of moves){request.cookies.set(m.to,request.cookies.get(m.from)!.value);request.cookies.delete(m.from);}
+ const response=await route(request);
+ const secure=process.env.APP_URL?.startsWith('https:');
+ for(const m of moves){response.cookies.set(m.to,request.cookies.get(m.to)!.value,{path:'/',sameSite:'lax',httpOnly:m.httpOnly,secure,...(m.maxAge?{maxAge:m.maxAge}:{})});response.cookies.set(m.from,'',{path:'/',maxAge:0});}
+ return response;
+}
+async function route(request:NextRequest) {
  const www=canonicalRedirect(request);if(www)return www;
  let response=NextResponse.next({request});
  if(isPublic(request.nextUrl.pathname)&&!demoSession(request.cookies.get(DEMO_COOKIE)?.value,process.env.NODE_ENV))return response;

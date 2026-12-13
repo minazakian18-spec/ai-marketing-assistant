@@ -50,7 +50,7 @@ export type Health = {
   status: Status;
   statusLabel: string;
   summary: string;
-  actor: "customer" | "mavix" | "none";
+  actor: "customer" | "mafix" | "none";
   next: { label: string; href: string } | null;
   missing: string[];
   extras: { label: string; granted: boolean; note: string }[];
@@ -112,12 +112,12 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
   const label = LABEL[f.provider];
   // Google Ads: no API connection exists yet (see /ads); separate from the
   // Google Business Profile API approval.
-  if (f.provider === "google_ads") return { provider: f.provider, label, state: "pending_platform", summary: "In ontwikkeling: Mafix heeft nog geen koppeling met de Google Ads API.", actor: "mavix", next: { label: "Bekijken", href: "/ads" }, missing: [], extras: [], lastSyncedAt: null };
+  if (f.provider === "google_ads") return { provider: f.provider, label, state: "pending_platform", summary: "In ontwikkeling: Mafix heeft nog geen koppeling met de Google Ads API.", actor: "mafix", next: { label: "Bekijken", href: "/ads" }, missing: [], extras: [], lastSyncedAt: null };
   // E-mail sending is a platform service (no customer OAuth): ready, or switched off.
   if (f.provider === "email_sending")
     return f.platformReady
       ? { provider: f.provider, label, state: "ready", summary: "Campagnes kunnen worden verstuurd naar contacten met aantoonbare toestemming.", actor: "none", next: null, missing: [], extras: [], lastSyncedAt: null }
-      : { provider: f.provider, label, state: "pending_platform", summary: f.pendingApproval || "Versturen staat nog uit. Testmails werken wel.", actor: "mavix", next: null, missing: [], extras: [], lastSyncedAt: null };
+      : { provider: f.provider, label, state: "pending_platform", summary: f.pendingApproval || "Versturen staat nog uit. Testmails werken wel.", actor: "mafix", next: null, missing: [], extras: [], lastSyncedAt: null };
   const c = f.connection;
   const scopes = c?.scopes || [];
   const missing = c && scopes.length ? (REQUIRED[f.provider] || []).filter(([names]) => !names.some((n) => scopes.includes(n))).map(([, l]) => l) : [];
@@ -138,10 +138,10 @@ function baseHealth(f: HealthFacts): Omit<Health, "status" | "statusLabel"> {
   }
   if (c && c.status === "connected" && missing.length) return { ...base, state: "attention", summary: "Verbonden, maar er ontbreekt toestemming: " + missing.join(", ").toLowerCase() + ".", actor: "customer", next: fix };
   if (c && c.status === "selection_required") return { ...base, state: "attention", summary: "Bijna klaar: kies welk account of welke locatie Mafix gebruikt.", actor: "customer", next: { label: "Account kiezen", href: "/account/integraties?select=" + f.provider } };
-  if (c && c.status === "api_access_required") return { ...base, state: "pending_approval", summary: f.pendingApproval || "Wacht op toegang van Google voor Mafix. Jij hoeft niets te doen.", actor: "mavix", next: null };
+  if (c && c.status === "api_access_required") return { ...base, state: "pending_approval", summary: f.pendingApproval || "Wacht op toegang van Google voor Mafix. Jij hoeft niets te doen.", actor: "mafix", next: null };
   if (c && c.status === "permission_missing") return { ...base, state: "attention", summary: "De koppeling mist toestemming voor deze dienst.", actor: "customer", next: fix };
   if (c && ["reconnect_required", "expired"].includes(c.status)) return { ...base, state: "attention", summary: "De provider accepteert de opgeslagen toegang niet meer.", actor: "customer", next: fix };
-  if (!f.platformReady) return { ...base, state: "pending_platform", summary: "Mafix richt deze koppeling nog in. Je kunt nog niet koppelen; je hoeft niets te doen.", actor: "mavix", next: null };
-  if (f.pendingApproval) return { ...base, state: "pending_approval", summary: f.pendingApproval, actor: "mavix", next: null };
+  if (!f.platformReady) return { ...base, state: "pending_platform", summary: "Mafix richt deze koppeling nog in. Je kunt nog niet koppelen; je hoeft niets te doen.", actor: "mafix", next: null };
+  if (f.pendingApproval) return { ...base, state: "pending_approval", summary: f.pendingApproval, actor: "mafix", next: null };
   return { ...base, state: "not_connected", summary: "Nog niet gekoppeld.", actor: "customer", next: { label: "Koppelen", href: "/account/integraties" } };
 }

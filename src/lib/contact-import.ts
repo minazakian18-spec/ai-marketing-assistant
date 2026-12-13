@@ -1,6 +1,6 @@
 import type { Contact } from "./types";
 
-export type MavixField =
+export type MafixField =
   | "firstName"
   | "lastName"
   | "email"
@@ -8,7 +8,7 @@ export type MavixField =
   | "company"
   | "group";
 
-export const mavixFields: MavixField[] = [
+export const mafixFields: MafixField[] = [
   "firstName",
   "lastName",
   "email",
@@ -17,7 +17,7 @@ export const mavixFields: MavixField[] = [
   "group",
 ];
 
-export const mavixFieldLabel: Record<MavixField, string> = {
+export const mafixFieldLabel: Record<MafixField, string> = {
   firstName: "Voornaam",
   lastName: "Achternaam",
   email: "E-mailadres",
@@ -59,7 +59,7 @@ export async function parseContactFile(file: File): Promise<ParsedSheet> {
   };
 }
 
-const guessRules: [RegExp, MavixField][] = [
+const guessRules: [RegExp, MafixField][] = [
   [/e[-\s]?mail/i, "email"],
   [/voornaam|first\s*name|given\s*name/i, "firstName"],
   [/achternaam|last\s*name|surname|family\s*name/i, "lastName"],
@@ -70,9 +70,9 @@ const guessRules: [RegExp, MavixField][] = [
 
 export function guessMapping(
   headers: string[],
-): Record<string, MavixField | ""> {
-  const mapping: Record<string, MavixField | ""> = {};
-  const used = new Set<MavixField>();
+): Record<string, MafixField | ""> {
+  const mapping: Record<string, MafixField | ""> = {};
+  const used = new Set<MafixField>();
   for (const header of headers) {
     const match = guessRules.find(([re]) => re.test(header));
     if (match && !used.has(match[1])) {
@@ -89,19 +89,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type ImportRowStatus = "valid" | "invalid-email" | "duplicate";
 export type ImportRowResult = {
-  data: Partial<Record<MavixField, string>>;
+  data: Partial<Record<MafixField, string>>;
   status: ImportRowStatus;
 };
 
 export function buildImportPreview(
   sheet: ParsedSheet,
-  mapping: Record<string, MavixField | "">,
+  mapping: Record<string, MafixField | "">,
   existing: Contact[],
 ): ImportRowResult[] {
   const existingEmails = new Set(existing.map((c) => c.email.toLowerCase()));
   const seenInFile = new Set<string>();
   return sheet.rows.map((row) => {
-    const data: Partial<Record<MavixField, string>> = {};
+    const data: Partial<Record<MafixField, string>> = {};
     sheet.headers.forEach((header, i) => {
       const field = mapping[header];
       if (field && row[i]) data[field] = row[i];
@@ -181,9 +181,9 @@ export function parseCsv(text: string): ParsedSheet {
 }
 
 /** Rows of a sheet as Mafix fields, using a header → field mapping. */
-export function mapRows(sheet: ParsedSheet, mapping: Record<string, MavixField | "">) {
+export function mapRows(sheet: ParsedSheet, mapping: Record<string, MafixField | "">) {
   return sheet.rows.map((row) => {
-    const data: Partial<Record<MavixField, string>> = {};
+    const data: Partial<Record<MafixField, string>> = {};
     sheet.headers.forEach((h, i) => {
       const f = mapping[h];
       if (f && row[i]) data[f] = row[i].slice(0, f === "email" ? 254 : 120);
@@ -203,7 +203,7 @@ export type SyncResult = { added: number; updated: number; skipped: number };
  */
 export function mergeSynced(
   contacts: Contact[],
-  rows: Partial<Record<MavixField, string>>[],
+  rows: Partial<Record<MafixField, string>>[],
   o: { sourceId: string; origin: string; now: string; limit: number; newId: () => string; touch?: boolean },
 ): { contacts: Contact[]; result: SyncResult } {
   const result: SyncResult = { added: 0, updated: 0, skipped: 0 };

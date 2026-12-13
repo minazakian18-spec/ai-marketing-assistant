@@ -35,7 +35,7 @@ async function withRetry(send: () => Promise<Response>) {
   }
   return r;
 }
-const CACHE = "mavix.reviews.";
+const CACHE = "mafix.reviews.";
 function cached<T>(key: string): T | null {
   try {
     const raw = window.sessionStorage.getItem(CACHE + key);

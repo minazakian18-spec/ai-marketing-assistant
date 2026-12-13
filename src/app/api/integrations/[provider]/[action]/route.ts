@@ -101,7 +101,7 @@ async function newState(provider: string, workspaceId: string, userId: string) {
       expires_at: new Date(Date.now() + 600000).toISOString(),
     });
   if (error) throw error;
-  (await cookies()).set("mavix_oauth_" + provider, state, {
+  (await cookies()).set("mafix_oauth_" + provider, state, {
     httpOnly: true,
     secure: appUrl().startsWith("https:"),
     sameSite: "lax",
@@ -217,7 +217,7 @@ export async function POST(request: Request, { params }: Context) {
         .eq("workspace_id", auth.workspaceId)
         .eq("provider", "gmail");
       if (syncError) throw syncError;
-      (await cookies()).delete("mavix_oauth_gmail");
+      (await cookies()).delete("mafix_oauth_gmail");
       await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return NextResponse.json(
         { ok: true },
@@ -323,10 +323,10 @@ async function consumeState(
 ) {
   const state = url.searchParams.get("state"),
     jar = await cookies();
-  const cookie = jar.get("mavix_oauth_" + provider)?.value;
+  const cookie = jar.get("mafix_oauth_" + provider)?.value;
   if (!cookie) throw new StateError("cookie_missing");
   if (!oauthStateMatches(state, cookie)) throw new StateError("mismatch");
-  jar.delete("mavix_oauth_" + provider);
+  jar.delete("mafix_oauth_" + provider);
   const { data: rows, error } = await adminClient()
     .from("oauth_states")
     .delete()

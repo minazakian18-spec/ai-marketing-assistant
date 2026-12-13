@@ -3,7 +3,7 @@
 
 // Mafix content is scheduled as wall-clock time ("2026-10-15T10:00") for a
 // business in the Netherlands.
-export const MAVIX_TZ = "Europe/Amsterdam";
+export const MAFIX_TZ = "Europe/Amsterdam";
 
 /* ---------- wall-clock arithmetic (never depends on the host timezone) ---------- */
 
@@ -79,7 +79,7 @@ export type ContentItem = {
   caption: string;
 };
 
-export function contentEventBody(item: ContentItem, tz = MAVIX_TZ) {
+export function contentEventBody(item: ContentItem, tz = MAFIX_TZ) {
   const time = item.time || "09:00";
   const end = addMinutesLocal(item.date, time, 30);
   const title = item.title.trim() || item.kind || "Content";
@@ -129,7 +129,7 @@ export function planMirror(
   allLinks: EventLink[],
   workspaceId: string,
   calendarId: string,
-  tz = MAVIX_TZ,
+  tz = MAFIX_TZ,
 ): MirrorPlan {
   const links = allLinks.filter((l) => l.workspace_id === workspaceId);
   const plan: MirrorPlan = { create: [], update: [], remove: [] };

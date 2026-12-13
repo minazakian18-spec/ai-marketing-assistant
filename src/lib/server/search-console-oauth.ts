@@ -13,7 +13,7 @@ import { GSC_SCOPE, GSC_SCOPES, exchangeGscToken, gscConnection, gscStatus, type
 // returns to the SEO page. Read-only access; nothing in Search Console changes.
 
 const provider = "google_search_console";
-const cookieName = "mavix_oauth_google_search_console";
+const cookieName = "mafix_oauth_google_search_console";
 const redirectUri = () => appUrl() + "/api/integrations/google_search_console/callback";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const back = (query: string) => new NextResponse(null, { status: 303, headers: { ...headers, Location: appUrl() + "/seo?" + query } });

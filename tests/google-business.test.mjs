@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 import { normalizeReview, normalizeReviewsPage, matchesFilter, loadedStats } from "../src/lib/reviews/google.ts";
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const MANAGE = "https://www.googleapis.com/auth/business.manage";
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
 const review = (id, over = {}) => ({
@@ -98,7 +98,7 @@ test("OAuth asks only openid, email and business.manage with PKCE, offline acces
   assert.equal(url.searchParams.get("access_type"), "offline");
   assert.equal(url.searchParams.get("prompt"), "consent");
   assert.equal(url.searchParams.get("code_challenge_method"), "S256");
-  assert.equal(f.jar.get("mavix_oauth_google_business").options.httpOnly, true);
+  assert.equal(f.jar.get("mafix_oauth_google_business").options.httpOnly, true);
 });
 
 test("callback encrypts credentials, auto-selects the single location and the state cannot be replayed", async (t) => {
@@ -266,7 +266,7 @@ test("token refresh preserves the refresh token; revoked access requires reconne
 test("workspace isolation: foreign workspace, logged-out user and members cannot connect or read", async (t) => {
   const f = setup(t);
   await f.connect();
-  f.jar.set("mavix-workspace", { value: "w2" });
+  f.jar.set("mafix-workspace", { value: "w2" });
   assert.equal((await f.reviews("route.ts").GET(f.request("/api/reviews"))).status, 403);
   assert.equal((await f.action("status")).status, 403);
   f.jar.clear();

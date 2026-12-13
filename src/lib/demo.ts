@@ -1,4 +1,4 @@
-export const DEMO_COOKIE = "mavix-local-demo";
+export const DEMO_COOKIE = "mafix-local-demo";
 // A demo session only unlocks local UI; it never authenticates backend
 // requests (proxy.ts blocks every /api/* call while this cookie is set,
 // regardless of environment). Available in production on purpose so visitors

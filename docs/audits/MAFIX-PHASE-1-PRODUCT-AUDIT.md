@@ -11,7 +11,7 @@ Ernst: **P0** beveiliging/dataverlies/storing · **P1** kernworkflow kapot · **
 | Methode | Wat |
 |---|---|
 | Code gelezen | Alle routes in `src/app`, navigatie (`src/lib/navigation.ts`, `account-nav.ts`, `app-shell.tsx`), statuslabels, CSS-tokens, relaties tussen modules (zie §4). |
-| Echte browser (in-app, testmodus `mavix-local-demo`) | Alle 42 routes opgevraagd (status + `<title>`), kruimelpad, redirects, terug/vooruit, refresh op geneste route, toetsenbordfocus op 142 elementen (4 pagina's), tablet 768 px, desktop 1440 px, mobiel 375 px (contacten, vorige opdracht). |
+| Echte browser (in-app, testmodus `mafix-local-demo`) | Alle 42 routes opgevraagd (status + `<title>`), kruimelpad, redirects, terug/vooruit, refresh op geneste route, toetsenbordfocus op 142 elementen (4 pagina's), tablet 768 px, desktop 1440 px, mobiel 375 px (contacten, vorige opdracht). |
 | **Niet** getest | Journeys met echte externe koppelingen (Google, Meta, e-mailverzending, Stripe): in testmodus bestaan die niet, en in productie inloggen of accounts aanmaken is niet toegestaan. Inloggen na registratie en goedkeuring via Beheer zijn alleen in code gevolgd. |
 | Patroononderzoek | Linear, GitHub, Notion, HubSpot, Stripe, Google Workspace, Hostinger en de NN/g-heuristieken zijn toegepast vanuit bestaande kennis; ze zijn in deze sessie **niet** opnieuw online nagelezen. |
 

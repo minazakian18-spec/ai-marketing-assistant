@@ -6,15 +6,16 @@ import { pricingPlans } from "./pricing-data";
 
 export const SITE_NAME = "Mafix";
 
-// Canonical origin. APP_URL is set in production (see .env.example); the
-// fallback is the production domain so canonical URLs never point to
-// localhost in a misconfigured build.
+// Canonical origin. APP_URL is set in production (see .env.example) and is the
+// only place the domain is configured. The fallback is the domain that is live
+// today, so canonical URLs never point to localhost in a misconfigured build;
+// change APP_URL (not this line) when mafix.nl goes live.
+const FALLBACK_ORIGIN = "https://mavix.webbo-solutions.nl";
 export function siteUrl() {
-  const raw = process.env.APP_URL || "https://mavix.webbo-solutions.nl";
   try {
-    return new URL(raw).origin;
+    return new URL(process.env.APP_URL || FALLBACK_ORIGIN).origin;
   } catch {
-    return "https://mavix.webbo-solutions.nl";
+    return FALLBACK_ORIGIN;
   }
 }
 

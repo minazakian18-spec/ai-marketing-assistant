@@ -125,7 +125,7 @@ export function CalendarDetailPanel({
           </div>
           <div className="cal-panel-field">
             Gemaakt door
-            <strong>{shown.createdBy === "mavix-ai" ? "Mafix AI" : "Jou"}</strong>
+            <strong>{shown.createdBy === "mafix-ai" ? "Mafix AI" : "Jou"}</strong>
           </div>
         </div>
         {moving && (

@@ -13,16 +13,16 @@ export const metadata: Metadata = pageMetadata({
 // Only the functional cookies and browser storage listed below exist.
 const COOKIES: [string, string, string][] = [
   ["Inlogcookies van Supabase (naam begint met sb-)", "Houden je ingelogd en beveiligen je sessie.", "Zolang je ingelogd bent; verdwijnen bij uitloggen."],
-  ["mavix-workspace", "Onthoudt welke werkruimte je hebt gekozen als je toegang hebt tot meer werkruimtes.", "30 dagen"],
-  ["mavix_oauth_… (bijvoorbeeld mavix_oauth_instagram)", "Eenmalige beveiligingscode tijdens het koppelen van Google of Meta, tegen misbruik van de koppeling.", "Maximaal 10 minuten"],
-  ["mavix-local-demo", "Alleen als je de testmodus gebruikt: zet de testmodus aan.", "Tot je de testmodus verlaat"],
+  ["mafix-workspace", "Onthoudt welke werkruimte je hebt gekozen als je toegang hebt tot meer werkruimtes.", "30 dagen"],
+  ["mafix_oauth_… (bijvoorbeeld mafix_oauth_instagram)", "Eenmalige beveiligingscode tijdens het koppelen van Google of Meta, tegen misbruik van de koppeling.", "Maximaal 10 minuten"],
+  ["mafix-local-demo", "Alleen als je de testmodus gebruikt: zet de testmodus aan.", "Tot je de testmodus verlaat"],
 ];
 const STORAGE: [string, string][] = [
   ["marketing-ai.workspace.v1", "Alleen in de testmodus: voorbeeldgegevens, uitsluitend in je eigen browser."],
-  ["mavix-studio-intro-dismissed", "Onthoudt dat je de introductie van Content Studio hebt gesloten."],
-  ["mavix.calendar.hidden.v1", "Onthoudt welke items je in de kalender hebt verborgen."],
-  ["mavix.library.view", "Onthoudt welke weergave je in de Bibliotheek hebt gekozen."],
-  ["mavix-agent-handoff (sessionStorage)", "Geeft een opdracht door aan de Mafix Agent als je een ander scherm opent; verdwijnt als je het tabblad sluit."],
+  ["mafix-studio-intro-dismissed", "Onthoudt dat je de introductie van Content Studio hebt gesloten."],
+  ["mafix.calendar.hidden.v1", "Onthoudt welke items je in de kalender hebt verborgen."],
+  ["mafix.library.view", "Onthoudt welke weergave je in de Bibliotheek hebt gekozen."],
+  ["mafix-agent-handoff (sessionStorage)", "Geeft een opdracht door aan de Mafix Agent als je een ander scherm opent; verdwijnt als je het tabblad sluit."],
 ];
 
 const sections: LegalSection[] = [
@@ -95,7 +95,7 @@ const sections: LegalSection[] = [
     title: "Diensten van derden",
     body: (
       <p>
-        Koppel je Google of Meta, dan gebruik je tijdens het koppelen de inlogpagina van Google of Meta. Die diensten plaatsen daar hun eigen cookies, volgens hun eigen cookiebeleid. Mafix zelf laadt geen trackers van deze partijen op mavix.webbo-solutions.nl.
+        Koppel je Google of Meta, dan gebruik je tijdens het koppelen de inlogpagina van Google of Meta. Die diensten plaatsen daar hun eigen cookies, volgens hun eigen cookiebeleid. Mafix zelf laadt geen trackers van deze partijen op zijn eigen website.
       </p>
     ),
   },

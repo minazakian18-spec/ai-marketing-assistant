@@ -227,7 +227,7 @@ export function WorkspaceShowcase() {
               <i />
               <i />
               <i />
-              <span>mavix · {m.label}</span>
+              <span>mafix · {m.label}</span>
             </div>
             <div className="ws-window-body" key={m.id}>
               <div className="ws-copy">

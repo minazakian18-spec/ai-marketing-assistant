@@ -25,7 +25,7 @@ import { graph, metaJson } from "./meta";
 
 export const PROVIDER = "facebook";
 export const FACEBOOK_SCOPES = ["pages_show_list", "pages_manage_posts", "pages_read_engagement"];
-const COOKIE = "mavix_oauth_facebook";
+const COOKIE = "mafix_oauth_facebook";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const db = () => adminClient();
 const ctx = (ws: string) => ws + ":" + PROVIDER;

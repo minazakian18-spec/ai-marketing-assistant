@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
       })),
       // The legal pages moved from /legal/* to short, stable URLs.
       ...legalRoutes.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // The logo file was renamed with the product (Mavix → Mafix); e-mails
+      // already sent still point to the old file name.
+      { source: "/mavix-mark.svg", destination: "/mafix-mark.svg", permanent: true },
     ];
   },
 };

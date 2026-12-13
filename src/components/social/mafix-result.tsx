@@ -11,7 +11,7 @@ const nf = new Intl.NumberFormat("nl-NL");
 const day = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
 const NAME = { instagram: "Instagram", facebook: "Facebook" } as const;
 
-export function MavixResult({ refreshKey }: { refreshKey: string }) {
+export function MafixResult({ refreshKey }: { refreshKey: string }) {
   const [view, setView] = useState<MemoryView | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -113,11 +113,11 @@ export function MavixResult({ refreshKey }: { refreshKey: string }) {
           ) : (
             <div key="posts" className="mx-stat">
               <span>Interactie per post (90 dagen)</span>
-              {r && r.mavix.posts > 0 ? (
+              {r && r.mafix.posts > 0 ? (
                 <>
                   <p>
-                    <strong>{nf.format(r.mavix.avg)}</strong> bij {r.mavix.posts} {r.mavix.posts === 1 ? "post" : "posts"} geplaatst met Mafix
-                    {r.reach.mavix != null ? `, bereik ${nf.format(r.reach.mavix)}` : ""}
+                    <strong>{nf.format(r.mafix.avg)}</strong> bij {r.mafix.posts} {r.mafix.posts === 1 ? "post" : "posts"} geplaatst met Mafix
+                    {r.reach.mafix != null ? `, bereik ${nf.format(r.reach.mafix)}` : ""}
                   </p>
                   <p>
                     <strong>{nf.format(r.other.avg)}</strong> bij {r.other.posts} andere {r.other.posts === 1 ? "post" : "posts"}

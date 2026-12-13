@@ -6,7 +6,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // Phase 5: Insights (measured only), goals, Brand Hub website import,
 // contacts consent/segments/merge, integration health, dashboard to-dos.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const pure = serverLoader({});
 
 test("insights helpers: period comparison, honest change, goals validation and progress", () => {
@@ -138,7 +138,7 @@ test("contacts: consent provenance, smart segments, merge fills only empty field
 
 test("integration health: customer vs Mafix steps, missing permissions, optional extras", () => {
   const { healthFor } = pure("src/lib/integration-health.ts");
-  assert.equal(healthFor({ provider: "gmail", platformReady: false, connection: null }).actor, "mavix");
+  assert.equal(healthFor({ provider: "gmail", platformReady: false, connection: null }).actor, "mafix");
   assert.equal(healthFor({ provider: "gmail", platformReady: true, connection: null }).state, "not_connected");
   const g = healthFor({ provider: "gmail", platformReady: true, connection: { status: "connected", scopes: ["https://www.googleapis.com/auth/gmail.send"], lastSyncedAt: null, expiresAt: null } });
   // Gmail only needs gmail.send (Mafix does not read e-mail): complete.
@@ -147,7 +147,7 @@ test("integration health: customer vs Mafix steps, missing permissions, optional
   const ig = healthFor({ provider: "instagram", platformReady: true, connection: { status: "connected", scopes: ["instagram_basic", "instagram_manage_messages"], lastSyncedAt: null, expiresAt: null } });
   assert.equal(ig.state, "ready");
   assert.equal(ig.extras.find((x) => x.label === "Posts publiceren").granted, false);
-  assert.equal(healthFor({ provider: "google_business", platformReady: true, connection: { status: "api_access_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).actor, "mavix");
+  assert.equal(healthFor({ provider: "google_business", platformReady: true, connection: { status: "api_access_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).actor, "mafix");
   assert.equal(healthFor({ provider: "instagram", platformReady: true, connection: { status: "reconnect_required", scopes: [], lastSyncedAt: null, expiresAt: null } }).next.label, "Opnieuw verbinden");
 });
 

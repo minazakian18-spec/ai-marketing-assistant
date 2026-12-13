@@ -6,7 +6,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // Mafix Agent phase 3: write tools (proposal -> explicit confirmation ->
 // one idempotent, audited change), new read tools and project instructions.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 const KEY = "sk-test-fixture-agent-actions";
 
 const draft = {

@@ -48,7 +48,7 @@ export function SendPanel({ campaign }: { campaign: EmailCampaign }) {
     if (mode === "test") setMessage(`Testmail verstuurd naar ${d.to}.`);
     else {
       setMessage(d.status === "partial" ? `Verstuurd naar ${d.sent} van ${d.recipients} ontvangers. Een deel is niet gelukt; zie de cijfers hieronder.` : `Verstuurd naar ${d.sent} ontvangers.`);
-      window.dispatchEvent(new Event("mavix:workspace-reload"));
+      window.dispatchEvent(new Event("mafix:workspace-reload"));
     }
     void load();
   }

@@ -41,7 +41,7 @@ export function IntegrationHealth() {
                   {h.label} <em className={"ih-status st-" + h.status}>{h.statusLabel}</em>
                 </strong>
                 <span>{h.summary}</span>
-                {h.actor === "mavix" && <small>Dit regelt Mafix; jij hoeft niets te doen.</small>}
+                {h.actor === "mafix" && <small>Dit regelt Mafix; jij hoeft niets te doen.</small>}
                 {h.extras.length > 0 && (
                   <small>
                     {h.extras.map((x) => `${x.label}: ${x.granted ? "toegestaan" : "nog niet (" + x.note + ")"}`).join(" · ")}

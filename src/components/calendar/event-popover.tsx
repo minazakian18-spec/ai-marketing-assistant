@@ -32,7 +32,7 @@ export function EventPopover({
 }: {
   event: ClientEvent;
   calendar: { summary: string; color: string };
-  source: "google" | "mavix";
+  source: "google" | "mafix";
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => Promise<boolean>;

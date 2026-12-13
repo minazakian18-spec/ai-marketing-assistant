@@ -11,7 +11,7 @@ export async function identity(){const db=await authClient();const {data,error}=
 export class AccessPendingError extends HttpError {constructor(public access:'pending'|'suspended'){super(403,access==='suspended'?'De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix.':'Je account wacht op goedkeuring voor de besloten beta.');}}
 export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
  const {db,user}=await identity();
- const selected=(await cookies()).get('mavix-workspace')?.value;
+ const selected=(await cookies()).get('mafix-workspace')?.value;
  const {data:memberships,error}=await db.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).order('created_at');
  if(error||!memberships?.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
  const ids=memberships.map(m=>m.workspace_id as string);

@@ -68,7 +68,7 @@ function HeroProduct() {
       <div className="hp-window" aria-hidden="true">
         <div className="hp-top">
           <span className="hp-logo">
-            <img src="/mavix-mark.svg" alt="" width={18} height={18} /> De Korenaar · voorbeeld
+            <img src="/mafix-mark.svg" alt="" width={18} height={18} /> De Korenaar · voorbeeld
           </span>
           <span className="hp-search">
             <Search size={12} /> Zoeken
@@ -160,7 +160,7 @@ function HeroProduct() {
       <div className="hp-agent" aria-hidden="true">
         <p className="hp-agent-q">Plan content voor de feestdagen</p>
         <p className="hp-agent-a">
-          <img src="/mavix-mark.svg" alt="" width={14} height={14} /> Ik heb 3 posts en 1 nieuwsbrief als concept klaargezet. Wil je ze bekijken?
+          <img src="/mafix-mark.svg" alt="" width={14} height={14} /> Ik heb 3 posts en 1 nieuwsbrief als concept klaargezet. Wil je ze bekijken?
         </p>
       </div>
       <figcaption className="hp-caption">Illustratie met voorbeeldgegevens, geen klantresultaten.</figcaption>

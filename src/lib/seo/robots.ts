@@ -1,5 +1,5 @@
 // robots.txt parsing and matching (RFC 9309): groups per user-agent, the most
-// specific group wins (our token "mavixbot", else "*"), longest matching rule
+// specific group wins (our token "mafixbot" or the older "mavixbot", else "*"), longest matching rule
 // wins, Allow wins a tie, "*" wildcards and "$" anchors are supported.
 
 export type RobotsRule = { allow: boolean; path: string };
@@ -8,7 +8,9 @@ export type Robots = {
   sitemaps: string[];
 };
 
-export const ROBOTS_TOKEN = "mavixbot";
+export const ROBOTS_TOKEN = "mafixbot";
+// Sites may still address the crawler by its name before the rename.
+const LEGACY_TOKEN = "mavixbot";
 
 export function parseRobots(text: string): Robots {
   const groups: Robots["groups"] = [];
@@ -48,8 +50,9 @@ export function parseRobots(text: string): Robots {
 }
 
 function groupFor(robots: Robots, token = ROBOTS_TOKEN) {
+  const tokens = token === ROBOTS_TOKEN ? [token, LEGACY_TOKEN] : [token];
   return (
-    robots.groups.find((g) => g.agents.some((a) => a === token || (a !== "*" && token.startsWith(a)))) ||
+    robots.groups.find((g) => g.agents.some((a) => tokens.some((t) => a === t || (a !== "*" && t.startsWith(a))))) ||
     robots.groups.find((g) => g.agents.includes("*")) ||
     null
   );

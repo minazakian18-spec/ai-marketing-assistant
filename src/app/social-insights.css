@@ -62,7 +62,7 @@
 @media (prefers-reduced-motion: reduce) {
   .app-shell .main-shell .si-spin { animation: none; }
 }
-/* Resultaat met Mafix (src/components/social/mavix-result.tsx). */
+/* Resultaat met Mafix (src/components/social/mafix-result.tsx). */
 .app-shell .main-shell .mx-goal { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 3px; border: 1px solid var(--ds-border); border-radius: 999px; }
 .app-shell .main-shell .mx-goal > span { padding: 0 8px 0 10px; color: var(--text-muted); font-size: var(--fs-small); }
 .app-shell .main-shell .mx-goal .si-channel { min-height: 32px; font-size: var(--fs-small); }

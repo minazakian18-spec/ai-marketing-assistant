@@ -10,7 +10,8 @@ import https from "node:https";
 // the connection is pinned to the validated address (no DNS rebinding),
 // redirects are re-validated, and time and size are limited.
 
-export const MAVIX_UA = "MafixBot/1.0 (+https://mavix.webbo-solutions.nl)";
+// Contact URL comes from APP_URL (the live domain), never hardcoded.
+export const MAFIX_UA = "MafixBot/1.0" + (process.env.APP_URL ? " (+" + process.env.APP_URL + ")" : "");
 
 function privateV4(ip: string) {
   const [a, b] = ip.split(".").map(Number);
@@ -82,7 +83,7 @@ function request(url: URL, addr: { address: string; family: number }, timeoutMs:
         path: url.pathname + url.search,
         method: "GET",
         servername: isIP(url.hostname) ? undefined : url.hostname,
-        headers: { "User-Agent": MAVIX_UA, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Language": "nl,en;q=0.8" },
+        headers: { "User-Agent": MAFIX_UA, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Language": "nl,en;q=0.8" },
         // Pin the connection to the address we validated. Newer Node versions
         // ask with { all: true } (happy eyeballs) and expect a list.
         lookup: (_h, options, cb) => {
@@ -161,7 +162,7 @@ export async function robotsAllows(pageUrl: string) {
       const line = raw.replace(/#.*/, "").trim();
       const [k, ...rest] = line.split(":");
       const v = rest.join(":").trim();
-      if (/^user-agent$/i.test(k)) applies = v === "*" || /mavixbot/i.test(v);
+      if (/^user-agent$/i.test(k)) applies = v === "*" || /ma[fv]ixbot/i.test(v);
       else if (applies && /^disallow$/i.test(k) && v) disallows.push(v);
     }
     return !disallows.some((d) => u.pathname.startsWith(d));

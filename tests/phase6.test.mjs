@@ -6,7 +6,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 // Phase 6: billing safety (no accidental payments), beta vs paid state,
 // deactivation guard, admin authorization and data exposure.
 
-const origin = "https://mavix.webbo-solutions.nl";
+const origin = "https://mafix.test";
 
 test("billing state: beta is not a paid subscription; checkout only when enabled and approved", () => {
   const b = serverLoader({})("src/lib/billing-state.ts");

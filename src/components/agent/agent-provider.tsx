@@ -8,7 +8,7 @@ import type { MaviState } from "@/components/mavi";
 // persistent workspace on /agent (stored conversations in Supabase), which
 // sends it. The handoff lives in memory and sessionStorage, so it survives
 // the client-side navigation and a reload, and is consumed exactly once.
-const HANDOFF_KEY = "mavix-agent-handoff";
+const HANDOFF_KEY = "mafix-agent-handoff";
 
 type AgentContext = {
   state: MaviState;

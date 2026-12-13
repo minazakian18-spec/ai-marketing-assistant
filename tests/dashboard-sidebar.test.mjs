@@ -23,7 +23,7 @@ test("sidebar: fold button next to the logo; folded, the logo unfolds it (no sep
   assert.match(shell, /\{!folded && <button[^>]*className="sidebar-fold"[^>]*aria-controls="main-sidebar"[^>]*aria-expanded=\{true\}/s, "fold button only while open");
   assert.match(shell, /className="brand sidebar-head sidebar-unfold"[^>]*aria-expanded=\{false\}[^>]*aria-label="Menu uitklappen"[^>]*data-tip="Menu uitklappen · Ctrl\+B"/s, "folded: the logo is the unfold button");
   assert.doesNotMatch(shell, /PanelLeftOpen/, "no separate unfold icon");
-  assert.match(shell, /localStorage\.setItem\("mavix\.sidebar\.collapsed"/);
+  assert.match(shell, /localStorage\.setItem\("mafix\.sidebar\.collapsed"/);
   assert.match(shell, /e\.ctrlKey \|\| e\.metaKey/, "Ctrl+B and Cmd+B");
   assert.match(shell, /data-tip=/);
   assert.doesNotMatch(shell, /side-nav-collapse/, "the old bottom button is gone");
@@ -33,5 +33,5 @@ test("sidebar: fold button next to the logo; folded, the logo unfolds it (no sep
   assert.match(layout, /initialCollapsed=\{sidebarCollapsed\}/);
   const icon = () => null;
   const nav = serverLoader({ "lucide-react": new Proxy({}, { get: () => icon }), [path.resolve("src/components/mavi.ts")]: { Mavi: icon } })("src/lib/navigation.ts");
-  assert.equal(nav.SIDEBAR_COOKIE, "mavix-sidebar");
+  assert.equal(nav.SIDEBAR_COOKIE, "mafix-sidebar");
 });

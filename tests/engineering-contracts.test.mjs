@@ -39,7 +39,7 @@ test("a stale account/workspace scope cannot hydrate the integration cache", asy
     "@/lib/server/access": { workspace: async () => auth, HttpError, failure: (e) => Response.json({}, { status: e.status }) },
     "@/lib/server/supabase": { adminClient: () => db },
   })("src/app/api/integrations/route.ts");
-  const request = (scope) => new Request("https://example.test/api/integrations", { headers: { "X-Mavix-Scope": scope } });
+  const request = (scope) => new Request("https://example.test/api/integrations", { headers: { "X-Mafix-Scope": scope } });
   const one = await (await GET(request("a:alice"))).json();
   assert.deepEqual(one.connections.map((row) => row.display_name), ["Alice"]);
   assert.ok(!JSON.stringify(one).includes("secret"));
