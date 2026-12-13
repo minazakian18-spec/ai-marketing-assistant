@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { siBrevo, siBuffer, siSemrush } from "simple-icons";
-import { ALSO_IN_MAFIX, CHECKED, TOOL_PRICES, TOOLS_TOTAL_EUR, USD_TO_EUR, type ToolLogo } from "@/lib/tool-prices";
+import { ALSO_IN_MAFIX, TOOL_PRICES, TOOLS_TOTAL_EUR, type ToolLogo } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
 import { CountUp, Tilt } from "@/components/motion";
 import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
@@ -337,9 +337,6 @@ export function HomeAllInOne() {
               </p>
             </Tilt>
           </div>
-          <p className="home-aio-note">
-            Goedkoopste betaalde pakket van elke tool bij maandelijkse betaling, bekeken op {CHECKED}. Dollarprijzen omgerekend tegen $1 = €{String(USD_TO_EUR).replace(".", ",")}. Prijzen kunnen wijzigen en verschillen per land; in Mafix gelden de limieten van je pakket.
-          </p>
         </Reveal>
       </div>
     </section>

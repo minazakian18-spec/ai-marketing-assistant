@@ -25,10 +25,9 @@ test("total is the sum of the tools and above the Growth price", () => {
   assert.ok(ALSO_IN_MAFIX.length >= 1);
 });
 
-test("homepage block names VAT and the check date", () => {
+test("homepage block names VAT", () => {
   const s = fs.readFileSync("src/components/marketing/home-sections.tsx", "utf8");
   const block = s.slice(s.indexOf("export function HomeAllInOne"), s.indexOf("export function HomePricing"));
   assert.match(block, /exclusief btw/);
-  assert.match(block, /bekeken op \{CHECKED\}/);
   assert.match(fs.readFileSync("src/app/(marketing)/page.tsx", "utf8"), /<HomeAllInOne \/>\s*<HomePricing \/>/);
 });
