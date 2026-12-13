@@ -128,7 +128,7 @@ test("every generation gets the goal and summary through storedProfile and busin
 });
 
 test("migration is additive with RLS; goal route is owner/admin", () => {
-  const sql = fs.readFileSync("supabase/migrations/20261212120000_content_memory.sql", "utf8");
+  const sql = fs.readFileSync("supabase/migrations/20261213010821_content_memory.sql", "utf8");
   const code = sql.replace(/--.*$/gm, "").replace(/on delete cascade/g, "");
   assert.doesNotMatch(code, /\bdrop\b|\bdelete\b|\btruncate\b|\balter table public\.(?!content_)/i);
   assert.match(code, /alter table public\.content_performance enable row level security/);

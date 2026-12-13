@@ -3,7 +3,7 @@ import { adminClient } from "./supabase";
 import { DEFAULT_GOAL, isGoal, mavixResult, nextFollowers, summarize, type ContentGoal, type FollowerMemory, type Memory, type MemoryView, type PerformancePost } from "../content-memory";
 import type { SocialFormat, SocialInsights } from "../social-analysis";
 
-// Mavix memory on the server (migration 20261212120000_content_memory.sql).
+// Mavix memory on the server (migration 20261213010821_content_memory.sql).
 // Every function is best effort: before the migration runs, or when the
 // database hiccups, Social media and AI generation keep working without it.
 
