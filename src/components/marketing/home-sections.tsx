@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS, euro } from "@/lib/plans";
+import { ALSO_IN_MAVIX, CHECKED, TOOL_PRICES } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
 import { ControlDemo, EmailDemo, ReviewDemo, SocialDemo } from "./product-demos";
 
@@ -259,6 +260,56 @@ export function HomeWorkspace() {
 }
 
 /* ---------- Pricing teaser (all figures from src/lib/plans.ts) ---------- */
+
+/* ---------- All in one workspace: what you would otherwise arrange apart ---------- */
+
+// Real prices of separate tools (see src/lib/tool-prices.ts for sources and
+// the check date). No total and no "cheaper" claim.
+export function HomeAllInOne() {
+  const growth = PLANS.growth;
+  return (
+    <section className="home-section home-aio" id="alles-in-een" aria-labelledby="home-aio-title">
+      <div className="mkt-container">
+        <Reveal className="home-head">
+          <h2 id="home-aio-title">Alles in één werkruimte.</h2>
+          <p>Wat je anders met losse tools regelt, doe je in Mavix op één plek, met je merk en je klanten bij elkaar.</p>
+        </Reveal>
+        <Reveal>
+          <div className="home-aio-grid">
+            <div className="home-aio-apart">
+              <h3>Anders regel je het apart</h3>
+              <ul>
+                {TOOL_PRICES.map((t) => (
+                  <li key={t.tool}>
+                    <span>{t.task}</span>
+                    <strong>{t.tool}</strong>
+                    <small>{t.price}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="home-aio-mavix">
+              <h3>In Mavix {growth.name}</h3>
+              <ul>
+                {[...TOOL_PRICES.map((t) => t.task), ...ALSO_IN_MAVIX].map((task) => (
+                  <li key={task}>
+                    <Check size={15} aria-hidden="true" /> {task}
+                  </li>
+                ))}
+              </ul>
+              <p className="home-plan-price">
+                <strong>{euro(growth.monthlyPrice)}</strong> per maand, exclusief btw
+              </p>
+            </div>
+          </div>
+          <p className="home-aio-note">
+            Prijzen van andere tools zoals vermeld op hun officiële prijspagina, bij maandelijkse betaling, bekeken op {CHECKED}. Prijzen kunnen wijzigen.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
 export function HomePricing() {
   return (

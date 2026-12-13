@@ -3,7 +3,7 @@ import { Hero } from "@/components/marketing/hero";
 import { Faq } from "@/components/marketing/faq";
 import { BrandHubFeature } from "@/components/marketing/brand-hub-feature";
 import { HashScroll } from "@/components/marketing/hash-scroll";
-import { HomeAudiences, HomeControl, HomeCta, HomePricing, HomeProduct, HomeProof, HomeWorkspace } from "@/components/marketing/home-sections";
+import { HomeAllInOne, HomeAudiences, HomeControl, HomeCta, HomePricing, HomeProduct, HomeProof, HomeWorkspace } from "@/components/marketing/home-sections";
 import { pageMetadata, structuredData } from "@/lib/site";
 import "../home-showcase.css";
 import "../marketing-theme.css";
@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 // Homepage (December 2026): one message per section, the product as the
 // visual, and only real proof. Anchor ids used by the menu and footer:
 // product, hoe-het-werkt, brand-hub, werkruimte, functies, integraties,
-// voor-wie, prijzen, faq.
+// voor-wie, alles-in-een, prijzen, faq.
 export default function MarketingHome() {
   return (
     <main className="home">
@@ -37,6 +37,7 @@ export default function MarketingHome() {
       <BrandHubFeature />
       <HomeWorkspace />
       <HomeAudiences />
+      <HomeAllInOne />
       <HomePricing />
       <Faq layout="split" />
       <HomeCta />
