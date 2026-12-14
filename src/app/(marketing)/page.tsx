@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/marketing/hero";
 import { Faq, homeFaq } from "@/components/marketing/faq";
 import { BrandHubFeature } from "@/components/marketing/brand-hub-feature";
+import { OfferBanner } from "@/components/marketing/offer-banner";
 import { HashScroll } from "@/components/marketing/hash-scroll";
 import { HomeAllInOne, HomeAudiences, HomeControl, HomeCta, HomePricing, HomeProduct, HomeProof, HomeWorkspace } from "@/components/marketing/home-sections";
 import { pageMetadata, structuredData } from "@/lib/site";
@@ -31,6 +32,7 @@ export default function MarketingHome() {
       />
       <HashScroll />
       <Hero />
+      <OfferBanner />
       <HomeProof />
       <HomeProduct />
       <HomeControl />

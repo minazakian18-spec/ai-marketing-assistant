@@ -617,3 +617,19 @@ input[type="checkbox"]:checked {
 .demo-contact-or {
   text-align: center;
 }
+
+/* Startactie-banner op de homepage */
+.offer { margin-top: 32px; margin-bottom: 32px; }
+.offer-card {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 28px 32px; border-radius: 24px; color: #fff;
+  background: linear-gradient(120deg, #3b0764 0%, #6d28d9 55%, #db2777 100%);
+  box-shadow: 0 20px 50px -20px rgba(109, 40, 217, .6);
+}
+.offer-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.16); flex: none; }
+.offer-copy { flex: 1 1 380px; }
+.offer-kicker { margin: 0 0 4px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.offer-card .offer-title { margin: 0; color: #fff !important; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.2; }
+.offer-big { color: #fde68a; }
+.offer-text { margin: 8px 0 0; color: rgba(255,255,255,.9); max-width: 60ch; }
+.offer-cta { background: #fff !important; color: #3b0764 !important; flex: none; }
