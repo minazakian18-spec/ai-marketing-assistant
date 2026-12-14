@@ -29,7 +29,7 @@ function env({ user = "u1", tables = {}, stripeCalls = [] } = {}) {
   tables.platform_admins ??= [];
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }), admin: { getUserById: async () => ({ data: { user: { email: "owner@x.test" } } }) } };
-  const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) } };
+  const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) }, subscriptions: { list: async () => ({ data: [] }) }, coupons: { retrieve: async (id) => (stripeCalls.push("coupon:" + id), { id }) } };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     [path.resolve("src/lib/server/billing.ts")]: { stripe: () => fakeStripe, priceId: (p, i) => "price_" + p + "_" + i },
@@ -65,6 +65,9 @@ test("checkout when enabled: owner only, dashboard payment methods (iDEAL possib
     const session = e.stripeCalls.find((c) => typeof c === "object");
     assert.equal(session.payment_method_types, undefined, "no card-only restriction");
     assert.equal(session.subscription_data.metadata.workspace_id, "w1");
+    // Startactie for a new customer: 90 days free and the 10% coupon.
+    assert.equal(session.subscription_data.trial_period_days, 90);
+    assert.deepEqual(session.discounts, [{ coupon: "mafix-startactie-10" }]);
     assert.equal(e.tables.subscriptions[0].status ?? "incomplete", "incomplete", "nothing activated by the browser");
   } finally {
     delete process.env.BILLING_CHECKOUT_ENABLED;

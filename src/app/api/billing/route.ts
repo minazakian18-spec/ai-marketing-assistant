@@ -3,6 +3,7 @@ import { z } from "zod";
 import { workspace, failure, sameOrigin, limited, audit, HttpError } from "@/lib/server/access";
 import { adminClient, appUrl } from "@/lib/server/supabase";
 import { stripe, priceId } from "@/lib/server/billing";
+import { STARTACTIE, startactieEligible } from "@/lib/promo";
 import { billingState, checkoutAllowed, INTERVALS, PLANS } from "@/lib/billing-state";
 
 // Subscription and invoices (owners only). Payments are OFF until the owner
@@ -98,6 +99,10 @@ export async function POST(request: Request) {
       if (result.error) throw result.error;
       subscription = result.data;
     }
+    // Startactie: alleen voor klanten die nog nooit een abonnement hadden.
+    const previous = await client.subscriptions.list({ customer: subscription!.provider_customer_id, status: "all", limit: 1 });
+    const promo = startactieEligible(previous.data.length);
+    if (promo) await ensureStartactieCoupon(client);
     const session = await client.checkout.sessions.create(
       {
         mode: "subscription",
@@ -108,16 +113,33 @@ export async function POST(request: Request) {
         tax_id_collection: { enabled: true },
         customer_update: { address: "auto", name: "auto" },
         client_reference_id: auth.workspaceId,
-        subscription_data: { metadata: { workspace_id: auth.workspaceId, plan: body.plan } },
+        subscription_data: {
+          metadata: { workspace_id: auth.workspaceId, plan: body.plan, ...(promo ? { startactie: "1" } : {}) },
+          ...(promo ? { trial_period_days: STARTACTIE.trialDays, trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } } } : {}),
+        },
+        ...(promo ? { discounts: [{ coupon: STARTACTIE.couponId }] } : {}),
         success_url: appUrl() + "/account/facturatie?betaling=bezig",
         cancel_url: appUrl() + "/account/facturatie?betaling=geannuleerd",
       },
-      { idempotencyKey: "checkout-" + auth.workspaceId + "-" + price + "-" + Math.floor(Date.now() / 600000) },
+      { idempotencyKey: "checkout-" + auth.workspaceId + "-" + price + (promo ? "-actie" : "") + "-" + Math.floor(Date.now() / 600000) },
     );
     await audit(auth.workspaceId, auth.user.id, "billing_checkout_started").catch(() => {});
     return NextResponse.json({ url: session.url }, { headers });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Kies een geldig plan en een geldige periode."));
     return failure(e);
+  }
+}
+
+// Maakt de 10%-coupon één keer aan in Stripe (vaste id, dus veilig bij herhaling).
+async function ensureStartactieCoupon(client: ReturnType<typeof stripe>) {
+  try {
+    await client.coupons.retrieve(STARTACTIE.couponId);
+  } catch {
+    await client.coupons
+      .create({ id: STARTACTIE.couponId, name: "Startactie: 10% eerste jaar", percent_off: STARTACTIE.percentOff, duration: "repeating", duration_in_months: STARTACTIE.discountMonths })
+      .catch((e: { code?: string }) => {
+        if (e?.code !== "resource_already_exists") throw e;
+      });
   }
 }
