@@ -17,3 +17,12 @@ export function startactieEnabled(env: Record<string, string | undefined> = proc
 export function startactieEligible(previousSubscriptions: number, enabled = startactieEnabled()) {
   return enabled && previousSubscriptions === 0;
 }
+
+export const STARTACTIE_LABEL = `${Math.round(STARTACTIE.trialDays / 30)} maanden gratis + ${STARTACTIE.percentOff}% korting eerste jaar`;
+
+/** Wat de klant betaalt met de startactie (maandelijks), in centen gerekend. */
+export function startactiePrice(monthlyPrice: number) {
+  const freeMonths = Math.round(STARTACTIE.trialDays / 30);
+  const discountedCents = Math.round(monthlyPrice * 100 * (1 - STARTACTIE.percentOff / 100));
+  return { freeMonths, discounted: discountedCents / 100, normal: monthlyPrice, untilMonth: STARTACTIE.discountMonths };
+}

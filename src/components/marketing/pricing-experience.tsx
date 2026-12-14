@@ -5,6 +5,7 @@ import { Check, ChevronDown, Clock, Minus, Sparkles } from "lucide-react";
 import { ACTIONS, PLAN_IDS, PLANS, YEARLY_DISCOUNT_PERCENT, euro, yearlyPrice, type PlanId } from "@/lib/plans";
 import { CATEGORIES, INFO, UPGRADE_PITCH, differs, upgradeBenefits, type Cell , creditExample } from "@/lib/pricing-content";
 import { InfoTip } from "./info-tip";
+import { PromoPrice } from "./promo-price";
 
 // Interactive part of /pricing: billing toggle, three plan cards, the plan
 // finder, the credits example and the full comparison. Every value comes
@@ -31,7 +32,7 @@ function CellView({ v }: { v: Cell }) {
   return <span className="pr-text">{v}</span>;
 }
 
-export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolean }) {
+export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAvailable: boolean; promo?: boolean }) {
   const [yearly, setYearly] = useState(false);
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, !!c.open])));
   const [onlyDiff, setOnlyDiff] = useState(false);
@@ -90,10 +91,14 @@ export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolea
               <h3>{p.name}</h3>
               <p className="pr-audience">{p.audience}</p>
               <p className="pr-summary">{p.positioning}</p>
-              <div className="pr-price">
-                <strong>{pr.main}</strong>
-                <span>{pr.note}</span>
-              </div>
+              {promo && !yearly ? (
+                <PromoPrice monthlyPrice={p.monthlyPrice} />
+              ) : (
+                <div className="pr-price">
+                  <strong>{pr.main}</strong>
+                  <span>{pr.note}</span>
+                </div>
+              )}
               <p className="pr-vat">Excl. btw</p>
               <p className="pr-credits">
                 <Sparkles size={15} aria-hidden="true" /> {p.credits.toLocaleString("nl-NL")} AI-credits per maand
@@ -107,7 +112,10 @@ export function PricingExperience({ yearlyAvailable }: { yearlyAvailable: boolea
                 ))}
               </ul>
               <Link href={ctaHref(id)} className={"mkt-btn " + (p.recommended ? "mkt-btn-primary" : "mkt-btn-secondary")}>
-                Kies {p.name}
+                {promo && !yearly ? "Start nu" : "Kies " + p.name}
+              </Link>
+              <Link href="/demo" className="pr-demo-link">
+                Demo aanvragen
               </Link>
               <a href="#vergelijk" className="pr-all">
                 Bekijk alle functies

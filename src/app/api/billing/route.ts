@@ -101,7 +101,8 @@ export async function POST(request: Request) {
     }
     // Startactie: alleen voor klanten die nog nooit een abonnement hadden.
     const previous = await client.subscriptions.list({ customer: subscription!.provider_customer_id, status: "all", limit: 1 });
-    const promo = startactieEligible(previous.data.length);
+    // Alleen bij maandelijks: jaarlijks heeft al een eigen korting (niet stapelen).
+    const promo = body.interval === "month" && startactieEligible(previous.data.length);
     if (promo) await ensureStartactieCoupon(client);
     const session = await client.checkout.sessions.create(
       {

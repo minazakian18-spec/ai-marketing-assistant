@@ -633,3 +633,15 @@ input[type="checkbox"]:checked {
 .offer-big { color: #fde68a; }
 .offer-text { margin: 8px 0 0; color: rgba(255,255,255,.9); max-width: 60ch; }
 .offer-cta { background: #fff !important; color: #3b0764 !important; flex: none; }
+
+/* Startactie bij de prijzen */
+.promo-price { margin: 10px 0 6px; }
+.promo-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: #831843; background: #fce7f3; border: 1px solid #fbcfe8; }
+.promo-amount { margin: 10px 0 4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.promo-amount s { color: #6b6880; font-size: 1.05rem; }
+.promo-amount strong { font-size: 1.9rem; line-height: 1; color: #2e1065; }
+.promo-amount span { color: #4b4760; font-size: .9rem; }
+.promo-explain { margin: 0; font-size: .85rem; line-height: 1.5; color: #4b4760; }
+.pr-demo-link { display: block; margin-top: 8px; text-align: center; font-size: .9rem; font-weight: 600; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

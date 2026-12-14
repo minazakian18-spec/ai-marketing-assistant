@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, Gift } from "lucide-react";
 import { Reveal } from "./reveal";
 
@@ -20,9 +19,9 @@ export function OfferBanner() {
               krijg je de rest van het eerste jaar 10% korting op elk pakket.
             </p>
           </div>
-          <Link href="/demo" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">
-            Claim je korting <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <a href="/#prijzen" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">
+            Bekijk de prijzen <ArrowRight size={18} aria-hidden="true" />
+          </a>
         </div>
       </Reveal>
     </section>

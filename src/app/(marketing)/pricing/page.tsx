@@ -4,6 +4,7 @@ import { Reveal } from "@/components/marketing/reveal";
 import { PricingExperience } from "@/components/marketing/pricing-experience";
 import { FAQ } from "@/lib/pricing-content";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
+import { startactieEnabled } from "@/lib/promo";
 import { pageMetadata } from "@/lib/site";
 import "../../pricing.css";
 
@@ -37,7 +38,7 @@ export default function PricingPage() {
       </section>
       <section className="mkt-section pr-main">
         <div className="mkt-container">
-          <PricingExperience yearlyAvailable={yearlyAvailable()} />
+          <PricingExperience yearlyAvailable={yearlyAvailable()} promo={startactieEnabled()} />
         </div>
       </section>
       <Faq items={FAQ} heading="Veelgestelde vragen over abonnementen" />

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { PromoPrice } from "./promo-price";
+import { startactieEnabled } from "@/lib/promo";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
@@ -355,7 +357,7 @@ export function HomePricing() {
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-price-title">Drie pakketten, maandelijks opzegbaar.</h2>
-          <p>Prijzen per maand, exclusief btw. Tijdens de besloten beta betalen deelnemers niets.</p>
+          <p>Prijzen per maand, exclusief btw. Nu met startactie: de eerste 3 maanden gratis.</p>
         </Reveal>
         <Reveal>
           <ul className="home-plans fx-stack">
@@ -378,9 +380,13 @@ export function HomePricing() {
                       {p.users} {p.users === 1 ? "gebruiker" : "gebruikers"}
                     </small>
                   </div>
-                  <p className="home-plan-price">
-                    <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
-                  </p>
+                  {startactieEnabled() ? (
+                    <PromoPrice monthlyPrice={p.monthlyPrice} />
+                  ) : (
+                    <p className="home-plan-price">
+                      <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
+                    </p>
+                  )}
                   <ul>
                     {p.highlights.slice(0, 4).map((h) => (
                       <li key={h}>
