@@ -293,9 +293,17 @@ export const relativeTime = (iso: string, now = new Date()) => {
  * Dashboard greeting for the active workspace, without any AI call:
  * the business name, else the user's first name, else a general welcome.
  */
-export function dashboardGreeting(businessName?: string | null, firstName?: string | null) {
+/** Groet op tijd van de dag (browsertijd): goedemorgen, -middag, -avond, -nacht. */
+export function timeGreeting(hour: number) {
+  if (hour >= 6 && hour < 12) return "Goedemorgen";
+  if (hour >= 12 && hour < 18) return "Goedemiddag";
+  if (hour >= 18) return "Goedenavond";
+  return "Goedenacht";
+}
+
+export function dashboardGreeting(businessName?: string | null, firstName?: string | null, hour = new Date().getHours()) {
   const name = (businessName || "").trim() || (firstName || "").trim();
-  return name ? "Welkom, " + name : "Welkom bij Mafix";
+  return timeGreeting(hour) + (name ? ", " + name : "");
 }
 
 export const DASHBOARD_INTRO = "Bekijk hoe je bedrijf ervoor staat en bepaal je volgende stap.";

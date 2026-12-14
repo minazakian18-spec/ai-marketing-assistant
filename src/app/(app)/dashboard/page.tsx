@@ -83,6 +83,16 @@ export default function Dashboard() {
       title={dashboardGreeting(data.profile.name, data.account.firstName)}
       subtitle={today + " · " + DASHBOARD_INTRO}
       className="dash"
+      icon={
+        <span className="page-header-icon dash-logo" aria-hidden="true">
+          {data.profile.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={data.profile.logo} alt="" />
+          ) : (
+            <span>{(data.profile.name || data.account.firstName || "M").trim().charAt(0).toUpperCase()}</span>
+          )}
+        </span>
+      }
       actions={
         <button type="button" className="button secondary" aria-expanded={customizing} aria-controls="dash-custom" onClick={() => setCustomizing(!customizing)}>
           <SlidersHorizontal size={15} aria-hidden="true" />

@@ -130,3 +130,8 @@
     display: none;
   }
 }
+
+/* Dashboard-kop: logo van het bedrijf (of eerste letter) i.p.v. het module-icoon */
+.page-header-icon.dash-logo { overflow: hidden; padding: 0; }
+.page-header-icon.dash-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.page-header-icon.dash-logo > span { font-weight: 700; font-size: 1.1rem; color: #5b21b6; }

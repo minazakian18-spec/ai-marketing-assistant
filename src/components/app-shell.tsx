@@ -1,4 +1,5 @@
 "use client";
+import { shortName } from "@/lib/short-name";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { usePathname } from "next/navigation";
@@ -221,7 +222,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
                   aria-hidden="true"
                 />
                 <span className="sidebar-head-text">
-                  <strong>{workspaceName || "Mafix"}</strong>
+                  <strong title={workspaceName || undefined}>{workspaceName ? shortName(workspaceName) : "Mafix"}</strong>
                   {workspaceName && <small>Mafix</small>}
                 </span>
               </Link>

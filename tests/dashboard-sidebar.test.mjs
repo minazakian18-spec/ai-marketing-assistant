@@ -6,12 +6,12 @@ import { serverLoader } from "./helpers/server-loader.mjs";
 
 // Dashboard greeting and the sidebar fold button (spec §4 and §5).
 
-test("dashboard: 'Welkom, {bedrijfsnaam}', then the first name, then a generic greeting; no hardcoded names", () => {
+test("dashboard: 'Goedemorgen/-middag/-avond, {bedrijfsnaam}', then the first name, then a generic greeting; no hardcoded names", () => {
   const { dashboardGreeting, DASHBOARD_INTRO } = serverLoader({})("src/lib/dashboard-data.ts");
-  assert.equal(dashboardGreeting("Bakkerij Zon", "Sam"), "Welkom, Bakkerij Zon");
-  assert.equal(dashboardGreeting("  ", "Sam"), "Welkom, Sam");
-  assert.equal(dashboardGreeting("", ""), "Welkom bij Mafix");
-  assert.equal(dashboardGreeting(null, undefined), "Welkom bij Mafix");
+  assert.equal(dashboardGreeting("Bakkerij Zon", "Sam", 9), "Goedemorgen, Bakkerij Zon");
+  assert.equal(dashboardGreeting("  ", "Sam", 14), "Goedemiddag, Sam");
+  assert.equal(dashboardGreeting("", "", 20), "Goedenavond");
+  assert.equal(dashboardGreeting(null, undefined, 3), "Goedenacht");
   assert.ok(DASHBOARD_INTRO.length < 90, "short subtitle");
   const page = fs.readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
   assert.match(page, /dashboardGreeting\(data\.profile\.name, data\.account\.firstName\)/, "follows the active workspace's profile");

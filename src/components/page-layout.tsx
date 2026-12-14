@@ -45,10 +45,10 @@ function ModuleIcon() {
 
 type Back = { href: string; label: string };
 
-export function PageHeader({ title, subtitle, actions, back }: { title: string; subtitle?: ReactNode; actions?: ReactNode; back?: Back }) {
+export function PageHeader({ title, subtitle, actions, back, icon }: { title: string; subtitle?: ReactNode; actions?: ReactNode; back?: Back; icon?: ReactNode }) {
   return (
     <header className="page-header">
-      <ModuleIcon />
+      {icon ?? <ModuleIcon />}
       <div className="page-header-text">
         {back && (
           <Link href={back.href} className="page-header-back">
@@ -74,6 +74,7 @@ export function PageLayout({
   subtitle,
   actions,
   back,
+  icon,
   fill = false,
   className = "",
   children,
@@ -83,13 +84,15 @@ export function PageLayout({
   actions?: ReactNode;
   /** Sub-pages (a step inside a module): a small link back above the title. */
   back?: Back;
+  /** Eigen icoon in de kop in plaats van het module-icoon (bijv. bedrijfslogo). */
+  icon?: ReactNode;
   fill?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <div className={"page-layout" + (fill ? " is-fill" : "")}>
-      <PageHeader title={title} subtitle={subtitle} actions={actions} back={back} />
+      <PageHeader title={title} subtitle={subtitle} actions={actions} back={back} icon={icon} />
       <div className={"page-body" + (className ? " " + className : "")}>{children}</div>
     </div>
   );
