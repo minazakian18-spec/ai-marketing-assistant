@@ -5,6 +5,7 @@ import "./globals.css";
 import "./brand.css";
 import "./typography.css";
 import "./fx.css";
+import "./fx-app.css";
 // One typeface for the whole product. Inter's optical-size axis gives large
 // headings its display cut automatically (font-optical-sizing: auto), so no
 // second display font is loaded. next/font self-hosts it with a size-adjusted

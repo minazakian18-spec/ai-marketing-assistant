@@ -1,0 +1,64 @@
+/* Micro-interacties in de software (app-shell). Subtiel gehouden; uit bij
+   prefers-reduced-motion. Keyframes komen uit fx.css. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1: 3D-tilt light — kaarten en snelle acties komen iets naar voren */
+  .app-shell :is(.quick-action, .dash-card, .ct-card, .pw-card, .rvs-card) {
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease;
+  }
+  .app-shell :is(.quick-action, .dash-card, .ct-card, .pw-card, .rvs-card):hover {
+    transform: perspective(800px) translateY(-3px) rotateX(1.5deg);
+    box-shadow: 0 14px 30px -18px rgba(91, 63, 214, .45);
+  }
+
+  /* 2: number pop-in — KPI-cijfers */
+  .app-shell :is(.rvs-kpi strong, .mx-stat strong, .import-stat strong, .ew-sent-metric strong) {
+    display: inline-block;
+    animation: fx-app-num .6s cubic-bezier(.3,1.5,.5,1) both;
+  }
+
+  /* 13: text reveal — paginatitel */
+  .app-shell .main-shell main h1 { animation: fx-app-rise .45s ease-out both; }
+
+  /* 7 + 6: success check / icon swap — opslaan-status */
+  .app-shell .save-indicator.is-saved svg { animation: fx-check-pop .45s cubic-bezier(.3,1.6,.5,1); }
+  .app-shell .save-indicator.is-saving svg { animation: fx-app-spin .8s linear infinite; }
+
+  /* 10: error shake — foutmeldingen */
+  .app-shell :is(.form-error, .si-error, .rs-error, .mdx-field-error, .save-indicator.is-error, [role="alert"]) {
+    animation: fx-shake .45s ease-in-out;
+  }
+
+  /* 12 + 15: skeleton loader met organische glans */
+  .app-shell :is(.ui-skeleton, .skeleton-line, .seo-skeleton, .ins-skeleton, .admin-skeleton) {
+    position: relative;
+    overflow: hidden;
+  }
+  .app-shell :is(.ui-skeleton, .skeleton-line, .seo-skeleton, .ins-skeleton, .admin-skeleton)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: fx-app-sheen 1.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* 16: dropdown morph — menu's */
+  .app-shell :is(.ui-menu-list, .ui-menu [role="menu"]) {
+    transform-origin: top right;
+    animation: fx-morph .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+
+  /* Knoppen: korte indruk bij klikken */
+  .app-shell :is(.button, button.primary, .ui-icon-button):active:not(:disabled) { transform: scale(.97); }
+  .app-shell :is(.button, .ui-icon-button) { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+
+  /* 19: learn more hover — pijl-links */
+  .app-shell a:has(> svg.lucide-arrow-right) svg { transition: transform .2s ease; }
+  .app-shell a:has(> svg.lucide-arrow-right):hover svg { transform: translateX(3px); }
+}
+
+@keyframes fx-app-num { from { opacity: 0; transform: translateY(6px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes fx-app-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fx-app-spin { to { transform: rotate(360deg); } }
+@keyframes fx-app-sheen { to { transform: translateX(100%); } }
