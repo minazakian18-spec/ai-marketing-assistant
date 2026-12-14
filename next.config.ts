@@ -33,7 +33,18 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // HTML nooit lang in de CDN bewaren: na een deploy verwijst oude HTML
+        // anders naar CSS-bestanden die niet meer bestaan (pagina zonder opmaak).
+        source: "/((?!_next/static|_next/image|favicon|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+    ];
   },
   experimental: {
     // Build workers (page-data collection and static generation). By default
