@@ -5,10 +5,10 @@ import { readFileSync } from "node:fs";
 const layout = readFileSync(new URL("../src/app/(app)/layout.tsx", import.meta.url), "utf8");
 const theme = readFileSync(new URL("../src/app/app-theme.css", import.meta.url), "utf8");
 
-test("design system: app-theme.css is the last stylesheet of the app layout", () => {
+test("design system: app-theme.css, then the hPanel layer, are the last stylesheets of the app layout", () => {
   const imports = [...layout.matchAll(/^import "(\.\.\/[^"]+\.css)";$/gm)].map((m) => m[1]);
   assert.ok(imports.length > 5);
-  assert.equal(imports.at(-1), "../app-theme.css");
+  assert.deepEqual(imports.slice(-2), ["../app-theme.css", "../hpanel.css"]);
 });
 
 test("design system: every content status has its own meaning colour", () => {

@@ -13,8 +13,8 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AgentProvider } from "@/components/agent/agent-provider";
-import { AgentLauncher } from "@/components/agent/agent-launcher";
-import { AgentPanel } from "@/components/agent/agent-panel";
+import { AgentFullscreen } from "@/components/agent/agent-fullscreen";
+import { AgentSidebarButton } from "@/components/agent/agent-sidebar-button";
 import { navigationPath, SIDEBAR_COOKIE } from "@/lib/navigation";
 import { GlobalSearch } from "@/components/global-search";
 import {
@@ -245,6 +245,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
               <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>}
           </div>
+          <AgentSidebarButton onOpen={() => setOpen(false)} />
           <SidebarNavigation onNavigate={() => setOpen(false)} />
           <div className="sidebar-bottom">
             <SystemNavigation onNavigate={() => setOpen(false)} />
@@ -274,7 +275,6 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
                 <GlobalSearch />
               </div>
               <div className="topbar-right">
-                <AgentLauncher />
                 <AccountMenu />
               </div>
             </div>
@@ -285,7 +285,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             </div>
           </main>
         </div>
-        <AgentPanel />
+        <AgentFullscreen />
       </div>
     </AgentProvider>
   );

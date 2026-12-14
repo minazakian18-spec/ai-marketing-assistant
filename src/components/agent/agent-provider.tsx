@@ -65,9 +65,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   // Ctrl/⌘ + K is the page search in the top bar.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j" && !e.shiftKey && !e.altKey && pathname !== "/agent") {
+      const k = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && (k === "j" || k === "k") && !e.shiftKey && !e.altKey && pathname !== "/agent") {
         e.preventDefault();
-        setPanelOpen((o) => !o);
+        setPanelOpen(k === "k" ? true : (o) => !o);
       }
     };
     document.addEventListener("keydown", key);

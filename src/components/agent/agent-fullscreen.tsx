@@ -1,0 +1,220 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUp, X } from "lucide-react";
+import { useWorkspace } from "@/components/workspace-provider";
+import { Markdown } from "./markdown";
+import { useAgent } from "./agent-provider";
+
+// Fullscreen "Vraag Mafix"-scherm (stijl Hostinger hPanel). Gebruikt de
+// bestaande Mafix Agent-backend (POST /api/agent): het gesprek wordt op de
+// server bewaard en de geschiedenis gaat mee via conversationId.
+
+type Msg = { id: string; role: "user" | "assistant"; content: string; failed?: boolean };
+
+const SUGGESTIONS = ["Schrijf een Instagram-post voor deze week", "Hoe staan mijn reviews ervoor?", "Geef me 3 ideeën voor een nieuwsbrief", "Wat moet ik vandaag als eerste doen?"];
+
+/** De mascotte: paarse blob met ogen die de muis volgen. */
+export function MafixBlob({ size = 110, thinking = false, follow = true }: { size?: number; thinking?: boolean; follow?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!follow) return;
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const move = (e: MouseEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / 200) * 14;
+        el.style.setProperty("--eye-x", ((dx / d) * k).toFixed(1) + "px");
+        el.style.setProperty("--eye-y", ((dy / d) * k).toFixed(1) + "px");
+      });
+    };
+    window.addEventListener("mousemove", move);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("mousemove", move);
+    };
+  }, [follow]);
+  return (
+    <div ref={ref} className={"mx-blob" + (thinking ? " is-thinking" : "")} style={{ ["--blob" as string]: size + "px" }} aria-hidden="true">
+      <span className="mx-blob-eyes">
+        <i />
+        <i />
+      </span>
+    </div>
+  );
+}
+
+/** Klein icoontje voor de knop in de zijbalk. */
+export function MafixBlobIcon() {
+  return (
+    <span className="mx-blob-icon" aria-hidden="true">
+      <i />
+      <i />
+    </span>
+  );
+}
+
+export function AgentFullscreen() {
+  const { panelOpen, closePanel, setActivity } = useAgent();
+  const { data } = useWorkspace();
+  const firstName = (data.account.firstName || "").trim().split(/\s+/)[0];
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    opener.current = document.activeElement;
+    const t = window.setTimeout(() => input.current?.focus(), 50);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePanel();
+    };
+    document.addEventListener("keydown", key);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = "";
+      (opener.current as HTMLElement | null)?.focus?.();
+    };
+  }, [panelOpen, closePanel]);
+
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
+  }, [messages, sending]);
+
+  const grow = () => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 200) + "px";
+  };
+
+  const send = useCallback(
+    async (raw: string) => {
+      const q = raw.trim();
+      if (!q || sending) return;
+      setText("");
+      requestAnimationFrame(grow);
+      setMessages((m) => [...m, { id: "u" + Date.now(), role: "user", content: q }]);
+      setSending(true);
+      setActivity("thinking");
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+          body: JSON.stringify({ text: q, conversationId: conversationId || undefined }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (body.conversation?.id) setConversationId(body.conversation.id);
+        const reply =
+          body.configured === false
+            ? "Mafix Agent is nog niet met een AI-model verbonden."
+            : body.reply?.content || body.error || "Je vraag kon niet worden verstuurd. Probeer het opnieuw.";
+        setMessages((m) => [...m, { id: "a" + Date.now(), role: "assistant", content: reply, failed: !res.ok || !body.reply }]);
+      } catch {
+        setMessages((m) => [...m, { id: "a" + Date.now(), role: "assistant", content: "Geen verbinding. Probeer het opnieuw.", failed: true }]);
+      } finally {
+        setSending(false);
+        setActivity("idle");
+      }
+    },
+    [sending, conversationId, setActivity],
+  );
+
+  if (!panelOpen) return null;
+  const started = messages.length > 0;
+
+  return (
+    <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
+      <div className={"mx-agent" + (started ? " is-chatting" : "")} role="dialog" aria-modal="true" aria-label="Vraag Mafix">
+        <div className="mx-agent-top">
+          {conversationId && (
+            <Link href={"/agent?c=" + conversationId} className="mx-agent-link" onClick={closePanel}>
+              Gesprek openen in Mafix Agent
+            </Link>
+          )}
+          <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mx-agent-body" ref={list}>
+          <div className="mx-agent-hero">
+            <MafixBlob size={started ? 56 : 110} thinking={sending} />
+            {!started && (
+              <>
+                <h2>Hallo{firstName ? " " + firstName : ""} 👋</h2>
+                <p>Waar kan ik je vandaag mee helpen?</p>
+                <div className="mx-agent-chips">
+                  {SUGGESTIONS.map((s) => (
+                    <button key={s} type="button" onClick={() => void send(s)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          {started && (
+            <ol className="mx-agent-msgs" aria-live="polite">
+              {messages.map((m) => (
+                <li key={m.id} className={"is-" + m.role + (m.failed ? " is-failed" : "")}>
+                  {m.role === "assistant" ? <Markdown text={m.content} /> : m.content}
+                </li>
+              ))}
+              {sending && (
+                <li className="is-assistant is-typing" aria-label="Mafix denkt na">
+                  <span />
+                  <span />
+                  <span />
+                </li>
+              )}
+            </ol>
+          )}
+        </div>
+
+        <form
+          className="mx-agent-input"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(text);
+          }}
+        >
+          <textarea
+            ref={input}
+            rows={1}
+            value={text}
+            maxLength={1500}
+            aria-label="Vraag Mafix iets"
+            placeholder="Vraag Mafix iets…"
+            onChange={(e) => {
+              setText(e.target.value);
+              grow();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void send(text);
+              }
+            }}
+          />
+          <button type="submit" className="mx-agent-send" aria-label="Versturen" disabled={!text.trim() || sending}>
+            <ArrowUp size={18} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

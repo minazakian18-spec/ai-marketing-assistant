@@ -7,8 +7,8 @@ import { accountGroups } from "@/components/account/account-nav";
 
 // Jump to any page or setting: type a few letters, pick with the arrow keys,
 // Enter opens it. Real navigation only; it does not search content.
-// Ctrl/⌘ + K focuses the field from anywhere; "/" does too outside a text
-// field. (Ctrl/⌘ + J opens the Mafix Agent.)
+// "/" focuses the field outside a text field. (Ctrl/⌘ + K en Ctrl/⌘ + J
+// openen "Vraag Mafix".)
 type Entry = { href: string; label: string; group: string; hint?: string; keywords?: string };
 
 const KEYWORDS: Record<string, string> = {
@@ -85,12 +85,6 @@ export function GlobalSearch() {
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        input.current?.focus();
-        input.current?.select();
-        return;
-      }
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -131,7 +125,7 @@ export function GlobalSearch() {
         className="gs-input"
         role="combobox"
         aria-label="Zoek een pagina of instelling"
-        aria-keyshortcuts="Control+K Meta+K"
+        aria-keyshortcuts="/"
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
@@ -168,7 +162,7 @@ export function GlobalSearch() {
       />
       {!open && (
         <kbd className="gs-kbd" aria-hidden="true">
-          {mac ? "⌘" : "Ctrl"} K
+          /
         </kbd>
       )}
       {open && (

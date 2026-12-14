@@ -22,6 +22,11 @@ import "../minimal.css";
 import "../soft.css";
 import "../theme.css";
 import "../app-theme.css";
+import "../hpanel.css";
+import { DM_Sans } from "next/font/google";
+
+// DM Sans alleen voor de ingelogde app (hPanel-stijl).
+const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
 // The logged-in workspace is private: never indexed.
 export const metadata: Metadata = {
   title: { default: "Mafix", template: "%s | Mafix" },
@@ -48,10 +53,12 @@ export default async function AppGroupLayout({
   const sidebarCollapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
   const theme = saved === "donker" || saved === "paars" ? saved : "licht";
   return (
+    <div className={dmSans.variable} style={{ display: "contents" }}>
     <WorkspaceProvider demo={demo}>
       {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
       <span hidden id="mafix-theme" data-theme-flag={theme} />
       <AppShell initialCollapsed={sidebarCollapsed}>{children}</AppShell>
     </WorkspaceProvider>
+    </div>
   );
 }
