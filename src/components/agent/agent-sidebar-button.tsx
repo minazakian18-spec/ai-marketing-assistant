@@ -6,6 +6,7 @@ import { MafixBlobIcon } from "./agent-fullscreen";
 export function AgentSidebarButton({ onOpen }: { onOpen?: () => void }) {
   const { openPanel, panelOpen } = useAgent();
   return (
+    <div className="mx-ask-wrap">
     <button
       type="button"
       className="mx-ask-button"
@@ -21,5 +22,6 @@ export function AgentSidebarButton({ onOpen }: { onOpen?: () => void }) {
       <MafixBlobIcon />
       <span>Vraag Mafix</span>
     </button>
+    </div>
   );
 }

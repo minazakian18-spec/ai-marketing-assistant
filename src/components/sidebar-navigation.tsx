@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ChevronDown, ShieldCheck } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import {
   isActive,
@@ -49,6 +49,25 @@ function Item({
 export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
   const path = navigationPath(usePathname());
   const unread = useInboxUnread();
+  // Groepen in- en uitklappen (zoals hPanel); onthouden in deze browser.
+  const [closed, setClosed] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      setClosed(JSON.parse(window.localStorage.getItem("mafix.nav.closed") || "[]"));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const toggle = (label: string) =>
+    setClosed((c) => {
+      const next = c.includes(label) ? c.filter((x) => x !== label) : [...c, label];
+      try {
+        window.localStorage.setItem("mafix.nav.closed", JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
   return (
     <nav className="side-nav" aria-label="Hoofdnavigatie">
       {navigationGroups.map((group, i) => (
@@ -57,8 +76,20 @@ export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
           aria-label={group.label || "Overzicht"}
           key={group.label || i}
         >
-          {group.label && <h2 className="side-nav-label">{group.label}</h2>}
-          {group.items.map((item) => (
+          {group.label && (
+            <h2 className="side-nav-label">
+              <button
+                type="button"
+                className="side-nav-toggle"
+                aria-expanded={!closed.includes(group.label)}
+                onClick={() => toggle(group.label!)}
+              >
+                {group.label}
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+            </h2>
+          )}
+          {(!group.label || !closed.includes(group.label) || group.items.some((item) => isActive(item.href, path))) && group.items.map((item) => (
             <Item
               key={item.href}
               item={item}
