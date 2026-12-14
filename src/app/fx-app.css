@@ -1,15 +1,6 @@
 /* Micro-interacties in de software (app-shell). Subtiel gehouden; uit bij
    prefers-reduced-motion. Keyframes komen uit fx.css. */
 @media (prefers-reduced-motion: no-preference) {
-  /* 1: 3D-tilt light — kaarten en snelle acties komen iets naar voren */
-  .app-shell :is(.quick-action, .dash-card, .ct-card, .pw-card, .rvs-card) {
-    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease;
-  }
-  .app-shell :is(.quick-action, .dash-card, .ct-card, .pw-card, .rvs-card):hover {
-    transform: perspective(800px) translateY(-3px) rotateX(1.5deg);
-    box-shadow: 0 14px 30px -18px rgba(91, 63, 214, .45);
-  }
-
   /* 2: number pop-in — KPI-cijfers */
   .app-shell :is(.rvs-kpi strong, .mx-stat strong, .import-stat strong, .ew-sent-metric strong) {
     display: inline-block;

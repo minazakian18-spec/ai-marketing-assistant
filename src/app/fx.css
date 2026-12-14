@@ -652,3 +652,21 @@ html { scroll-behavior: smooth; }
 .home-plan-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
 .home-plan-link:focus-visible { outline: none; }
 .home-plan-link:focus-visible::after { outline: 3px solid #7c3aed; outline-offset: 3px; }
+
+/* Geen bewegende blokken bij hover (op verzoek, december 2026): kaarten,
+   tegels en pakketten blijven stil staan; alleen schaduw/rand mag veranderen. */
+@media (hover: hover) {
+  .fx-stack > li, .fx-stack:hover > li, .fx-stack > li:hover,
+  .mkt .fx-stack > li.is-recommended:hover,
+  .mkt .fx-stack:hover > li.is-recommended:not(:hover),
+  .hs-biz:hover, .hs-core-card:hover, .ft-card:hover, .int-tile:hover, .pt-plan:hover,
+  .ig-quick-grid button:hover, .ig-mode-selector button:hover,
+  .dash-recent-row:hover, .upcoming-row:hover,
+  .command-kpi:hover, .channel-kpis > article:hover, .stat-card:hover,
+  .dash-recent-row:hover .artwork, .dash-recent-row:hover .email-thumbnail,
+  .cal-unplanned-list button:hover, .pr-card:hover, .home-plans > li:hover {
+    transform: none !important;
+  }
+  .fx-stack:hover > li { opacity: 1 !important; }
+  .fx-tilt, .fx-tilt.is-tilting { transform: none !important; }
+}

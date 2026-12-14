@@ -8,11 +8,13 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- 3D tilt: follows the pointer on devices with a fine pointer ---------- */
+const TILT_OFF: boolean = true;
 export function Tilt({ children, className = "", max = 6 }: { children: ReactNode; className?: string; max?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    // Uitgezet op verzoek: blokken bewegen niet meer mee met de muis.
+    if (TILT_OFF || !el || reduced() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
