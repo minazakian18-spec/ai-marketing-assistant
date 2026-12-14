@@ -8,6 +8,17 @@ import { useEffect } from "react";
 export function ErrorScreen({ error }: { error?: unknown }) {
   useEffect(() => {
     if (error) console.error(error);
+    // Oude pagina na een update (ChunkLoadError): één keer zelf herladen.
+    const msg = String((error as { name?: string; message?: string })?.name ?? "") + " " + String((error as { message?: string })?.message ?? "");
+    if (/ChunkLoadError|Loading (CSS )?chunk|Failed to fetch dynamically imported module/i.test(msg)) {
+      try {
+        const last = Number(sessionStorage.getItem("mafix-stale-reload") || 0);
+        if (Date.now() - last > 60000) {
+          sessionStorage.setItem("mafix-stale-reload", String(Date.now()));
+          window.location.reload();
+        }
+      } catch {}
+    }
   }, [error]);
   const btn = {
     display: "inline-flex",
