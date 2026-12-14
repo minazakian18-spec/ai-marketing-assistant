@@ -645,3 +645,10 @@ input[type="checkbox"]:checked {
 .pr-demo-link { display: block; margin-top: 8px; text-align: center; font-size: .9rem; font-weight: 600; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Pakketkaart op de homepage: hele kaart klikbaar naar /pricing */
+.home-plan-clickable { position: relative; cursor: pointer; }
+.home-plan-link { color: inherit; text-decoration: none; }
+.home-plan-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.home-plan-link:focus-visible { outline: none; }
+.home-plan-link:focus-visible::after { outline: 3px solid #7c3aed; outline-offset: 3px; }

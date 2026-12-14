@@ -364,9 +364,13 @@ export function HomePricing() {
             {PLAN_IDS.map((id) => {
               const p = PLANS[id];
               return (
-                <li key={id} className={p.recommended ? "is-recommended" : undefined}>
+                <li key={id} className={"home-plan-clickable" + (p.recommended ? " is-recommended" : "")}>
                   <div className="home-plan-top">
-                    <h3>{p.name}</h3>
+                    <h3>
+                      <Link href="/pricing" className="home-plan-link">
+                        {p.name}
+                      </Link>
+                    </h3>
                     <span className={"home-plan-badge is-" + id}>{PLAN_BADGE[id]}</span>
                   </div>
                   <p className="home-plan-for">{p.audience}</p>
