@@ -59,8 +59,12 @@ export function MafixBlobIcon() {
   );
 }
 
-export function AgentFullscreen() {
-  const { panelOpen, closePanel, setActivity, takeHandoff } = useAgent();
+/** mode "page": de eigen pagina /agent (standaard). mode "overlay": fullscreen pop-up. */
+export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }) {
+  const agent = useAgent();
+  const { closePanel, setActivity, takeHandoff } = agent;
+  const page = mode === "page";
+  const panelOpen = page || agent.panelOpen;
   const { data } = useWorkspace();
   const firstName = (data.account.firstName || "").trim().split(/\s+/)[0];
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -72,6 +76,10 @@ export function AgentFullscreen() {
   const opener = useRef<Element | null>(null);
 
   useEffect(() => {
+    if (page) {
+      const t = window.setTimeout(() => input.current?.focus(), 50);
+      return () => window.clearTimeout(t);
+    }
     if (!panelOpen) return;
     opener.current = document.activeElement;
     const t = window.setTimeout(() => input.current?.focus(), 50);
@@ -86,7 +94,7 @@ export function AgentFullscreen() {
       document.body.style.overflow = "";
       (opener.current as HTMLElement | null)?.focus?.();
     };
-  }, [panelOpen, closePanel]);
+  }, [panelOpen, closePanel, page]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
@@ -141,14 +149,15 @@ export function AgentFullscreen() {
   if (!panelOpen) return null;
   const started = messages.length > 0;
 
-  return (
-    <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
-      <div className={"mx-agent" + (started ? " is-chatting" : "")} role="dialog" aria-modal="true" aria-label="Vraag Mafix">
-        <div className="mx-agent-top">
-          <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
+  const panel = (
+      <div className={"mx-agent" + (page ? " is-page" : "") + (started ? " is-chatting" : "")} role={page ? "region" : "dialog"} aria-modal={page ? undefined : true} aria-label="Vraag Mafix">
+        {!page && (
+          <div className="mx-agent-top">
+            <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <div className="mx-agent-body" ref={list}>
           <div className="mx-agent-hero">
@@ -215,6 +224,11 @@ export function AgentFullscreen() {
           </button>
         </form>
       </div>
+  );
+  if (page) return panel;
+  return (
+    <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
+      {panel}
     </div>
   );
 }

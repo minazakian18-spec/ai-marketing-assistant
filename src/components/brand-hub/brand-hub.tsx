@@ -113,7 +113,6 @@ const MODULE: Record<string, { label: string; href: string }> = {
   inbox: { label: "Inbox", href: "/inbox" },
   ads: { label: "Google Ads", href: "/ads" },
   studio: { label: "Content Studio", href: "/studio" },
-  media: { label: "Video Studio", href: "/media" },
   agent: { label: "Mafix Agent", href: "/agent" },
 };
 export const USED_IN: Record<number, string[]> = {
@@ -121,8 +120,8 @@ export const USED_IN: Record<number, string[]> = {
   2: ["social", "email", "ads", "studio", "agent"],
   3: ["social", "email", "ads", "studio", "agent"],
   4: ["social", "email", "reviews", "inbox", "agent"],
-  5: ["social", "email", "media"],
-  6: ["social", "media"],
+  5: ["social", "email"],
+  6: ["social"],
   7: ["social", "email", "ads", "studio", "agent"],
 };
 // Why a missing field matters, in one line (only where the step text does not say it already).

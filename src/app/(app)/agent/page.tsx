@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+"use client";
+import { AgentFullscreen } from "@/components/agent/agent-fullscreen";
 
+// Vraag Mafix als eigen pagina (geen pop-up). Zelfde chat en backend (/api/agent).
 export default function AgentPage() {
-  redirect("/dashboard");
+  return <AgentFullscreen mode="page" />;
 }

@@ -13,7 +13,6 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AgentProvider } from "@/components/agent/agent-provider";
-import { AgentFullscreen } from "@/components/agent/agent-fullscreen";
 import { AgentSidebarButton } from "@/components/agent/agent-sidebar-button";
 import { navigationPath, SIDEBAR_COOKIE } from "@/lib/navigation";
 import { GlobalSearch } from "@/components/global-search";
@@ -285,7 +284,6 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             </div>
           </main>
         </div>
-        <AgentFullscreen />
       </div>
     </AgentProvider>
   );

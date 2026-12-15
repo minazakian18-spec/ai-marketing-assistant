@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import {
   DASHBOARD_BLOCKS,
   DASHBOARD_LAYOUT_KEY,
   DEFAULT_LAYOUT,
   isDefaultLayout,
   moveBlock,
+  moveBlockTo,
   normalizeLayout,
   toggleBlock,
   type DashboardBlock,
@@ -76,5 +77,56 @@ export function DashboardCustomizer({ layout, onChange, onClose }: { layout: Das
         </button>
       )}
     </section>
+  );
+}
+
+const DRAG_TYPE = "application/x-mafix-block";
+
+/** A dashboard block that can be dragged by its grip to a new place. The
+ *  arrows in "Aanpassen" stay the keyboard way to reorder. */
+export function DraggableBlock({ id, layout, onChange, children }: { id: DashboardBlock; layout: DashboardLayout; onChange: (l: DashboardLayout) => void; children: ReactNode }) {
+  const [armed, setArmed] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={"dash-block" + (dragging ? " is-dragging" : "") + (over ? " is-over" : "")}
+      draggable={armed}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, id);
+        e.dataTransfer.effectAllowed = "move";
+        setDragging(true);
+      }}
+      onDragEnd={() => {
+        setDragging(false);
+        setArmed(false);
+      }}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        if (!over) setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const from = e.dataTransfer.getData(DRAG_TYPE) as DashboardBlock;
+        if (from && from !== id) onChange(moveBlockTo(layout, from, id));
+      }}
+    >
+      <span
+        className="dash-block-grip"
+        title={"Sleep om " + label(id) + " te verplaatsen"}
+        aria-hidden="true"
+        onPointerDown={() => setArmed(true)}
+        onPointerUp={() => setArmed(false)}
+      >
+        <GripVertical size={16} />
+      </span>
+      {children}
+    </div>
   );
 }

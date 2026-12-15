@@ -47,7 +47,7 @@ test("best and worst posts carry reasons from the real numbers", () => {
   assert.equal(interactions(posts[0]), 340);
 });
 
-test("opportunities link to Content Studio or Video Studio", () => {
+test("opportunities link to Content Studio", () => {
   const posts = [
     post("r1", 3, 300, 40, { format: "reel", caption: "Wat vind jij?" }),
     post("r2", 10, 260, 30, { format: "reel", caption: "Welke kies jij?" }),
@@ -58,7 +58,7 @@ test("opportunities link to Content Studio or Video Studio", () => {
   const ops = opportunities(posts, "instagram", NOW);
   const format = ops.find((o) => o.id === "format");
   assert.ok(format);
-  assert.equal(format.href, "/media");
+  assert.match(format.href, /^\/studio\/maken\?/);
   const follow = ops.find((o) => o.id === "follow-up");
   assert.ok(follow.href.startsWith("/studio/maken?"));
   assert.match(new URL(follow.href, "http://x").searchParams.get("brief"), /Wat vind jij\?/);

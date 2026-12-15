@@ -53,12 +53,11 @@ export function quickCreateHref(platform: QuickPlatform, type: string, o: { brie
   return "/studio/maken?" + q;
 }
 
-/** Content Studio tabs, in working order. "video" is its own page (/media). */
+/** Content Studio tabs, in working order. */
 export const STUDIO_TABS = [
   { id: "maken", label: "Snel maken" },
   { id: "in-een", label: "Alles in één keer" },
   { id: "ideeen", label: "Ideeën" },
-  { id: "video", label: "Video Studio" },
   { id: "alles", label: "Alle content" },
   { id: "notities", label: "Notities" },
 ] as const;
@@ -66,5 +65,5 @@ export type StudioTab = (typeof STUDIO_TABS)[number]["id"];
 /** The tab for a ?tab= value; "campagne" is the old name of "Alles in één keer". */
 export function studioTab(raw: string | null): StudioTab {
   if (raw === "campagne") return "in-een";
-  return STUDIO_TABS.some((t) => t.id === raw && t.id !== "video") ? (raw as StudioTab) : "maken";
+  return STUDIO_TABS.some((t) => t.id === raw) ? (raw as StudioTab) : "maken";
 }

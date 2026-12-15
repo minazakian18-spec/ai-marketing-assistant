@@ -181,8 +181,8 @@ export function opportunities(all: SocialPost[], platform: SocialPlatform, now =
       id: "format",
       title: `${FORMAT_PLURAL[f]} werken bij jou het best`,
       detail: `Gemiddeld ${pct(fmt.avg, overall)}% meer interactie dan je andere posts (${fmt.n} posts).`,
-      cta: video ? "Maak een video in Video Studio" : "Maak dit in Content Studio",
-      href: video ? "/media" : make({ type: f === "carousel" ? "Carousel" : "Post", ...fb }),
+      cta: "Maak dit in Content Studio",
+      href: make({ type: f === "carousel" ? "Carousel" : "Post", ...fb }),
     });
   }
   const moment = standout(groups(posts, (p) => { const l = local(p.at); return l.day + ":" + dayPart(l.hour); }, (k) => k), overall);

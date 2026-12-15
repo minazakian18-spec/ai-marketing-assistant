@@ -432,7 +432,7 @@ test("admin overview: costs per provider, model and customer from registered job
     settings: S,
     now,
   });
-  assert.equal(r.totals.revenueEur, 29);
+  assert.equal(r.totals.revenueEur, 59);
   assert.equal(r.totals.mediaUsd, 20.43);
   assert.equal(r.totals.failed, 1);
   assert.deepEqual(r.open, { count: 1, credits: 9, maxUsd: 0.35, oldest: "2026-12-15T11:00:00Z" });
@@ -440,10 +440,10 @@ test("admin overview: costs per provider, model and customer from registered job
   const cafe = r.customers.find((c) => c.name === "Café");
   assert.ok(cafe.warnings.some((w) => /zonder betaald abonnement/.test(w)));
   const bakery = r.customers.find((c) => c.name === "Bakkerij");
-  assert.equal(bakery.revenueEur, 29);
-  assert.equal(bakery.contributionEur, Math.round((29 - (0.43 + 0.12) * S.eurPerUsd) * 100) / 100);
+  assert.equal(bakery.revenueEur, 59);
+  assert.equal(bakery.contributionEur, Math.round((59 - (0.43 + 0.12) * S.eurPerUsd) * 100) / 100);
   assert.equal(r.days.length, 30);
-  assert.equal(monthlyRevenue({ id: WS, name: "x" }, { workspace_id: WS, plan: "growth", status: "active", billing_interval: "year", current_period_end: null }), Math.round(69 * 0.9 * 100) / 100);
+  assert.equal(monthlyRevenue({ id: WS, name: "x" }, { workspace_id: WS, plan: "growth", status: "active", billing_interval: "year", current_period_end: null }), Math.round(99 * 0.9 * 100) / 100);
   assert.equal(monthlyRevenue({ id: WS, name: "x" }, { workspace_id: WS, plan: "growth", status: "canceled", billing_interval: "month", current_period_end: null }), 0);
 });
 
@@ -497,13 +497,12 @@ test("Video Studio: ElevenLabs stays off unless MEDIA_VOICE=on; voice tabs only 
   assert.match(video, /binnenkort/);
 });
 
-test("navigation: Video Studio lives in Content Studio", async () => {
+test("navigation: Video Studio is niet meer bereikbaar via menu of Content Studio", async () => {
   const icon = () => null;
   const path = await import("node:path");
   const nav = serverLoader({ "lucide-react": new Proxy({}, { get: () => icon }), [path.resolve("src/components/mavi.ts")]: { Mavi: icon } })("src/lib/navigation.ts");
   assert.ok(!nav.navigationGroups.flatMap((g) => g.items).some((i) => i.href === "/media"), "no separate sidebar item");
-  assert.equal(nav.isActive("/studio", "/media"), true);
   assert.equal(nav.isActive("/studio", "/mediabibliotheek"), false);
-  assert.equal(nav.pageLabel("/media"), "Video Studio");
-  assert.match(fs.readFileSync("src/app/(app)/studio/page.tsx", "utf8"), /href="\/media">Video Studio</);
+  assert.doesNotMatch(fs.readFileSync("src/app/(app)/studio/page.tsx", "utf8"), /href="\/media"/);
+  assert.match(fs.readFileSync("src/app/(app)/media/page.tsx", "utf8"), /redirect\("\/studio"\)/);
 });

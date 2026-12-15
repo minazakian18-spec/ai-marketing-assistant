@@ -34,7 +34,7 @@ test("Social media has no create button, editor or create tab left", () => {
 });
 
 test("Content Studio tabs in working order; old ?tab=campagne still works", () => {
-  assert.deepEqual(qc.STUDIO_TABS.map((t) => t.label), ["Snel maken", "Alles in één keer", "Ideeën", "Video Studio", "Alle content", "Notities"]);
+  assert.deepEqual(qc.STUDIO_TABS.map((t) => t.label), ["Snel maken", "Alles in één keer", "Ideeën", "Alle content", "Notities"]);
   assert.equal(qc.studioTab(null), "maken");
   assert.equal(qc.studioTab("campagne"), "in-een");
   assert.equal(qc.studioTab("alles"), "alles");
