@@ -16,7 +16,6 @@ import {
   Plug,
   Settings,
 } from "lucide-react";
-import { Mavi } from "@/components/mavi";
 
 export type NavItem = {
   href: string;
@@ -32,7 +31,6 @@ export const navigationGroups: NavGroup[] = [
   {
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/agent", label: "Mafix Agent", icon: Mavi },
       { href: "/inbox", label: "Inbox", icon: Inbox },
       { href: "/contacten", label: "Contacten", icon: Users },
     ],

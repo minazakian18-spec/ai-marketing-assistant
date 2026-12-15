@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, X } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -61,7 +60,7 @@ export function MafixBlobIcon() {
 }
 
 export function AgentFullscreen() {
-  const { panelOpen, closePanel, setActivity } = useAgent();
+  const { panelOpen, closePanel, setActivity, takeHandoff } = useAgent();
   const { data } = useWorkspace();
   const firstName = (data.account.firstName || "").trim().split(/\s+/)[0];
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -120,7 +119,7 @@ export function AgentFullscreen() {
         if (body.conversation?.id) setConversationId(body.conversation.id);
         const reply =
           body.configured === false
-            ? "Mafix Agent is nog niet met een AI-model verbonden."
+            ? "Vraag Mafix is nog niet met een AI-model verbonden."
             : body.reply?.content || body.error || "Je vraag kon niet worden verstuurd. Probeer het opnieuw.";
         setMessages((m) => [...m, { id: "a" + Date.now(), role: "assistant", content: reply, failed: !res.ok || !body.reply }]);
       } catch {
@@ -133,6 +132,12 @@ export function AgentFullscreen() {
     [sending, conversationId, setActivity],
   );
 
+  useEffect(() => {
+    if (!panelOpen) return;
+    const prompt = takeHandoff();
+    if (prompt) void send(prompt);
+  }, [panelOpen, send, takeHandoff]);
+
   if (!panelOpen) return null;
   const started = messages.length > 0;
 
@@ -140,11 +145,6 @@ export function AgentFullscreen() {
     <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
       <div className={"mx-agent" + (started ? " is-chatting" : "")} role="dialog" aria-modal="true" aria-label="Vraag Mafix">
         <div className="mx-agent-top">
-          {conversationId && (
-            <Link href={"/agent?c=" + conversationId} className="mx-agent-link" onClick={closePanel}>
-              Gesprek openen in Mafix Agent
-            </Link>
-          )}
           <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
             <X size={18} aria-hidden="true" />
           </button>

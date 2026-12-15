@@ -4,7 +4,7 @@
 // so a new block always appears and an old saved layout never breaks.
 
 export const DASHBOARD_BLOCKS = [
-  { id: "agent", label: "Mafix Agent" },
+  { id: "agent", label: "Vraag Mafix" },
   { id: "overview", label: "Overzicht" },
   { id: "todos", label: "Jouw to-do's" },
   { id: "channels", label: "Per kanaal" },

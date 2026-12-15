@@ -12,15 +12,13 @@ const SUGGESTIONS = [
   "Wat is mijn volgende marketingstap?",
 ];
 
-// The dashboard's Agent: one input, the primary entry point. Asking here
-// opens the persistent Mafix Agent workspace with this prompt as the first
-// message.
+// Dashboard entry point for the shared Vraag Mafix chat.
 export function AgentSurface() {
   const { ask, busy } = useAgent();
   return (
     <section className="agent-surface" aria-labelledby="agent-surface-title">
       <h2 id="agent-surface-title" className="agent-surface-label">
-        <Mavi size={14} /> Mafix Agent
+        <Mavi size={14} /> Vraag Mafix
       </h2>
       <AgentComposer
         size="large"

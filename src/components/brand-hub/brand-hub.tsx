@@ -33,6 +33,7 @@ import type { PreviewText } from "./brand-preview";
 import { StepGoals, StepIdentity, StepVisual, StepVoice } from "./brand-steps";
 import { LocationShots } from "./location-shots";
 import { WebsiteAnalyze } from "./website-analyze";
+import { useAgent } from "@/components/agent/agent-provider";
 
 // Brand Hub: a guided seven-step setup (company, products & services, audience,
 // tone of voice, house style, location photos, goals) with a summary, and an overview once the brand is set up. Existing
@@ -139,16 +140,23 @@ const FIELD_WHY: Record<string, string> = {
 };
 
 function UsedIn({ step, compact = false }: { step: number; compact?: boolean }) {
+  const { openPanel } = useAgent();
   const mods = (USED_IN[step] || []).map((k) => MODULE[k]).filter(Boolean);
   if (!mods.length) return null;
   return (
     <p className={"bh-used" + (compact ? " is-compact" : "")}>
       <span>Gebruikt in</span>
-      {mods.map((m) => (
-        <Link key={m.href} href={m.href}>
-          {m.label}
-        </Link>
-      ))}
+      {mods.map((m) =>
+        m.href === "/agent" ? (
+          <button key={m.href} type="button" onClick={openPanel}>
+            Vraag Mafix
+          </button>
+        ) : (
+          <Link key={m.href} href={m.href}>
+            {m.label}
+          </Link>
+        ),
+      )}
     </p>
   );
 }

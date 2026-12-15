@@ -22,7 +22,6 @@ const STORAGE: [string, string][] = [
   ["mafix-studio-intro-dismissed", "Onthoudt dat je de introductie van Content Studio hebt gesloten."],
   ["mafix.calendar.hidden.v1", "Onthoudt welke items je in de kalender hebt verborgen."],
   ["mafix.library.view", "Onthoudt welke weergave je in de Bibliotheek hebt gekozen."],
-  ["mafix-agent-handoff (sessionStorage)", "Geeft een opdracht door aan de Mafix Agent als je een ander scherm opent; verdwijnt als je het tabblad sluit."],
 ];
 
 const sections: LegalSection[] = [

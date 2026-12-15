@@ -1,6 +1,6 @@
 export const mockBilling = {
   plan: "Starter",
-  monthlyPrice: 29,
+  monthlyPrice: 59,
   nextInvoice: "2026-10-01",
   used: 12,
   limit: 50,
