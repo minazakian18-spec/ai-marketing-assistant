@@ -22,7 +22,7 @@ html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell * {
   box-shadow: none !important;
 }
 
-/* Paars: lavendel canvas met een diep paarse zwevende zijbalk (witte tekst);
+/* Paars: lavendel canvas met een diep paarse zijbalk (witte tekst);
    kaarten blijven wit voor contrast. */
 html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell { --app-line: #e2d8fb; background: #f1ebfd; }
 html:has(#mafix-theme[data-theme-flag="paars"]) body,

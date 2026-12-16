@@ -2,7 +2,7 @@
    vooral de design tokens om, zodat alle pagina's meegaan. Basis voor alle
    thema's; donker/paars kleuren dit in theme.css bij. De marketingsite wordt
    niet geraakt. Kenmerken: Plus Jakarta Sans, stevige koppen, radius 12-14px,
-   een lichte topbalk en een zwevende zijbalk. */
+   een lichte topbalk en een vaste zijbalk. */
 
 :root:has(#mafix-theme) .app-shell {
   --app-ink: #1d1e20;
@@ -37,7 +37,6 @@
   --mx-primary: #6d28d9;
   --mx-tertiary: #f1eefa;
   --mx-side-w: 236px;
-  --mx-side-gap: 12px;
   font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   background: #f6f5fa;
 }
@@ -215,21 +214,17 @@
 @media (max-width: 650px) { .app-shell .mx-agent .mx-agent-hero h2 { font-size: 28px; } }
 .app-shell .mx-agent .mx-agent-input textarea:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
 
-/* ---------- Zijbalk: zwevend paneel ---------- */
+/* ---------- Zijbalk: vast aan de linkerrand ---------- */
 @media (min-width: 651px) {
-  :root:has(#mafix-theme) .app-shell .sidebar {
-    top: var(--mx-side-gap); left: var(--mx-side-gap); bottom: var(--mx-side-gap);
-    height: auto; width: var(--mx-side-w);
-    border-radius: 20px;
-    box-shadow: 0 1px 2px rgba(30, 20, 60, .05), 0 12px 32px -12px rgba(30, 20, 60, .18);
-  }
-  :root:has(#mafix-theme) .app-shell:not(.is-collapsed) .main-shell { margin-left: calc(var(--mx-side-w) + var(--mx-side-gap) * 2); }
+  :root:has(#mafix-theme) .app-shell .sidebar { top: 0; left: 0; bottom: 0; height: 100dvh; width: var(--mx-side-w); border-radius: 0; box-shadow: none; }
+  :root:has(#mafix-theme) .app-shell:not(.is-collapsed) .main-shell { margin-left: var(--mx-side-w); }
   :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar { width: 64px; }
-  :root:has(#mafix-theme) .app-shell.is-collapsed .main-shell { margin-left: calc(64px + var(--mx-side-gap) * 2); }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .main-shell { margin-left: 64px; }
 }
 :root:has(#mafix-theme) .app-shell .sidebar {
   background: #fff;
-  border: 1px solid #ece9f4;
+  border: 0;
+  border-right: 1px solid #ece9f4;
   padding: 0;
   display: flex;
   flex-direction: column;
