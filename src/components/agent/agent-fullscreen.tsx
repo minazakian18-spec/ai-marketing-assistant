@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, MessageSquare, Plus, X } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { Markdown } from "./markdown";
 import { useAgent } from "./agent-provider";
@@ -9,6 +9,7 @@ import { useAgent } from "./agent-provider";
 // bestaande Mafix Agent-backend (POST /api/agent): het gesprek wordt op de
 // server bewaard en de geschiedenis gaat mee via conversationId.
 
+type Recent = { id: string; title: string; last_message_at: string };
 type Msg = { id: string; role: "user" | "assistant"; content: string; failed?: boolean };
 
 const SUGGESTIONS = ["Schrijf een Instagram-post voor deze week", "Hoe staan mijn reviews ervoor?", "Geef me 3 ideeën voor een nieuwsbrief", "Wat moet ik vandaag als eerste doen?"];
@@ -74,6 +75,43 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  const [recents, setRecents] = useState<Recent[] | null>(null);
+
+  const loadRecents = useCallback(async () => {
+    try {
+      const r = await fetch("/api/agent/conversations", { cache: "no-store" });
+      const b = await r.json().catch(() => ({}));
+      setRecents(r.ok && Array.isArray(b.conversations) ? b.conversations.slice(0, 30) : []);
+    } catch {
+      setRecents([]);
+    }
+  }, []);
+  useEffect(() => {
+    if (page) void loadRecents();
+  }, [page, loadRecents, conversationId]);
+
+  const openConversation = useCallback(async (id: string) => {
+    if (sending) return;
+    setConversationId(id);
+    setMessages([]);
+    try {
+      const r = await fetch("/api/agent/conversations/" + id, { cache: "no-store" });
+      const b = await r.json().catch(() => ({}));
+      const rows: { id: string; role: "user" | "assistant"; content: string; status?: string }[] = Array.isArray(b.messages) ? b.messages : [];
+      setMessages(rows.map((m) => ({ id: m.id, role: m.role, content: m.content, failed: m.status === "failed" })));
+    } catch {
+      setMessages([{ id: "err", role: "assistant", content: "Dit gesprek kon niet worden geladen.", failed: true }]);
+    }
+    input.current?.focus();
+  }, [sending]);
+
+  const newChat = () => {
+    if (sending) return;
+    setConversationId(null);
+    setMessages([]);
+    setText("");
+    input.current?.focus();
+  };
 
   useEffect(() => {
     if (page) {
@@ -225,7 +263,34 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
         </form>
       </div>
   );
-  if (page) return panel;
+  if (page)
+    return (
+      <div className="mx-agent-page">
+        <aside className="mx-recents" aria-label="Recente chats">
+          <button type="button" className="mx-recents-new" onClick={newChat}>
+            <Plus size={16} aria-hidden="true" /> Nieuwe chat
+          </button>
+          <h2>Recente chats</h2>
+          {recents === null ? (
+            <p className="mx-recents-empty">Laden…</p>
+          ) : recents.length === 0 ? (
+            <p className="mx-recents-empty">Nog geen gesprekken.</p>
+          ) : (
+            <ul>
+              {recents.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className={c.id === conversationId ? "is-active" : ""} aria-current={c.id === conversationId ? "true" : undefined} onClick={() => void openConversation(c.id)}>
+                    <MessageSquare size={15} aria-hidden="true" />
+                    <span>{c.title || "Naamloos gesprek"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+        {panel}
+      </div>
+    );
   return (
     <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
       {panel}

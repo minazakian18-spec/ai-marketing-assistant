@@ -302,3 +302,24 @@ a.mx-ask-button { text-decoration: none; }
 .app-shell .sidebar > .side-nav { overflow-x: hidden; }
 .app-shell.is-collapsed .sidebar > .side-nav { scrollbar-width: none; }
 .app-shell.is-collapsed .sidebar > .side-nav::-webkit-scrollbar { display: none; }
+
+/* Vraag Mafix-pagina: recente chats links */
+.app-shell .mx-agent-page { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.app-shell .mx-agent-page > .mx-agent.is-page { min-width: 0; }
+.app-shell .mx-recents { display: flex; flex-direction: column; gap: 8px; padding: 16px 12px; border: 1px solid #ebe9f0; border-radius: 20px; background: #fff; max-height: calc(100dvh - var(--app-topbar) - 48px); overflow-y: auto; position: sticky; top: 16px; }
+.app-shell .mx-recents h2 { margin: 10px 8px 2px; font-size: 13px !important; font-weight: 500 !important; color: #6b6280 !important; }
+.app-shell .mx-recents ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.app-shell .mx-recents li button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 14px; color: #2f2b3a; text-align: left; cursor: pointer; }
+.app-shell .mx-recents li button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .mx-recents li button svg { flex: none; color: #8a8299; }
+.app-shell .mx-recents li button:hover { background: #f4f4f6; }
+.app-shell .mx-recents li button.is-active { background: #f5f3ff; color: #6d28d9; font-weight: 600; }
+.app-shell .mx-recents-new { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 0; border-radius: 999px; background: #7c3aed; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.app-shell .mx-recents-new:hover { background: #6d28d9; }
+.app-shell .mx-recents-empty { margin: 4px 8px; font-size: 13px; color: #8a8299; }
+@media (max-width: 900px) { .app-shell .mx-agent-page { grid-template-columns: 1fr; } .app-shell .mx-recents { position: static; max-height: 220px; } }
+
+/* Chatbalk: één nette rand, geen binnenste vak */
+:root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-input { padding: 0; overflow: hidden; }
+:root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-input textarea { margin: 0 !important; width: 100% !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; min-height: 56px; padding: 17px 64px 17px 20px !important; }
+:root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-send { top: 50%; bottom: auto; transform: translateY(-50%); }
