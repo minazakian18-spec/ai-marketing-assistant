@@ -323,3 +323,15 @@ a.mx-ask-button { text-decoration: none; }
 :root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-input { padding: 0; overflow: hidden; }
 :root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-input textarea { margin: 0 !important; width: 100% !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; min-height: 56px; padding: 17px 64px 17px 20px !important; }
 :root:has(#mafix-theme) .app-shell .main-shell .mx-agent .mx-agent-send { top: 50%; bottom: auto; transform: translateY(-50%); }
+
+/* Menuknop altijd links van het logo, ook ingeklapt */
+.app-shell .sidebar > .sidebar-top { display: flex; flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 6px; }
+.app-shell .sidebar .sidebar-top > .sidebar-fold { order: -1; display: grid !important; place-items: center; flex: none; width: 30px !important; height: 30px !important; margin: 0; padding: 0; border-radius: 8px; }
+.app-shell .sidebar .sidebar-top > .sidebar-head { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 651px) {
+  .app-shell.is-collapsed .sidebar > .sidebar-top { width: 64px; padding: 0 4px !important; justify-content: center; gap: 2px; }
+  .app-shell.is-collapsed .sidebar .sidebar-top > .sidebar-fold { width: 26px !important; height: 30px !important; }
+  .app-shell.is-collapsed .sidebar .sidebar-top > .sidebar-head { flex: none; width: 28px !important; height: 30px !important; margin: 0 !important; }
+  .app-shell.is-collapsed .sidebar .sidebar-top > .sidebar-head img { width: 22px; height: 22px; }
+}
+@media (max-width: 650px) { .app-shell .sidebar .sidebar-top > .sidebar-fold { display: none !important; } }
