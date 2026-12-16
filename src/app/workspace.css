@@ -1015,7 +1015,7 @@ body:has(.app-shell) {
   color: var(--app-muted);
 }
 /* Mafix Agent — the dashboard surface and the full /agent page share
-   these styles. ("Vraag Mafix" fullscreen: hpanel.css.) */
+   these styles. ("Vraag Mafix" fullscreen: mafix-theme.css.) */
 
 /* Conversation */
 .agent-convo {

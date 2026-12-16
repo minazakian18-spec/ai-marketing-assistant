@@ -22,38 +22,36 @@ html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell * {
   box-shadow: none !important;
 }
 
-/* Paars: hPanel-basis met een diep paarse rand (topbalk, bovenstrook) en een
-   lavendel menu en canvas; kaarten blijven wit voor contrast. */
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell { --hp-topbar: #2a0a66; --app-line: #e2d8fb; background: #f3eefe; }
+/* Paars: lavendel canvas met een diep paarse zwevende zijbalk (witte tekst);
+   kaarten blijven wit voor contrast. */
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell { --app-line: #e2d8fb; background: #f1ebfd; }
 html:has(#mafix-theme[data-theme-flag="paars"]) body,
 html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .main-shell,
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .main-shell main { background: #f3eefe; }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .topbar,
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar,
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar > .sidebar-top { background: linear-gradient(90deg, #2a0a66, #3b0f8c); }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar > :not(.sidebar-top, .sidebar-close) { background: #e6dcfc; }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar > .sidebar-bottom { border-top-color: #d4c5f7; }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:hover { background: rgba(255,255,255,.55); }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) { background: #fff; color: #3b0f8c; }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) > svg { color: #6d28d9; }
-html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav-label { color: #5b3fa0; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .main-shell main { background: #f1ebfd; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .topbar { background: rgba(241, 235, 253, .86); border-bottom-color: #e2d8fb; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar { background: linear-gradient(180deg, #3b0f8c 0%, #2a0a66 100%); border-color: transparent; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(.sidebar-top, .sidebar-bottom) { border-color: rgba(255,255,255,.12); }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .sidebar-top :is(.sidebar-head, .sidebar-head-text strong) { color: #fff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .sidebar-top .sidebar-head-text small { color: #c9b8f7; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .sidebar-top .sidebar-fold { color: #e9e0ff; border-color: rgba(255,255,255,.2); }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar :is(.sidebar-top .sidebar-head, .sidebar-top .sidebar-fold):hover { background: rgba(255,255,255,.1); }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .mx-ask-button { background: rgba(255,255,255,.95); border-color: transparent; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item { color: #ece4ff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item > svg { background: rgba(255,255,255,.1); color: #e9e0ff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:hover > svg { background: rgba(255,255,255,.18); color: #fff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) { background: rgba(255,255,255,.14); color: #fff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) > svg { background: #fff; color: #4c1d95; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active)::before { background: #c4b5fd; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .side-nav-label { color: #c9b8f7; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .side-nav-toggle:hover { color: #fff; }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .side-nav-toggle::after { background: rgba(255,255,255,.12); }
+html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .sidebar .sidebar-bottom :is(a, button, span, strong, small, svg) { color: #ece4ff; }
 html:has(#mafix-theme[data-theme-flag="paars"]) .app-shell .main-shell :is(.ui-card, .panel, .card, .ov-card, .dash-card, .account-panel, .ig-card, .ads-card, .nl-card) { border-color: #e2d8fb; }
 
-/* Donker: de topbalk en bovenstrook worden vooraf licht gezet, zodat ze na de
-   inversie diep donker paars worden in plaats van lichtpaars. */
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .topbar,
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar,
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar > .sidebar-top { background: #f1ecfa; }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .topbar :is(.account-trigger, .mobile-toggle),
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar .sidebar-top :is(.sidebar-head, .sidebar-head-text strong, .sidebar-fold) { color: #1d1e20; border-color: rgba(0,0,0,.14); }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar .sidebar-top .sidebar-head-text small { color: rgba(0,0,0,.55); }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .topbar .gs-input { background: #fff; border-color: rgba(0,0,0,.1); color: #1d1e20; }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .topbar .gs-input::placeholder { color: rgba(0,0,0,.5); }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .topbar :is(.gs-icon, .gs-kbd) { color: rgba(0,0,0,.55); }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar > :not(.sidebar-top, .sidebar-close) { background: #e9e7ef; }
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell,
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .main-shell,
-html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .main-shell main { background: #f6f6f8; }
+/* Donker: de inversie maakt van de lichte stijl vanzelf een donkere; alleen
+   de zijbalkschaduw moet weg (die zou na inversie oplichten). */
+html:has(#mafix-theme[data-theme-flag="donker"]) .app-shell .sidebar { border-color: #e4e1ec; }
 
 /* The choice itself (components/account/theme-picker.tsx). */
 .theme-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }

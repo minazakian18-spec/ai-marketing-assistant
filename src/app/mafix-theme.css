@@ -1,6 +1,8 @@
-/* Mafix app — hPanel-stijl (december 2026). Laadt NA app-theme.css en zet
+/* Mafix app — eigen stijl (december 2026). Laadt NA app-theme.css en zet
    vooral de design tokens om, zodat alle pagina's meegaan. Basis voor alle
-   thema's; donker/paars kleuren dit in theme.css bij. De marketingsite wordt niet geraakt. */
+   thema's; donker/paars kleuren dit in theme.css bij. De marketingsite wordt
+   niet geraakt. Kenmerken: Plus Jakarta Sans, stevige koppen, radius 12-14px,
+   een lichte topbalk en een zwevende zijbalk. */
 
 :root:has(#mafix-theme) .app-shell {
   --app-ink: #1d1e20;
@@ -8,7 +10,7 @@
   --app-muted: #6b6280;
   --app-subtle: #8a8299;
   --app-bg: #ffffff;
-  --app-sunken: #f4f4f6;
+  --app-sunken: #f6f5fa;
   --app-hover: #f1f0f4;
   --app-nav: #ffffff;
   --app-line: #ebe9f0;
@@ -22,104 +24,99 @@
   --app-fs-sm: 13px;
   --app-fs-base: 14px;
   --app-fs-lg: 20px;
-  --app-fs-page: 32px;
-  --app-r-sm: 999px;
-  --app-r-md: 20px;
-  --app-r-lg: 24px;
+  --app-fs-page: 26px;
+  --app-r-sm: 10px;
+  --app-r-md: 14px;
+  --app-r-lg: 16px;
   --app-h-md: 36px;
   --app-content: 1100px;
   --app-dur: 150ms;
-  --app-radius: 20px;
+  --app-radius: 14px;
   --app-shadow-control: none;
   --app-shadow-primary: none;
-  --hp-topbar: #1a0b2e;
-  --hp-primary: #1d1e20;
-  --hp-tertiary: #f1f0f4;
-  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
-  background: #f4f4f6;
+  --mx-primary: #6d28d9;
+  --mx-tertiary: #f1eefa;
+  --mx-side-w: 236px;
+  --mx-side-gap: 12px;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  background: #f6f5fa;
 }
-:root:has(#mafix-theme) body { background: #f4f4f6; }
+:root:has(#mafix-theme) body { background: #f6f5fa; }
 :root:has(#mafix-theme) .app-shell :is(input, textarea, select, button) { font-family: inherit; }
 
 /* Achtergrond en paginabreedte */
 :root:has(#mafix-theme) .app-shell .main-shell,
-:root:has(#mafix-theme) .app-shell .main-shell main { background: #f4f4f6; }
+:root:has(#mafix-theme) .app-shell .main-shell main { background: #f6f5fa; }
 
-/* Koppen: groot en licht */
-:root:has(#mafix-theme) .app-shell .main-shell .page-header h1 { font-size: 32px; font-weight: 400; letter-spacing: -0.01em; color: #1d1e20; }
+/* Koppen: stevig */
+:root:has(#mafix-theme) .app-shell .main-shell .page-header h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: #1d1e20; }
 :root:has(#mafix-theme) .app-shell .main-shell :is(.page-header-sub, .muted, small) { color: #6b6280; }
-:root:has(#mafix-theme) .app-shell .main-shell main :is(h2, .dash-section-title) { font-size: 20px; font-weight: 500; color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .main-shell main :is(h2, .dash-section-title) { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: #1d1e20; }
 :root:has(#mafix-theme) .app-shell .main-shell main { font-size: 14px; color: #2f2b3a; }
 
-/* Topbalk donker paars */
-:root:has(#mafix-theme) .app-shell .topbar { background: var(--hp-topbar); border-bottom: 0; color: #fff; }
-:root:has(#mafix-theme) .app-shell .topbar :is(.gs-input) { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.16); color: #fff; border-radius: 999px; }
-:root:has(#mafix-theme) .app-shell .topbar .gs-input::placeholder { color: rgba(255,255,255,.7); }
-:root:has(#mafix-theme) .app-shell .topbar :is(.gs-icon, .gs-kbd) { color: rgba(255,255,255,.75); }
-:root:has(#mafix-theme) .app-shell .topbar .gs-kbd { background: rgba(255,255,255,.12); border-color: transparent; }
-:root:has(#mafix-theme) .app-shell .topbar .account-trigger { color: #fff; border-color: rgba(255,255,255,.2); background: transparent; border-radius: 999px; }
-:root:has(#mafix-theme) .app-shell .topbar .mobile-toggle { color: #fff; }
-
-/* Zijbalk wit */
-:root:has(#mafix-theme) .app-shell .sidebar { background: #fff; border-right: 1px solid #ebe9f0; }
-:root:has(#mafix-theme) .app-shell .sidebar nav a { border-radius: 12px; }
-:root:has(#mafix-theme) .app-shell .sidebar nav a.active { background: #f5f3ff; color: #6d28d9; }
-:root:has(#mafix-theme) .app-shell .sidebar .nav-badge { background: #7c3aed; color: #fff; border-radius: 999px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; }
+/* Topbalk licht, half doorzichtig boven de inhoud */
+:root:has(#mafix-theme) .app-shell .topbar { background: rgba(246, 245, 250, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #ebe8f3; color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .topbar .gs-input { background: #fff; border-color: #e6e2f0; color: #1d1e20; border-radius: 12px; }
+:root:has(#mafix-theme) .app-shell .topbar .gs-input::placeholder { color: #6b6280; }
+:root:has(#mafix-theme) .app-shell .topbar :is(.gs-icon, .gs-kbd) { color: #6b6280; }
+:root:has(#mafix-theme) .app-shell .topbar .gs-kbd { background: #f1eefa; border-color: transparent; border-radius: 6px; }
+:root:has(#mafix-theme) .app-shell .topbar .account-trigger { color: #1d1e20; border-color: #e6e2f0; background: #fff; border-radius: 12px; }
+:root:has(#mafix-theme) .app-shell .topbar .mobile-toggle { color: #1d1e20; }
 
 /* Containers en kaarten */
 :root:has(#mafix-theme) .app-shell .main-shell :is(.ui-card, .panel, .card, .ov-card, .dash-card, .account-panel, .ig-card, .ads-card, .nl-card) {
   background: #fff;
   border: 1px solid #ebe9f0;
-  border-radius: 24px;
-  box-shadow: none;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(30, 20, 60, .04);
   transition: border-color 150ms ease, background-color 150ms ease;
 }
-:root:has(#mafix-theme) .app-shell .main-shell :is(.ui-card, .panel, .card, .dash-card) :is(.ui-card, .panel, .card, li.ui-row, .dash-recent-row, .upcoming-row) { border-radius: 20px; }
+:root:has(#mafix-theme) .app-shell .main-shell :is(.ui-card, .panel, .card, .dash-card) :is(.ui-card, .panel, .card, li.ui-row, .dash-recent-row, .upcoming-row) { border-radius: 12px; }
 :root:has(#mafix-theme) .app-shell .main-shell :is(.dash-recent-row, .upcoming-row, .quick-action, .stat-card, .command-kpi, .ct-card, .rvs-card, .pw-card) {
   border: 1px solid #ebe9f0;
-  border-radius: 20px;
+  border-radius: 14px;
   background: #fff;
   box-shadow: none;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 :root:has(#mafix-theme) .app-shell .main-shell :is(.dash-recent-row, .upcoming-row, .quick-action, .stat-card, .command-kpi, .ct-card, .rvs-card, .pw-card, .ui-card):hover { border-color: #ddd6fe; }
-:root:has(#mafix-theme) .app-shell .main-shell :is(.artwork, .email-thumbnail, .thumb, .thumbnail) { border-radius: 16px; }
+:root:has(#mafix-theme) .app-shell .main-shell :is(.artwork, .email-thumbnail, .thumb, .thumbnail) { border-radius: 12px; }
 
-/* Knoppen: pill */
+/* Knoppen: afgerond vierkant */
 :root:has(#mafix-theme) .app-shell .button {
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 13.5px;
   font-weight: 600;
   box-shadow: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-:root:has(#mafix-theme) .app-shell .button.primary { background: var(--hp-primary); border-color: var(--hp-primary); color: #fff; }
-:root:has(#mafix-theme) .app-shell .button.primary:hover:not(:disabled) { background: #000; border-color: #000; }
+:root:has(#mafix-theme) .app-shell .button.primary { background: var(--mx-primary); border-color: var(--mx-primary); color: #fff; }
+:root:has(#mafix-theme) .app-shell .button.primary:hover:not(:disabled) { background: #5b21b6; border-color: #5b21b6; }
 :root:has(#mafix-theme) .app-shell .button.secondary { background: #fff; border: 1px solid #e5e3ec; color: #1d1e20; }
 :root:has(#mafix-theme) .app-shell .button.secondary:hover:not(:disabled) { background: #f7f6f9; border-color: #d9d5e3; }
-:root:has(#mafix-theme) .app-shell :is(.button.ghost, .button.tertiary) { background: var(--hp-tertiary); border-color: transparent; color: #1d1e20; }
-:root:has(#mafix-theme) .app-shell :is(.button.ghost, .button.tertiary):hover:not(:disabled) { background: #e8e6ee; }
-:root:has(#mafix-theme) .app-shell .ui-icon-button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e5e3ec; background: #fff; }
+:root:has(#mafix-theme) .app-shell :is(.button.ghost, .button.tertiary) { background: var(--mx-tertiary); border-color: transparent; color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell :is(.button.ghost, .button.tertiary):hover:not(:disabled) { background: #e6e0f7; }
+:root:has(#mafix-theme) .app-shell .ui-icon-button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e3ec; background: #fff; }
 :root:has(#mafix-theme) .app-shell .ui-icon-button:hover { background: #f7f6f9; }
 
 /* Badges */
-:root:has(#mafix-theme) .app-shell :is(.badge, .ui-badge, .soon-badge) { border-radius: 999px; }
+:root:has(#mafix-theme) .app-shell :is(.badge, .ui-badge, .soon-badge) { border-radius: 6px; }
 
 /* Velden */
 :root:has(#mafix-theme) .app-shell .main-shell :is(input, select, textarea):focus { border-color: #7c3aed; }
 
 /* Highlight-kaarten (actie/aanbieding) */
-.app-shell .hp-highlight { border-radius: 20px; border: 1px solid #f3e8c6; background: linear-gradient(120deg, #fff8dc 0%, #fffdf5 100%); }
+.app-shell .hp-highlight { border-radius: 14px; border: 1px solid #f3e8c6; background: linear-gradient(120deg, #fff8dc 0%, #fffdf5 100%); }
 .app-shell .hp-highlight.is-purple { border-color: #e9e2ff; background: linear-gradient(120deg, #f3eeff 0%, #ffffff 100%); }
 
 /* ---------- Vraag Mafix: knop in de zijbalk ---------- */
 .mx-ask-button {
   display: flex; align-items: center; gap: 10px; width: 100%;
   margin: 4px 0 12px; padding: 6px 14px 6px 6px;
-  border: 1px solid #ebe9f0; border-radius: 999px; background: #fff;
-  font: 600 14px/1.2 var(--font-dm-sans), "DM Sans", system-ui, sans-serif; color: #1d1e20;
+  border: 1px solid #ebe9f0; border-radius: 12px; background: #fff;
+  font: 600 14px/1.2 var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif; color: #1d1e20;
   cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
 .mx-ask-button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgba(124, 58, 237, .45); border-color: #ddd6fe; }
@@ -143,21 +140,21 @@
 .mx-agent {
   position: relative; flex: 1; margin: 16px; display: flex; flex-direction: column;
   background: #fff; border-radius: 20px; overflow: hidden;
-  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif; color: #1d1e20;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif; color: #1d1e20;
   animation: mx-open .22s cubic-bezier(.2, .9, .3, 1);
 }
 .mx-agent-top { position: absolute; top: 14px; right: 14px; left: 14px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; z-index: 2; pointer-events: none; }
 .mx-agent-top > * { pointer-events: auto; }
-.mx-agent-link { font-size: 13px; font-weight: 600; color: #6d28d9; text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #f5f3ff; }
+.mx-agent-link { font-size: 13px; font-weight: 600; color: #6d28d9; text-decoration: none; padding: 8px 14px; border-radius: 10px; background: #f5f3ff; }
 .mx-agent-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e5e3ec; background: #fff; display: grid; place-items: center; cursor: pointer; color: #1d1e20; transition: background-color 150ms ease; }
-.mx-agent-close:hover { background: #f4f4f6; }
+.mx-agent-close:hover { background: #f6f5fa; }
 .mx-agent-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 56px 24px 16px; }
 .mx-agent-hero { margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; transition: margin .3s ease; }
 .mx-agent.is-chatting .mx-agent-hero { margin: 0 auto 16px; }
 .mx-agent-hero h2 { margin: 28px 0 6px; font-size: 34px; font-weight: 500; letter-spacing: -0.01em; }
 .mx-agent-hero p { margin: 0; font-size: 15px; color: #6b6280; }
 .mx-agent-chips { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; }
-.mx-agent-chips button { padding: 10px 16px; border-radius: 999px; border: 1px solid #e5e3ec; background: #fff; font: 500 14px/1.3 inherit; font-family: inherit; color: #1d1e20; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.mx-agent-chips button { padding: 10px 16px; border-radius: 12px; border: 1px solid #e5e3ec; background: #fff; font: 500 14px/1.3 inherit; font-family: inherit; color: #1d1e20; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .mx-agent-chips button:hover { background: #f5f3ff; border-color: #ddd6fe; }
 .mx-agent-msgs { list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
 .mx-agent-msgs li { max-width: 85%; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; animation: mx-msg .2s ease-out; }
@@ -218,75 +215,93 @@
 @media (max-width: 650px) { .app-shell .mx-agent .mx-agent-hero h2 { font-size: 28px; } }
 .app-shell .mx-agent .mx-agent-input textarea:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
 
-/* ---------- Zijbalk in hPanel-stijl ---------- */
+/* ---------- Zijbalk: zwevend paneel ---------- */
+@media (min-width: 651px) {
+  :root:has(#mafix-theme) .app-shell .sidebar {
+    top: var(--mx-side-gap); left: var(--mx-side-gap); bottom: var(--mx-side-gap);
+    height: auto; width: var(--mx-side-w);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(30, 20, 60, .05), 0 12px 32px -12px rgba(30, 20, 60, .18);
+  }
+  :root:has(#mafix-theme) .app-shell:not(.is-collapsed) .main-shell { margin-left: calc(var(--mx-side-w) + var(--mx-side-gap) * 2); }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar { width: 64px; }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .main-shell { margin-left: calc(64px + var(--mx-side-gap) * 2); }
+}
 :root:has(#mafix-theme) .app-shell .sidebar {
-  background: #1a0b2e;
-  border-right: 0;
+  background: #fff;
+  border: 1px solid #ece9f4;
   padding: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
-/* Bovenstrook donker (zelfde hoogte als de topbalk), logo wit */
-:root:has(#mafix-theme) .app-shell .sidebar > .sidebar-top {
-  height: var(--app-topbar);
-  margin: 0;
-  padding: 0 12px 0 16px;
-  background: #1a0b2e;
-  flex: none;
-}
-:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top :is(.sidebar-head, .sidebar-head-text strong, .sidebar-head-text small, .sidebar-fold) { color: #fff; }
-:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-head-text small { color: rgba(255,255,255,.65); }
-:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-head:hover { background: rgba(255,255,255,.08); }
-:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-fold { background: transparent; border-color: rgba(255,255,255,.2); }
-:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-fold:hover { background: rgba(255,255,255,.1); }
-/* Lichtgrijs menu-vlak met afgeronde hoek linksboven */
-:root:has(#mafix-theme) .app-shell .sidebar > :not(.sidebar-top, .sidebar-close) {
-  background: #ebeaef;
-  margin: 0;
-}
-:root:has(#mafix-theme) .app-shell .sidebar > .mx-ask-wrap { padding: 14px 12px 10px; border-radius: 16px 0 0 0; }
-:root:has(#mafix-theme) .app-shell .sidebar .mx-ask-button { margin: 0; border-color: transparent; box-shadow: 0 1px 2px rgba(26,11,46,.06); }
-:root:has(#mafix-theme) .app-shell .sidebar > .side-nav { flex: 1; overflow-y: auto; padding: 4px 12px 12px; }
-:root:has(#mafix-theme) .app-shell .sidebar > .sidebar-bottom { padding: 8px 12px 12px; border-top: 1px solid #dcdae3; }
+:root:has(#mafix-theme) .app-shell .sidebar > .sidebar-top { height: 60px; margin: 0; padding: 0 12px; flex: none; border-bottom: 1px solid #f0edf6; }
+:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top :is(.sidebar-head, .sidebar-head-text strong) { color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-head-text small { color: #8a8299; }
+:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-head:hover { background: #f6f5fa; }
+:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-fold { color: #6b6280; background: transparent; border: 1px solid #ece9f4; }
+:root:has(#mafix-theme) .app-shell .sidebar .sidebar-top .sidebar-fold:hover { background: #f6f5fa; color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .sidebar > .mx-ask-wrap { padding: 12px 12px 4px; }
+:root:has(#mafix-theme) .app-shell .sidebar .mx-ask-button { margin: 0; background: linear-gradient(135deg, #f5f1ff, #fff); border-color: #e7e0fb; }
+:root:has(#mafix-theme) .app-shell .sidebar > .side-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 10px 12px; }
+:root:has(#mafix-theme) .app-shell .sidebar > .sidebar-bottom { padding: 8px 10px 10px; border-top: 1px solid #f0edf6; }
 
-/* Menu-items */
+/* Menu-items: icoon in een klein vierkantje; actief = indicator links + zacht paars */
 :root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item {
-  min-height: 38px;
-  padding: 0 12px;
-  gap: 12px;
-  border-radius: 10px;
+  position: relative;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  gap: 10px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
-  color: #1d1e20;
+  color: #3a3448;
   background: transparent;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item > svg { width: 20px; height: 20px; color: #1d1e20; stroke-width: 1.6; }
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:hover { background: rgba(255,255,255,.6); color: #1d1e20; }
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) { background: #fff; color: #1d1e20; font-weight: 600; box-shadow: 0 1px 2px rgba(26, 11, 46, .06); }
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) > svg { color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item > svg {
+  flex: none; box-sizing: content-box; width: 16px; height: 16px; padding: 6px;
+  border-radius: 8px; color: #5f5870; background: #f4f2f9; stroke-width: 1.8;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:hover { background: #f7f5fc; color: #1d1e20; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:hover > svg { background: #ede8fb; color: #5b21b6; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) { background: #f3eefe; color: #4c1d95; font-weight: 600; box-shadow: none; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active) > svg { background: #6d28d9; color: #fff; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active)::before {
+  content: ""; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: #6d28d9;
+}
 
-/* Groepskoppen met pijltje */
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav-group + .side-nav-group { margin-top: 14px; }
-:root:has(#mafix-theme) .app-shell .sidebar .side-nav-label { margin: 0 0 4px; padding: 0; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #6b6280; }
-.app-shell .side-nav-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 12px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: 8px; }
-.app-shell .side-nav-toggle:hover { color: #1d1e20; }
-.app-shell .side-nav-toggle svg { transition: transform 150ms ease; }
+/* Groepskoppen: klein, hoofdletters, letterafstand */
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav-group + .side-nav-group { margin-top: 16px; }
+:root:has(#mafix-theme) .app-shell .sidebar .side-nav-label { margin: 0 0 4px; padding: 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b6280; }
+.app-shell .side-nav-toggle { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 10px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; border-radius: 6px; }
+.app-shell .side-nav-toggle:hover { color: #4c1d95; }
+.app-shell .side-nav-toggle::after { content: ""; flex: 1; height: 1px; background: #efecf5; }
+.app-shell .side-nav-toggle svg { order: 2; width: 12px; height: 12px; opacity: .6; transition: transform 150ms ease; }
 .app-shell .side-nav-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .app-shell.is-collapsed .side-nav-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .side-nav-toggle svg, :root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item, :root:has(#mafix-theme) .app-shell .sidebar .side-nav .nav-item > svg { transition: none; }
+}
 
-/* "Vraag Mafix"-knop in het grijze vlak: witte pill */
-:root:has(#mafix-theme) .app-shell .sidebar .mx-ask-button:hover { box-shadow: 0 8px 20px -8px rgba(124, 58, 237, .45); }
+/* Ingeklapt: alleen iconen, label als tooltip (bestaat al via data-label) */
+@media (min-width: 651px) {
+  :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar .side-nav { padding: 6px 8px; }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar .side-nav .nav-item { justify-content: center; padding: 0; width: 44px; margin: 0 auto; }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar .side-nav .nav-item:is([aria-current="page"], .is-active)::before { left: -8px; }
+  :root:has(#mafix-theme) .app-shell.is-collapsed .sidebar > .sidebar-top { height: 60px; }
+}
 
 /* Vraag Mafix als eigen pagina */
-.mx-agent.is-page { margin: 0; min-height: calc(100dvh - var(--app-topbar) - 48px); border: 1px solid #ebe9f0; animation: none; }
+.mx-agent.is-page { margin: 0; min-height: calc(100dvh - var(--app-topbar) - 48px); border: 1px solid #ebe9f0; border-radius: 16px; animation: none; }
 .mx-agent.is-page .mx-agent-body { padding-top: 32px; }
 a.mx-ask-button { text-decoration: none; }
 .mx-ask-button.is-active { border-color: #ddd6fe; box-shadow: 0 0 0 2px rgba(124, 58, 237, .15); }
 
 /* Overzicht: losse kaarten met ruimte ertussen, de lijst zelf is geen kaart. */
 :root:has(#mafix-theme) .app-shell .main-shell .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:root:has(#mafix-theme) .app-shell .main-shell .ov-grid > .ov-card { padding: 20px; border: 1px solid #ebe9f0; border-radius: 20px; background: #fff; }
+:root:has(#mafix-theme) .app-shell .main-shell .ov-grid > .ov-card { padding: 20px; border: 1px solid #ebe9f0; border-radius: 16px; background: #fff; }
 
 /* Dashboard: blokken slepen aan de greep */
 .app-shell .dash-block { position: relative; border-radius: 20px; transition: opacity 150ms ease, outline-color 150ms ease; outline: 2px dashed transparent; outline-offset: 6px; }
@@ -312,9 +327,9 @@ a.mx-ask-button { text-decoration: none; }
 .app-shell .mx-recents li button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 14px; color: #2f2b3a; text-align: left; cursor: pointer; }
 .app-shell .mx-recents li button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-shell .mx-recents li button svg { flex: none; color: #8a8299; }
-.app-shell .mx-recents li button:hover { background: #f4f4f6; }
+.app-shell .mx-recents li button:hover { background: #f6f5fa; }
 .app-shell .mx-recents li button.is-active { background: #f5f3ff; color: #6d28d9; font-weight: 600; }
-.app-shell .mx-recents-new { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 0; border-radius: 999px; background: #7c3aed; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.app-shell .mx-recents-new { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .app-shell .mx-recents-new:hover { background: #6d28d9; }
 .app-shell .mx-recents-empty { margin: 4px 8px; font-size: 13px; color: #8a8299; }
 @media (max-width: 900px) { .app-shell .mx-agent-page { grid-template-columns: 1fr; } .app-shell .mx-recents { position: static; max-height: 220px; } }

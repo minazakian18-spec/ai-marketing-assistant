@@ -5,7 +5,7 @@ import { useWorkspace } from "@/components/workspace-provider";
 import { Markdown } from "./markdown";
 import { useAgent } from "./agent-provider";
 
-// Fullscreen "Vraag Mafix"-scherm (stijl Hostinger hPanel). Gebruikt de
+// Fullscreen "Vraag Mafix"-scherm (eigen Mafix-stijl). Gebruikt de
 // bestaande Mafix Agent-backend (POST /api/agent): het gesprek wordt op de
 // server bewaard en de geschiedenis gaat mee via conversationId.
 
