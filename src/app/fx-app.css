@@ -7,8 +7,6 @@
     animation: fx-app-num .6s cubic-bezier(.3,1.5,.5,1) both;
   }
 
-  /* 13: text reveal — paginatitel */
-  .app-shell .main-shell main h1 { animation: fx-app-rise .45s ease-out both; }
 
   /* 7 + 6: success check / icon swap — opslaan-status */
   .app-shell .save-indicator.is-saved svg { animation: fx-check-pop .45s cubic-bezier(.3,1.6,.5,1); }
@@ -50,6 +48,5 @@
 }
 
 @keyframes fx-app-num { from { opacity: 0; transform: translateY(6px) scale(.8); } to { opacity: 1; transform: none; } }
-@keyframes fx-app-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes fx-app-spin { to { transform: rotate(360deg); } }
 @keyframes fx-app-sheen { to { transform: translateX(100%); } }
