@@ -95,8 +95,12 @@ export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAv
                 <PromoPrice monthlyPrice={p.monthlyPrice} />
               ) : (
                 <div className="pr-price">
-                  <strong>{pr.main}</strong>
+                  <div className="pr-price-row">
+                    {yearly && <del aria-label={`Normale maandprijs ${euro(p.monthlyPrice)}`}>{euro(p.monthlyPrice)}</del>}
+                    <strong>{pr.main}</strong>
+                  </div>
                   <span>{pr.note}</span>
+                  {yearly && <span className="pr-yearly-saving">Je bespaart {euro(p.monthlyPrice * 12 - yearlyPrice(p).perYear)} per jaar</span>}
                 </div>
               )}
               <p className="pr-vat">Excl. btw</p>
