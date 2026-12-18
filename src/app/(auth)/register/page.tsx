@@ -40,7 +40,7 @@ function RegisterForm() {
   return (
     <AuthShell
       title="Maak je Mafix-account"
-      subtitle="Gebruik het e-mailadres van je goedgekeurde aanvraag. Je werkruimte wordt geactiveerd na goedkeuring en betaling."
+      subtitle="Gebruik het e-mailadres van je goedgekeurde aanvraag. Een gratis proefmaand kun je daarna zonder betaling starten."
       visualTitle="Van eerste idee naar gepubliceerde content, in minuten."
       visualBody="Vertel Mafix over je bedrijf en het regelt de rest — jij houdt overal de controle."
       footer={

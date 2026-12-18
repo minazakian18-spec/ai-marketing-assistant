@@ -3,8 +3,9 @@ import { z } from "zod";
 import { workspace, failure, sameOrigin, limited, audit, HttpError } from "@/lib/server/access";
 import { adminClient, appUrl } from "@/lib/server/supabase";
 import { stripe, priceId } from "@/lib/server/billing";
-import { STARTACTIE, startactieEligible } from "@/lib/promo";
-import { billingState, checkoutAllowed, INTERVALS, PLANS } from "@/lib/billing-state";
+import { STARTACTIE, startactieEligible, startactieEnabled, freeTrialEnd } from "@/lib/promo";
+import { billingState, checkoutAllowed, freeTrialExpired, INTERVALS, PLANS } from "@/lib/billing-state";
+import { PLANS as PLAN_DETAILS, yearlyPrice } from "@/lib/plans";
 
 // Subscription and invoices (owners only). Payments are OFF until the owner
 // sets BILLING_CHECKOUT_ENABLED=1: Mafix is not being sold yet, and beta
@@ -23,7 +24,7 @@ async function approved(workspaceId: string) {
 }
 export async function GET() {
   try {
-    const auth = await workspace(["OWNER"]);
+    const auth = await workspace(["OWNER"], { allowExpiredTrial: true });
     const { data, error } = await adminClient().from("subscriptions").select("*").eq("workspace_id", auth.workspaceId).maybeSingle();
     if (error) throw error;
     let invoices: { number: string | null; date: number; amount: number; currency: string; status: string | null; url: string | null; pdf: string | null }[] = [];
@@ -37,7 +38,7 @@ export async function GET() {
       }
     }
     const subscription = data ? { plan: data.plan, status: data.status, billing_interval: data.billing_interval, current_period_end: data.current_period_end } : null;
-    const state = billingState(subscription);
+    const state = freeTrialExpired(data) ? "canceled" : billingState(subscription);
     return NextResponse.json(
       {
         subscription,
@@ -49,6 +50,9 @@ export async function GET() {
         portal: !!data?.provider_customer_id && !!process.env.STRIPE_SECRET_KEY,
         // Yearly billing only when every yearly Stripe price is configured.
         yearly: yearlyConfigured(),
+        annualPromoEnabled: startactieEnabled(),
+        freeTrialAvailable: !data,
+        freeTrial: !!data && !data.provider_subscription_id && data.status === "trialing" && !freeTrialExpired(data),
       },
       { headers },
     );
@@ -59,21 +63,33 @@ export async function GET() {
 
 const input = z.union([
   z.object({ action: z.literal("portal") }),
+  z.object({ action: z.literal("trial"), plan: z.enum(PLANS) }),
   z.object({ action: z.literal("checkout"), plan: z.enum(PLANS), interval: z.enum(INTERVALS) }),
 ]);
 
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const auth = await workspace(["OWNER"]);
+    const auth = await workspace(["OWNER"], { allowExpiredTrial: true });
     await limited("billing:" + auth.user.id, 5);
     const body = input.parse(await request.json());
-    if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Betalen is in Mafix nog niet ingericht.");
-    const db = adminClient(),
-      client = stripe();
+    const db = adminClient();
     const { data: existing, error } = await db.from("subscriptions").select("*").eq("workspace_id", auth.workspaceId).maybeSingle();
     if (error) throw error;
     let subscription = existing;
+
+    if (body.action === "trial") {
+      if (!await approved(auth.workspaceId)) throw new HttpError(403, "Je werkruimte wacht op goedkeuring.");
+      if (subscription) throw new HttpError(409, "De gratis proefmaand is alleen beschikbaar voor nieuwe werkruimtes en kan één keer worden gebruikt.");
+      const end = freeTrialEnd();
+      const { error: trialError } = await db.from("subscriptions").insert({ workspace_id: auth.workspaceId, plan: body.plan, status: "trialing", billing_interval: "month", current_period_end: end });
+      if (trialError) throw new HttpError(409, "De proefmaand kon niet worden gestart. Controleer je abonnement of probeer het later opnieuw.");
+      await audit(auth.workspaceId, auth.user.id, "free_trial_started").catch(() => {});
+      return NextResponse.json({ ok: true, trialEndsAt: end }, { headers });
+    }
+
+    if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Betalen is in Mafix nog niet ingericht.");
+    const client = stripe();
 
     if (body.action === "portal") {
       if (!subscription?.provider_customer_id) throw new HttpError(409, "Er is nog geen betaalaccount voor deze werkruimte.");
@@ -81,9 +97,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: session.url }, { headers });
     }
 
-    const state = billingState(subscription ? { plan: subscription.plan, status: subscription.status, billing_interval: subscription.billing_interval, current_period_end: subscription.current_period_end } : null);
+    const state = freeTrialExpired(subscription) ? "canceled" : billingState(subscription ? { plan: subscription.plan, status: subscription.status, billing_interval: subscription.billing_interval, current_period_end: subscription.current_period_end } : null);
     if (!checkoutAllowed({ enabled: enabled(), approved: await approved(auth.workspaceId), state }))
-      throw new HttpError(409, state === "beta" || state === "canceled" ? "Betaalde abonnementen zijn nog niet open. Je werkruimte blijft in de beta zonder kosten." : "Beheer je bestaande abonnement via het betaalportaal.");
+      throw new HttpError(409, state === "canceled" ? "Betaalde abonnementen zijn nog niet open. Je proefmaand is afgelopen; er wordt niets afgeschreven." : state === "beta" ? "Betaalde abonnementen zijn nog niet open. Je werkruimte blijft in de beta zonder kosten." : "Beheer je bestaande abonnement via het betaalportaal.");
     if (body.interval === "year" && !yearlyConfigured()) throw new HttpError(409, "Jaarlijks betalen is nog niet beschikbaar. Kies maandelijks.");
     const price = (() => {
       try {
@@ -92,6 +108,10 @@ export async function POST(request: Request) {
         throw new HttpError(503, "Dit plan is in Mafix nog niet ingericht.");
       }
     })();
+    const configuredPrice = await client.prices.retrieve(price);
+    const expectedCents = Math.round((body.interval === "year" ? yearlyPrice(PLAN_DETAILS[body.plan]).perYear : PLAN_DETAILS[body.plan].monthlyPrice) * 100);
+    if (configuredPrice.currency.toLowerCase() !== "eur" || configuredPrice.unit_amount !== expectedCents || configuredPrice.recurring?.interval !== body.interval)
+      throw new HttpError(503, "De ingestelde Stripe-prijs komt niet overeen met de prijzenpagina. Neem contact op met Mafix voordat je betaalt.");
     if (!subscription?.provider_customer_id) {
       const customer = await client.customers.create({ email: auth.user.email, metadata: { workspace_id: auth.workspaceId } }, { idempotencyKey: "workspace-customer-" + auth.workspaceId });
       const result = await db.from("subscriptions").upsert({ workspace_id: auth.workspaceId, provider_customer_id: customer.id }, { onConflict: "workspace_id" }).select().single();
@@ -100,8 +120,8 @@ export async function POST(request: Request) {
     }
     // Startactie: alleen voor klanten die nog nooit een abonnement hadden.
     const previous = await client.subscriptions.list({ customer: subscription!.provider_customer_id, status: "all", limit: 1 });
-    // De maandactie geeft een proefperiode. De jaarprijs bevat de korting.
-    const promo = body.interval === "month" && startactieEligible(previous.data.length);
+    // Nieuwe jaarklanten krijgen eerst 90 dagen gratis; de jaarprijs bevat 10% korting.
+    const promo = body.interval === "year" && startactieEligible(previous.data.length);
     const session = await client.checkout.sessions.create(
       {
         mode: "subscription",

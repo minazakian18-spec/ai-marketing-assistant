@@ -20,6 +20,7 @@ const input = z.object({
   website: optional(300),
   industry: optional(100),
   plan: z.enum(["starter", "growth", "autopilot"]).optional(),
+  trialRequested: z.boolean().optional(),
   message: optional(2000),
   preferredTime: optional(200),
   consent: z.literal(true),
@@ -37,10 +38,10 @@ export async function POST(request: Request) {
     const bucket = createHash("sha256").update(body.email).digest("hex").slice(0, 32);
     await limited("apply:" + bucket, 3);
     await limited("apply:global", 60);
-    const { kind, consent: _consent, fax: _fax, ...fields } = body;
+    const { kind, consent: _consent, fax: _fax, trialRequested, ...fields } = body;
     void _consent;
     void _fax;
-    await submitApplication({ kind, ...fields });
+    await submitApplication({ kind, ...fields, message: trialRequested && kind === "application" ? `[Aanvraag gratis proefmaand (30 dagen)]${fields.message ? " " + fields.message : ""}`.slice(0, 2000) : fields.message });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Controleer de velden. Naam, bedrijfsnaam, een geldig e-mailadres en je toestemming zijn verplicht."));
