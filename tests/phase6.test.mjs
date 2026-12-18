@@ -65,9 +65,9 @@ test("checkout when enabled: owner only, dashboard payment methods (iDEAL possib
     const session = e.stripeCalls.find((c) => typeof c === "object");
     assert.equal(session.payment_method_types, undefined, "no card-only restriction");
     assert.equal(session.subscription_data.metadata.workspace_id, "w1");
-    // Startactie for a new customer: 90 days free and the 10% coupon.
+    // Startactie for a new customer: 90 days free at the regular monthly rate.
     assert.equal(session.subscription_data.trial_period_days, 90);
-    assert.deepEqual(session.discounts, [{ coupon: "mafix-startactie-10" }]);
+    assert.equal(session.discounts, undefined);
     assert.equal(e.tables.subscriptions[0].status ?? "incomplete", "incomplete", "nothing activated by the browser");
   } finally {
     delete process.env.BILLING_CHECKOUT_ENABLED;

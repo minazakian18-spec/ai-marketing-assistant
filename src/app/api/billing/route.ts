@@ -21,7 +21,6 @@ async function approved(workspaceId: string) {
   const { data } = await adminClient().from("workspaces").select("access_status").eq("id", workspaceId).maybeSingle();
   return !data?.access_status || data.access_status === "approved";
 }
-
 export async function GET() {
   try {
     const auth = await workspace(["OWNER"]);
@@ -101,9 +100,8 @@ export async function POST(request: Request) {
     }
     // Startactie: alleen voor klanten die nog nooit een abonnement hadden.
     const previous = await client.subscriptions.list({ customer: subscription!.provider_customer_id, status: "all", limit: 1 });
-    // Alleen bij maandelijks: jaarlijks heeft al een eigen korting (niet stapelen).
+    // De maandactie geeft een proefperiode. De jaarprijs bevat de korting.
     const promo = body.interval === "month" && startactieEligible(previous.data.length);
-    if (promo) await ensureStartactieCoupon(client);
     const session = await client.checkout.sessions.create(
       {
         mode: "subscription",
@@ -118,7 +116,6 @@ export async function POST(request: Request) {
           metadata: { workspace_id: auth.workspaceId, plan: body.plan, ...(promo ? { startactie: "1" } : {}) },
           ...(promo ? { trial_period_days: STARTACTIE.trialDays, trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } } } : {}),
         },
-        ...(promo ? { discounts: [{ coupon: STARTACTIE.couponId }] } : {}),
         success_url: appUrl() + "/account/facturatie?betaling=bezig",
         cancel_url: appUrl() + "/account/facturatie?betaling=geannuleerd",
       },
@@ -129,18 +126,5 @@ export async function POST(request: Request) {
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Kies een geldig plan en een geldige periode."));
     return failure(e);
-  }
-}
-
-// Maakt de 10%-coupon één keer aan in Stripe (vaste id, dus veilig bij herhaling).
-async function ensureStartactieCoupon(client: ReturnType<typeof stripe>) {
-  try {
-    await client.coupons.retrieve(STARTACTIE.couponId);
-  } catch {
-    await client.coupons
-      .create({ id: STARTACTIE.couponId, name: "Startactie: 10% eerste jaar", percent_off: STARTACTIE.percentOff, duration: "repeating", duration_in_months: STARTACTIE.discountMonths })
-      .catch((e: { code?: string }) => {
-        if (e?.code !== "resource_already_exists") throw e;
-      });
   }
 }

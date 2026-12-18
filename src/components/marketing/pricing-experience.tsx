@@ -74,11 +74,11 @@ export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAv
         <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
           Maandelijks betalen
         </button>
-        <button type="button" aria-pressed={yearly} disabled={!yearlyAvailable} onClick={() => setYearly(true)}>
-          Jaarlijks betalen {yearlyAvailable && <span className="pr-save">−{YEARLY_DISCOUNT_PERCENT}%</span>}
+        <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
+          Jaarlijks betalen <span className="pr-save">−{YEARLY_DISCOUNT_PERCENT}%</span>
         </button>
       </div>
-      {!yearlyAvailable && <p className="pr-period-note">Jaarlijks betalen met {YEARLY_DISCOUNT_PERCENT}% korting komt binnenkort beschikbaar.</p>}
+      {yearly && !yearlyAvailable && <p className="pr-period-note" role="status">Je bekijkt de jaarprijzen. Jaarlijks afrekenen komt binnenkort beschikbaar.</p>}
 
       {/* Plan cards */}
       <div className="pr-cards">
