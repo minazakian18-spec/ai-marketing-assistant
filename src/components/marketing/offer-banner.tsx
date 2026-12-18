@@ -1,8 +1,8 @@
 import { ArrowRight, Gift } from "lucide-react";
 import { Reveal } from "./reveal";
 
-// Startactie op de homepage: 3 maanden gratis (maandelijks opzegbaar) en
-// daarna 10% korting in het eerste jaar. Pas de tekst hier aan als de actie stopt.
+// Startactie op de homepage: 3 maanden gratis bij maandbetaling.
+// Jaarbetaling heeft 10% korting op de reguliere prijs.
 export function OfferBanner() {
   return (
     <section className="mkt-container offer" id="actie" aria-labelledby="offer-title">
@@ -12,11 +12,11 @@ export function OfferBanner() {
           <div className="offer-copy">
             <p className="offer-kicker">Startactie</p>
             <h2 id="offer-title" className="offer-title">
-              <span className="offer-big">3 maanden gratis</span> + 10% korting op je eerste jaar
+              <span className="offer-big">3 maanden gratis</span> bij maandbetaling
             </h2>
             <p className="offer-text">
-              Probeer Mafix drie maanden zonder te betalen. Niet tevreden? Gewoon opzeggen, je betaalt niets. Blijf je, dan
-              krijg je de rest van het eerste jaar 10% korting op elk pakket.
+              Probeer Mafix drie maanden zonder te betalen. Daarna betaal je de reguliere maandprijs.
+              Kies je voor jaarlijks betalen, dan krijg je 10% korting op de jaarprijs.
             </p>
           </div>
           <a href="/#prijzen" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">

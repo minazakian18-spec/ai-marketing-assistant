@@ -126,7 +126,7 @@ export default function BillingPage() {
           {b?.checkout && (
             <div className="bl-plans">
               <p className="field-note">
-                <strong>Startactie voor nieuwe klanten: de eerste 3 maanden gratis (opzegbaar), daarna 10% korting tot het eerste jaar om is.</strong>{" "}
+                <strong>Nieuwe klanten betalen bij een maandabonnement de eerste 3 maanden niets. Daarna geldt de reguliere maandprijs. Een jaarabonnement heeft 10% korting.</strong>{" "}
                 Kies een plan. Je rekent veilig af bij Stripe (onder meer kaart en iDEAL); je abonnement start pas als Stripe de betaling bevestigt. Prijzen en verschillen staan op de <Link href="/pricing">prijzenpagina</Link>.
               </p>
               {PLAN_IDS.map((id) => (

@@ -14,8 +14,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
 });
 
-// Yearly billing is only offered when every yearly Stripe price exists and
-// checkout is open; otherwise the toggle says it is coming soon.
+// The price preview is always available. Stripe needs all yearly prices
+// and open checkout before customers can pay annually.
 const yearlyAvailable = () => process.env.BILLING_CHECKOUT_ENABLED === "1" && PLAN_IDS.every((p) => !!process.env[`STRIPE_PRICE_${p.toUpperCase()}_YEAR`]);
 
 export default function PricingPage() {
