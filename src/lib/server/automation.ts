@@ -134,9 +134,13 @@ export function reviewRules(ws: { review?: unknown }): ReplyRules & { tone?: str
  * recorded once. AI costs are metered on the account of the person who gave
  * the permission.
  */
-export async function autoReplyReviews(o: { workspaceId: string; userId: string | null }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
+/** nextRun: whether the next scheduler run would act on it (at most REPLIES_PER_RUN AI replies or drafts per run). */
+export type ReviewDryRunItem = { reviewId: string; rating: number | null; action: "auto" | "draft" | "manual" | "skip"; reason: string; nextRun: boolean };
+
+export async function autoReplyReviews(o: { workspaceId: string; userId: string | null; dryRun?: ReviewDryRunItem[] }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
   const workflow = "review_auto_reply";
   if (!o.userId) {
+    if (o.dryRun) return 0;
     await record(o.workspaceId, workflow, "failed", null, "Geen eigenaar gevonden voor de AI-kosten. Zet de toestemming opnieuw aan.");
     return 1;
   }
@@ -148,7 +152,12 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
     await record(o.workspaceId, workflow, "failed", null, e instanceof HttpError ? e.message : "Reviews konden niet worden geladen.");
     return 1;
   }
-  const seen = new Set((await runs(o.workspaceId)).filter((r) => r.workflow === workflow && r.item_id).map((r) => r.item_id as string));
+  // Reviews Mafix already handled (any status), looked up by id: not limited to
+  // the latest run history, so a handled review never costs AI credits twice.
+  const ids = page.reviews.map((r) => r.id).filter(Boolean);
+  const { data: handled, error: handledError } = ids.length ? await db().from("automation_runs").select("item_id").eq("workspace_id", o.workspaceId).eq("workflow", workflow).in("item_id", ids) : { data: [], error: null };
+  if (handledError) return 0;
+  const seen = new Set((handled || []).map((r) => r.item_id as string));
   let done = 0;
   let replied = 0;
   for (const r of page.reviews) {
@@ -156,6 +165,13 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
     let decision = ratingDecision({ rating: r.rating, comment: r.comment, hasReply: !!r.reply }, rules.perRating);
     // Drafts live in the review cache; without it (migration not applied yet)
     // the review stays with the owner and no AI credit is spent.
+    if (o.dryRun) {
+      // Dry run: report the decision only. No AI call, no Google write, nothing recorded.
+      const ai = decision.action === "auto" || decision.action === "draft";
+      o.dryRun.push({ reviewId: r.id, rating: r.rating, action: decision.action, reason: decision.reason, nextRun: !ai || replied < limit });
+      if (ai) replied++;
+      continue;
+    }
     if (decision.action === "draft" && !(await cacheReady())) decision = { action: "manual", reason: "Ter goedkeuring: beantwoord deze review zelf bij Reviews." };
     if (decision.action === "skip" || decision.action === "manual") {
       // Recorded once, so the owner sees why Mafix left it; never again on later runs.
@@ -194,8 +210,32 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
  * positive Google reviews. At most `max` items per call; every action and
  * skip is recorded.
  */
-export async function runScheduled(now = Date.now(), max = 5) {
-  const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,workflow,updated_by").eq("enabled", true).in("workflow", AUTO_WORKFLOWS).limit(500);
+/** Workflows the scheduler runs; a cron job can pick a subset (e.g. only reviews). */
+export function pickWorkflows(raw: string | null | undefined) {
+  if (!raw) return AUTO_WORKFLOWS;
+  const wanted = raw.split(",").map((s) => s.trim());
+  return AUTO_WORKFLOWS.filter((w) => wanted.includes(w));
+}
+
+/** Dry run of Auto Reply: what the next run would do per review, without AI, Google writes or records. */
+export async function dryRunReviewReplies() {
+  const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,updated_by").eq("enabled", true).eq("workflow", "review_auto_reply").limit(500);
+  if (error) throw new HttpError(503, "Automatiseringen zijn nog niet ingericht.");
+  const out: { workspaceId: string; owner: boolean; items: ReviewDryRunItem[] }[] = [];
+  for (const r of rows || []) {
+    const workspaceId = r.workspace_id as string;
+    const { data: ws } = await db().from("workspaces").select("deleted_at,access_status").eq("id", workspaceId).maybeSingle();
+    if (!ws || ws.deleted_at || (ws.access_status && ws.access_status !== "approved")) continue;
+    const items: ReviewDryRunItem[] = [];
+    await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, dryRun: items }, await readWorkspace(workspaceId));
+    out.push({ workspaceId, owner: !!r.updated_by, items });
+  }
+  return { dryRun: true, workspaces: out };
+}
+
+export async function runScheduled(now = Date.now(), max = 5, workflows: string[] = AUTO_WORKFLOWS) {
+  if (!workflows.length) return { processed: 0 };
+  const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,workflow,updated_by").eq("enabled", true).in("workflow", workflows).limit(500);
   if (error) throw new HttpError(503, "Automatiseringen zijn nog niet ingericht.");
   let done = 0;
   for (const r of rows || []) {

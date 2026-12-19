@@ -260,3 +260,52 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 - Er zijn 0 actieve contactbronnen.
 - De indexen `instagram_publications_once` en `email_campaign_runs_once` bestaan in productie.
 - **Gevolg bij activatie:** de eerste publish-run beantwoordt automatisch Google-reviews van die werkruimte (openbaar zichtbaar en met AI-verbruik, maximaal `REPLIES_PER_RUN` per run). Controleer die werkruimte en zet de regel zo nodig uit, of activeer bewust.
+
+## Automatisch beantwoorden van reviews: onderzoek, dry run en verbeteringen (19 december 2026)
+
+**Werkruimte**
+- "Mijn bedrijf" (`a81c4faa-…812e`): goedgekeurd, Google Bedrijfsprofiel gekoppeld. De handtekening is "Team Telepizza Amstelveen".
+- De toestemming `review_auto_reply` staat aan sinds 21-11-2026 en heeft een eigenaar voor de AI-kosten. Er zijn nog 0 runs geweest, omdat er nooit een cron draaide.
+- Er zijn geen eigen regels per sterrenaantal ingesteld, dus de standaard geldt:
+  - 4–5 sterren: direct op Google plaatsen
+  - 1–3 sterren: voorstel ter goedkeuring
+  - gevoelige onderwerpen: altijd een voorstel
+  - (`settings.enabled`/`requireApproval` zijn oude velden die de live pagina niet gebruikt)
+
+**Wachtende reviews**
+- In de cache (laatste sync 18-12-2026, 1.480 reviews) zijn er 151 onbeantwoord: 1★ 20, 2★ 2, 3★ 8, 4★ 22, 5★ 99. Daarvan is er 1 gevoelig.
+- Auto Reply bekijkt per run alleen de eerste pagina van Google: de 25 nieuwste reviews.
+- Die 25 zijn op dit moment allemaal al beantwoord. De dry run op de cache geeft daarom 0 AI-calls en 0 antwoorden bij de eerste run.
+- De 151 oudere onbeantwoorde reviews worden niet automatisch opgepakt.
+
+**Geschat AI-verbruik**
+- 1 credit per antwoord of voorstel.
+- In de laatste 30 dagen kwamen er 40 nieuwe reviews binnen (39 met 4–5 sterren, 1 met 1–3 sterren). Dat is ongeveer 40 credits per maand: ongeveer 39 openbare antwoorden en 1 voorstel.
+- Per run maximaal 3. `metered` stopt bij de grens van het plan of het budget (fail-closed).
+
+**Bescherming**
+- **Rate limit:** maximaal 3 AI-antwoorden per werkruimte per run en maximaal 5 items per scheduler-run. Daarnaast gelden de plan- en budgetlimieten van `metered`.
+- **Dubbele antwoorden:**
+  - Reviews met een antwoord op Google worden overgeslagen.
+  - Elke afgehandelde review (ok, skipped of failed) wordt vastgelegd in `automation_runs` en niet opnieuw gedaan.
+  - Een antwoord op Google is per review één enkel antwoord (PUT `…/reply`): ook bij herhaling ontstaat er nooit een tweede openbaar antwoord, hoogstens wordt het bestaande vervangen.
+- **Mislukte of onduidelijke requests:** die worden als "failed" vastgelegd en niet automatisch opnieuw geprobeerd. Als Google het antwoord toch heeft ontvangen, ziet de volgende run dat via `reply`.
+- **Overlappende runs:** die kunnen in theorie dubbele AI-kosten geven, maar geen dubbel openbaar antwoord.
+
+**Verbeteringen (in deze branch)**
+1. **Een afgehandelde review wordt nooit opnieuw gedaan.**
+   - Probleem: dat werd eerder alleen gecontroleerd in de laatste 100 runs van álle workflows. Bij een cron van 5 minuten verdwenen afgehandelde reviews uit dat venster, waardoor een voorstel steeds opnieuw AI-credits kon kosten of een mislukte poging opnieuw werd gedaan.
+   - Nu wordt het per review-id opgezocht, zonder limiet. Bij een leesfout gebeurt er niets.
+2. **Dry run.**
+   - `POST /api/cron/publish?dryRun=reviews` (met `CRON_SECRET`) en `dryRunReviewReplies()` geven per review de beslissing (`auto`/`draft`/`manual`/`skip`), plus `nextRun`.
+   - Er gebeurt geen AI-call, geen schrijfactie naar Google en er wordt niets vastgelegd.
+3. **Workflows los te plannen.**
+   - `?workflows=a,b` voert alleen die automatiseringen uit; onbekende namen betekent niets uitvoeren.
+   - Het onderhoud (Google-health, review-sync, mediajobs, weekoverzicht) draait alleen in de job zonder `workflows` of met `&housekeeping=1`.
+4. **Tests:** dry run (geen AI, geen post, geen records), geen herhaling buiten de geschiedenis van 100 runs, en een social-only run die reviews niet raakt.
+
+**Bijgewerkt cron-plan (vervangt de publish-job hierboven, na akkoord)**
+- `*/5 * * * *`: `curl -fsS -m 240 -X POST -H @/home/u993817446/.mafix/cron-header "https://mafix.nl/api/cron/publish?workflows=instagram_publish_scheduled,email_send_scheduled&housekeeping=1" -o /dev/null`
+- `*/10 * * * *` (alleen na apart akkoord voor reviews): `curl -fsS -m 240 -X POST -H @/home/u993817446/.mafix/cron-header "https://mafix.nl/api/cron/publish?workflows=review_auto_reply" -o /dev/null`
+- `17 * * * *`: de contacts-job zoals hierboven.
+- Eerst één keer `?dryRun=reviews` aanroepen nadat `CRON_SECRET` en de bestandsheader staan, en de uitkomst laten beoordelen.

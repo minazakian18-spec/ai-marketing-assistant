@@ -25,7 +25,7 @@ const review = (id, stars, comment, replied = false) => ({
   ...(replied ? { reviewReply: { comment: "Dank!", updateTime: "2026-11-02T00:00:00Z" } } : {}),
 });
 
-function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected = true, ratingRules } = {}) {
+function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected = true, ratingRules, settings = {} } = {}) {
   process.env.OAUTH_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
   process.env.CRON_SECRET = "cron-fixture-secret";
   const oldKey = process.env.OPENAI_API_KEY;
@@ -34,7 +34,7 @@ function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected
   const tables = {
     workspace_members: [{ user_id: "u1", workspace_id: "w1", role: "OWNER", created_at: "1" }],
     workspaces: [{ id: "w1", deleted_at: null, access_status: "approved" }],
-    business_profiles: [{ workspace_id: "w1", version: 1, data: { profile: { name: "Trattoria Gouda" }, posts: [], review: { settings: { mode: "auto", enabled: true, requireApproval: false, autoPublishMinRating: minRating, manualBelowRating: 3, tone: "Warm en kort", signature: "Team Trattoria", notifyOnLowRating: true, ...(ratingRules ? { ratingRules } : {}) }, reviews: [] } } }],
+    business_profiles: [{ workspace_id: "w1", version: 1, data: { profile: { name: "Trattoria Gouda" }, posts: [], review: { settings: { mode: "auto", enabled: true, requireApproval: false, autoPublishMinRating: minRating, manualBelowRating: 3, tone: "Warm en kort", signature: "Team Trattoria", notifyOnLowRating: true, ...(ratingRules ? { ratingRules } : {}), ...settings }, reviews: [] } } }],
     integration_connections: [],
     automation_permissions: permitted ? [{ workspace_id: "w1", workflow: "review_auto_reply", enabled: true, updated_by: updatedBy }] : [],
     automation_runs: [],
@@ -168,4 +168,30 @@ test("the Reviews page offers the automatic tab to real workspaces, with a confi
   const rules = fs.readFileSync("src/components/review/rating-rules.tsx", "utf8");
   assert.match(rules, /Eerst ter goedkeuring/);
   assert.match(rules, /Direct plaatsen/);
+});
+
+test("auto reply: a dry run spends nothing, posts nothing and records nothing", async (t) => {
+  // Dry run: decisions only.
+  const dry = setup(t);
+  const result = await dry.auto.dryRunReviewReplies();
+  assert.equal(dry.ai.length, 0, "no AI call");
+  assert.equal(dry.google.posted.length, 0, "no Google write");
+  assert.equal(dry.tables.automation_runs.length, 0, "nothing recorded");
+  const items = result.workspaces[0].items;
+  assert.deepEqual(items.filter((i) => i.action === "auto").map((i) => i.reviewId).sort(), ["r1", "r5"]);
+  assert.ok(items.some((i) => i.reviewId === "r4" && i.action === "draft"));
+  assert.ok(!items.some((i) => i.reviewId === "r3"), "answered reviews are not listed");
+});
+
+test("auto reply: a handled review is never redone, also when it is older than the recent run history; workflows run apart", async (t) => {
+  const f = setup(t);
+  f.tables.automation_runs.push({ workspace_id: "w1", workflow: "review_auto_reply", status: "failed", item_id: "r1", detail: "Time-out", created_at: "2026-11-01T00:00:00Z" });
+  for (let i = 0; i < 150; i++) f.tables.automation_runs.push({ workspace_id: "w1", workflow: "instagram_publish_scheduled", status: "skipped", item_id: "p" + i, detail: "", created_at: "2026-12-01T00:00:00Z" });
+  await f.auto.runScheduled();
+  await f.auto.runScheduled();
+  assert.ok(!f.google.posted.some((p) => p.id === "r1"), "an earlier (possibly ambiguous) attempt is not retried automatically");
+  const only = setup(t);
+  await only.auto.runScheduled(Date.now(), 5, only.auto.pickWorkflows("instagram_publish_scheduled"));
+  assert.equal(only.ai.length + only.google.posted.length, 0, "a social-only run never touches reviews");
+  assert.deepEqual(only.auto.pickWorkflows("review_auto_reply,unknown"), ["review_auto_reply"]);
 });
