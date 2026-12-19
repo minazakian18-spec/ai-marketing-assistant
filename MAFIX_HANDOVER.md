@@ -154,3 +154,64 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 - `npm run typecheck`: OK
 - `npm run lint`: 0 errors, 22 warnings (bestaand)
 - `npm run build`: exit 0, 94/94 pagina's
+
+## Productie-release en terugdraaien (voorbereid 19 december 2026)
+
+**Huidige productie (gecontroleerd via Hostinger, alleen gelezen)**
+- **Website:** mavix.webbo-solutions.nl (Node.js, account u993817446). mafix.nl is daaraan gekoppeld als alias.
+- **Build:** Node 22, app-type next, `npm run build`, output `.next`.
+- **Git-auto-deploy:** aan, op `minazakian18-spec/ai-marketing-assistant` branch `main`. Laatste build: `29ff58016e535dec8b8c3e42428611f5534c4714` (completed).
+- **SSL:**
+  - mafix.nl en www.mafix.nl: certificaat met beide namen, geldig tot 19-03-2027. Geïnstalleerd met akkoord van de eigenaar.
+  - mavix.webbo-solutions.nl: lifetime-certificaat, HTTPS-redirect aan.
+- **DNS mafix.nl** (nameservers bij Hostinger):
+  - `@` ALIAS en `www` CNAME naar de Hostinger-CDN
+  - MX, SPF, DKIM en DMARC voor Hostinger Mail
+  - Niet gewijzigd.
+- **Live controle:** mafix.nl, www.mafix.nl en het oude domein geven 200, en `/privacy` en `/voorwaarden` geven 200.
+  - `APP_URL` staat nog op het oude domein: canonical, sitemap en de auth-callback verwijzen naar mavix.webbo-solutions.nl.
+  - Het oude domein wordt daardoor nog niet doorgestuurd. Dat is bewust, tot auth geverifieerd is.
+- **Omgevingsvariabelen aanwezig:** OPENAI_API_KEY, META_CLIENT_ID, META_CLIENT_SECRET, META_INSTAGRAM_CONFIG_ID, META_WEBHOOK_VERIFY_TOKEN, OAUTH_ENCRYPTION_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, APP_URL, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL en NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
+- **Omgevingsvariabelen die ontbreken** (functie staat dan uit, geen blokkade):
+  - STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, BILLING_CHECKOUT_ENABLED: betalen staat bewust uit tijdens de bèta
+  - EMAIL_API_KEY, EMAIL_FROM: team-uitnodigingen per e-mail
+  - CRON_SECRET: er zijn ook geen cron jobs op het account, dus ingepland publiceren en contact-sync draaien niet automatisch (bestaande situatie)
+  - GOOGLE_ADS_DEVELOPER_TOKEN, META_FACEBOOK_CONFIG_ID
+- **Migraties:** de productiedatabase (`llwfsghipxkddwkgdsuy`) heeft alle 17 migraties van de repository, gecontroleerd op naam. Alleen `supabase/pending-approval/202611190004_remove_whatsapp_messenger_data.sql` staat open en wacht bewust op apart akkoord. Deze release heeft geen migratie nodig.
+- **Staging:** niet aangemaakt.
+  - Een tweede Node.js-site zou alle productiegeheimen nodig hebben. Die zijn via de API niet leesbaar en zouden met de hand gekopieerd moeten worden.
+  - De bestaande `stage-mina.webbo-solutions.nl` is een andere site en zou overschreven worden.
+  - Daarom zijn de lokale productiebuild met echte dependencies en de schermcontroles de releasecheck.
+
+**Inhoud van de release (`feat/dashboard-redesign`, fast-forward vanaf main)**
+- Nieuw dashboard (zie de secties hierboven).
+- Migratie van de oude standaardindeling.
+- `fix/no-title-anim` (cherry-pick, alleen CSS: geen animatie op paginatitels).
+- Checks:
+  - `npm ci` met de echte xlsx 0.20.3
+  - test 628/628
+  - typecheck OK
+  - lint 0 errors
+  - build OK
+
+**Release (na akkoord van de eigenaar, in deze volgorde)**
+1. Supabase:
+   - Redirect URL `https://mafix.nl/auth/callback` toevoegen. Bestaande URLs blijven staan.
+   - Google Cloud-branding instellen: Mafix, logo, `/privacy`, `/voorwaarden`, authorized domain `mafix.nl`.
+2. `git push origin feat/dashboard-redesign:main` (fast-forward, geen force). Daarna start de Hostinger-auto-build; wachten tot die completed is.
+3. Controleren op mavix.webbo-solutions.nl: dashboard, inloggen met wachtwoord en met Google.
+4. In Hostinger `APP_URL=https://mafix.nl` zetten, daarna een nieuwe build starten. In Supabase de Site URL op `https://mafix.nl` zetten.
+5. Controleren:
+   - Inloggen met Google op mafix.nl.
+   - Wachtwoordherstel.
+   - Doorsturen van www en het oude domein naar mafix.nl (301, pad en query blijven behouden).
+   - Sitemap en canonical op mafix.nl.
+6. De Hostinger-cache legen.
+
+**Terugdraaien**
+- **Code:** `git revert --no-edit <release-commits>` op main en dan pushen. Hostinger bouwt dan automatisch de vorige stand. Geen reset en geen force-push.
+  - Een snelle alternatieve route: in hPanel → Websites → mavix.webbo-solutions.nl → Deployments de vorige build `29ff58016e535dec8b8c3e42428611f5534c4714` opnieuw uitrollen.
+- **Domein en auth:** `APP_URL` terugzetten naar `https://mavix.webbo-solutions.nl`, opnieuw bouwen, en de Site URL in Supabase terugzetten.
+  - De Redirect URL van mafix.nl mag blijven staan.
+  - DNS en SSL hoeven niet terug.
+- **Data:** deze release wijzigt geen database. Opgeslagen dashboardindelingen blijven geldig in de oude versie, omdat de oude code onbekende velden negeert.
