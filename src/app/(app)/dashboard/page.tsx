@@ -136,6 +136,7 @@ export default function Dashboard() {
     // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
     <PageLayout
       title={dashboardGreeting(data.profile.name, data.account.firstName)}
+      subtitle={"Je resultaten — " + (PERIODS.find((p) => p.id === period)?.label ?? "").toLowerCase()}
       className="dash dv"
       actions={
         <>

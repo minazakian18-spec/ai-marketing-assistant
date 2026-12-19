@@ -109,3 +109,18 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 - Playwright in demomodus: mobiel, tablet, 1280, 1440 (zijbalk open en dicht), 1920, 2560 en 3440. Geen horizontale overflow en geen page errors.
 
 **Handmatige configuratie**: geen nieuwe; zie de bestaande lijst hierboven.
+
+### Visuele verfijning naar referentiebeeld (vervolg op feat/dashboard-redesign)
+- **Header:** de begroeting heeft een korte regel met de gekozen periode eronder.
+- **Kerncijfers:** een icoon per kerncijfer, grotere waarden (30px) en labels die mogen afbreken. Op 1440px staan ze op één rij van 6.
+- **Kaarten:** radius 16px, ruimere padding (20/22px), een zachte schaduw met een dunne rand, en titels van 15,5px.
+- **Standaardindeling** (3 kolommen):
+  - Websitebezoekers-grafiek (2 kolommen) naast de donut Verkeersbronnen (1 kolom).
+  - Meest bezochte pagina's (2) naast Aandacht nodig (1).
+  - Daarna zoekresultaten over de volle breedte.
+  - Social, reviews en planning in drie kolommen; Ads over de volle breedte; e-mail naast inbox; content naast contacten.
+  - Een eerder opgeslagen eigen indeling blijft gerespecteerd.
+- **Grafieken:** fijnere schaalstappen voor de y-as (geen halflege as), de legenda rechtsboven in de grafiek en een grotere donut.
+- **Lege toestanden:** een icoon in een getinte tegel.
+- **Tests (zelf gedraaid):** `npm test` 627/0; `tsc` OK; `eslint` 0 errors en 22 bestaande warnings; build compiled (met een tijdelijke xlsx-stub, niet gecommit).
+- **Schermafbeeldingen:** gemaakt in testmodus, met in Playwright onderschepte voorbeelddata. Die data staat alleen in het testscript en zit niet in de app.

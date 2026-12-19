@@ -7,7 +7,7 @@
 // honestly compute. Source and period sit in a compact secondary label.
 import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Info, Plug } from "lucide-react";
+import { AlertTriangle, ArrowRight, Info, Megaphone, MessageSquare, MousePointerClick, MailOpen, Plug, Radio, Send, Star, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
 import type { Workspace } from "@/lib/types";
 import type { SourceBlock } from "@/lib/insights";
 import { activeCampaignCounts } from "@/lib/insights";
@@ -203,6 +203,13 @@ function useKpis(): Record<KpiCard, Kpi> {
   };
 }
 
+const KPI_ICON: Record<KpiCard, LucideIcon> = { visitors: Users, reach: Radio, rating: Star, unread: MessageSquare, published: Send, campaigns: Megaphone, clicks: MousePointerClick, adspend: Wallet, openrate: MailOpen, contacts: UserPlus };
+
+function KpiIcon({ id }: { id: KpiCard }) {
+  const I = KPI_ICON[id];
+  return <I size={16} />;
+}
+
 export function KpiRow({ order, onDragStart, onDropOn }: { order: KpiCard[]; onDragStart?: (id: KpiCard) => void; onDropOn?: (id: KpiCard) => void }) {
   const kpis = useKpis();
   if (!order.length) return <Empty title="Geen kerncijfers gekozen" text="Kies kerncijfers via Aanpassen." />;
@@ -223,6 +230,7 @@ export function KpiRow({ order, onDragStart, onDropOn }: { order: KpiCard[]; onD
             data-kpi={id}
           >
             <Link href={k.href} className="dv-kpi-link">
+              <span className="dv-kpi-icon" aria-hidden="true"><KpiIcon id={id} /></span>
               <span className="dv-kpi-label">{label}</span>
               {k.state === "loading" ? (
                 <span className="ui-skeleton dv-kpi-skel" aria-label="Laden" />

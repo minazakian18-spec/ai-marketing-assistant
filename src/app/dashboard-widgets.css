@@ -186,3 +186,48 @@
 .dv-attn .dv-dot { flex: none; }
 .app-shell .main-shell .dash-custom-list li .dash-custom-name { flex: 1; min-width: 0; }
 .app-shell .main-shell .dash-custom-list li select.dash-custom-size { flex: none; width: auto; min-width: 96px; height: 30px; padding: 0 26px 0 8px; }
+
+/* ---------- Visual refinement (reference: calm analytics dashboard) ----------
+   Clear hierarchy: greeting > KPI values > widget titles > labels. Larger
+   radius, generous padding, a hairline border with a very soft shadow. */
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header { align-items: center; margin-bottom: 20px; }
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header p { margin-top: 2px; font-size: 14px; color: #6b6280; }
+.dv-grid { gap: 20px; }
+.dv-card, .dv-kpi {
+  border-color: #eeecf3; border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(23, 18, 43, 0.04), 0 4px 16px -8px rgba(23, 18, 43, 0.06);
+}
+.dv-card { padding: 20px 22px 22px; }
+.dv-head { margin-bottom: 16px; }
+.dv-head h3 { font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; }
+.dv-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; }
+.dv-kpi-link { gap: 6px; padding: 18px 20px 18px; }
+.dv-kpi-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 6px; border-radius: 9px; background: #f4f0fe; color: #6d28d9; }
+.dv-kpi-label { font-size: 13px; color: #5f5870; }
+.dv-kpi-value { font-size: 30px; font-weight: 700; }
+.dv-kpi-foot { min-height: 20px; }
+.dv-kpi .dv-change { font-size: 13px; }
+.dv-stat strong { font-size: 26px; font-weight: 700; }
+.dv-stat-label { font-size: 12.5px; }
+.dv-area svg { height: 210px; }
+.dv-donut { gap: 24px; }
+.dv-donut svg { width: 150px; height: 150px; }
+.dv-legend-list { gap: 10px; font-size: 13.5px; }
+.dv-hbars { gap: 12px; }
+.dv-hbar-track { height: 8px; }
+.dv-table th { padding: 8px; font-weight: 500; }
+.dv-table td { padding: 10px 8px; font-size: 13.5px; }
+.dv-empty { gap: 8px; padding: 6px 0 2px; }
+.dv-empty svg { width: 32px; height: 32px; padding: 7px; border-radius: 9px; background: #f4f0fe; color: #6d28d9; }
+.dv-empty.is-warn svg { background: #fff4e5; color: #b45309; }
+.dv-empty strong { font-size: 14.5px; }
+@media (max-width: 650px) {
+  .dv-grid, .dv-kpis { gap: 12px; }
+  .dv-kpi-value { font-size: 24px; }
+  .dv-card { padding: 16px; }
+}
+.dv-kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.dv-area .dv-legend { position: absolute; top: -26px; right: 0; margin: 0; }
+.dv-area { margin-top: 26px; }
+.dv-kpi-label { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }

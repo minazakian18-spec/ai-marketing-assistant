@@ -85,7 +85,8 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
 function niceMax(n: number) {
   const p = Math.pow(10, Math.floor(Math.log10(n)));
   const m = n / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  // Fine steps keep the line in the upper part of the chart (no half-empty axis).
+  return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => m <= s) ?? 10) * p;
 }
 
 /** Donut with a legend (share per item). */

@@ -10,10 +10,10 @@
 
 export const DASHBOARD_BLOCKS = [
   { id: "overview", label: "Kerncijfers", group: "Algemeen", sizes: ["l"] },
-  { id: "todos", label: "Aandacht nodig", group: "Algemeen", sizes: ["s", "m"] },
   { id: "website", label: "Websitebezoekers", group: "Website", sizes: ["m", "l"] },
   { id: "sources", label: "Verkeersbronnen", group: "Website", sizes: ["s", "m"] },
   { id: "pages", label: "Meest bezochte pagina's", group: "Website", sizes: ["s", "m"] },
+  { id: "todos", label: "Aandacht nodig", group: "Algemeen", sizes: ["s", "m"] },
   { id: "search", label: "Zoekresultaten (SEO)", group: "Website", sizes: ["m", "l"] },
   { id: "channels", label: "Social media", group: "Kanalen", sizes: ["s", "m"] },
   { id: "reviews", label: "Google-reviews", group: "Kanalen", sizes: ["s", "m"] },
@@ -62,7 +62,10 @@ export const DEFAULT_LAYOUT: DashboardLayout = { order: [...IDS], hidden: [...DE
 const known = (v: unknown): v is DashboardBlock => typeof v === "string" && (IDS as string[]).includes(v);
 const knownKpi = (v: unknown): v is KpiCard => typeof v === "string" && (KPI_IDS as string[]).includes(v);
 export const blockInfo = (id: DashboardBlock) => DASHBOARD_BLOCKS.find((b) => b.id === id)!;
-export const defaultSize = (id: DashboardBlock): WidgetSize => blockInfo(id).sizes[blockInfo(id).sizes.length > 1 ? 1 : 0] as WidgetSize;
+// Default widths: the visitors chart sits next to the traffic-sources donut, the
+// top pages next to "Aandacht nodig" (3 columns: 2 + 1).
+const DEFAULT_SIZES: Partial<Record<DashboardBlock, WidgetSize>> = { website: "m", sources: "s", pages: "m", todos: "s", search: "l", channels: "s", reviews: "s", ads: "l", email: "m", content: "m", planning: "s", agent: "s" };
+export const defaultSize = (id: DashboardBlock): WidgetSize => DEFAULT_SIZES[id] ?? (blockInfo(id).sizes[blockInfo(id).sizes.length > 1 ? 1 : 0] as WidgetSize);
 export const sizeOf = (l: DashboardLayout, id: DashboardBlock): WidgetSize => l.sizes?.[id] ?? defaultSize(id);
 export const kpisOf = (l: DashboardLayout): KpiCard[] => l.kpis ?? DEFAULT_KPIS;
 
