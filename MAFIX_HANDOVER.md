@@ -215,3 +215,42 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
   - De Redirect URL van mafix.nl mag blijven staan.
   - DNS en SSL hoeven niet terug.
 - **Data:** deze release wijzigt geen database. Opgeslagen dashboardindelingen blijven geldig in de oude versie, omdat de oude code onbekende velden negeert.
+
+## Geplande taken: CRON_SECRET en Hostinger-cron (voorbereid, nog niet actief)
+
+**Huidige stand (gecontroleerd)**
+- Er zijn geen cron jobs op account u993817446, en `CRON_SECRET` ontbreekt in de Node.js-omgeving. Daardoor draaien ingepland publiceren, contact-sync, review-sync, Google-healthcheck, het weekoverzicht en de controle van mediajobs nu niet automatisch.
+- De endpoints zijn live goed beveiligd: `/api/cron/publish`, `/api/cron/contacts` en `/api/automation/cron` geven 401 zonder sleutel en ook met een verkeerde sleutel.
+- `cronAuthorized` gebruikt een constant-time vergelijking en weigert alles zolang `CRON_SECRET` leeg is.
+
+**Dubbel publiceren is uitgesloten (gecontroleerd in code en migraties)**
+- **Social:**
+  - `publishPost` claimt per post en per platform een rij in `instagram_publications`.
+  - De unieke partiële index `instagram_publications_once (workspace_id, post_id) where status in ('publishing','published')` laat een tweede claim mislukken (23505, "Deze post wordt al gepubliceerd").
+  - Een al gepubliceerde post geeft `repeated` en wordt als "skipped" gelogd.
+  - Posts die meer dan 6 uur te laat zijn, worden nooit alsnog gepubliceerd; ze komen op "Gemist".
+- **E-mail:**
+  - `email_campaign_runs_once` (uniek) en `sendCampaign` geven `repeated` bij een tweede run.
+  - Per ontvanger geldt `unique (run_id, email_hash)`.
+- **Toestemming:** er wordt alleen gepubliceerd voor werkruimtes met een expliciete, aangezette `automation_permissions`-regel (`instagram_publish_scheduled`, `email_send_scheduled`), en alleen voor goedgekeurde of ingeplande items. Het maximum is 5 per run.
+- **Overlap:** als twee runs elkaar overlappen, krijgt de tweede een conflict en publiceert die niet. Het enige gevolg is een misleidende "failed"-logregel.
+- **Advies:** plan alleen `/api/cron/publish` in. `/api/automation/cron` is een oudere subset en zou dezelfde `runScheduled` dubbel aanroepen.
+
+**Contact-sync:** wordt elk uur uitgevoerd, met maximaal 20 bronnen per run en alleen bronnen waarvan `next_sync_at` verstreken is.
+
+**Activeren bij de livegang (na akkoord; SSH staat uit, dus de sleutel wordt door de eigenaar aangemaakt en Claude ziet hem nooit)**
+1. Maak een willekeurige sleutel van 64 tekens (alleen a-z en 0-9), bijvoorbeeld met een wachtwoordgenerator.
+2. Zet in hPanel → Websites → mavix.webbo-solutions.nl → Node.js → Environment variables de variabele `CRON_SECRET` op die sleutel. De app herstart; `CRON_SECRET` wordt alleen op het moment van een aanvraag gelezen, dus een nieuwe build is niet nodig.
+3. Maak in hPanel → Bestanden → File Manager in de thuismap `/home/u993817446/` een map `.mafix` en daarin het bestand `cron-header` met precies één regel: `Authorization: Bearer <sleutel>`. Zet de rechten op 600.
+   - Dit bestand staat buiten `public_html` en is dus niet via het web bereikbaar.
+   - In de cron-opdrachten zelf staat de sleutel niet.
+4. Daarna maakt Claude, na akkoord, deze cron jobs via de Hostinger-API:
+   - `*/5 * * * *` → `curl -fsS -m 240 -X POST -H @/home/u993817446/.mafix/cron-header https://mafix.nl/api/cron/publish -o /dev/null`
+   - `17 * * * *` → `curl -fsS -m 240 -X POST -H @/home/u993817446/.mafix/cron-header https://mafix.nl/api/cron/contacts -o /dev/null`
+5. Controleren via de cron-output in hPanel of de API: geen 401, en de eerste JSON-respons van de publish-run bevat `processed`.
+   - Klanten hebben automatisch publiceren pas als zij per werkruimte de automatisering hebben aangezet. Eerst testen met een eigen testwerkruimte.
+   - **Let op:** werkruimtes waarin `instagram_publish_scheduled` al aan staat, publiceren hun ingeplande, goedgekeurde posts bij de eerste run. Posts die meer dan 6 uur te laat zijn, gaan naar "Gemist".
+
+**Uitzetten:** verwijder de cron jobs in hPanel, of maak `CRON_SECRET` leeg. Dan geven alle runs 401.
+
+**Ongewijzigd:** Stripe blijft uit tijdens de bèta (`BILLING_CHECKOUT_ENABLED` niet gezet). De WhatsApp-opruimmigratie in `supabase/pending-approval/` is niet uitgevoerd.
