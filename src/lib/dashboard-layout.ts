@@ -70,11 +70,20 @@ export const sizeOf = (l: DashboardLayout, id: DashboardBlock): WidgetSize => l.
 export const kpisOf = (l: DashboardLayout): KpiCard[] => l.kpis ?? DEFAULT_KPIS;
 
 /** A usable layout from whatever was stored (or nothing). */
+const LEGACY_DEFAULT_ORDER: DashboardBlock[] = ["agent", "overview", "todos", "channels", "planning"];
+
 export function normalizeLayout(raw: unknown): DashboardLayout {
   const r = (raw && typeof raw === "object" ? raw : {}) as { order?: unknown; hidden?: unknown; sizes?: unknown; kpis?: unknown };
-  const order = [...new Set(Array.isArray(r.order) ? r.order.filter(known) : [])];
+  let order = [...new Set(Array.isArray(r.order) ? r.order.filter(known) : [])];
+  let hidden = Array.isArray(r.hidden) ? [...new Set(r.hidden.filter(known))] : [...DEFAULT_HIDDEN];
+  // A layout saved before the redesign in its untouched default order
+  // (agent, overview, todos, channels, planning) gets the new default order;
+  // "Vraag Mafix" is now optional and hidden, other hidden choices stay.
+  if (order.join() === LEGACY_DEFAULT_ORDER.join()) {
+    order = [];
+    hidden = [...new Set([...hidden, ...DEFAULT_HIDDEN])];
+  }
   for (const id of IDS) if (!order.includes(id)) order.push(id);
-  const hidden = Array.isArray(r.hidden) ? [...new Set(r.hidden.filter(known))] : [...DEFAULT_HIDDEN];
   const out: DashboardLayout = { order, hidden };
   if (r.sizes && typeof r.sizes === "object") {
     const sizes: Partial<Record<DashboardBlock, WidgetSize>> = {};

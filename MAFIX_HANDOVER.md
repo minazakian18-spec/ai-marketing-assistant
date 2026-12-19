@@ -124,3 +124,33 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 - **Lege toestanden:** een icoon in een getinte tegel.
 - **Tests (zelf gedraaid):** `npm test` 627/0; `tsc` OK; `eslint` 0 errors en 22 bestaande warnings; build compiled (met een tijdelijke xlsx-stub, niet gecommit).
 - **Schermafbeeldingen:** gemaakt in testmodus, met in Playwright onderschepte voorbeelddata. Die data staat alleen in het testscript en zit niet in de app.
+
+## Pre-productie-audit (feat/dashboard-redesign, 19 december 2026)
+
+**Scope en bevinding**
+- De diff ten opzichte van 0da42cc raakt alleen dashboardbestanden, plus 2 additieve regels in `src/lib/server/insights.ts` en `src/lib/insights.ts` (de optionele `series`).
+- Ongewijzigd gebleven:
+  - auth/OAuth (`src/app/auth/callback`, `src/app/api/auth`, `src/proxy.ts`)
+  - de redirect van het domein naar mafix.nl
+  - Supabase-migraties (37 bestanden)
+  - billing en abonnementen
+  - AI-creditsafeguards (`src/lib/server/ai-usage.ts`, `media-credits.ts`)
+  - Content Studio-beeldgeneratie
+  - integraties
+- `/api/dashboard` en `/api/dashboard/preferences` zijn ongewijzigd (sessie, sameOrigin, rate limit, limiet van 2000 tekens). Een volledige layout met sizes en KPI's blijft ruim onder die limiet.
+
+**Opgeloste bevinding**
+- Een vóór de redesign opgeslagen layout in de ongewijzigde oude standaardvolgorde (`agent, overview, todos, channels, planning`) zou "Vraag Mafix" bovenaan tonen en alle nieuwe widgets onderaan.
+- `normalizeLayout` zet zo'n layout nu om naar de nieuwe standaardvolgorde. "Vraag Mafix" wordt daarbij verborgen, en de verborgen keuzes van de gebruiker blijven behouden.
+- Een door de gebruiker herordende layout blijft ongemoeid; Codex' round-trip-tests slagen.
+- Hiervoor is een nieuwe test toegevoegd.
+
+**Risico's beoordeeld, geen wijziging nodig**
+- Client-cache (5 min): een wissel van werkruimte en uitloggen doen een volledige paginanavigatie, dus de cache wordt dan geleegd.
+- Bronnen worden alleen opgehaald voor zichtbare, gekoppelde widgets. Aanpassen veroorzaakt geen API-calls en het dashboard verbruikt geen AI-credits; Vraag Mafix doet dat pas na een vraag.
+
+**Verificatie met echte dependencies** (`npm ci`, inclusief xlsx 0.20.3 van cdn.sheetjs.com, zonder stub)
+- `npm test`: 628/628 pass
+- `npm run typecheck`: OK
+- `npm run lint`: 0 errors, 22 warnings (bestaand)
+- `npm run build`: exit 0, 94/94 pagina's
