@@ -20,8 +20,9 @@ const review = (id, stars, comment, replied = false) => ({
   reviewer: { displayName: "Sanne de Vries" },
   starRating: ["ONE", "TWO", "THREE", "FOUR", "FIVE"][stars - 1],
   comment,
-  createTime: "2026-11-01T10:00:00Z",
-  updateTime: "2026-11-01T10:00:00Z",
+  // Written after Auto Reply started (older reviews are never handled on their own).
+  createTime: new Date(Date.now() + 3600_000).toISOString(),
+  updateTime: new Date(Date.now() + 3600_000).toISOString(),
   ...(replied ? { reviewReply: { comment: "Dank!", updateTime: "2026-11-02T00:00:00Z" } } : {}),
 });
 
@@ -194,4 +195,14 @@ test("auto reply: a handled review is never redone, also when it is older than t
   await only.auto.runScheduled(Date.now(), 5, only.auto.pickWorkflows("instagram_publish_scheduled"));
   assert.equal(only.ai.length + only.google.posted.length, 0, "a social-only run never touches reviews");
   assert.deepEqual(only.auto.pickWorkflows("review_auto_reply,unknown"), ["review_auto_reply"]);
+});
+
+test("auto reply: reviews written before the start moment are never processed", async (t) => {
+  const f = setup(t);
+  f.google.reviews.push({ ...review("old1", 5, "Al lang geleden, heel lekker."), createTime: "2026-10-01T10:00:00Z", updateTime: "2026-10-01T10:00:00Z" });
+  await f.auto.runScheduled();
+  await f.auto.runScheduled();
+  assert.ok(!f.google.posted.some((p) => p.id === "old1"));
+  assert.ok(!f.tables.automation_runs.some((r) => r.item_id === "old1"), "not even recorded");
+  assert.equal(f.tables.automation_runs.filter((r) => r.item_id === "__since__").length, 1, "start moment recorded once");
 });

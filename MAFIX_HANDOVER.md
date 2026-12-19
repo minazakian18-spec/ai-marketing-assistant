@@ -309,3 +309,18 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 - `*/10 * * * *` (alleen na apart akkoord voor reviews): `curl -fsS -m 240 -X POST -H @/home/u993817446/.mafix/cron-header "https://mafix.nl/api/cron/publish?workflows=review_auto_reply" -o /dev/null`
 - `17 * * * *`: de contacts-job zoals hierboven.
 - Eerst één keer `?dryRun=reviews` aanroepen nadat `CRON_SECRET` en de bestandsheader staan, en de uitkomst laten beoordelen.
+
+### Telepizza-werkruimte: alleen voorstellen bij de livegang (ingesteld 19 december 2026)
+- **Productiedata aangepast** (alleen deze werkruimte, `a81c4faa-…812e`, via een atomaire update met `version` +1):
+  - `review.settings.ratingRules` staat voor 1–5 sterren op `{ enabled: true, mode: "approve" }`.
+  - Auto Reply maakt dus alleen voorstellen in de review-cache; er wordt niets openbaar geplaatst.
+  - Gevoelige onderwerpen worden in code altijd een voorstel, ongeacht de regels.
+- **Oudere reviews nooit automatisch (codewijziging):**
+  - Bij de eerste echte run legt Auto Reply eenmalig een startmoment vast als run-rij (`item_id = "__since__"`).
+  - Reviews die vóór dat moment zijn geschreven, worden nooit behandeld en ook niet vastgelegd. De 151 oudere onbeantwoorde reviews blijven dus ongemoeid.
+  - Een dry run gebruikt "nu" en slaat niets op. Hiervoor is een test toegevoegd.
+- **Gescheiden van social en e-mail:** via een eigen cron job `?workflows=review_auto_reply`. De social- en e-mailjob gebruikt `?workflows=instagram_publish_scheduled,email_send_scheduled&housekeeping=1`.
+- **Ongewijzigd:** maximaal 3 per run, de credit- en budgetcontrole van `metered`, en de bescherming tegen dubbele antwoorden.
+- **Later, alleen na apart akkoord van de eigenaar, automatisch openbaar maken bij 4–5 sterren** (1–3 sterren en gevoelige reviews blijven een voorstel):
+  - In de app: Reviews → regels per sterrenaantal, 4 en 5 sterren op "Direct plaatsen".
+  - Of in SQL: `ratingRules` "4" en "5" op `mode: "publish"`, met `version` +1.

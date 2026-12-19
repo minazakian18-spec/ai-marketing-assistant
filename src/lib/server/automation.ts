@@ -152,6 +152,18 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
     await record(o.workspaceId, workflow, "failed", null, e instanceof HttpError ? e.message : "Reviews konden niet worden geladen.");
     return 1;
   }
+  // Start moment: Auto Reply only handles reviews written after its first real
+  // run, so older unanswered reviews are never processed on their own. The
+  // moment is recorded once as a run row; a dry run uses "now" without saving.
+  const SINCE = "__since__";
+  const { data: marker, error: markerError } = await db().from("automation_runs").select("created_at").eq("workspace_id", o.workspaceId).eq("workflow", workflow).eq("item_id", SINCE).order("created_at", { ascending: true }).limit(1);
+  if (markerError) return 0;
+  let since = marker?.[0]?.created_at ? Date.parse(marker[0].created_at as string) : NaN;
+  if (!Number.isFinite(since)) {
+    since = Date.now();
+    if (!o.dryRun) await record(o.workspaceId, workflow, "skipped", SINCE, "Startmoment: alleen reviews van na dit moment worden automatisch behandeld.");
+  }
+  page = { ...page, reviews: page.reviews.filter((r) => Date.parse(r.createTime) >= since) };
   // Reviews Mafix already handled (any status), looked up by id: not limited to
   // the latest run history, so a handled review never costs AI credits twice.
   const ids = page.reviews.map((r) => r.id).filter(Boolean);
