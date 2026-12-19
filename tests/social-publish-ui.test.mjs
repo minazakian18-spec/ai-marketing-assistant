@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { publishStatusText } from "../src/lib/instagram-publish.ts";
 import { instagramGoals, normalizeGoal, plannedGoal, isInstagramGoal } from "../src/lib/ai/instagram-instruction.ts";
 import { buildImagePrompt } from "../src/lib/image-prompt.ts";
+import { locationForBrief } from "../src/lib/locations.ts";
 import { settingsError, defaultInstagram } from "../src/lib/instagram-model.ts";
 
 // Social: the publishing status follows the real capability (no fixed "not
@@ -39,12 +40,16 @@ test("create flow: three kinds (post, carousel, story), three numbered steps, on
   assert.match(create, /GlowBorder/, "the brief has the Mafix light on focus");
 });
 
-test("branded images: the business's own photos are the references; without them Mafix makes no AI image", () => {
+test("branded images: own photos or a chosen location enable image generation", () => {
   const create = fs.readFileSync("src/components/instagram/create.tsx", "utf8");
   assert.match(create, /referenceKind: "brand"/);
   assert.match(create, /references: brandPhotos/);
-  assert.match(create, /autoApplies = AUTO_IMAGE_TYPES\.includes\(type\) && brandPhotos\.length > 0/);
-  assert.match(create, /Voeg eerst 1 tot 3 foto(&apos;|')s van je zaak toe/);
+  assert.match(create, /hasImageReference = brandPhotos\.length > 0 \|\| !!locationScene/);
+  assert.match(create, /locationForBrief\(brief, where, locations\)/);
+  const locations = { gevel: "/api/library/media/gevel", terras: "/api/library/media/terras" };
+  assert.equal(locationForBrief("Maak een foto met pizza voor onze gevel", "auto", locations)?.id, "gevel");
+  assert.equal(locationForBrief("Maak een foto met pizza", "terras", locations)?.photo, locations.terras, "an explicit location beats keyword guessing");
+  assert.equal(locationForBrief("Maak een foto met pizza", "auto", locations), null, "ambiguous briefs do not get a guessed location");
   const prompt = buildImagePrompt({ brief: "onze pizza margherita", mode: "inspire", format: "square", references: 2, referenceKind: "brand" });
   assert.match(prompt, /of this exact business/);
   assert.match(prompt, /Do not invent other products/);

@@ -35,7 +35,7 @@ export const AREA_LABEL: Record<LocationArea, string> = { buiten: "Buiten", binn
 
 export const shotById = (id: string) => LOCATION_SHOTS.find((s) => s.id === id);
 
-/** Best location for a brief, by simple keyword match (or the first available). */
+/** Best matching location for a brief. No match stays empty instead of guessing. */
 export function suggestLocation(brief: string, available: string[]): string | null {
   const text = brief.toLowerCase();
   let best: { id: string; score: number } | null = null;
@@ -45,4 +45,13 @@ export function suggestLocation(brief: string, available: string[]): string | nu
     if (score > 0 && (!best || score > best.score)) best = { id: shot.id, score };
   }
   return best?.id || null;
+}
+
+/** Resolve the user's explicit choice or the best matching saved location photo. */
+export function locationForBrief(brief: string, choice: string, photos: Record<string, string>): { id: string; label: string; photo: string } | null {
+  const available = LOCATION_SHOTS.filter((shot) => !!photos[shot.id]).map((shot) => shot.id);
+  const id = choice === "auto" ? suggestLocation(brief, available) : choice;
+  const shot = id ? shotById(id) : undefined;
+  const photo = shot ? photos[shot.id] : undefined;
+  return shot && photo ? { id: shot.id, label: shot.label, photo } : null;
 }

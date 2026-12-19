@@ -136,6 +136,28 @@ test("portrait is generated directly at 1024x1280 (Instagram 4:5)", async (t) =>
   assert.match(e.calls[0].prompt, /Telepizza/, "Brand Hub used as style context when present");
 });
 
+test("a saved facade photo is sent as the real scene even without separate brand photos", async (t) => {
+  quiet(t);
+  const e = env({ profile: { name: "Telepizza", industry: "pizzeria" } });
+  const { storeImage } = e.load("src/lib/server/library.ts");
+  const id = await storeImage({ workspaceId: "w1", userId: "u1" }, await jpeg(800, 600), { kind: "image", mime: "image/jpeg" });
+  const r = await e.post({
+    mode: "generate",
+    brief: "Een nieuwe foto van pizza voor onze gevel",
+    location: { photo: "/api/library/media/" + id, label: "Gevel recht van voren" },
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const call = e.calls[0];
+  assert.equal(call.kind, "edit", "the saved location is sent as an actual image input");
+  assert.equal(call.image.name, "beeld-1.jpeg");
+  const scene = await sharp(Buffer.from(await call.image.arrayBuffer())).metadata();
+  assert.ok(scene.width <= 1024 && scene.height <= 1024, "the real location photo is passed as a bounded image input");
+  assert.match(call.prompt, /FIRST input image is a real photo of this exact location/);
+  assert.match(call.prompt, /Gevel recht van voren/);
+  assert.match(call.prompt, /Een nieuwe foto van pizza voor onze gevel/);
+  assert.equal(e.tables.ai_usage[0].feature, "image_inspire");
+});
+
 test("brand context can be switched off", async (t) => {
   quiet(t);
   const e = env();

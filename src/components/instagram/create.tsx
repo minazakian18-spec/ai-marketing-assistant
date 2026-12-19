@@ -1,5 +1,5 @@
 "use client";
-import { LOCATION_SHOTS, shotById, suggestLocation } from "@/lib/locations";
+import { LOCATION_SHOTS, locationForBrief, shotById } from "@/lib/locations";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -51,9 +51,8 @@ import { CAPTION_LIMIT, HASHTAG_LIMIT, hashtagCount, instagramCaption, publishPr
 //   1. what you make (post or carousel), 2. the goal of this post (with an
 //   optional weekly plan: Monday awareness, Friday offer, ...), 3. one brief.
 // From that one brief Mafix writes the caption and makes a branded image: the
-// business's own photos (Brand Hub) are the references, so the picture shows
-// its real products and place, never a random look-alike. Without own photos
-// Mafix makes no AI image (it asks for photos or an own picture instead).
+// business's own photos or a selected Brand Hub location are sent as references,
+// so the picture reflects the real business rather than a random look-alike.
 // The result opens in an editor with a live preview; edits autosave.
 
 // A post is always image + caption (Instagram has no text-only posts). Older
@@ -171,10 +170,12 @@ export function CreateStudio({
 
   const linked = linkedImage(post, photos);
   const hasOwn = photos.some((p) => p !== linked);
-  // Branded images: the business's own photos are the references. Without
-  // them Mafix makes no AI image (no random pictures of someone else's shop).
+  // Business photos guide products and style; a saved location photo can also
+  // stand alone as the real scene for a new image.
   const brandPhotos = (profile.media || []).slice(0, Math.min(BRAND_REFERENCE_MAX, plan?.inspirationMax ?? 1));
-  const autoApplies = AUTO_IMAGE_TYPES.includes(type) && brandPhotos.length > 0;
+  const locationScene = locationForBrief(prompt.trim(), where, locations);
+  const hasImageReference = brandPhotos.length > 0 || !!locationScene;
+  const autoApplies = AUTO_IMAGE_TYPES.includes(type) && hasImageReference;
   const imageLoading = imageState.state === "loading";
   const planned = plannedGoal(settings.goalPlan, date);
   const hasPlan = Object.values(settings.goalPlan || {}).some(Boolean);
@@ -324,12 +325,11 @@ export function CreateStudio({
   }
 
   // The branded image for this concept: the brief plus the business's own
-  // photos as references (products, interior, packaging must match).
+  // photos as references, and the selected location photo as its real scene.
   function aiImage(brief: string) {
-    if (!brandPhotos.length) return Promise.reject(new Error("Voeg eerst een paar foto's van je zaak of producten toe. Mafix maakt alleen beelden van jóuw bedrijf."));
-    const shot = where === "auto" ? suggestLocation(brief, locationIds) : where;
-    const scene = shot && locations[shot] ? { photo: locations[shot], label: shotById(shot)?.label || "de zaak" } : undefined;
-    return generateImage({ mode: "generate", brief, format: type === "Story" ? "story" : "square", useBrand: true, references: brandPhotos, referenceKind: "brand", location: scene });
+    const scene = locationForBrief(brief, where, locations);
+    if (!brandPhotos.length && !scene) return Promise.reject(new Error("Voeg een foto van je zaak of producten toe, of kies hieronder een opgeslagen locatie zoals je gevel."));
+    return generateImage({ mode: "generate", brief, format: type === "Story" ? "story" : "square", useBrand: true, references: brandPhotos, referenceKind: "brand", location: scene || undefined });
   }
 
   function showImageOutcome(r: Awaited<ReturnType<typeof regenerateImage>>, again = false) {
@@ -706,16 +706,16 @@ export function CreateStudio({
     <p className="cs-plan-note">
       <Check size={14} aria-hidden="true" /> {ownMode === "ai" ? "Mafix schrijft de caption en past je foto aan in jouw huisstijl." : "Mafix schrijft de caption bij jouw eigen foto."}
     </p>
-  ) : brandPhotos.length ? (
+  ) : hasImageReference ? (
     <p className="cs-plan-note">
-      <Camera size={14} aria-hidden="true" /> Mafix schrijft de caption én maakt een beeld met jóuw producten en zaak, op basis van {brandPhotos.length === 1 ? "je foto" : `${brandPhotos.length} foto's`} uit Brand Hub.
+      <Camera size={14} aria-hidden="true" /> Mafix schrijft de caption en maakt een nieuw beeld{locationScene ? ` op de echte locatie ${locationScene.label}` : " van jouw zaak"}{brandPhotos.length ? `, met ${brandPhotos.length === 1 ? "je product- of sfeerfoto" : `${brandPhotos.length} foto's`} uit Brand Hub als referentie` : ", met je locatiefoto als referentie"}.
     </p>
   ) : (
     <div className="cs-brand-nudge">
       <Camera size={18} aria-hidden="true" />
       <div>
-        <strong>Voeg eerst 1 tot 3 foto&apos;s van je zaak toe</strong>
-        <span>Mafix maakt alleen beelden van jóuw producten en jóuw zaak, nooit een willekeurige stockfoto. Kies een paar foto&apos;s van je producten, je interieur of je gevel, van je computer of uit je Bibliotheek. Je kunt ze later aanpassen in Brand Hub.</span>
+        <strong>{locationIds.length ? "Kies hieronder een locatie of voeg foto's van je zaak toe" : "Voeg eerst 1 tot 3 foto&apos;s van je zaak toe"}</strong>
+        <span>Mafix maakt alleen beelden voor jouw bedrijf. Kies een opgeslagen foto van je gevel of interieur als echte locatie, of voeg foto&apos;s van je producten en sfeer toe als referentie.</span>
       </div>
       <div className="cs-brand-actions">
       <button type="button" className="button secondary" disabled={!!busy} onClick={() => setBrandPickerOpen(true)}>
@@ -1087,7 +1087,7 @@ export function CreateStudio({
                     <div className="ig-media-state is-error" role="alert">
                       <strong>De afbeelding kon niet worden gemaakt</strong>
                       <span>{imageState.message}</span>
-                      {brandPhotos.length > 0 && (
+                      {hasImageReference && (
                         <button type="button" className="button secondary" disabled={!!busy} onClick={() => void regenerateImageOnly()}>
                           <RefreshCw size={14} aria-hidden="true" /> Opnieuw proberen
                         </button>
@@ -1099,7 +1099,7 @@ export function CreateStudio({
                   ) : (
                     <div className="ig-media-state">
                       <ImageIcon size={22} aria-hidden="true" />
-                      <span>{brandPhotos.length ? "Nog geen afbeelding. Maak er een van jouw zaak of kies een eigen foto." : "Nog geen afbeelding. Kies een eigen foto, of voeg foto's van je zaak toe in Brand Hub."}</span>
+                      <span>{hasImageReference ? "Nog geen afbeelding. Maak er een met jouw bedrijfsfoto's als referentie of kies een eigen foto." : "Nog geen afbeelding. Kies een eigen foto of voeg een foto van je zaak toe in Brand Hub."}</span>
                     </div>
                   )}
                 </div>
@@ -1168,7 +1168,7 @@ export function CreateStudio({
               {/* Image actions: everything about the picture lives next to the picture. */}
               {post && !ideas && (
                 <div className="cs-image-actions">
-                  {brandPhotos.length > 0 && (
+                  {hasImageReference && (
                     <button type="button" className="cs-tool" disabled={!!busy} onClick={() => void regenerateImageOnly()}>
                       <Wand2 size={14} aria-hidden="true" />
                       {photos.length ? "Nieuwe afbeelding" : "Afbeelding maken"}
