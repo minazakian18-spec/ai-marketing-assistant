@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, MessageSquare, Plus, X } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { Markdown } from "./markdown";
 import { useAgent } from "./agent-provider";
 
-// Fullscreen "Vraag Mafix"-scherm (stijl Hostinger hPanel). Gebruikt de
+// Fullscreen "Vraag Mafix"-scherm (eigen Mafix-stijl). Gebruikt de
 // bestaande Mafix Agent-backend (POST /api/agent): het gesprek wordt op de
 // server bewaard en de geschiedenis gaat mee via conversationId.
 
+type Recent = { id: string; title: string; last_message_at: string };
 type Msg = { id: string; role: "user" | "assistant"; content: string; failed?: boolean };
 
 const SUGGESTIONS = ["Schrijf een Instagram-post voor deze week", "Hoe staan mijn reviews ervoor?", "Geef me 3 ideeën voor een nieuwsbrief", "Wat moet ik vandaag als eerste doen?"];
@@ -59,8 +60,12 @@ export function MafixBlobIcon() {
   );
 }
 
-export function AgentFullscreen() {
-  const { panelOpen, closePanel, setActivity, takeHandoff } = useAgent();
+/** mode "page": de eigen pagina /agent (standaard). mode "overlay": fullscreen pop-up. */
+export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }) {
+  const agent = useAgent();
+  const { closePanel, setActivity, takeHandoff } = agent;
+  const page = mode === "page";
+  const panelOpen = page || agent.panelOpen;
   const { data } = useWorkspace();
   const firstName = (data.account.firstName || "").trim().split(/\s+/)[0];
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -70,8 +75,49 @@ export function AgentFullscreen() {
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  const [recents, setRecents] = useState<Recent[] | null>(null);
+
+  const loadRecents = useCallback(async () => {
+    try {
+      const r = await fetch("/api/agent/conversations", { cache: "no-store" });
+      const b = await r.json().catch(() => ({}));
+      setRecents(r.ok && Array.isArray(b.conversations) ? b.conversations.slice(0, 30) : []);
+    } catch {
+      setRecents([]);
+    }
+  }, []);
+  useEffect(() => {
+    if (page) void loadRecents();
+  }, [page, loadRecents, conversationId]);
+
+  const openConversation = useCallback(async (id: string) => {
+    if (sending) return;
+    setConversationId(id);
+    setMessages([]);
+    try {
+      const r = await fetch("/api/agent/conversations/" + id, { cache: "no-store" });
+      const b = await r.json().catch(() => ({}));
+      const rows: { id: string; role: "user" | "assistant"; content: string; status?: string }[] = Array.isArray(b.messages) ? b.messages : [];
+      setMessages(rows.map((m) => ({ id: m.id, role: m.role, content: m.content, failed: m.status === "failed" })));
+    } catch {
+      setMessages([{ id: "err", role: "assistant", content: "Dit gesprek kon niet worden geladen.", failed: true }]);
+    }
+    input.current?.focus();
+  }, [sending]);
+
+  const newChat = () => {
+    if (sending) return;
+    setConversationId(null);
+    setMessages([]);
+    setText("");
+    input.current?.focus();
+  };
 
   useEffect(() => {
+    if (page) {
+      const t = window.setTimeout(() => input.current?.focus(), 50);
+      return () => window.clearTimeout(t);
+    }
     if (!panelOpen) return;
     opener.current = document.activeElement;
     const t = window.setTimeout(() => input.current?.focus(), 50);
@@ -86,7 +132,7 @@ export function AgentFullscreen() {
       document.body.style.overflow = "";
       (opener.current as HTMLElement | null)?.focus?.();
     };
-  }, [panelOpen, closePanel]);
+  }, [panelOpen, closePanel, page]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
@@ -141,14 +187,15 @@ export function AgentFullscreen() {
   if (!panelOpen) return null;
   const started = messages.length > 0;
 
-  return (
-    <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
-      <div className={"mx-agent" + (started ? " is-chatting" : "")} role="dialog" aria-modal="true" aria-label="Vraag Mafix">
-        <div className="mx-agent-top">
-          <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
+  const panel = (
+      <div className={"mx-agent" + (page ? " is-page" : "") + (started ? " is-chatting" : "")} role={page ? "region" : "dialog"} aria-modal={page ? undefined : true} aria-label="Vraag Mafix">
+        {!page && (
+          <div className="mx-agent-top">
+            <button type="button" className="mx-agent-close" aria-label="Sluiten" onClick={closePanel}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <div className="mx-agent-body" ref={list}>
           <div className="mx-agent-hero">
@@ -215,6 +262,38 @@ export function AgentFullscreen() {
           </button>
         </form>
       </div>
+  );
+  if (page)
+    return (
+      <div className="mx-agent-page">
+        <aside className="mx-recents" aria-label="Recente chats">
+          <button type="button" className="mx-recents-new" onClick={newChat}>
+            <Plus size={16} aria-hidden="true" /> Nieuwe chat
+          </button>
+          <h2>Recente chats</h2>
+          {recents === null ? (
+            <p className="mx-recents-empty">Laden…</p>
+          ) : recents.length === 0 ? (
+            <p className="mx-recents-empty">Nog geen gesprekken.</p>
+          ) : (
+            <ul>
+              {recents.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className={c.id === conversationId ? "is-active" : ""} aria-current={c.id === conversationId ? "true" : undefined} onClick={() => void openConversation(c.id)}>
+                    <MessageSquare size={15} aria-hidden="true" />
+                    <span>{c.title || "Naamloos gesprek"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+        {panel}
+      </div>
+    );
+  return (
+    <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
+      {panel}
     </div>
   );
 }

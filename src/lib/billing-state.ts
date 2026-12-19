@@ -28,3 +28,8 @@ export const PLANS = ["starter", "growth", "autopilot"] as const;
 export const INTERVALS = ["month", "year"] as const;
 /** Checkout is only possible when the owner explicitly enabled it and the workspace is approved. */
 export const checkoutAllowed = (o: { enabled: boolean; approved: boolean; state: BillingState }) => o.enabled && o.approved && (o.state === "beta" || o.state === "canceled");
+
+/** A free trial is stored locally, without a Stripe subscription or payment method. */
+export function freeTrialExpired(s: { status?: string | null; provider_subscription_id?: string | null; current_period_end?: string | null } | null, now = new Date()) {
+  return !!s && !s.provider_subscription_id && s.status === "trialing" && (!s.current_period_end || !Number.isFinite(Date.parse(s.current_period_end)) || Date.parse(s.current_period_end) <= now.getTime());
+}

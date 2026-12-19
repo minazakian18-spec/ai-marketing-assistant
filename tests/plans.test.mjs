@@ -15,13 +15,13 @@ const plans = pure("src/lib/plans.ts");
 
 test("prices, yearly prices and credits match the agreed model", () => {
   const { PLANS, yearlyPrice } = plans;
-  assert.deepEqual([PLANS.starter.monthlyPrice, PLANS.growth.monthlyPrice, PLANS.autopilot.monthlyPrice], [29, 69, 119]);
+  assert.deepEqual([PLANS.starter.monthlyPrice, PLANS.growth.monthlyPrice, PLANS.autopilot.monthlyPrice], [59, 99, 189]);
   assert.deepEqual([PLANS.starter.credits, PLANS.growth.credits, PLANS.autopilot.credits], [150, 600, 1500]);
   assert.equal(PLANS.autopilot.name, "Premium", "public name; technical id stays autopilot");
   assert.equal(PLANS.growth.recommended, true);
-  assert.deepEqual(yearlyPrice(PLANS.starter), { perMonth: 26.1, perYear: 313.2 });
-  assert.deepEqual(yearlyPrice(PLANS.growth), { perMonth: 62.1, perYear: 745.2 });
-  assert.deepEqual(yearlyPrice(PLANS.autopilot), { perMonth: 107.1, perYear: 1285.2 });
+  assert.deepEqual(yearlyPrice(PLANS.starter), { perMonth: 53.1, perYear: 637.2 });
+  assert.deepEqual(yearlyPrice(PLANS.growth), { perMonth: 89.1, perYear: 1069.2 });
+  assert.deepEqual(yearlyPrice(PLANS.autopilot), { perMonth: 170.1, perYear: 2041.2 });
 });
 
 test("credit prices per action and limits that fit inside each plan's credits", () => {

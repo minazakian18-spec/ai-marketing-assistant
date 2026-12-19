@@ -20,7 +20,7 @@ test("billing state: beta is not a paid subscription; checkout only when enabled
   assert.equal(b.checkoutAllowed({ enabled: true, approved: true, state: "beta" }), true);
 });
 
-function env({ user = "u1", tables = {}, stripeCalls = [] } = {}) {
+function env({ user = "u1", tables = {}, stripeCalls = [], wrongPrice = false } = {}) {
   tables.workspace_members ??= [{ user_id: "u1", workspace_id: "w1", role: "OWNER", created_at: "1" }, { user_id: "u2", workspace_id: "w1", role: "ADMIN", created_at: "1" }];
   tables.workspaces ??= [{ id: "w1", name: "Telepizza", deleted_at: null, access_status: "approved", created_at: "1" }];
   tables.subscriptions ??= [];
@@ -29,7 +29,7 @@ function env({ user = "u1", tables = {}, stripeCalls = [] } = {}) {
   tables.platform_admins ??= [];
   const db = memoryDb(tables, { uuid: true });
   db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }), admin: { getUserById: async () => ({ data: { user: { email: "owner@x.test" } } }) } };
-  const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) }, subscriptions: { list: async () => ({ data: [] }) }, coupons: { retrieve: async (id) => (stripeCalls.push("coupon:" + id), { id }) } };
+  const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) }, subscriptions: { list: async () => ({ data: [] }) }, prices: { retrieve: async (id) => ({ currency: "eur", unit_amount: wrongPrice ? 1 : id.includes("growth") ? (id.endsWith("year") ? 106920 : 9900) : 0, recurring: { interval: id.endsWith("year") ? "year" : "month" } }) }, coupons: { retrieve: async (id) => (stripeCalls.push("coupon:" + id), { id }) } };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     [path.resolve("src/lib/server/billing.ts")]: { stripe: () => fakeStripe, priceId: (p, i) => "price_" + p + "_" + i },
@@ -65,10 +65,76 @@ test("checkout when enabled: owner only, dashboard payment methods (iDEAL possib
     const session = e.stripeCalls.find((c) => typeof c === "object");
     assert.equal(session.payment_method_types, undefined, "no card-only restriction");
     assert.equal(session.subscription_data.metadata.workspace_id, "w1");
-    // Startactie for a new customer: 90 days free at the regular monthly rate.
-    assert.equal(session.subscription_data.trial_period_days, 90);
+    // Maandbetaling begint direct; de gratis maanden horen bij jaarbetaling.
+    assert.equal(session.subscription_data.trial_period_days, undefined);
     assert.equal(session.discounts, undefined);
     assert.equal(e.tables.subscriptions[0].status ?? "incomplete", "incomplete", "nothing activated by the browser");
+  } finally {
+    delete process.env.BILLING_CHECKOUT_ENABLED;
+  }
+});
+
+test("de gratis proefmaand start zonder Stripe en stopt na 30 dagen", async (t) => {
+  t.mock.method(console, "error", () => {});
+  delete process.env.BILLING_CHECKOUT_ENABLED;
+  delete process.env.STRIPE_SECRET_KEY;
+  const e = env();
+  const route = e.load("src/app/api/billing/route.ts");
+  const started = await post(route, { action: "trial", plan: "growth" });
+  assert.equal(started.status, 200);
+  assert.equal(e.tables.subscriptions[0].status, "trialing");
+  assert.equal(e.tables.subscriptions[0].plan, "growth");
+  assert.equal(e.stripeCalls.length, 0);
+  assert.equal((await (await route.GET()).json()).freeTrial, true);
+  assert.equal((await post(route, { action: "trial", plan: "growth" })).status, 409);
+
+  e.tables.subscriptions[0].current_period_end = "2020-01-01T00:00:00.000Z";
+  assert.equal((await e.load("src/app/api/plan/route.ts").GET()).status, 403);
+  const billing = await (await route.GET()).json();
+  assert.equal(billing.state, "canceled");
+  assert.equal(billing.freeTrial, false);
+});
+
+test("een goedgekeurde proefaanvraag krijgt pas toegang nadat de proefmaand start", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const e = env({ tables: { account_applications: [{ email: "u1@x.test", message: "[Aanvraag gratis proefmaand (30 dagen)]", created_at: "2026-01-01" }] } });
+  const plan = e.load("src/app/api/plan/route.ts");
+  const before = await plan.GET();
+  assert.equal(before.status, 403);
+  assert.equal((await before.json()).access, "trial_pending");
+  assert.equal((await e.load("src/app/api/billing/route.ts").GET()).status, 200);
+  assert.equal((await post(e.load("src/app/api/billing/route.ts"), { action: "trial", plan: "starter" })).status, 200);
+  assert.equal((await plan.GET()).status, 200);
+});
+
+test("jaarbetaling geeft nieuwe klanten 90 dagen gratis, maandbetaling niet", async (t) => {
+  t.mock.method(console, "error", () => {});
+  process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
+  process.env.BILLING_CHECKOUT_ENABLED = "1";
+  for (const id of ["STARTER", "GROWTH", "AUTOPILOT"]) process.env[`STRIPE_PRICE_${id}_YEAR`] = `price_${id}_year`;
+  try {
+    const e = env();
+    const r = await post(e.load("src/app/api/billing/route.ts"), { action: "checkout", plan: "growth", interval: "year" });
+    assert.equal(r.status, 200);
+    const session = e.stripeCalls.find((c) => typeof c === "object");
+    assert.equal(session.subscription_data.trial_period_days, 90);
+    assert.equal(session.discounts, undefined);
+  } finally {
+    delete process.env.BILLING_CHECKOUT_ENABLED;
+    for (const id of ["STARTER", "GROWTH", "AUTOPILOT"]) delete process.env[`STRIPE_PRICE_${id}_YEAR`];
+  }
+});
+
+test("afrekenen stopt als de Stripe-prijs afwijkt van de getoonde prijs", async (t) => {
+  t.mock.method(console, "error", () => {});
+  process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
+  process.env.BILLING_CHECKOUT_ENABLED = "1";
+  try {
+    const e = env({ wrongPrice: true });
+    const r = await post(e.load("src/app/api/billing/route.ts"), { action: "checkout", plan: "growth", interval: "month" });
+    assert.equal(r.status, 503);
+    assert.match((await r.json()).error, /Stripe-prijs/);
+    assert.equal(e.stripeCalls.some((c) => typeof c === "object"), false);
   } finally {
     delete process.env.BILLING_CHECKOUT_ENABLED;
   }

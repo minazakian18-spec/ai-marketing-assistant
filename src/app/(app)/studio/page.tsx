@@ -76,16 +76,12 @@ function Studio() {
       className="st2 sx"
     >
       <nav className="ws-tabs sx-tabs" aria-label="Content Studio onderdelen">
-        {STUDIO_TABS.map((t) =>
-          t.id === "video" ? (
-            <Link key={t.id} href="/media">Video Studio</Link>
-          ) : (
-            <Link key={t.id} href={t.id === "maken" ? "/studio" : "/studio?tab=" + t.id} aria-current={tab === t.id ? "page" : undefined} scroll={false}>
-              {t.label}
-              {!!count[t.id] && <span className="st2-count">{count[t.id]}</span>}
-            </Link>
-          ),
-        )}
+        {STUDIO_TABS.map((t) => (
+          <Link key={t.id} href={t.id === "maken" ? "/studio" : "/studio?tab=" + t.id} aria-current={tab === t.id ? "page" : undefined} scroll={false}>
+            {t.label}
+            {!!count[t.id] && <span className="st2-count">{count[t.id]}</span>}
+          </Link>
+        ))}
       </nav>
       {!ready ? <p role="status">Content Studio laden…</p> : tab === "ideeen" ? <IdeasBoard /> : tab === "notities" ? <NotesBoard /> : tab === "in-een" ? <Campaigns /> : tab === "alles" ? <AllContent /> : <QuickCreate />}
     </PageLayout>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Menu,
   PanelLeftClose,
+  PanelLeftOpen,
   UserRound,
   X,
 } from "lucide-react";
@@ -13,7 +14,6 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { AccountMenu } from "@/components/account/account-menu";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AgentProvider } from "@/components/agent/agent-provider";
-import { AgentFullscreen } from "@/components/agent/agent-fullscreen";
 import { AgentSidebarButton } from "@/components/agent/agent-sidebar-button";
 import { navigationPath, SIDEBAR_COOKIE } from "@/lib/navigation";
 import { GlobalSearch } from "@/components/global-search";
@@ -189,61 +189,36 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             <X size={20} />
           </button>
           <div className="sidebar-top">
-            {folded ? (
-              // Folded: the logo itself unfolds the menu (no separate icon).
-              <button
-                type="button"
-                className="brand sidebar-head sidebar-unfold"
-                aria-controls="main-sidebar"
-                aria-expanded={false}
-                aria-label="Menu uitklappen"
-                aria-keyshortcuts="Control+B Meta+B"
-                data-tip="Menu uitklappen · Ctrl+B"
-                ref={unfoldButton}
-                onClick={() => {
-                  moveFocus.current = true;
-                  setSidebarCollapsed(false);
-                }}
-              >
-                <img className="mafix-mark" src="/mafix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
-              </button>
-            ) : (
-              <Link
-                href="/dashboard"
-                className="brand sidebar-head"
-                aria-label={(workspaceName || "Mafix") + ", naar het dashboard"}
-              >
-                <img
-                  className="mafix-mark"
-                  src="/mafix-mark.svg"
-                  width={28}
-                  height={28}
-                  alt=""
-                  aria-hidden="true"
-                />
+            {/* Altijd zichtbaar, links van het logo: menu in- of uitklappen. */}
+            <button
+              type="button"
+              className="sidebar-fold"
+              aria-controls="main-sidebar"
+              aria-expanded={!folded}
+              aria-label={folded ? "Menu uitklappen" : "Menu inklappen"}
+              aria-keyshortcuts="Control+B Meta+B"
+              data-tip={folded ? "Menu uitklappen · Ctrl+B" : "Menu inklappen · Ctrl+B"}
+              ref={folded ? unfoldButton : foldButton}
+              onClick={() => {
+                moveFocus.current = true;
+                setSidebarCollapsed(!folded);
+              }}
+            >
+              {folded ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" /> : <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+            <Link
+              href="/dashboard"
+              className="brand sidebar-head"
+              aria-label={(workspaceName || "Mafix") + ", naar het dashboard"}
+            >
+              <img className="mafix-mark" src="/mafix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
+              {!folded && (
                 <span className="sidebar-head-text">
                   <strong title={workspaceName || undefined}>{workspaceName ? shortName(workspaceName) : "Mafix"}</strong>
                   {workspaceName && <small>Mafix</small>}
                 </span>
-              </Link>
-            )}
-            {/* Desktop only (hidden by CSS below 651px, where the menu is a drawer). */}
-            {!folded && <button
-              type="button"
-              className="sidebar-fold"
-              aria-controls="main-sidebar"
-              aria-expanded={true}
-              aria-label="Menu inklappen"
-              aria-keyshortcuts="Control+B Meta+B"
-              data-tip="Menu inklappen · Ctrl+B"
-              ref={foldButton}
-              onClick={() => {
-                moveFocus.current = true;
-                setSidebarCollapsed(true);
-              }}
-            >
-              <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />
-            </button>}
+              )}
+            </Link>
           </div>
           <AgentSidebarButton onOpen={() => setOpen(false)} />
           <SidebarNavigation onNavigate={() => setOpen(false)} />
@@ -285,7 +260,6 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             </div>
           </main>
         </div>
-        <AgentFullscreen />
       </div>
     </AgentProvider>
   );

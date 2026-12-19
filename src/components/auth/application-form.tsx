@@ -11,7 +11,7 @@ import { pricingPlans, type PricingPlan } from "@/lib/pricing-data";
 
 type Kind = "demo" | "application";
 
-export function ApplicationForm({ kind, initialPlan }: { kind: Kind; initialPlan?: PricingPlan["id"] }) {
+export function ApplicationForm({ kind, initialPlan, trialRequested = false }: { kind: Kind; initialPlan?: PricingPlan["id"]; trialRequested?: boolean }) {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", company: "", phone: "", website: "", industry: "", message: "", preferredTime: "", fax: "" });
   const [plan, setPlan] = useState<PricingPlan["id"] | "">(initialPlan || "");
@@ -30,11 +30,11 @@ export function ApplicationForm({ kind, initialPlan }: { kind: Kind; initialPlan
       const r = await fetch("/api/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, ...form, plan: plan || undefined, consent: true }),
+        body: JSON.stringify({ kind, ...form, plan: plan || undefined, trialRequested, consent: true }),
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(body.error || "Versturen is niet gelukt. Probeer het opnieuw.");
-      router.push("/aanvragen/bedankt?type=" + kind);
+      router.push("/aanvragen/bedankt?type=" + kind + (trialRequested ? "&trial=1" : ""));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Versturen is niet gelukt. Probeer het opnieuw.");
       setStatus("idle");
@@ -61,7 +61,7 @@ export function ApplicationForm({ kind, initialPlan }: { kind: Kind; initialPlan
               <em>€{p.monthlyPrice} p/m</em>
             </label>
           ))}
-          <p className="mkt-plan-note">Prijzen exclusief btw. Je betaalt pas nadat je aanvraag is goedgekeurd.</p>
+          <p className="mkt-plan-note">{trialRequested ? "De proefmaand is 30 dagen gratis en stopt vanzelf. Je vult geen betaalgegevens in." : "Prijzen exclusief btw. Je betaalt pas nadat je aanvraag is goedgekeurd."}</p>
         </fieldset>
       )}
       <label>

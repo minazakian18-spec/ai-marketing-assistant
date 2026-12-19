@@ -49,7 +49,7 @@ function Item({
 export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
   const path = navigationPath(usePathname());
   const unread = useInboxUnread();
-  // Groepen in- en uitklappen (zoals hPanel); onthouden in deze browser.
+  // Groepen in- en uitklappen; onthouden in deze browser.
   const [closed, setClosed] = useState<string[]>([]);
   useEffect(() => {
     try {

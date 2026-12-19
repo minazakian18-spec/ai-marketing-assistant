@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { PromoPrice } from "./promo-price";
-import { startactieEnabled } from "@/lib/promo";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
+import { startactieEnabled } from "@/lib/promo";
 import { siBrevo, siBuffer, siSemrush } from "simple-icons";
 import { ALSO_IN_MAFIX, TOOL_PRICES, TOOLS_TOTAL_EUR, type ToolLogo } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
@@ -357,7 +356,7 @@ export function HomePricing() {
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-price-title">Drie pakketten, maandelijks opzegbaar.</h2>
-          <p>Prijzen per maand, exclusief btw. Nu met startactie: de eerste 3 maanden gratis.</p>
+          <p>Prijzen per maand, exclusief btw. {startactieEnabled() ? "Kies jaarlijks voor 10% korting en als nieuwe klant 3 maanden gratis, of probeer Mafix één maand gratis." : "Kies jaarlijks voor 10% korting, of probeer Mafix één maand gratis."}</p>
         </Reveal>
         <Reveal>
           <ul className="home-plans fx-stack">
@@ -384,13 +383,9 @@ export function HomePricing() {
                       {p.users} {p.users === 1 ? "gebruiker" : "gebruikers"}
                     </small>
                   </div>
-                  {startactieEnabled() ? (
-                    <PromoPrice monthlyPrice={p.monthlyPrice} />
-                  ) : (
-                    <p className="home-plan-price">
-                      <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
-                    </p>
-                  )}
+                  <p className="home-plan-price">
+                    <strong><CountUp value={p.monthlyPrice} currency /></strong> per maand
+                  </p>
                   <ul>
                     {p.highlights.slice(0, 4).map((h) => (
                       <li key={h}>

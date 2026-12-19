@@ -1,27 +1,24 @@
 "use client";
-import { useAgent } from "./agent-provider";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MafixBlobIcon } from "./agent-fullscreen";
 
-// "Vraag Mafix"-knop bovenaan de zijbalk: opent het fullscreen agent-scherm.
+// "Vraag Mafix"-knop bovenaan de zijbalk: opent de pagina Vraag Mafix (/agent).
 export function AgentSidebarButton({ onOpen }: { onOpen?: () => void }) {
-  const { openPanel, panelOpen } = useAgent();
+  const active = usePathname() === "/agent";
   return (
     <div className="mx-ask-wrap">
-    <button
-      type="button"
-      className="mx-ask-button"
-      aria-haspopup="dialog"
-      aria-expanded={panelOpen}
-      aria-keyshortcuts="Control+K Meta+K"
-      title="Vraag Mafix (Ctrl+K)"
-      onClick={() => {
-        onOpen?.();
-        openPanel();
-      }}
-    >
-      <MafixBlobIcon />
-      <span>Vraag Mafix</span>
-    </button>
+      <Link
+        href="/agent"
+        className={"mx-ask-button" + (active ? " is-active" : "")}
+        aria-current={active ? "page" : undefined}
+        aria-keyshortcuts="Control+K Meta+K"
+        title="Vraag Mafix (Ctrl+K)"
+        onClick={() => onOpen?.()}
+      >
+        <MafixBlobIcon />
+        <span>Vraag Mafix</span>
+      </Link>
     </div>
   );
 }

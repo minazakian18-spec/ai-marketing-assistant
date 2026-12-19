@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { MaviState } from "@/components/mavi";
 
 // One Vraag Mafix chat shared across the signed-in app.
@@ -23,6 +23,7 @@ const Context = createContext<AgentContext | null>(null);
 
 export function AgentProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [state, setState] = useState<MaviState>("idle");
   const [panelOpen, setPanelOpen] = useState(false);
   const pending = useRef<string | null>(null);
@@ -32,9 +33,9 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       const q = text.trim();
       if (!q) return;
       pending.current = q;
-      setPanelOpen(true);
+      router.push("/agent");
     },
-    [],
+    [router],
   );
 
   const takeHandoff = useCallback(() => {
@@ -50,12 +51,13 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       const k = e.key.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && (k === "j" || k === "k") && !e.shiftKey && !e.altKey) {
         e.preventDefault();
-        setPanelOpen(k === "k" ? true : (o) => !o);
+        if (pathname !== "/agent") router.push("/agent");
+        else document.querySelector<HTMLTextAreaElement>(".mx-agent-input textarea")?.focus();
       }
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [pathname]);
+  }, [pathname, router]);
 
   const value = useMemo(
     () => ({
@@ -65,10 +67,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       takeHandoff,
       setActivity: setState,
       panelOpen,
-      openPanel: () => setPanelOpen(true),
+      openPanel: () => router.push("/agent"),
       closePanel: () => setPanelOpen(false),
     }),
-    [state, ask, takeHandoff, panelOpen],
+    [state, ask, takeHandoff, panelOpen, router],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

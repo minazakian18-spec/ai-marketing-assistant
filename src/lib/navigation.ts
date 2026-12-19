@@ -84,7 +84,7 @@ export function navigationPath(path: string) {
 // Exact match or a nested route, except that the Integraties settings page
 // belongs to its own system item rather than to "Instellingen" (/account).
 /** Pages that belong to a module without their own sidebar item: Video Studio is part of Content Studio. */
-export const subPages = [["/media", "Video Studio", "/studio"]] as const;
+export const subPages: readonly (readonly [string, string, string])[] = [];
 
 export function isActive(href: string, path: string) {
   if (subPages.some(([sub, , parent]) => parent === href && (path === sub || path.startsWith(sub + "/")))) return true;

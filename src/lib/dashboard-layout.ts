@@ -37,6 +37,17 @@ export function moveBlock(l: DashboardLayout, id: DashboardBlock, dir: -1 | 1): 
   return { ...l, order };
 }
 
+/** Drag and drop: put block `id` on the place of `target`. */
+export function moveBlockTo(l: DashboardLayout, id: DashboardBlock, target: DashboardBlock): DashboardLayout {
+  const from = l.order.indexOf(id);
+  const to = l.order.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return l;
+  const order = [...l.order];
+  order.splice(from, 1);
+  order.splice(to, 0, id);
+  return { ...l, order };
+}
+
 export function toggleBlock(l: DashboardLayout, id: DashboardBlock): DashboardLayout {
   return { ...l, hidden: l.hidden.includes(id) ? l.hidden.filter((x) => x !== id) : [...l.hidden, id] };
 }

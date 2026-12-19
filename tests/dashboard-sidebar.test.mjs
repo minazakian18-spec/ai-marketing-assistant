@@ -17,12 +17,12 @@ test("dashboard: 'Goedemorgen/-middag/-avond, {bedrijfsnaam}', then the first na
   assert.match(page, /dashboardGreeting\(data\.profile\.name, data\.account\.firstName\)/, "follows the active workspace's profile");
 });
 
-test("sidebar: fold button next to the logo; folded, the logo unfolds it (no separate icon); keyboard, tooltip, state in a cookie", () => {
+test("sidebar: one fold/unfold button always left of the logo, also folded; keyboard, tooltip, state in a cookie", () => {
   const shell = fs.readFileSync("src/components/app-shell.tsx", "utf8");
   assert.match(shell, /className="sidebar-top"/);
-  assert.match(shell, /\{!folded && <button[^>]*className="sidebar-fold"[^>]*aria-controls="main-sidebar"[^>]*aria-expanded=\{true\}/s, "fold button only while open");
-  assert.match(shell, /className="brand sidebar-head sidebar-unfold"[^>]*aria-expanded=\{false\}[^>]*aria-label="Menu uitklappen"[^>]*data-tip="Menu uitklappen · Ctrl\+B"/s, "folded: the logo is the unfold button");
-  assert.doesNotMatch(shell, /PanelLeftOpen/, "no separate unfold icon");
+  assert.match(shell, /className="sidebar-top">[\s\S]*?<button[^>]*className="sidebar-fold"[^>]*aria-controls="main-sidebar"[^>]*aria-expanded=\{!folded\}[\s\S]*?className="brand sidebar-head"/, "the toggle comes before the logo, always");
+  assert.match(shell, /folded \? "Menu uitklappen · Ctrl\+B" : "Menu inklappen · Ctrl\+B"/);
+  assert.match(shell, /PanelLeftOpen/);
   assert.match(shell, /localStorage\.setItem\("mafix\.sidebar\.collapsed"/);
   assert.match(shell, /e\.ctrlKey \|\| e\.metaKey/, "Ctrl+B and Cmd+B");
   assert.match(shell, /data-tip=/);

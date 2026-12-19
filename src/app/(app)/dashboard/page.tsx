@@ -1,7 +1,7 @@
 "use client";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { DashboardCustomizer, useDashboardLayout } from "@/components/dashboard/customize";
+import { DashboardCustomizer, DraggableBlock, useDashboardLayout } from "@/components/dashboard/customize";
 import { visibleBlocks, type DashboardBlock } from "@/lib/dashboard-layout";
 import { AgentSurface } from "@/components/agent/agent-surface";
 import { PageLayout } from "@/components/page-layout";
@@ -106,7 +106,9 @@ export default function Dashboard() {
         </div>
       )}
       {visibleBlocks(layout).map((id) => (
-        <Fragment key={id}>{block(id)}</Fragment>
+        <DraggableBlock key={id} id={id} layout={layout} onChange={setLayout}>
+          {block(id)}
+        </DraggableBlock>
       ))}
       {!visibleBlocks(layout).length && !customizing && (
         <p className="dash-custom-empty">

@@ -15,6 +15,8 @@ import { Toast } from "@/components/toast";
 import { MaviAvatar } from "@/components/mavi";
 import { authRequest } from "@/lib/auth-client";
 import type { Workspace } from "@/lib/types";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { moveBrowserStorage } from "@/lib/legacy-names";
 
 // Before any component reads storage: move settings saved under the old
@@ -52,6 +54,7 @@ export function WorkspaceProvider({
   children: ReactNode;
   demo?: boolean;
 }) {
+  const pathname = usePathname();
   const [data, setData] = useState<Workspace>(() => ({
     ...structuredClone(emptyWorkspace),
     contacts: [],
@@ -62,7 +65,7 @@ export function WorkspaceProvider({
     [error, setError] = useState(""),
     [toast, setToast] = useState("");
   const [draftScope, setDraftScope] = useState("");
-  const [access, setAccess] = useState<"" | "pending" | "suspended">("");
+  const [access, setAccess] = useState<"" | "pending" | "suspended" | "trial_expired" | "trial_pending">("");
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [savedAt, setSavedAt] = useState(0);
   const [conflict, setConflict] = useState(false);
@@ -228,11 +231,15 @@ export function WorkspaceProvider({
           )}
         </div>
       )}
-      {access ? (
+      {(access === "trial_expired" || access === "trial_pending") && pathname === "/account/facturatie" ? children : access ? (
         <div className="ws-boot ws-access" role="status">
           <MaviAvatar size={56} />
-          <strong>{access === "suspended" ? "Toegang gepauzeerd" : "Bedankt voor uw aanvraag!"}</strong>
-          {access === "suspended" ? (
+          <strong>{access === "trial_expired" ? "Je proefmaand is afgelopen" : access === "trial_pending" ? "Je proefmaand staat klaar" : access === "suspended" ? "Toegang gepauzeerd" : "Bedankt voor uw aanvraag!"}</strong>
+          {access === "trial_expired" ? (
+            <><p>Je kunt nu zelf een betaald pakket kiezen. Er is niets automatisch afgeschreven.</p><Link href="/account/facturatie" className="button primary">Kies een abonnement</Link></>
+          ) : access === "trial_pending" ? (
+            <><p>Start je gratis proefmaand wanneer je klaar bent. De 30 dagen beginnen pas wanneer je op Start klikt.</p><Link href="/account/facturatie" className="button primary">Start proefmaand</Link></>
+          ) : access === "suspended" ? (
             <p>De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix als u denkt dat dit niet klopt.</p>
           ) : (
             <>

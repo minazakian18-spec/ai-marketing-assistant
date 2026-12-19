@@ -5,7 +5,7 @@ import { Check, ChevronDown, Clock, Minus, Sparkles } from "lucide-react";
 import { ACTIONS, PLAN_IDS, PLANS, YEARLY_DISCOUNT_PERCENT, euro, yearlyPrice, type PlanId } from "@/lib/plans";
 import { CATEGORIES, INFO, UPGRADE_PITCH, differs, upgradeBenefits, type Cell , creditExample } from "@/lib/pricing-content";
 import { InfoTip } from "./info-tip";
-import { PromoPrice } from "./promo-price";
+import { STARTACTIE_LABEL } from "@/lib/promo";
 
 // Interactive part of /pricing: billing toggle, three plan cards, the plan
 // finder, the credits example and the full comparison. Every value comes
@@ -33,7 +33,8 @@ function CellView({ v }: { v: Cell }) {
 }
 
 export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAvailable: boolean; promo?: boolean }) {
-  const [yearly, setYearly] = useState(false);
+  const [period, setPeriod] = useState<"trial" | "month" | "year">("month");
+  const yearly = period === "year";
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, !!c.open])));
   const [onlyDiff, setOnlyDiff] = useState(false);
   const [need, setNeed] = useState({ posts: 8, images: 4, reviews: 15, seo: false, advice: false, team: 1, agent: false });
@@ -71,13 +72,17 @@ export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAv
     <>
       {/* Billing period */}
       <div className="pr-period" role="group" aria-label="Factureringsperiode">
-        <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
+        <button type="button" aria-pressed={period === "trial"} onClick={() => setPeriod("trial")}>
+          1 maand gratis proberen
+        </button>
+        <button type="button" aria-pressed={period === "month"} onClick={() => setPeriod("month")}>
           Maandelijks betalen
         </button>
-        <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
+        <button type="button" aria-pressed={yearly} onClick={() => setPeriod("year")}>
           Jaarlijks betalen <span className="pr-save">−{YEARLY_DISCOUNT_PERCENT}%</span>
         </button>
       </div>
+      {period === "trial" && <p className="pr-period-note">30 dagen gratis na goedkeuring van je account. Geen betaalgegevens nodig; de proefmaand stopt vanzelf.</p>}
       {yearly && !yearlyAvailable && <p className="pr-period-note" role="status">Je bekijkt de jaarprijzen. Jaarlijks afrekenen komt binnenkort beschikbaar.</p>}
 
       {/* Plan cards */}
@@ -91,12 +96,22 @@ export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAv
               <h3>{p.name}</h3>
               <p className="pr-audience">{p.audience}</p>
               <p className="pr-summary">{p.positioning}</p>
-              {promo && !yearly ? (
-                <PromoPrice monthlyPrice={p.monthlyPrice} />
+              {period === "trial" ? (
+                <div className="pr-price">
+                  <strong>{euro(0)}</strong>
+                  <span>voor 30 dagen toegang tot {p.name}</span>
+                  <span>Daarna kies je zelf een betaald pakket. Geen automatische kosten.</span>
+                </div>
               ) : (
                 <div className="pr-price">
-                  <strong>{pr.main}</strong>
+                  {promo && yearly && <span className="pr-yearly-offer">{STARTACTIE_LABEL}</span>}
+                  <div className="pr-price-row">
+                    {yearly && <del aria-label={`Normale maandprijs ${euro(p.monthlyPrice)}`}>{euro(p.monthlyPrice)}</del>}
+                    <strong>{pr.main}</strong>
+                  </div>
                   <span>{pr.note}</span>
+                  {yearly && <span className="pr-yearly-saving">Je bespaart {euro(p.monthlyPrice * 12 - yearlyPrice(p).perYear)} per betaald jaar{promo ? ", plus 3 maanden gratis" : ""}</span>}
+                  {promo && yearly && <span>De eerste 90 dagen gratis; daarna start je betaalde jaarabonnement.</span>}
                 </div>
               )}
               <p className="pr-vat">Excl. btw</p>
@@ -111,8 +126,8 @@ export function PricingExperience({ yearlyAvailable, promo = false }: { yearlyAv
                   </li>
                 ))}
               </ul>
-              <Link href={ctaHref(id)} className={"mkt-btn " + (p.recommended ? "mkt-btn-primary" : "mkt-btn-secondary")}>
-                {promo && !yearly ? "Start nu" : "Kies " + p.name}
+              <Link href={period === "trial" ? ctaHref(id) + "&trial=1" : ctaHref(id)} className={"mkt-btn " + (p.recommended ? "mkt-btn-primary" : "mkt-btn-secondary")}>
+                {period === "trial" ? "Vraag proefmaand aan" : "Kies " + p.name}
               </Link>
               <Link href="/demo" className="pr-demo-link">
                 Demo aanvragen

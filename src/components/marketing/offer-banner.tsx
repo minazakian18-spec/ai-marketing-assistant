@@ -1,9 +1,10 @@
 import { ArrowRight, Gift } from "lucide-react";
 import { Reveal } from "./reveal";
+import { startactieEnabled } from "@/lib/promo";
 
-// Startactie op de homepage: 3 maanden gratis bij maandbetaling.
-// Jaarbetaling heeft 10% korting op de reguliere prijs.
+// Startactie op de homepage: 3 maanden gratis bij jaarbetaling.
 export function OfferBanner() {
+  if (!startactieEnabled()) return null;
   return (
     <section className="mkt-container offer" id="actie" aria-labelledby="offer-title">
       <Reveal>
@@ -12,11 +13,11 @@ export function OfferBanner() {
           <div className="offer-copy">
             <p className="offer-kicker">Startactie</p>
             <h2 id="offer-title" className="offer-title">
-              <span className="offer-big">3 maanden gratis</span> bij maandbetaling
+              <span className="offer-big">3 maanden gratis</span> bij jaarbetaling
             </h2>
             <p className="offer-text">
-              Probeer Mafix drie maanden zonder te betalen. Daarna betaal je de reguliere maandprijs.
-              Kies je voor jaarlijks betalen, dan krijg je 10% korting op de jaarprijs.
+              Als nieuwe klant gebruik je Mafix eerst drie maanden gratis. Daarna start je jaarabonnement met 10% korting.
+              Betaal je maandelijks, dan geldt meteen de reguliere maandprijs.
             </p>
           </div>
           <a href="/#prijzen" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">

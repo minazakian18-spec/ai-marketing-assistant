@@ -6,8 +6,10 @@ import { DemoContact } from "@/components/auth/demo-contact";
 
 export const metadata: Metadata = { title: "Aanvraag ontvangen", robots: { index: false, follow: false } };
 
-export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
-  const demo = (await searchParams).type === "demo";
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ type?: string; trial?: string }> }) {
+  const { type, trial } = await searchParams;
+  const demo = type === "demo";
+  const trialRequested = trial === "1" && !demo;
   return (
     <AuthShell
       title={demo ? "Bedankt voor je demo-aanvraag!" : "Bedankt voor uw aanvraag!"}
@@ -16,7 +18,9 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       visualBody={
         demo
           ? "We plannen samen een demo. Na de demo kun je een account aanvragen; we beoordelen elke aanvraag persoonlijk."
-          : "We beoordelen je aanvraag persoonlijk. Na goedkeuring maak je je account aan en betaal je het abonnement; daarna activeren we je werkruimte."
+          : trialRequested
+            ? "We beoordelen je aanvraag persoonlijk. Na goedkeuring maak je een account aan en start je 30 dagen gratis, zonder betaalgegevens. Daarna stopt de proefmaand vanzelf."
+            : "We beoordelen je aanvraag persoonlijk. Na goedkeuring maak je je account aan en kies je een abonnement; daarna activeren we je werkruimte."
       }
       footer={
         <p className="mkt-auth-footer-link">
@@ -35,7 +39,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         ) : (
           <>
             <p>Uw aanvraag wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons bericht per e-mail.</p>
-            <p>U hoeft voorlopig niets te doen. Er is niets afgeschreven: betalen gebeurt pas na goedkeuring.</p>
+            <p>{trialRequested ? "Je hoeft nu niets te betalen. Na goedkeuring kun je de gratis proefmaand starten." : "Er is niets afgeschreven: betalen gebeurt pas na goedkeuring."}</p>
           </>
         )}
       </div>

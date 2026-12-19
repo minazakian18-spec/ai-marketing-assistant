@@ -1,9 +1,8 @@
 // One message about the start, the same everywhere on the site: Mafix is in a
 // closed beta; taking part is free and starts with a request for access.
 // Change PROMO_TEXT when paid plans open; nothing else needs to change.
-const PROMO_TEXT = "Maandelijks: 3 maanden gratis. Jaarlijks: 10% korting.";
+import { startactieEnabled } from "@/lib/promo";
 
 export function PromoLine() {
-  if (!PROMO_TEXT) return null;
-  return <p className="mkt-promo-line fx-shimmer">{PROMO_TEXT}</p>;
+  return <p className="mkt-promo-line fx-shimmer">{startactieEnabled() ? "Probeer 1 maand gratis. Jaarlijks: 3 maanden gratis en 10% korting. Maandelijks: reguliere prijs." : "Probeer 1 maand gratis. Jaarlijks: 10% korting. Maandelijks: reguliere prijs."}</p>;
 }

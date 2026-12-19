@@ -232,7 +232,7 @@ test("pricing comparison: at least 45 unique rows, 8 categories plus summary, ho
   assert.ok(g.items.some((i) => i === "600 in plaats van 150 AI-credits per maand"));
   assert.ok(g.items.some((i) => /carrousels met AI: 4 per maand, tot 5 slides/.test(i)));
   const pr = c.upgradeBenefits("growth", "autopilot");
-  assert.equal(pr.extraPerMonth, p.euro(50));
+  assert.equal(pr.extraPerMonth, p.euro(90));
   assert.ok(pr.items.some((i) => /Mafix Agent \(30 taken per maand\)/.test(i)));
   assert.ok(pr.items.some((i) => /20 minuten/.test(i)));
   assert.ok(p.PLANS.growth.highlights.includes("AI-carrousels tot 5 slides"));

@@ -1,6 +1,6 @@
-"use client";
-import { MediaStudio } from "@/components/media/media-studio";
+import { redirect } from "next/navigation";
 
+// Video Studio is uit het menu gehaald: oude links gaan naar Content Studio.
 export default function MediaPage() {
-  return <MediaStudio />;
+  redirect("/studio");
 }
