@@ -73,16 +73,18 @@ type OverviewWorkspace = Pick<Workspace, "posts" | "email"> & { copies?: Marketi
 export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
   const [serverCount, setServerCount] = useState<number | null>(null);
+  const [serverPublished, setServerPublished] = useState<{ value: number; previous: number } | null>(null);
   const [fetchedAt, setFetchedAt] = useState<string>("");
   useEffect(() => {
     let live = true;
     if (isBrowserDemo()) { setBlocks([]); return; }
-    fetch("/api/insights", { cache: "no-store" })
+    fetch("/api/dashboard", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return;
         setBlocks(d?.blocks || []);
         setServerCount(d?.dashboard?.activeCampaigns?.value ?? null);
+        setServerPublished(d?.dashboard?.publishedPosts ?? null);
         setFetchedAt(d?.generatedAt || "");
       })
       .catch(() => live && setBlocks([]));
@@ -120,7 +122,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       .filter((p) => p.status === "published" || p.instagram?.mediaId || p.facebook?.postId)
       .map((p) => ms(p.instagram?.publishedAt || p.facebook?.publishedAt || p.date))
       .filter(Number.isFinite);
-    const month = monthToDate(published);
+    const month = serverPublished ?? monthToDate(published);
     const postsCard: Card = {
       id: "posts",
       label: "Geplaatste posts (deze maand)",
@@ -166,7 +168,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
       ...(!loading && interactions == null ? { stateTitle: email?.reasonCode === "no_measurements" ? "Nog niets verstuurd" : "Tijdelijk niet beschikbaar", reason: email?.reason || "E-mailresultaten konden niet worden geladen.", href: email?.href || "/email?tab=assist", cta: email?.reasonCode === "no_measurements" ? "E-mail maken" : "Bekijken" } : {}),
     };
     return [reachCard, postsCard, activeCard, mailCard];
-  }, [workspace, blocks, serverCount]);
+  }, [workspace, blocks, serverCount, serverPublished]);
 
   const fetched = fetchedAt ? new Date(fetchedAt).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
 

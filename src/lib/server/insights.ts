@@ -9,6 +9,7 @@ import { activeCampaignCounts, periodCompare, type Metric, type SourceBlock } fr
 import type { Post } from "../types";
 import type { EmailCampaign } from "../email-model";
 import type { Campaign } from "../campaigns";
+import { monthToDate } from "../dashboard-overview";
 
 // Marketing results for Insights, only from measured sources:
 //   - Mafix itself: content made, approved, really published/sent;
@@ -57,6 +58,10 @@ export async function insights(workspaceId: string, now = Date.now()) {
   const posts = (ws.posts || []) as Post[];
   const mails = ((ws.email as { campaigns?: EmailCampaign[] })?.campaigns || []) as EmailCampaign[];
   const activeCampaigns = activeCampaignCounts((ws.campaigns || []) as Campaign[], posts, mails).total;
+  const publishedPosts = monthToDate(posts
+    .filter((p) => p.status === "published" || p.instagram?.mediaId || p.facebook?.postId)
+    .map((p) => Date.parse(p.instagram?.publishedAt || p.facebook?.publishedAt || p.date || ""))
+    .filter(Number.isFinite), new Date(now));
   const blocks: SourceBlock[] = [];
 
   // Mafix activity (always measured: it is the workspace's own data).
@@ -153,5 +158,5 @@ export async function insights(workspaceId: string, now = Date.now()) {
     reason: connected("instagram") ? "Bereik, likes en reacties leest Mafix nog niet uit: daarvoor is een extra Meta-toestemming (instagram_manage_insights) nodig." : "Koppel Instagram. Bereik en interacties volgen zodra Meta de extra toestemming heeft goedgekeurd.",
     href: connected("instagram") ? "/social" : "/account/integraties",
   });
-  return { generatedAt: new Date(now).toISOString(), blocks, dashboard: { activeCampaigns: { value: activeCampaigns, previous: null, asOf: new Date(now).toISOString(), source: "Mafix" } } };
+  return { generatedAt: new Date(now).toISOString(), blocks, dashboard: { activeCampaigns: { value: activeCampaigns, previous: null, asOf: new Date(now).toISOString(), source: "Mafix" }, publishedPosts: { ...publishedPosts, asOf: new Date(now).toISOString(), source: "Mafix" } } };
 }

@@ -35,7 +35,7 @@ export function brandStyleOf(profile: { name?: string; industry?: string; audien
   };
 }
 
-export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: ImageFormat; brand?: BrandStyle; slide?: SlideContext; references?: number; referenceKind?: ReferenceKind; location?: string }): string {
+export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: ImageFormat; brand?: BrandStyle; slide?: SlideContext; references?: number; referenceKind?: ReferenceKind; location?: string; productContext?: string }): string {
   const b = o.brand || {};
   const lines: string[] = [];
   if (o.slide) {
@@ -93,6 +93,7 @@ export function buildImagePrompt(o: { brief: string; mode: ImageMode; format: Im
   if (b.marketingStyle) style.push(`mood: ${b.marketingStyle}`);
   if (b.colors?.length) style.push(`use ${b.colors.join(", ")} as subtle accent colours in props or background`);
   if (style.length) lines.push("Brand context (optional, use as visual direction): " + style.join("; ") + ".");
+  if (o.productContext) lines.push("Verified product details from this business, relevant to the brief: " + clip(o.productContext, 400) + ". Use only these details; do not invent features or claims.");
   lines.push("No text, letters, words, prices, logos, watermarks or brand names in the image. No recognisable real people or celebrities.");
   return lines.join(" ");
 }

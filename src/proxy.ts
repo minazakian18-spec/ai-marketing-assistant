@@ -10,13 +10,13 @@ import { createServerClient } from '@supabase/ssr';
 const isPublic=(p:string)=>p==='/'||p==='/pricing'||p==='/demo'||p==='/aanvragen'||p.startsWith('/aanvragen/')||p.startsWith('/legal/')||['/privacy','/voorwaarden','/cookies','/gegevens-verwijderen','/en/privacy','/en/terms','/verwerkersovereenkomst'].includes(p);
 // Public endpoints that also work for visitors in test mode.
 const publicApi=(p:string)=>p==='/api/applications';
-// One canonical host for search engines: www.<domain> redirects permanently to
-// the APP_URL origin (only when that is exactly the www-less host).
+// Redirect www and the previous production host to the configured canonical origin.
 function canonicalRedirect(request:NextRequest){
  const host=(request.headers.get('host')||'').toLowerCase().split(':')[0];
- if(!host.startsWith('www.'))return null;
  const canonical=new URL(siteUrl());
- if(canonical.hostname!==host.slice(4))return null;
+ const www=host==='www.'+canonical.hostname;
+ const previous=canonical.hostname==='mafix.nl'&&host==='mavix.webbo-solutions.nl';
+ if(!www&&!previous)return null;
  return NextResponse.redirect(new URL(request.nextUrl.pathname+request.nextUrl.search,canonical),308);
 }
 // Cookies saved under the old Mavix names move to the Mafix names: the request
@@ -33,6 +33,9 @@ export async function proxy(request:NextRequest) {
 async function route(request:NextRequest) {
  const www=canonicalRedirect(request);if(www)return www;
  let response=NextResponse.next({request});
+ // The OAuth callback must exchange its one-time code before a session refresh
+ // can rotate or clear the PKCE verifier cookie on the first sign-in.
+ if(request.nextUrl.pathname==='/auth/callback')return response;
  if(isPublic(request.nextUrl.pathname)&&!demoSession(request.cookies.get(DEMO_COOKIE)?.value,process.env.NODE_ENV))return response;
  if(demoSession(request.cookies.get(DEMO_COOKIE)?.value,process.env.NODE_ENV)) {
   if(request.nextUrl.pathname.startsWith('/api/')&&!publicApi(request.nextUrl.pathname)) return NextResponse.json({error:'Deze functie vereist een echt account. In de testmodus worden alleen lokale voorbeeldgegevens gebruikt.'},{status:403});

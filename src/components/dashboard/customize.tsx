@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { isBrowserDemo } from "@/lib/demo";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import {
   DASHBOARD_BLOCKS,
@@ -14,18 +15,41 @@ import {
   type DashboardLayout,
 } from "@/lib/dashboard-layout";
 
-/** The saved layout of this browser; read after mount so server and client render the same first. */
+/** Local fallback and migration for older layouts; signed-in choices sync to the account. */
 export function useDashboardLayout() {
   const [layout, setLayout] = useState<DashboardLayout>(DEFAULT_LAYOUT);
+  const changed = useRef(false);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  function saveLayout(next: DashboardLayout) {
+    pending.current = pending.current.catch(() => undefined).then(() => fetch("/api/dashboard/preferences", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ layout: next }),
+    }));
+    return pending.current;
+  }
   useEffect(() => {
+    let local = DEFAULT_LAYOUT;
     try {
       const raw = localStorage.getItem(DASHBOARD_LAYOUT_KEY);
-      if (raw) setLayout(normalizeLayout(JSON.parse(raw)));
+      if (raw) { local = normalizeLayout(JSON.parse(raw)); setLayout(local); }
     } catch {
       // Unreadable or blocked storage: the default layout.
     }
+    if (isBrowserDemo()) return;
+    const controller = new AbortController();
+    fetch("/api/dashboard/preferences", { cache: "no-store", signal: controller.signal })
+      .then((r) => r.ok ? r.json() : null)
+      .then((result) => {
+        if (!result || changed.current || controller.signal.aborted) return;
+        if (result.layout) setLayout(normalizeLayout(result.layout));
+        else if (!isDefaultLayout(local)) void saveLayout(local);
+      })
+      .catch(() => { /* Keep the browser copy if offline. */ });
+    return () => controller.abort();
   }, []);
   function update(next: DashboardLayout) {
+    changed.current = true;
     setLayout(next);
     try {
       if (isDefaultLayout(next)) localStorage.removeItem(DASHBOARD_LAYOUT_KEY);
@@ -33,6 +57,7 @@ export function useDashboardLayout() {
     } catch {
       // Storage blocked: the choice holds until the page is reloaded.
     }
+    if (!isBrowserDemo()) void saveLayout(next);
   }
   return [layout, update] as const;
 }
@@ -45,7 +70,7 @@ export function DashboardCustomizer({ layout, onChange, onClose }: { layout: Das
       <div className="dash-custom-head">
         <div>
           <h2 id="dash-custom-title">Dashboard aanpassen</h2>
-          <p>Kies welke blokken je ziet en in welke volgorde. Dit geldt voor deze browser.</p>
+          <p>Kies welke blokken je ziet en in welke volgorde. Je keuze wordt bij je account bewaard.</p>
         </div>
         <button type="button" className="button primary small" onClick={onClose}>
           Klaar

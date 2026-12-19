@@ -9,6 +9,7 @@ import { workspacePlan } from "@/lib/server/plan";
 import { assertImageAccess, loadImageInput } from "@/lib/server/image-input";
 import { brandStyleOf, buildImagePrompt } from "@/lib/image-prompt";
 import { mediaRef } from "@/lib/media-ref";
+import type { Profile } from "@/lib/types";
 
 // AI images for Social / Content Studio (OpenAI Images API). Three modes:
 //   generate  a new image from the brief                      → image_generate
@@ -94,11 +95,14 @@ export async function POST(request: Request) {
       references: body.references.length,
       referenceKind: body.referenceKind,
       location: scene ? body.location!.label : undefined,
+      productContext: profile ? ((profile as unknown as Profile).productList || [])
+        .filter((p) => p.active && p.name && body.brief.toLocaleLowerCase("nl-NL").includes(p.name.toLocaleLowerCase("nl-NL")))
+        .slice(0, 2).map((p) => `${p.name}: ${p.description || ""}`).join("; ") : undefined,
       slide: body.slide ? { visualStyle: body.slide.visualStyle, slideBrief: body.slide.slideBrief, index: body.slide.index, total: body.slide.total, styleReference: !!body.slide.styleReference } : undefined,
     });
     const plan = imagePlan(body.format);
     const feature = mode === "edit" ? "image_edit" : mode === "inspire" ? "image_inspire" : "image_generate";
-    let jpeg = await metered(auth, feature, () => aiImage({ prompt, size: plan.size, photo, references: references.length ? references : undefined }), request.headers.get("idempotency-key"));
+    let jpeg = await metered(auth, feature, () => aiImage({ prompt, size: plan.size, photo, references: references.length ? references : undefined }), request.headers.get("idempotency-key"), wp);
     if (plan.crop) jpeg = await crop45(jpeg, body.format === "story");
     // Paid result: store it in the Bibliotheek. If storage is not available,
     // the image is still returned (as data) rather than lost.

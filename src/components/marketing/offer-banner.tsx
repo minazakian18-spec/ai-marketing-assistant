@@ -1,4 +1,5 @@
 import { ArrowRight, Gift } from "lucide-react";
+import Link from "next/link";
 import { Reveal } from "./reveal";
 import { startactieEnabled } from "@/lib/promo";
 
@@ -20,9 +21,9 @@ export function OfferBanner() {
               Betaal je maandelijks, dan geldt meteen de reguliere maandprijs.
             </p>
           </div>
-          <a href="/#prijzen" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">
+          <Link href="/#prijzen" className="mkt-btn mkt-btn-primary mkt-btn-lg offer-cta">
             Bekijk de prijzen <ArrowRight size={18} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </Reveal>
     </section>

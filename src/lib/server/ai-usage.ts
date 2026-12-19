@@ -274,6 +274,7 @@ export async function metered<T>(
   feature: AiFeature,
   fn: () => Promise<T>,
   requestKey?: string | null,
+  preloadedPlan?: Awaited<ReturnType<typeof workspacePlan>>,
 ): Promise<T> {
   const db = adminClient();
   const l = limits();
@@ -290,7 +291,7 @@ export async function metered<T>(
   // 0. Plan: is this action part of the workspace's subscription at all?
   const action = FEATURE_ACTION[feature];
   if (!action) throw new HttpError(503, "Deze AI-functie is nog niet ingericht.");
-  const wp = await workspacePlan(auth.workspaceId);
+  const wp = preloadedPlan ?? await workspacePlan(auth.workspaceId);
   const cost = ACTIONS[action].credits;
   const label = ACTIONS[action].label.toLowerCase();
   const renews = wp.period.end.toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });

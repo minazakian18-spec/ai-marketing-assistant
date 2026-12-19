@@ -1,5 +1,24 @@
 # Mafix integration handover — 19 December 2026
 
+## Latest work on this integration branch
+
+Continue from the **HEAD of `integration/mafix-20261219`**. This branch builds on the verified `e8eb85c` checkpoint; the commit containing this section is the new continuation checkpoint. Do not start from the old `work` or pricing branches. No deployment or merge to `main` was authorized.
+
+- **Google login:** The OAuth initiation now returns to the host that started the request. `/auth/callback` exchanges its PKCE code before proxy session refresh, then navigates on that same host. This targets the reported first-attempt “Sessie is verlopen” and return to login. A real Google sign-in still needs staging verification after the external settings below are applied.
+- **Domain:** Public canonical fallback is `https://mafix.nl`. With production `APP_URL=https://mafix.nl`, `www.mafix.nl` and the old `mavix.webbo-solutions.nl` host permanently redirect to the canonical host, preserving path and query. Existing internal legacy identifiers are deliberately kept for compatibility.
+- **Dashboard:** `/api/dashboard` provides measured dashboard and insight data using one server read; the overview consumes it. `/api/dashboard/preferences` stores each signed-in user's block order and visibility in Supabase Auth user metadata. Existing browser layouts migrate when no account preference exists; browser storage remains a fallback and the demo remains local. No database migration is needed for this preference.
+- **Content Studio and AI cost:** When the brief explicitly names an active Brand Hub product, its saved description is included as verified image context. Existing real location/photo references continue to take precedence. The image route reuses its already loaded subscription plan inside `metered`, avoiding a duplicate plan lookup; credit reservation, caps, idempotency, and Library ownership remain in place.
+- **Subscription logic:** The separate 30-day trial, regular monthly option, annual 90-day promotion and 10% annual discount are retained. The pending SQL migration `supabase/pending-approval/202611190004_remove_whatsapp_messenger_data.sql` was not applied.
+
+Verification for this continuation: `npm test` passed **625/625**, `npm run typecheck` passed, and `npm run build` passed with **94 static pages**. `npm run lint` passed with 22 existing warnings and no errors; an existing internal-link lint error in the homepage offer banner was corrected. Tests use mocks for Google, Supabase, OpenAI and external providers; the real first Google login and OAuth branding need the staging checks below.
+
+### Manual production configuration and verification
+
+1. Set DNS/TLS for `mafix.nl`, `www.mafix.nl`, and the old host so requests reach the new release before enabling redirects. Set `APP_URL=https://mafix.nl` on the hosting service. In Supabase Auth URL Configuration set the Site URL to `https://mafix.nl` and allow `https://mafix.nl/auth/callback` (plus intentional staging callbacks). Test password reset and email verification as well as Google login.
+2. In Google Cloud, set the OAuth consent app name to **Mafix**, add the verified `mafix.nl` authorized domain and the Mafix logo/policy links, then publish/verify the consent screen as needed. “Doorgaan naar Supabase.com” reflects the OAuth redirect host. To show a Mafix host there, configure a Supabase custom auth domain such as `auth.mafix.nl`, complete its DNS/TLS verification, update the Google OAuth client's authorized redirect URI to `https://auth.mafix.nl/auth/v1/callback`, and set `NEXT_PUBLIC_SUPABASE_URL=https://auth.mafix.nl` for the same project. Keep the project's publishable and service role keys unchanged. Test a fresh account in a private browser window, including the first sign-in.
+3. Confirm the production migration list and Stripe prices/webhook separately before release. Do not apply pending approval migrations automatically. Test the dashboard layout on two devices, a real façade image, Library access boundaries, and credit consumption in staging.
+
+
 ## Use this branch
 
 - Repository: `minazakian18-spec/ai-marketing-assistant`.
