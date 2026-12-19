@@ -254,3 +254,9 @@ Fetch and check out `integration/mafix-20261219`, then review its diff against t
 **Uitzetten:** verwijder de cron jobs in hPanel, of maak `CRON_SECRET` leeg. Dan geven alle runs 401.
 
 **Ongewijzigd:** Stripe blijft uit tijdens de bèta (`BILLING_CHECKOUT_ENABLED` niet gezet). De WhatsApp-opruimmigratie in `supabase/pending-approval/` is niet uitgevoerd.
+
+**Productiedata, alleen gelezen op 19 december 2026**
+- `automation_permissions` heeft 1 aangezette regel, `review_auto_reply`, in 1 werkruimte. Geen enkele werkruimte heeft ingepland publiceren of e-mail aanstaan.
+- Er zijn 0 actieve contactbronnen.
+- De indexen `instagram_publications_once` en `email_campaign_runs_once` bestaan in productie.
+- **Gevolg bij activatie:** de eerste publish-run beantwoordt automatisch Google-reviews van die werkruimte (openbaar zichtbaar en met AI-verbruik, maximaal `REPLIES_PER_RUN` per run). Controleer die werkruimte en zet de regel zo nodig uit, of activeer bewust.
