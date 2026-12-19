@@ -1,57 +1,83 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { DashboardCustomizer, DraggableBlock, useDashboardLayout } from "@/components/dashboard/customize";
-import { visibleBlocks, type DashboardBlock } from "@/lib/dashboard-layout";
-import { AgentSurface } from "@/components/agent/agent-surface";
+import { kpisOf, moveKpiTo, visibleBlocks, type DashboardBlock, type KpiCard } from "@/lib/dashboard-layout";
 import { PageLayout } from "@/components/page-layout";
-import { Overview } from "@/components/dashboard/overview";
-import { ChannelSnapshots } from "@/components/dashboard/channel-snapshots";
-import { DashboardTodos } from "@/components/dashboard/todos";
-import { UpcomingPlanning, type PlanItem } from "@/components/dashboard/upcoming-planning";
 import { useWorkspace } from "@/components/workspace-provider";
 import { completion } from "@/lib/brand-strategy";
 import { useConnections } from "@/lib/use-connections";
-import { DASHBOARD_INTRO, dashboardGreeting, emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
+import { useInboxUnread } from "@/lib/use-inbox-unread";
+import { isBrowserDemo } from "@/lib/demo";
+import { dashboardGreeting, emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
+import { DEFAULT_PERIOD, PERIOD_KEY, PERIODS, isPeriod, type PeriodId } from "@/lib/dashboard-metrics";
+import { useSource } from "@/components/dashboard/sources";
+import {
+  AdsWidget, AgentWidget, AttentionWidget, ContactsWidget, ContentWidget, DashProvider, EmailWidget, InboxWidget,
+  KpiRow, PagesWidget, PlanningWidget, ReviewsWidget, SearchWidget, SocialWidget, SourcesWidget, WebsiteWidget, type DashContext, type InsightsData,
+} from "@/components/dashboard/widgets";
 import "../../dashboard-agent.css";
+import "../../dashboard-widgets.css";
+
+/** The global reporting period, remembered in this browser. */
+function usePeriod() {
+  const [period, setPeriod] = useState<PeriodId>(DEFAULT_PERIOD);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(PERIOD_KEY);
+      if (isPeriod(saved)) setPeriod(saved);
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+  const update = (p: PeriodId) => {
+    setPeriod(p);
+    try {
+      localStorage.setItem(PERIOD_KEY, p);
+    } catch {
+      /* storage blocked */
+    }
+  };
+  return [period, update] as const;
+}
 
 export default function Dashboard() {
   const { data, ready } = useWorkspace();
   const { status, loaded, connections } = useConnections();
   const [layout, setLayout] = useDashboardLayout();
   const [customizing, setCustomizing] = useState(false);
+  const [period, setPeriod] = usePeriod();
+  const [dragKpi, setDragKpi] = useState<KpiCard | null>(null);
+  const unreadCount = useInboxUnread();
+  // The badge hook reports 0 until its first answer; in demo mode it never fetches.
+  const unread = isBrowserDemo() ? null : unreadCount;
+  // One shared, measured read for KPIs, SEO, reviews and e-mail (Codex's /api/dashboard).
+  const insights = useSource<InsightsData>("/api/dashboard");
+  const shown = visibleBlocks(layout);
+  const shownKey = shown.join();
+  const [visibleCache, setVisibleCache] = useState({ key: "", set: new Set<string>() });
+  if (visibleCache.key !== shownKey) setVisibleCache({ key: shownKey, set: new Set<string>(shown) });
+  const visible = visibleCache.key === shownKey ? visibleCache.set : new Set<string>(shown);
+
   if (!ready)
     return (
-      // No date yet: the server renders in another time zone than the
-      // browser. A blank line keeps the header the same height.
-      <PageLayout title="Welkom" subtitle={DASHBOARD_INTRO} className="dash">
-        <div aria-busy="true">
-          <p className="sr-only" role="status">
-            Dashboard laden…
-          </p>
-          <div className="ui-skeleton dash-skeleton-hero" />
-          <div className="dash-skeleton-row">
-            {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="ui-skeleton" />
-            ))}
-          </div>
+      <PageLayout title="Dashboard" className="dash dv">
+        <div aria-busy="true" className="dv-grid">
+          <p className="sr-only" role="status">Dashboard laden…</p>
+          <div className="ui-skeleton dv-skel-kpis" />
         </div>
       </PageLayout>
     );
 
   const now = new Date();
-  const today = now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
   const week = now.getTime() + 7 * 86400000;
   const campaigns = data.email?.campaigns || [];
   const items = [...localDashboardItems(data.posts), ...emailDashboardItems(campaigns)];
-  const upcoming = items.filter((i) => i.status === "scheduled" && new Date(i.date) > now);
-  const planned: PlanItem[] = upcoming.map((i) => ({ id: i.id, title: i.title, at: i.date, source: i.channel, href: i.href }));
+  const upcoming = items.filter((i) => i.status === "scheduled" && new Date(i.date) > now).sort((a, b) => a.date.localeCompare(b.date));
   const failed = items.filter((i) => i.status === "blocked" || i.status === "failed");
   const review = items.filter((i) => i.status === "review");
-
   const todos = buildTodos({
-    // The same score as Brand Hub shows, so both places agree.
     brandScore: completion(data.profile).percent,
     review: { count: review.length, href: review[0]?.href || "/studio/maken" },
     failed: { count: failed.length, href: failed[0]?.href || "/calendar" },
@@ -60,20 +86,49 @@ export default function Dashboard() {
     status: loaded ? status : undefined,
     issue: (provider) => connections.find((c) => c.provider === provider)?.issue,
   });
+  const ctx: DashContext = {
+    period,
+    data,
+    insights,
+    status: (p) => (isBrowserDemo() ? "disconnected" : loaded ? status(p) : "unknown"),
+    unread,
+    todos,
+    visible,
+  };
 
-  // A render function (not a component), so blocks keep their state across renders.
+  // A render function (not a component), so widgets keep their state across renders.
   function block(id: DashboardBlock) {
     switch (id) {
-      case "agent":
-        return <AgentSurface />;
       case "overview":
-        return <Overview workspace={data} />;
+        return <KpiRow order={kpisOf(layout)} onDragStart={setDragKpi} onDropOn={(target) => dragKpi && setLayout(moveKpiTo(layout, dragKpi, target))} />;
       case "todos":
-        return <DashboardTodos todos={todos} />;
+        return <AttentionWidget />;
+      case "website":
+        return <WebsiteWidget />;
+      case "sources":
+        return <SourcesWidget />;
+      case "pages":
+        return <PagesWidget />;
+      case "search":
+        return <SearchWidget />;
       case "channels":
-        return <ChannelSnapshots posts={data.posts || []} reviewsConnected={status("google_business") === "connected"} />;
+        return <SocialWidget />;
+      case "reviews":
+        return <ReviewsWidget />;
+      case "ads":
+        return <AdsWidget />;
+      case "email":
+        return <EmailWidget />;
+      case "content":
+        return <ContentWidget />;
       case "planning":
-        return <UpcomingPlanning content={planned} calendarConnected={status("google_calendar") === "connected"} />;
+        return <PlanningWidget items={upcoming.filter((i) => new Date(i.date).getTime() <= week).map((i) => ({ id: i.id, title: i.title, at: i.date, source: i.channel, href: i.href }))} />;
+      case "inbox":
+        return <InboxWidget />;
+      case "contacts":
+        return <ContactsWidget />;
+      case "agent":
+        return <AgentWidget />;
     }
   }
 
@@ -81,23 +136,20 @@ export default function Dashboard() {
     // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
     <PageLayout
       title={dashboardGreeting(data.profile.name, data.account.firstName)}
-      subtitle={today + " · " + DASHBOARD_INTRO}
-      className="dash"
-      icon={
-        <span className="page-header-icon dash-logo" aria-hidden="true">
-          {data.profile.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={data.profile.logo} alt="" />
-          ) : (
-            <span>{(data.profile.name || data.account.firstName || "M").trim().charAt(0).toUpperCase()}</span>
-          )}
-        </span>
-      }
+      className="dash dv"
       actions={
-        <button type="button" className="button secondary" aria-expanded={customizing} aria-controls="dash-custom" onClick={() => setCustomizing(!customizing)}>
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          Aanpassen
-        </button>
+        <>
+          <label className="dv-period-select">
+            <span className="sr-only">Rapportageperiode</span>
+            <select value={period} onChange={(e) => isPeriod(e.target.value) && setPeriod(e.target.value)}>
+              {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </label>
+          <button type="button" className="button secondary" aria-expanded={customizing} aria-controls="dash-custom" onClick={() => setCustomizing(!customizing)}>
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            Aanpassen
+          </button>
+        </>
       }
     >
       {customizing && (
@@ -105,14 +157,18 @@ export default function Dashboard() {
           <DashboardCustomizer layout={layout} onChange={setLayout} onClose={() => setCustomizing(false)} />
         </div>
       )}
-      {visibleBlocks(layout).map((id) => (
-        <DraggableBlock key={id} id={id} layout={layout} onChange={setLayout}>
-          {block(id)}
-        </DraggableBlock>
-      ))}
-      {!visibleBlocks(layout).length && !customizing && (
+      <DashProvider value={ctx}>
+        <div className="dv-grid">
+          {shown.map((id) => (
+            <DraggableBlock key={id} id={id} layout={layout} onChange={setLayout}>
+              {block(id)}
+            </DraggableBlock>
+          ))}
+        </div>
+      </DashProvider>
+      {!shown.length && !customizing && (
         <p className="dash-custom-empty">
-          Je hebt alle blokken verborgen.{" "}
+          Je hebt alle widgets verborgen.{" "}
           <button type="button" className="text-link" onClick={() => setCustomizing(true)}>
             Dashboard aanpassen
           </button>

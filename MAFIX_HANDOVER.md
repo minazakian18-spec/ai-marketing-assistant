@@ -54,3 +54,58 @@ Nine pricing-related paths conflicted. The old branch still described three free
 ## Before any release
 
 Fetch and check out `integration/mafix-20261219`, then review its diff against the current `origin/main` and re-run checks if `main` has moved. Exercise a real façade-photo generation flow in staging with an approved test workspace; verify Library ownership, image credits, and the 30-day/annual billing behavior against staging Stripe. Confirm the applied Supabase migration list and Hostinger deploy configuration through their actual services. Do not merge to `main` or deploy without the owner's approval.
+
+## Frontend: dashboard-redesign (branch `feat/dashboard-redesign`, gebaseerd op 0da42cc)
+
+**Verbeteringen**
+- Compacte header: begroeting, periodekiezer (Vandaag, 7 d, 30 d, deze maand, 90 d; bewaard in localStorage) en "Aanpassen".
+- De dashboardpagina gebruikt de volle schermbreedte. Het grid werkt met container queries (1 tot 6 kolommen op de echte contentbreedte) en reageert dus ook op het open- of dichtklappen van de zijbalk.
+- KPI-rij, standaard met: websitebezoekers, social bereik, Google-score, ongelezen gesprekken, gepubliceerde content en actieve campagnes. Toe te voegen: klikken uit Google, advertentiekosten, open rate e-mail en contacten.
+- Widgets: Aandacht nodig (vervangt de to-do's), Websitebezoekers, Verkeersbronnen, Meest bezochte pagina's, Zoekresultaten (GSC), Social media, Google-reviews, Google Ads, E-mailmarketing, Content, Aankomende planning, Inbox, Contacten en Vraag Mafix (optioneel, standaard verborgen).
+- Grafieken in pure SVG, zonder nieuwe dependency: area/line, donut, horizontale balken, balken, sparkline en compacte tabellen. Eén eenheid per grafiek.
+- Aanpassen:
+  - Slepen (widgets en KPI's), plus pijltjes als toetsenbordalternatief.
+  - Verbergen en toevoegen, breedte instellen (smal, middel, breed) en "Standaard".
+  - De keuze wordt opgeslagen via Codex' `/api/dashboard/preferences`. Sizes en KPI's worden alleen opgeslagen als ze afwijken van de standaard.
+- Datastatussen:
+  - Laden, niet gekoppeld, verlopen of niet beschikbaar (via `unavailableState`), mislukt, geen gegevens en testmodus.
+  - Groei wordt alleen getoond als er een vorige waarde groter dan 0 is.
+
+**Databronnen (bestaand)**
+- `/api/dashboard` (KPI's, GSC, reviews, e-mail): `searchWindows` levert nu ook een additieve `series` per dag.
+- `/api/integrations/google_analytics/report`, `/api/integrations/google_ads/report?from&to`, `/api/social/insights`, `/api/email/stats` en `/api/inbox/unread`.
+- Een widget haalt alleen data op als hij zichtbaar is en gekoppeld. Antwoorden worden 5 minuten in het geheugen gecachet. Aanpassen veroorzaakt geen extra API-calls en verbruikt geen AI-credits. In testmodus wordt niets opgehaald.
+
+**Beperkingen (niet verzonnen, wel gedocumenteerd)**
+- Vaste periodes, gemarkeerd met een chip:
+  - GA en GSC: 28 dagen
+  - E-mailstatistieken: 30 dagen
+  - Reviews: volgens Google
+- Er is geen verdeling van reviewsterren, geen reactiepercentage en geen reactietijd.
+- Instagram-bereik vereist `instagram_manage_insights`. Er is geen historie van volgersgroei.
+- De Inbox heeft alleen een totaal aan ongelezen berichten, zonder uitsplitsing per platform.
+- Contactgroei is gebaseerd op `createdAt`.
+- De genoemde referentieafbeelding is niet meegestuurd.
+
+**Gewijzigde en nieuwe bestanden**
+- Nieuw:
+  - src/lib/dashboard-metrics.ts
+  - src/components/dashboard/{charts.tsx, sources.ts, widgets.tsx}
+  - src/app/dashboard-widgets.css
+  - tests/dashboard-metrics.test.mjs
+- Gewijzigd:
+  - src/lib/dashboard-layout.ts
+  - src/components/dashboard/customize.tsx
+  - src/app/(app)/dashboard/page.tsx
+  - src/lib/insights.ts en src/lib/server/insights.ts (additief)
+  - tests/content-studio-v2.test.mjs (dashboard-layouttest bijgewerkt)
+
+**Testresultaten (zelf uitgevoerd)**
+- `npm test`: 627 pass, 0 fail.
+- `tsc --noEmit`: OK.
+- `eslint src`: 0 errors en 22 warnings (bestaande).
+- `npm run build`: compiled, 94 pagina's.
+- Typecheck en build zijn gedraaid met een tijdelijke lokale stub voor `xlsx`, omdat cdn.sheetjs.com in de sandbox geblokkeerd is. De stub is niet gecommit.
+- Playwright in demomodus: mobiel, tablet, 1280, 1440 (zijbalk open en dicht), 1920, 2560 en 3440. Geen horizontale overflow en geen page errors.
+
+**Handmatige configuratie**: geen nieuwe; zie de bestaande lijst hierboven.

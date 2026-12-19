@@ -38,6 +38,8 @@ export function searchWindows(perf: Awaited<ReturnType<typeof searchDaily>>) {
   return {
     range: { start: boundary, end: perf.range.end, previousStart: perf.range.start, previousEnd },
     metrics: [metric("Klikken", "clicks"), metric("Vertoningen", "impressions")],
+    // Daily values of the current window, for the dashboard chart (same measured rows).
+    series: current.map((row) => ({ date: row.date, clicks: row.clicks, impressions: row.impressions, position: row.position })),
   };
 }
 

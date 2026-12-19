@@ -29,6 +29,8 @@ export type SourceBlock = {
   period?: string;
   href: string;
   metrics?: Metric[];
+  /** Optional daily values (Search Console), oldest first. */
+  series?: { date: string; clicks: number; impressions: number; position?: number }[];
 };
 
 const DAY = 86400_000;

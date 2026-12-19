@@ -83,15 +83,26 @@ test("Alles in één keer: stories for Instagram and Facebook become story draft
 
 test("dashboard: blocks can be hidden and reordered; a stored layout is repaired, never breaks", async () => {
   const d = await import("../src/lib/dashboard-layout.ts");
-  assert.deepEqual(d.DEFAULT_LAYOUT.order, ["agent", "overview", "todos", "channels", "planning"]);
-  let l = d.toggleBlock(d.DEFAULT_LAYOUT, "agent");
-  assert.deepEqual(d.visibleBlocks(l), ["overview", "todos", "channels", "planning"]);
+  const ids = d.DASHBOARD_BLOCKS.map((b) => b.id);
+  assert.deepEqual(d.DEFAULT_LAYOUT.order, ids);
+  assert.equal(ids[0], "overview", "KPI row first");
+  assert.deepEqual(d.DEFAULT_LAYOUT.hidden, ["agent"], "Vraag Mafix is optional and hidden by default");
+  let l = d.toggleBlock(d.DEFAULT_LAYOUT, "todos");
+  assert.ok(!d.visibleBlocks(l).includes("todos"));
   l = d.moveBlock(l, "planning", -1);
-  assert.deepEqual(l.order.slice(-2), ["planning", "channels"]);
-  assert.equal(d.moveBlock(l, "agent", -1), l, "the first block cannot move up");
+  assert.ok(l.order.indexOf("planning") < d.DEFAULT_LAYOUT.order.indexOf("planning"));
+  assert.equal(d.moveBlock(l, "overview", -1), l, "the first block cannot move up");
   assert.ok(!d.isDefaultLayout(l));
   assert.ok(d.isDefaultLayout(d.toggleBlock(d.toggleBlock(d.DEFAULT_LAYOUT, "todos"), "todos")));
-  assert.deepEqual(d.normalizeLayout({ order: ["planning", "oud", "planning"], hidden: ["x", "todos"] }), { order: ["planning", "agent", "overview", "todos", "channels"], hidden: ["todos"] });
+  const fixed = d.normalizeLayout({ order: ["planning", "oud", "planning"], hidden: ["x", "todos"] });
+  assert.equal(fixed.order[0], "planning");
+  assert.deepEqual([...fixed.order].sort(), [...ids].sort(), "unknown and duplicate ids dropped, missing ones appended");
+  assert.deepEqual(fixed.hidden, ["todos"]);
+  const sized = d.resizeBlock(d.DEFAULT_LAYOUT, "website", "l");
+  assert.equal(d.sizeOf(sized, "website"), "l");
+  assert.equal(d.sizeOf(d.resizeBlock(sized, "website", "xl"), "website"), "l", "invalid size ignored");
+  assert.ok(!("sizes" in d.normalizeLayout(d.DEFAULT_LAYOUT)), "defaults are not stored");
+  assert.deepEqual(d.kpisOf(d.DEFAULT_LAYOUT), d.DEFAULT_KPIS);
   assert.deepEqual(d.normalizeLayout("kapot"), d.DEFAULT_LAYOUT);
   const page = fs.readFileSync("src/app/(app)/dashboard/page.tsx", "utf8");
   assert.doesNotMatch(page, /function Block\(/, "no component defined inside render (blocks keep their state)");
