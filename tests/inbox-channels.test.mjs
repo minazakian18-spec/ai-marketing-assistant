@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
@@ -38,7 +39,7 @@ function setup(t, { gmail = true } = {}) {
     integration_connections: [
       { workspace_id: "w1", provider: "instagram", status: "connected", display_name: "@trattoria", provider_account_id: "acc-instagram", scopes: [] },
       gmail
-        ? { workspace_id: "w1", provider: "gmail", status: "connected", display_name: "info@trattoria.nl", provider_account_id: "g1", scopes: ["https://www.googleapis.com/auth/gmail.readonly"] }
+        ? { workspace_id: "w1", provider: "gmail", status: "connected", display_name: "info@trattoria.nl", provider_account_id: "g1", scopes: ["https://www.googleapis.com/auth/gmail.send"] }
         : { workspace_id: "w1", provider: "gmail", status: "disconnected", provider_account_id: null, scopes: [] },
       { workspace_id: "w2", provider: "instagram", status: "connected", display_name: "@bakkerij", provider_account_id: "acc-other", scopes: [] },
     ],
@@ -83,7 +84,6 @@ test("channel filter: only that channel, only this workspace, only the linked Gm
 
 test("unread counts per channel and in total; channel states for the rail", async (t) => {
   const f = setup(t);
-  // (memoryDb has no PostgREST `or`, used by the all-channels list with Gmail; the counts do not use it.)
   const { body } = await f.list("channel=instagram");
   assert.deepEqual(body.unreadByChannel, { gmail: 1, instagram: 1, messenger: 0 });
   assert.equal(body.unread, 2);
@@ -112,6 +112,78 @@ test("invalid channel, folder or sort values are refused", async (t) => {
   assert.equal((await f.list("filter=archived")).status, 400);
   assert.equal((await f.list("sort=random")).status, 400);
 });
+
+test("Gmail counts as connected with only the permission to send; reading stays off", async (t) => {
+  const f = setup(t);
+  const gmail = f.tables.integration_connections.find((c) => c.provider === "gmail");
+  const state = async () => (await f.list("channel=instagram")).body.channels.find((c) => c.channel === "gmail").state;
+  assert.equal(await state(), "connected");
+  gmail.scopes = [];
+  assert.equal(await state(), "reconsent");
+  assert.match(fs.readFileSync("src/lib/server/inbox.ts", "utf8"), /export const GMAIL_READING = false;/);
+});
+
+// ---------------------------------------------------------- Te beantwoorden
+
+test("Te beantwoorden: the customer wrote last and it is not handled, over all channels", async (t) => {
+  const f = setup(t);
+  f.tables.inbox_conversations = [
+    conv("w1", "instagram", "2026-10-10T09:00:00.000Z", { unread_count: 2 }),
+    conv("w1", "messenger", "2026-10-10T10:00:00.000Z", { status: "pending" }), // read, still counts
+    conv("w1", "instagram", "2026-10-10T11:00:00.000Z", { last_message_direction: "outbound", unread_count: 1 }),
+    conv("w1", "instagram", "2026-10-10T12:00:00.000Z", { status: "resolved" }),
+    conv("w1", "gmail", "2026-10-10T13:00:00.000Z"),
+    conv("w2", "instagram", "2026-10-10T14:00:00.000Z"),
+  ];
+  const { needsReply } = await import("../src/lib/inbox/shared.ts");
+  const reply = await f.list("filter=reply");
+  assert.equal(reply.status, 200);
+  assert.deepEqual(reply.body.conversations.map((c) => c.channel), ["messenger", "instagram"]);
+  assert.equal(reply.body.needsReply, 2);
+  // The server and the browser use the same rule.
+  const all = await f.list("filter=all");
+  assert.deepEqual(all.body.conversations.filter(needsReply).map((c) => c.id), reply.body.conversations.map((c) => c.id));
+  assert.equal(all.body.needsReply, 2, "the counter does not depend on the open view");
+  assert.equal((await f.list("filter=reply", "u2")).body.needsReply, 1, "own workspace only");
+  // Answered: gone from the filter and from the counter.
+  f.tables.inbox_conversations[1].last_message_direction = "outbound";
+  const after = await f.list("filter=reply");
+  assert.equal(after.body.conversations.length, 1);
+  assert.equal(after.body.needsReply, 1);
+});
+
+for (const gmail of [true, false])
+  test(`Te beantwoorden: pages and search over several channels (${gmail ? "with" : "without"} Gmail)`, async (t) => {
+    const f = setup(t, { gmail });
+    // 35 waiting conversations, pairs with the same time, answered ones between.
+    f.tables.inbox_conversations = Array.from({ length: 70 }, (_, i) =>
+      conv("w1", i % 4 < 2 ? "instagram" : "messenger", new Date(Date.UTC(2026, 9, 1, 0, i >> 2)).toISOString(), {
+        last_message_direction: i % 2 ? "outbound" : "inbound",
+        search_text: "klant " + i,
+      }));
+    for (const sort of ["newest", "oldest"]) {
+      const one = await f.list(`filter=reply&sort=${sort}`);
+      assert.equal(one.body.conversations.length, 30);
+      assert.equal(one.body.needsReply, 35, "the counter covers every page");
+      const two = await f.list(`filter=reply&sort=${sort}&cursor=${encodeURIComponent(one.body.nextCursor)}`);
+      assert.equal(two.body.conversations.length, 5);
+      assert.equal(two.body.nextCursor, null);
+      const seen = [...one.body.conversations, ...two.body.conversations];
+      assert.equal(new Set(seen.map((c) => c.id)).size, 35, "nothing twice, nothing missed");
+      const times = seen.map((c) => c.lastMessageAt);
+      assert.deepEqual(times, sort === "newest" ? [...times].sort().reverse() : [...times].sort());
+    }
+    // Search: contact text and message text, only within the filter.
+    const [a, b] = [f.tables.inbox_conversations[0], f.tables.inbox_conversations[1]];
+    f.tables.inbox_messages = [
+      { workspace_id: "w1", conversation_id: a.id, direction: "inbound", body: "Is er een kinderstoel?", provider_created_at: a.last_message_at },
+      { workspace_id: "w1", conversation_id: b.id, direction: "inbound", body: "Kinderstoel graag", provider_created_at: b.last_message_at },
+    ];
+    const found = await f.list("filter=reply&q=kinderstoel");
+    assert.deepEqual(found.body.conversations.map((c) => c.id), [a.id], "the answered match is left out");
+    assert.equal((await f.list("filter=reply&q=klant%2068")).body.conversations.length, 1);
+    assert.equal((await f.list("filter=reply&q=klant%2069")).body.conversations.length, 0);
+  });
 
 // ---------------------------------------------------------------- AI drafts
 

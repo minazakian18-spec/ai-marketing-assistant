@@ -41,6 +41,42 @@ export function serverLoader(mocks) {
   return load;
 }
 
+// Splits on the commas outside brackets and quotes.
+function splitConditions(expr) {
+  const parts = [];
+  let depth = 0, quoted = false, part = "";
+  for (const c of expr) {
+    if (c === '"') quoted = !quoted;
+    else if (!quoted && c === "(") depth++;
+    else if (!quoted && c === ")") depth--;
+    if (c === "," && !depth && !quoted) {
+      parts.push(part);
+      part = "";
+    } else part += c;
+  }
+  return [...parts, part];
+}
+
+function condition(expr) {
+  const group = /^(and|or)\((.*)\)$/s.exec(expr);
+  if (group) {
+    const parts = splitConditions(group[2]).map(condition);
+    return group[1] === "and" ? (row) => parts.every((p) => p(row)) : (row) => parts.some((p) => p(row));
+  }
+  const [key, op, ...rest] = expr.split(".");
+  const raw = rest.join(".").replace(/^"(.*)"$/s, "$1");
+  const value = raw === "null" ? null : raw;
+  if (op === "is") return (row) => (value === null ? row[key] === null || row[key] === undefined : row[key] === value);
+  if (op === "eq") return (row) => String(row[key]) === raw;
+  // Like SQL: a comparison with NULL is never true.
+  if (op === "neq") return (row) => row[key] != null && String(row[key]) !== raw;
+  if (op === "lt") return (row) => row[key] != null && row[key] < value;
+  if (op === "gt") return (row) => row[key] != null && row[key] > value;
+  if (op === "lte") return (row) => row[key] != null && row[key] <= value;
+  if (op === "gte") return (row) => row[key] != null && row[key] >= value;
+  throw new Error("or(): unsupported operator " + op);
+}
+
 export function memoryDb(tables, { uuid = false, maxRows } = {}) {
   function from(table) {
     let operation = "read",
@@ -103,20 +139,10 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
         predicates.push((row) => (value === null ? row[key] === null || row[key] === undefined : row[key] === value));
         return q;
       },
-      // PostgREST or-filter, e.g. "lease_until.is.null,lease_until.lt.2026-...".
+      // PostgREST or-filter, e.g. "lease_until.is.null,lease_until.lt.2026-...",
+      // also nested: "and(or(a.eq.1,b.neq.2),or(...))".
       or(expr) {
-        const parts = expr.split(",").map((p) => {
-          const [key, op, ...rest] = p.split(".");
-          const raw = rest.join(".");
-          const value = raw === "null" ? null : raw;
-          if (op === "is") return (row) => (value === null ? row[key] === null || row[key] === undefined : row[key] === value);
-          if (op === "eq") return (row) => String(row[key]) === raw;
-          if (op === "lt") return (row) => row[key] != null && row[key] < value;
-          if (op === "gt") return (row) => row[key] != null && row[key] > value;
-          if (op === "lte") return (row) => row[key] != null && row[key] <= value;
-          if (op === "gte") return (row) => row[key] != null && row[key] >= value;
-          throw new Error("or(): unsupported operator " + op);
-        });
+        const parts = splitConditions(expr).map(condition);
         predicates.push((row) => parts.some((p) => p(row)));
         return q;
       },

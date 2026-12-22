@@ -48,6 +48,7 @@ import { notify } from "./notify";
 // Mafix Inbox storage and provider orchestration. Message content is never
 // written to server logs; only event names and status codes are.
 
+const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 export const GMAIL_READ_SCOPE =
   "https://www.googleapis.com/auth/gmail.readonly";
 const db = () => adminClient();
@@ -188,7 +189,9 @@ export async function channelStates(
         return { channel, state: "selection", account };
       if (c.status === "permission_missing")
         return { channel, state: "reconsent", account };
-      if (channel === "gmail" && !(c.scopes || []).includes(GMAIL_READ_SCOPE))
+      // Mafix only sends e-mail, so that is the permission Gmail needs here;
+      // reading counts only when it is switched on (GMAIL_READING).
+      if (channel === "gmail" && !(c.scopes || []).includes(GMAIL_READING ? GMAIL_READ_SCOPE : GMAIL_SEND_SCOPE))
         return { channel, state: "reconsent", account };
       if (c.status !== "connected") return { channel, state: "error", account };
       return { channel, state: "connected", account };
@@ -977,7 +980,7 @@ export async function backfillGmail(workspaceId: string) {
 
 export type ListParams = {
   channel?: Channel;
-  filter?: "all" | "open" | "unread" | "mine" | "resolved";
+  filter?: "all" | "reply" | "open" | "unread" | "mine" | "resolved";
   q?: string;
   cursor?: string;
   /** Newest first (default) or oldest first. */
@@ -1022,6 +1025,12 @@ export async function listConversations(
   if (p.channel === "gmail") query = query.eq("provider_account_id", gmailAccount!);
   else if (!gmailAccount) query = query.neq("provider", "gmail");
   if (p.filter === "unread") query = query.gt("unread_count", 0);
+  // "Te beantwoorden": the same rule as needsReply() in lib/inbox/shared.ts.
+  else if (p.filter === "reply")
+    query = query
+      .eq("last_message_direction", "inbound")
+      .neq("status", "resolved")
+      .neq("provider", "gmail");
   else if (p.filter === "mine")
     query = query.eq("assigned_user_id", userId).neq("status", "resolved");
   else if (p.filter === "resolved") query = query.eq("status", "resolved");
@@ -1103,6 +1112,20 @@ export async function unreadByChannel(workspaceId: string): Promise<Record<Chann
     }),
   );
   return Object.fromEntries(channels.map((c, i) => [c, counts[i]])) as Record<Channel, number>;
+}
+
+// "Te beantwoorden" over all channels: the same rule as needsReply() in
+// lib/inbox/shared.ts and the "reply" filter above.
+export async function replyCount(workspaceId: string) {
+  const { count, error } = await db()
+    .from("inbox_conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+    .eq("last_message_direction", "inbound")
+    .neq("status", "resolved")
+    .neq("provider", "gmail");
+  if (error) throw error;
+  return count || 0;
 }
 
 export async function unreadCount(workspaceId: string) {

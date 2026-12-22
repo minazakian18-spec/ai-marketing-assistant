@@ -1,27 +1,31 @@
 import type { Channel } from "./shared";
 
-// The Inbox is channel-first: there is always one channel selected. This
-// decides which one when the Inbox opens.
+// Which view the Inbox opens on. A new user starts on "Alle berichten"; after
+// that the Inbox remembers "Alle berichten" or the chosen channel.
 
-export const CHANNEL_ORDER: Channel[] = ["instagram", "messenger", "gmail"];
-export const INBOX_CHANNEL_KEY = "mafix.inbox.channel";
+/** The channels in the Inbox. Gmail is not one of them: Mafix only sends
+ *  e-mail ("Nieuwe e-mail"), it does not read it. */
+export const CHANNEL_ORDER: Channel[] = ["instagram", "messenger"];
+/** New key on purpose: choices saved by the channel-first Inbox
+ *  ("mafix.inbox.channel") do not count anymore. */
+export const INBOX_VIEW_KEY = "mafix.inbox.view";
+
+/** "all", "reply" (Te beantwoorden) and "unread" cover every channel. */
+export type Folder = "all" | "reply" | "unread" | Channel;
 
 type State = "not_connected" | "connected" | "reconsent" | "reconnect" | "selection" | "error";
 
-/**
- * 1. The channel the user chose last time, if it is still connected.
- * 2. Otherwise the connected channel with the most unread conversations
- *    (ties: the usual channel order).
- * 3. Otherwise a linked channel that needs attention (so its repair prompt shows).
- * 4. Otherwise the last choice, or Instagram, which then shows its connect prompt.
- */
-export function defaultChannel(channels: { channel: Channel; state: State }[], unread: Partial<Record<Channel, number>>, remembered?: string | null): Channel {
-  const state = (c: Channel) => channels.find((x) => x.channel === c)?.state ?? "not_connected";
-  const valid = (c?: string | null): c is Channel => !!c && (CHANNEL_ORDER as string[]).includes(c);
-  if (valid(remembered) && state(remembered) === "connected") return remembered;
-  const connected = CHANNEL_ORDER.filter((c) => state(c) === "connected");
-  if (connected.length) return [...connected].sort((a, b) => (unread[b] || 0) - (unread[a] || 0) || CHANNEL_ORDER.indexOf(a) - CHANNEL_ORDER.indexOf(b))[0];
-  const linked = CHANNEL_ORDER.find((c) => state(c) !== "not_connected");
-  if (linked) return linked;
-  return valid(remembered) ? remembered : CHANNEL_ORDER[0];
+export const isChannelFolder = (f: string | null | undefined): f is Channel => !!f && (CHANNEL_ORDER as string[]).includes(f);
+
+/** The view to open, from what was saved. Unknown values mean "Alle berichten". */
+export const startFolder = (saved: string | null | undefined): Folder => (isChannelFolder(saved) ? saved : "all");
+
+/** What to save for the next visit. The filters "Te beantwoorden" and
+ *  "Ongelezen" are not remembered: the next visit opens "Alle berichten". */
+export const folderToRemember = (f: Folder): "all" | Channel => (isChannelFolder(f) ? f : "all");
+
+/** A remembered channel that is no longer connected opens "Alle berichten". */
+export function availableFolder(f: Folder, channels: { channel: Channel; state: State }[]): Folder {
+  if (!isChannelFolder(f)) return f;
+  return channels.find((c) => c.channel === f)?.state === "connected" ? f : "all";
 }

@@ -1,32 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaultChannel, CHANNEL_ORDER } from "../src/lib/inbox/channel-default.ts";
+import { CHANNEL_ORDER, INBOX_VIEW_KEY, availableFolder, folderToRemember, startFolder } from "../src/lib/inbox/channel-default.ts";
 
 const ch = (states) => Object.entries(states).map(([channel, state]) => ({ channel, state }));
+// One visit: what was saved, then the channels arrive.
+const open = (saved, channels) => availableFolder(startFolder(saved), channels);
+const both = ch({ instagram: "connected", messenger: "connected" });
 
-test("channel-first Inbox: always one channel, never an aggregate view", () => {
-  assert.deepEqual(CHANNEL_ORDER, ["instagram", "messenger", "gmail"]);
-  for (const c of [[], ch({ gmail: "reconnect" }), ch({ instagram: "connected" })]) assert.ok(CHANNEL_ORDER.includes(defaultChannel(c, {}, null)));
+test("a new user starts on Alle berichten, whatever is connected", () => {
+  for (const c of [[], both, ch({ instagram: "connected" }), ch({ instagram: "reconnect", messenger: "not_connected" })])
+    for (const saved of [null, undefined, ""]) assert.equal(open(saved, c), "all");
 });
 
-test("the last choice wins while it is still connected", () => {
-  const channels = ch({ instagram: "connected", gmail: "connected" });
-  assert.equal(defaultChannel(channels, { instagram: 5 }, "gmail"), "gmail");
-  // A remembered channel that is no longer connected does not trap the user.
-  assert.equal(defaultChannel(ch({ instagram: "connected", gmail: "reconnect" }), {}, "gmail"), "instagram");
-  // Garbage in storage is ignored.
-  assert.equal(defaultChannel(channels, {}, "alle"), "instagram");
+test("Alle berichten or the chosen channel is remembered", () => {
+  for (const choice of ["all", "instagram", "messenger"]) assert.equal(open(folderToRemember(choice), both), choice);
 });
 
-test("otherwise the connected channel with the most unread, ties in the usual order", () => {
-  const channels = ch({ instagram: "connected", gmail: "connected" });
-  assert.equal(defaultChannel(channels, { gmail: 3, instagram: 1 }, null), "gmail");
-  assert.equal(defaultChannel(channels, { gmail: 2, instagram: 2 }, null), "instagram");
-  assert.equal(defaultChannel(channels, {}, null), "instagram");
+test("Ongelezen and Te beantwoorden are not remembered: next time Alle berichten", () => {
+  for (const choice of ["unread", "reply"]) {
+    assert.equal(folderToRemember(choice), "all");
+    // Also when such a value ends up in storage.
+    assert.equal(open(choice, both), "all");
+    // While it is open the filter stays open.
+    assert.equal(availableFolder(choice, []), choice);
+  }
 });
 
-test("nothing connected: a channel that needs attention, then the last choice, then Instagram", () => {
-  assert.equal(defaultChannel(ch({ instagram: "not_connected", gmail: "reconnect" }), {}, null), "gmail");
-  assert.equal(defaultChannel([], {}, "gmail"), "gmail");
-  assert.equal(defaultChannel([], {}, null), "instagram");
+test("a remembered channel that is no longer connected opens Alle berichten", () => {
+  for (const state of ["not_connected", "reconsent", "reconnect", "selection", "error"])
+    assert.equal(open("instagram", ch({ instagram: state, messenger: "connected" })), "all");
+  assert.equal(open("messenger", []), "all");
+});
+
+test("old and unknown choices do not count", () => {
+  // The channel-first Inbox always saved a channel under this key.
+  assert.notEqual(INBOX_VIEW_KEY, "mafix.inbox.channel");
+  for (const saved of ["gmail", "whatsapp", "alle", "constructor"]) assert.equal(open(saved, both), "all");
+});
+
+test("Gmail is not one of the channels", () => {
+  assert.deepEqual(CHANNEL_ORDER, ["instagram", "messenger"]);
 });

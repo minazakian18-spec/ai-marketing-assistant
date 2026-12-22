@@ -1277,7 +1277,7 @@ html:has(.app-shell) body::before {
 }
 
 /* ---------- Overlays: the only things with a shadow ---------- */
-.app-shell :is(.account-dropdown, .ui-menu-list, .lib-menu, .st2-menu-list, .plan-menu, .new-content-menu, .ag-conv-menu, .ib-rewrite-menu, .draft-menu-list) {
+.app-shell :is(.account-dropdown, .ui-menu-list, .lib-menu, .st2-menu-list, .plan-menu, .new-content-menu, .ag-conv-menu, .draft-menu-list) {
   border: 1px solid var(--app-line);
   border-radius: var(--app-r-md);
   background: var(--app-bg);
@@ -1944,29 +1944,13 @@ html:has(.app-shell) body::before {
   border-radius: var(--app-r-md);
 }
 
-/* ---------- Inbox: the channel rail works like the sidebar ---------- */
-.app-shell .main-shell .ib-rail-heading,
+/* ---------- Contacten: source headings ---------- */
 .app-shell .main-shell :is(.contacts-sources-title, .contacts-sources h3, .contacts-sources > p:first-child) {
   font-size: var(--app-fs-xs);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--app-muted);
-}
-.app-shell .main-shell .ib-rail-item {
-  border-radius: var(--app-r-sm);
-  font-size: var(--app-fs-base);
-}
-.app-shell .main-shell .ib-rail-item:hover {
-  background: var(--app-hover);
-}
-.app-shell .main-shell .ib-rail-item[aria-current="true"] {
-  background: var(--app-accent-soft);
-  box-shadow: none;
-  color: var(--app-accent-text);
-}
-.app-shell .main-shell .ib-rail-item[aria-current="true"]::before {
-  display: none;
 }
 
 /* Headings inside pages are ink, never a module's own purple. */
@@ -2218,24 +2202,15 @@ html:has(.app-shell) body::before {
   font-size: var(--app-fs-base);
   color: var(--app-muted);
 }
-/* Full-height tools (Agent, Inbox, Contentkalender): the tool fills the
-   window below the top bar, the column padding and the page header. */
+/* Full-height tools (Agent, Contentkalender): the tool fills the window below
+   the top bar, the column padding and the page header. The Inbox measures its
+   own height (inbox.css). */
 .app-shell .main-shell .page-layout.is-fill {
   --page-fill: calc(100dvh - var(--app-topbar) - 28px - 52px - 24px - 32px);
 }
 .app-shell .main-shell .page-layout.is-fill .ag {
   height: var(--page-fill);
   min-height: 520px;
-}
-/* Inbox: one fixed-height window; a demo or problem notice above it takes
-   ~42px. Narrow screens keep the single-column rules in inbox.css. */
-@media (min-width: 1001px) {
-  .app-shell .main-shell .page-layout.is-fill .ib-layout {
-    height: var(--page-fill);
-  }
-  .app-shell .main-shell .page-layout.is-fill .ib:is(:has(.ib-demo), :has(.ib-problem)) .ib-layout {
-    height: calc(var(--page-fill) - 42px);
-  }
 }
 /* Contentkalender: the shell fills the window; the week grid scrolls
    inside it (122px = the calendar's own toolbar and day header). */

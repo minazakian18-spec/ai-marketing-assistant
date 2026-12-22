@@ -1,3 +1,5 @@
+import type React from "react";
+import { useId } from "react";
 import {
   siFacebook,
   siGmail,
@@ -12,7 +14,27 @@ import {
   type SimpleIcon,
 } from "simple-icons";
 
-import type React from "react";
+// The official app icon: brand gradient tile with the white glyph. Every icon
+// has its own gradient id: a shared one disappears as soon as the first icon
+// on the page is hidden.
+function InstagramMark() {
+  const id = "bi-ig-" + useId().replace(/[^\w-]/g, "");
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx="0.3" cy="1.07" r="1.3">
+          <stop offset="0" stopColor="#FFDD55" />
+          <stop offset="0.12" stopColor="#FFDD55" />
+          <stop offset="0.45" stopColor="#FF543E" />
+          <stop offset="0.7" stopColor="#C837AB" />
+          <stop offset="1" stopColor="#5851DB" />
+        </radialGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill={`url(#${id})`} />
+      <path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d={siInstagram.path} />
+    </>
+  );
+}
 
 // Recognisable brand marks for channels and integrations: simple-icons (CC0)
 // for the shapes, multicolour where the brand's identity is multicolour (see
@@ -96,22 +118,7 @@ const MULTI: Partial<Record<Brand, { viewBox: string; body: React.ReactNode }>> 
   },
   instagram: {
     viewBox: "0 0 24 24",
-    body: (
-      <>
-        <defs>
-          <radialGradient id="bi-instagram" cx="0.3" cy="1.07" r="1.3">
-            <stop offset="0" stopColor="#FFDD55" />
-            <stop offset="0.12" stopColor="#FFDD55" />
-            <stop offset="0.45" stopColor="#FF543E" />
-            <stop offset="0.7" stopColor="#C837AB" />
-            <stop offset="1" stopColor="#5851DB" />
-          </radialGradient>
-        </defs>
-        {/* The official app icon: brand gradient tile with the white glyph. */}
-        <rect width="24" height="24" rx="6" fill="url(#bi-instagram)" />
-        <path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d={siInstagram.path} />
-      </>
-    ),
+    body: <InstagramMark />,
   },
 };
 

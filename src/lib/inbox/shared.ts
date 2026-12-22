@@ -92,6 +92,36 @@ export type ConversationView = {
   labels: string[];
 };
 
+/**
+ * "Te beantwoorden": the customer wrote last and the conversation is not
+ * handled yet. Read or unread does not matter, and an internal note is not an
+ * answer (notes never change the last direction). E-mail does not count: Mafix
+ * does not read it, so it cannot know whether you already answered.
+ * The server filters on the same rule (listConversations, replyCount).
+ */
+export function needsReply(c: Pick<ConversationView, "channel" | "status" | "lastDirection">) {
+  return c.channel !== "gmail" && c.lastDirection === "inbound" && c.status !== "resolved";
+}
+
+export const REPLY_SOON_HOURS = 6;
+/** Shown in the list for an unanswered conversation: little time left
+ *  ("nog 3 u") or no time left ("Venster gesloten"). Otherwise null. */
+export function replyDeadline(
+  c: Pick<ConversationView, "channel" | "status" | "lastDirection" | "lastInboundAt">,
+  now = Date.now(),
+): { state: "soon" | "closed"; label: string; title: string } | null {
+  if (!needsReply(c)) return null;
+  const win = windowState(c.channel, c.lastInboundAt, now);
+  if (!win.applies) return null;
+  if (!win.open || !win.closesAt) return { state: "closed", label: "Venster gesloten", title: "De 24 uur om te antwoorden zijn voorbij" };
+  const left = Date.parse(win.closesAt) - now;
+  if (left >= REPLY_SOON_HOURS * 3600_000) return null;
+  const hours = Math.floor(left / 3600_000), minutes = Math.max(1, Math.floor(left / 60_000));
+  return hours >= 1
+    ? { state: "soon", label: `nog ${hours} u`, title: `Je kunt nog ${hours} uur antwoorden` }
+    : { state: "soon", label: `nog ${minutes} min`, title: `Je kunt nog ${minutes} ${minutes === 1 ? "minuut" : "minuten"} antwoorden` };
+}
+
 export type MessageView = {
   id: string;
   direction: Direction;

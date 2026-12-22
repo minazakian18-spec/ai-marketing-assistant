@@ -11,6 +11,7 @@ import {
   Clock,
   Download,
   FileText,
+  Lock,
   MailOpen,
   MoreHorizontal,
   PanelRight,
@@ -105,6 +106,7 @@ const readFile = (file: File) =>
 
 export function Thread({
   detail,
+  demo = false,
   userId,
   draft,
   onDraft,
@@ -124,6 +126,8 @@ export function Thread({
   account = "",
 }: {
   detail: Detail;
+  /** Test mode: a fixed example answer instead of AI, and no rewriting. */
+  demo?: boolean;
   userId: string;
   /** Name of the connected account or page this conversation runs through. */
   account?: string;
@@ -288,10 +292,8 @@ export function Thread({
         </IconButton>
         <ContactAvatar name={c.contact.name} channel={c.channel} size={36} />
         <div className="ib-thread-title">
-          <h2>
-            {c.contact.name}
-            <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>
-          </h2>
+          <h2 title={c.contact.name}>{c.contact.name}</h2>
+          <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>
           <p>
             <ChannelIcon channel={c.channel} size={12} label />
             {c.contact.handle && c.contact.handle !== c.contact.name && <span>{c.contact.handle}</span>}
@@ -404,22 +406,30 @@ export function Thread({
             Interne notitie
           </button>
           {!noteMode && win.applies && win.open && windowLabel(win.closesAt) && (
-            <span className="ib-window" title="Binnen dit venster kun je vrij antwoorden">
-              Antwoordvenster: {windowLabel(win.closesAt)}
+            <span className="ib-window" title="Antwoordvenster: zo lang kun je nog antwoorden">
+              <span className="ib-window-name">Antwoordvenster: </span>
+              {windowLabel(win.closesAt)}
             </span>
           )}
         </div>
 
         {!noteMode && closed && !caps.templates && (
           <p className="ib-banner">
-            Het 24-uursvenster van {caps.label} is gesloten. Je kunt weer antwoorden zodra de klant opnieuw een bericht stuurt.
+            <Lock size={14} aria-hidden="true" />
+            <span>
+              <strong>Antwoorden via Mafix kan nu niet.</strong> {caps.label} staat antwoorden toe tot 24 uur na het laatste bericht van de klant. Stuurt de klant een nieuw bericht, dan kun je hier weer antwoorden.
+            </span>
           </p>
         )}
         {suggested && !noteMode && (
           <div className="ib-ai-review">
             <p className="ib-ai-note">
               <Mavi size={14} state={suggesting ? "thinking" : "done"} tone="brand" />
-              Voorstel van Mafix AI. Controleer en pas het aan; er wordt niets verstuurd tot jij op Versturen drukt.
+              <span>
+                {demo
+                  ? "Voorbeeldantwoord: een vaste tekst voor de testmodus. Vul zelf in wat tussen haakjes staat."
+                  : "Voorstel van Mafix AI. Controleer en pas het aan; er wordt niets verstuurd tot jij op Versturen drukt."}
+              </span>
               {undo !== null && (
                 <button
                   type="button"
@@ -433,6 +443,7 @@ export function Thread({
                 </button>
               )}
             </p>
+            {!demo && (
             <div className="ib-ai-refine" role="group" aria-label="Voorstel verfijnen">
               {REWRITE.filter(([s]) => s !== "formal").map(([style, label]) => (
                 <button key={style} type="button" className="ib-chip" disabled={suggesting || !draft.trim()} onClick={() => void rewrite(style)}>
@@ -443,6 +454,7 @@ export function Thread({
                 <RotateCcw size={12} aria-hidden="true" /> Opnieuw genereren
               </button>
             </div>
+            )}
           </div>
         )}
         {notice && (
@@ -476,7 +488,7 @@ export function Thread({
               value={draft}
               disabled={blocked}
               maxLength={noteMode ? 5000 : caps.subject ? 20000 : 4000}
-              placeholder={noteMode ? "Notitie voor je team — de klant ziet dit niet" : "Bericht schrijven…"}
+              placeholder={noteMode ? "Notitie voor je team — de klant ziet dit niet" : blocked ? "Antwoorden kan nu niet" : "Bericht schrijven…"}
               onChange={(e) => onDraft(e.target.value)}
               onKeyDown={keyDown}
             />
@@ -503,10 +515,17 @@ export function Thread({
                 {!noteMode && (
                   <button type="button" className="ib-ai-btn" onClick={() => void suggest()} disabled={suggesting || blocked} aria-busy={suggesting}>
                     <Mavi size={16} state={suggesting ? "thinking" : "idle"} tone="brand" live={suggesting} />
-                    {suggesting ? "Mafix schrijft…" : "Antwoord voorstellen met AI"}
+                    {suggesting ? (
+                      "Mafix schrijft…"
+                    ) : (
+                      <>
+                        <span className="ib-ai-long">Antwoord voorstellen met AI</span>
+                        <span className="ib-ai-short">AI-antwoord</span>
+                      </>
+                    )}
                   </button>
                 )}
-                {!noteMode && (
+                {!noteMode && !demo && (
                   <Menu
                     label="Tekst aanpassen met Mafix"
                     className="ib-rewrite-menu"
