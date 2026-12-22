@@ -388,6 +388,19 @@ test("privacy export: everything about this person, nothing of others and no cre
   assert.deepEqual([d.profile.full_name, d.workspace.profile.name, d.memberships.length, d.activity[0].event], ["Ada", "Bakker", 1, "login"]);
 });
 
+test("sign-out, sign-in and workspace switch remove customer data from the browser tab", (t) => {
+  const store = Object.create({ removeItem(k) { delete this[k]; } });
+  Object.assign(store, { "mafix.reviews.all": "[]", "mafix.reviews.status": "{}", "other": "1" });
+  const old = { s: Object.getOwnPropertyDescriptor(globalThis, "sessionStorage"), w: globalThis.window };
+  Object.defineProperty(globalThis, "sessionStorage", { value: store, configurable: true, writable: true });
+  globalThis.window = { dispatchEvent: () => true };
+  t.after(() => { delete globalThis.sessionStorage; if (old.s) Object.defineProperty(globalThis, "sessionStorage", old.s); if (old.w === undefined) delete globalThis.window; else globalThis.window = old.w; });
+  serverLoader({})("src/lib/connections-client.ts").invalidateConnections(false);
+  assert.deepEqual(Object.keys(store), ["other"]);
+  assert.match(fs.readFileSync("src/lib/auth-client.ts", "utf8"), /data\.redirect\)\{invalidateConnections\(\)/);
+  assert.match(fs.readFileSync("src/app/(app)/account/team/page.tsx", "utf8"), /"\/api\/workspaces", \{ workspaceId[^\n]*invalidateConnections\(\)/);
+});
+
 // --------------------------------------------------------- Telepizza rule
 test("review replies stay approval-only by default: no permission, no public answer", () => {
   const s = fs.readFileSync("src/lib/server/automation.ts", "utf8");
