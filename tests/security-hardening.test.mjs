@@ -442,6 +442,53 @@ test("page analysis has a hard stop, and every use on outside pages goes through
     for (const m of fs.readFileSync(f, "utf8").matchAll(call)) assert.ok(m[1].endsWith("timeLimited(() => ") || /html: ""/.test(fs.readFileSync(f, "utf8").slice(m.index, m.index + 120)), f + ": " + m[0]);
 });
 
+// --------------------------------------------------- isolation matrix
+test("isolation matrix: who may delete what, for every kind of visitor", async () => {
+  const routes = [["contacts/sources", "contact_sources"], ["newsletter/forms", "newsletter_forms"], ["seo/sites", "seo_sites"], ["library/albums", "library_albums"]];
+  const own = U(60), other = U(61);
+  const tables = () => ({
+    workspaces: [...workspaces(), { id: U(70), deleted_at: null, access_status: "pending" }],
+    workspace_members: [member(U(1), W1, "OWNER"), member(U(2), W1, "ADMIN"), member(U(3), W1, "MEMBER"), member(U(8), W2, "OWNER"), member(U(7), U(70), "OWNER")],
+    ...Object.fromEntries(routes.map(([, t]) => [t, [{ id: own, workspace_id: W1, system_key: null }, { id: other, workspace_id: W2, system_key: null }]])),
+    subscriptions: [], account_applications: [], audit_logs: [], library_files: [],
+  });
+  const cases = [["owner", U(1), own, 200], ["admin", U(2), own, 200], ["employee", U(3), own, 403], ["owner, record of customer B", U(1), other, 404], ["owner of customer B", U(8), own, 404], ["removed member", U(4), own, 403], ["waiting for approval", U(7), own, 403], ["not signed in", null, own, 401]];
+  for (const [route, table] of routes)
+    for (const [who, user, id, status] of cases) {
+      const t = tables();
+      const [r] = await quiet(() => app(t, { user }).load("src/app/api/" + route + "/[id]/route.ts").DELETE(req("/api/" + route + "/" + id, "DELETE"), { params: Promise.resolve({ id }) }));
+      assert.equal(r.status, status, route + ": " + who);
+      assert.equal(t[table].length, status === 200 ? 1 : 2, route + ": " + who + " changed data");
+    }
+});
+
+test("errors never show internal details", async () => {
+  const { failure, HttpError } = app({}).load("src/lib/server/access.ts");
+  const [r] = await quiet(() => failure(new Error('relation "public.profiles" password=geheim at /home/x.ts:3')));
+  assert.equal(r.status, 503);
+  assert.ok(!/relation|geheim|home/.test(await r.text()));
+  const [known] = await quiet(() => failure(new HttpError(404, "Niet gevonden.")));
+  assert.deepEqual([known.status, await known.json()], [404, { error: "Niet gevonden." }]);
+});
+
+test("attachments of customers: only plain images open in the browser, the rest downloads in a sandbox", async () => {
+  const get = async (mimeType, name) => {
+    const a = app({ workspaces: workspaces(), workspace_members: [member(U(1), W1, "OWNER")] }, { mocks: { [path.resolve("src/lib/server/inbox.ts")]: { attachment: async () => ({ data: Buffer.from("x"), mimeType, name }) } } });
+    return (await quiet(() => a.load("src/app/api/inbox/attachments/[messageId]/[index]/route.ts").GET(req("/x", "GET"), { params: Promise.resolve({ messageId: U(5), index: "0" }) })))[0];
+  };
+  const html = await get("text/html", 'a"\r\nSet-Cookie: x=1.html'), svg = await get("image/svg+xml", "a.svg"), png = await get("image/png", "a.png");
+  for (const r of [html, svg]) {
+    assert.equal(r.headers.get("content-type"), "application/octet-stream");
+    assert.match(r.headers.get("content-disposition"), /^attachment; filename="[\w.\- ]+"/);
+  }
+  assert.equal(html.headers.get("set-cookie"), null);
+  assert.match(png.headers.get("content-disposition"), /^inline/);
+  for (const r of [html, svg, png]) {
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.match(r.headers.get("content-security-policy"), /default-src 'none'; sandbox/);
+  }
+});
+
 // --------------------------------------------------------- Telepizza rule
 test("review replies stay approval-only by default: no permission, no public answer", () => {
   const s = fs.readFileSync("src/lib/server/automation.ts", "utf8");
