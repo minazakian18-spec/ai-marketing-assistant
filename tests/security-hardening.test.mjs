@@ -379,6 +379,15 @@ test("server modules cannot be bundled for the browser", () => {
   }
 });
 
+test("privacy export: everything about this person, nothing of others and no credentials", async () => {
+  const t = { workspaces: workspaces(), workspace_members: [member(U(1), W1, "OWNER"), member(U(8), W2, "OWNER")], profiles: [{ id: U(1), full_name: "Ada" }, { id: U(8), full_name: "ANDER" }], business_profiles: [{ workspace_id: W1, data: { profile: { name: "Bakker" } } }, { workspace_id: W2, data: { profile: { name: "ANDER" } } }], notification_preferences: [{ user_id: U(1), email: true }, { user_id: U(8), x: "ANDER" }], ai_usage: [{ user_id: U(8), workspace_id: W2, feature: "ANDER" }], audit_logs: [{ actor_id: U(1), event: "login" }, { actor_id: U(8), event: "ANDER" }], integration_connections: [{ workspace_id: W1, encrypted_credentials: "GEHEIM" }] };
+  const [r] = await quiet(() => app(t).load("src/app/api/privacy/route.ts").GET());
+  assert.equal(r.status, 200);
+  const text = await r.text(), d = JSON.parse(text);
+  assert.ok(!/ANDER|GEHEIM/.test(text));
+  assert.deepEqual([d.profile.full_name, d.workspace.profile.name, d.memberships.length, d.activity[0].event], ["Ada", "Bakker", 1, "login"]);
+});
+
 // --------------------------------------------------------- Telepizza rule
 test("review replies stay approval-only by default: no permission, no public answer", () => {
   const s = fs.readFileSync("src/lib/server/automation.ts", "utf8");

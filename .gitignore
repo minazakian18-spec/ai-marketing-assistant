@@ -7,4 +7,5 @@ out/
 
 !.env.example
 
-.claude/
+.claude/*
+!.claude/settings.json

@@ -1,0 +1,85 @@
+# Checks every change. No deployment, no production secrets: every value below
+# is synthetic. Actions are pinned to a commit; Dependabot proposes updates.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, "security/**"]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Known vulnerabilities
+        run: npm audit --audit-level=high
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_URL: https://mafix.test
+      NEXT_PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic
+      # Canaries: the build fails when one of these reaches the browser files.
+      SUPABASE_SERVICE_ROLE_KEY: canary-service-role-0123456789abcdef
+      OPENAI_API_KEY: canary-openai-0123456789abcdef
+      META_CLIENT_SECRET: canary-meta-0123456789abcdef
+      GOOGLE_CLIENT_SECRET: canary-google-0123456789abcdef
+      CRON_SECRET: canary-cron-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Secrets in files and history
+        run: node scripts/secret-scan.mjs && node scripts/secret-scan.mjs --history
+      - run: npm ci
+      - run: npm run build
+      - name: Secrets in the browser files
+        run: node scripts/secret-scan.mjs --build
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-only
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Rights per role (empty local database, synthetic users)
+        run: npm run test:db
+        env:
+          TEST_DATABASE_URL: postgres://postgres:local-only@127.0.0.1:5432/postgres

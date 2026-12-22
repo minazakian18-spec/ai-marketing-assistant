@@ -50,7 +50,7 @@ export function TeamMembers({ refresh }: { refresh: number }) {
         {team.members.map((m) => (
           <div className="st-channel is-static" key={m.userId}>
             <span>
-              <strong>{m.email}</strong>
+              <strong style={{ overflowWrap: "anywhere" }}>{m.email}</strong>
               <small>
                 {ROLE[m.role] || m.role}
                 {m.you ? " · jij" : ""}
@@ -66,7 +66,7 @@ export function TeamMembers({ refresh }: { refresh: number }) {
         {team.invites.map((i) => (
           <div className="st-channel is-static" key={i.id}>
             <span>
-              <strong>{i.email}</strong>
+              <strong style={{ overflowWrap: "anywhere" }}>{i.email}</strong>
               <small>Uitgenodigd als {(ROLE[i.role] || i.role).toLowerCase()}</small>
             </span>
             <button type="button" className="button secondary" disabled={busy} onClick={() => void remove({ inviteId: i.id }, `De uitnodiging voor ${i.email} intrekken?`)}>

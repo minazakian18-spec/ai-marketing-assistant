@@ -40,8 +40,8 @@ export function EmergencyAdmin() {
       <header className="admin-card-head">
         <h2 id="emergency-title">Noodschakelaars</h2>
       </header>
-      <p className="field-note">Alleen voor noodgevallen. Een schakelaar geldt binnen enkele seconden voor alle klanten en wordt vastgelegd.</p>
-      {data && !data.ready && <p className="field-note">Nog niet ingericht: de database-migratie voor de noodschakelaars moet nog worden uitgevoerd.</p>}
+      <p className="field-note" style={{ padding: "12px 18px 0" }}>Alleen voor noodgevallen. Een schakelaar geldt binnen enkele seconden voor alle klanten en wordt vastgelegd.</p>
+      {data && !data.ready && <p className="field-note" style={{ padding: "12px 18px 0" }}>Nog niet ingericht: de database-migratie voor de noodschakelaars moet nog worden uitgevoerd.</p>}
       {data?.controls.map((c) => {
         const all = c.off.find((o) => o.scope === "*");
         return (
@@ -59,7 +59,7 @@ export function EmergencyAdmin() {
         );
       })}
       {message && (
-        <p role="status" className="st-feedback">
+        <p role="status" className="st-feedback" style={{ padding: "0 18px 14px" }}>
           {message}
         </p>
       )}
