@@ -5,7 +5,9 @@ import { serverLoader } from "./helpers/server-loader.mjs";
 import { buildImagePrompt } from "../src/lib/image-prompt.ts";
 import { DEFAULT_LAYOUT, normalizeLayout } from "../src/lib/dashboard-layout.ts";
 
-test("eerste Google-login houdt de callback op dezelfde host", async () => {
+// Hosting passes the internal address (0.0.0.0:3000) in request.url, so the
+// requests below use it: redirects must still go to APP_URL.
+test("Google-login en callback gaan naar APP_URL, ook achter de hostingproxy", async () => {
   let redirectTo = "";
   const db = { auth: { signInWithOAuth: async ({ options }) => {
     redirectTo = options.redirectTo;
@@ -17,12 +19,15 @@ test("eerste Google-login houdt de callback op dezelfde host", async () => {
     "@/lib/server/auth-limit": { authLimit: async () => {} },
     "@/lib/server/email": { sendTemplate: async () => {} },
   })("src/app/api/auth/[action]/route.ts");
-  const response = await POST(new Request("https://mafix.nl/api/auth/google", { method: "POST", body: "{}" }), { params: Promise.resolve({ action: "google" }) });
+  const response = await POST(new Request("https://0.0.0.0:3000/api/auth/google", { method: "POST", body: "{}" }), { params: Promise.resolve({ action: "google" }) });
   assert.equal(response.status, 200);
   assert.equal(redirectTo, "https://mafix.nl/auth/callback");
   assert.equal((await response.json()).redirect, "https://accounts.google.test/start");
-  const { GET } = serverLoader({ "@/lib/server/supabase": { authClient: async () => ({ auth: { exchangeCodeForSession: async () => ({ error: null }) } }) } })("src/app/auth/callback/route.ts");
-  assert.equal((await GET(new Request("https://mafix.nl/auth/callback?code=once"))).headers.get("location"), "https://mafix.nl/dashboard");
+  const { GET } = serverLoader({ "@/lib/server/supabase": { appUrl: () => "https://mafix.nl", authClient: async () => ({ auth: { exchangeCodeForSession: async () => ({ error: null }) } }) } })("src/app/auth/callback/route.ts");
+  const location = async (query) => (await GET(new Request("https://0.0.0.0:3000/auth/callback" + query))).headers.get("location");
+  assert.equal(await location("?code=once"), "https://mafix.nl/dashboard");
+  assert.equal(await location("?code=once&next=/reset-password"), "https://mafix.nl/reset-password");
+  assert.equal(await location(""), "https://mafix.nl/login?session=expired");
 });
 
 test("oud domein gaat naar mafix.nl, callback gaat direct naar codewisseling", async () => {
