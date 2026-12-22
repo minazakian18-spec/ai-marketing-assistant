@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { failure, HttpError, limited, sameOrigin, workspace } from "@/lib/server/access";
 import { robotsAllows, safeFetchPage } from "@/lib/server/safe-fetch";
+import { stripTags } from "@/lib/strip-tags";
 import { analyzeWebsite } from "@/lib/server/ai";
 import { metered } from "@/lib/server/ai-usage";
 
@@ -12,9 +13,7 @@ const input = z.object({ url: z.string().trim().min(4).max(300) });
 const RELEVANT = /(menu|kaart|product|dienst|aanbod|assortiment|gerecht|prijzen|over-ons|about|shop|winkel|behandeling|collectie)/i;
 
 const toText = (html: string) =>
-  html
-    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  stripTags(html, { drop: ["script", "style", "noscript", "svg"], replace: () => " " })
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
@@ -31,7 +30,7 @@ export async function POST(request: Request) {
     const home = await safeFetchPage(start, { timeoutMs: 8000, maxBytes: 1_500_000 }).catch(() => null);
     if (!home || home.status >= 400 || !home.html) throw new HttpError(400, "Mafix kon je website niet openen. Controleer het adres.");
     const origin = new URL(home.url).origin;
-    const links = [...home.html.matchAll(/href=["']([^"'#]+)["']/gi)]
+    const links = [...home.html.matchAll(/href=["']([^"'#]{1,2000})["']/gi)]
       .map((m) => {
         try {
           return new URL(m[1], home.url).toString();

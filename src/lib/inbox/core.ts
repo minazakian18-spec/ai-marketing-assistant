@@ -24,6 +24,7 @@ import {
   type Party,
   type Upload,
 } from "./shared.ts";
+import { stripTags, tidyLines } from "../strip-tags.ts";
 export * from "./shared.ts";
 export type NormalizedMessage = {
   channel: Channel;
@@ -540,14 +541,17 @@ const ENTITIES: Record<string, string> = {
   egrave: "è",
 };
 export function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style|head|title)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi, "\n")
-    .replace(/<li[^>]*>/gi, "• ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
+  const text = stripTags(html, {
+    drop: ["script", "style", "head", "title"],
+    replace: (tag, closing) =>
+      tag === "br" && !closing
+        ? "\n"
+        : closing && /^(p|div|li|tr|h[1-6]|blockquote)$/.test(tag)
+          ? "\n"
+          : tag === "li"
+            ? "• "
+            : "",
+  }).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
       if (e[0] === "#") {
         const n =
           e[1] === "x" || e[1] === "X"
@@ -558,37 +562,34 @@ export function htmlToText(html: string): string {
           : "";
       }
       return ENTITIES[e.toLowerCase()] ?? all;
-    })
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .replace(/[ \t]{2,}/g, " ")
-    .trim();
+    });
+  return tidyLines(text);
 }
 
 // Cut the quoted history most clients append under a reply.
 export function stripQuoted(text: string): string {
   const lines = text.split("\n");
-  const cut = lines.findIndex(
+  // A header line of a mail program is short; longer lines are never one.
+  const short = lines.map((l) => (l.length > 500 ? "" : l));
+  const cut = short.findIndex(
     (l, i) =>
       /^\s*(On|Op|Am|Le)\s.+\s(wrote|schreef|schrieb|écrit)(\s.*)?:\s*$/i.test(
         l,
       ) ||
       (/^\s*(On|Op)\s.+$/i.test(l) &&
-        /(wrote|schreef)\s*:\s*$/i.test(lines[i + 1] || "")) ||
+        /(wrote|schreef)\s*:\s*$/i.test(short[i + 1] || "")) ||
       /^-{2,}\s*(Original Message|Oorspronkelijk bericht|Forwarded message)/i.test(
         l,
       ) ||
       /^_{5,}$/.test(l.trim()) ||
       (/^(From|Van):\s.+/.test(l) &&
-        /^(Sent|Verzonden|Date|Datum):\s/.test(lines[i + 1] || "")),
+        /^(Sent|Verzonden|Date|Datum):\s/.test(short[i + 1] || "")),
   );
-  const kept = (cut > 0 ? lines.slice(0, cut) : lines).filter(
-    (l, i, all) =>
-      !(
-        l.startsWith(">") &&
-        all.slice(i).every((x) => x.startsWith(">") || !x.trim())
-      ),
-  );
+  // Quoted lines at the very end are dropped, quotes between the text stay.
+  const all = cut > 0 ? lines.slice(0, cut) : lines;
+  let end = all.length;
+  while (end > 0 && (all[end - 1].startsWith(">") || !all[end - 1].trim())) end--;
+  const kept = all.filter((l, i) => i < end || !l.startsWith(">"));
   return kept.join("\n").trim() || text.trim();
 }
 

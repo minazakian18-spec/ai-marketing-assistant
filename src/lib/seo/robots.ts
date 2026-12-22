@@ -58,13 +58,22 @@ function groupFor(robots: Robots, token = ROBOTS_TOKEN) {
   );
 }
 
+// Finds the parts between the wildcards one after another. No regular
+// expression: robots.txt comes from a stranger, and a rule with many wildcards
+// would keep the server busy for minutes.
 function matches(pattern: string, path: string) {
   const anchored = pattern.endsWith("$");
-  const body = (anchored ? pattern.slice(0, -1) : pattern)
-    .split("*")
-    .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*");
-  return new RegExp("^" + body + (anchored ? "$" : "")).test(path);
+  const [first, ...rest] = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!path.startsWith(first)) return false;
+  if (!rest.length) return !anchored || path.length === first.length;
+  const last = anchored ? rest.pop()! : "";
+  let at = first.length;
+  for (const part of rest) {
+    const found = path.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return path.length - last.length >= at && path.endsWith(last);
 }
 
 /** Is this path (with query) allowed for our crawler? */

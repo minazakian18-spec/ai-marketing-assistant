@@ -401,6 +401,47 @@ test("sign-out, sign-in and workspace switch remove customer data from the brows
   assert.match(fs.readFileSync("src/app/(app)/account/team/page.tsx", "utf8"), /"\/api\/workspaces", \{ workspaceId[^\n]*invalidateConnections\(\)/);
 });
 
+test("robots.txt of a stranger: wildcards work as before and can never block the server", () => {
+  const { parseRobots, robotsAllowed } = serverLoader({})("src/lib/seo/robots.ts");
+  const ok = (rule, p) => robotsAllowed(parseRobots("User-agent: *\nDisallow: " + rule), p);
+  for (const [rule, p, allowed] of [["/a", "/abc", false], ["/a$", "/abc", true], ["/a$", "/a", false], ["/*.pdf$", "/x/y.pdf", false], ["/*.pdf$", "/x/y.pdf?a", true], ["/*.pdf", "/x/y.pdf?a", false], ["/a*b*c", "/a-c-b", true], ["/a*b*c", "/a-b-c", false], ["*", "/x", false], ["/a*$", "/abc", false], ["/a*a$", "/a", true], ["/x.y", "/xzy", true]])
+    assert.equal(ok(rule, p), allowed, rule + " " + p);
+  const start = Date.now();
+  ok("/" + "*a".repeat(5000) + "$", "/" + "a".repeat(8000) + "b");
+  assert.ok(Date.now() - start < 1000);
+});
+
+test("e-mail and web pages of strangers can never keep the server busy", () => {
+  const load = serverLoader({});
+  const { htmlToText, stripQuoted, cleanMailText } = load("src/lib/inbox/core.ts");
+  const { stripTags } = load("src/lib/strip-tags.ts");
+  const start = Date.now();
+  for (const part of ["<", "<script", "<script>", "<style><head>", "<!--", "<li", "<br ", "<a ", "&a", "> ", " ", "\t \n", "\n", "\n> x", "On a wrote ", "On ", "--", "Van: x\n"]) {
+    const text = part.repeat(Math.ceil(1_000_000 / part.length));
+    htmlToText(text);
+    stripQuoted(cleanMailText(text));
+    stripTags(text, { drop: ["script", "style"], replace: () => " " });
+  }
+  assert.ok(Date.now() - start < 20_000, "took " + (Date.now() - start) + " ms");
+  // Still the same text as before for normal messages.
+  assert.equal(htmlToText("<head><title>x</title></head><p>Hallo <b>Ada</b>,</p><!-- <p>weg</p> --><script>if(a<b)alert(1)</script>Tot  zo!<br/>&euro; 5 &amp; <li>1</li>3 < 4"), "Hallo Ada,\nTot zo!\n€ 5 & • 1\n3 < 4");
+  assert.equal(htmlToText("<p>1 < 2 en 3 > 2</p><link rel=x>klaar"), "1 < 2 en 3 > 2\nklaar");
+  assert.equal(stripQuoted("Ja graag\n\nOp ma 1 jan schreef Ada:\n> hoi"), "Ja graag");
+  assert.equal(stripQuoted("> vraag 1\nantwoord\n> vraag 2\n\n> einde"), "> vraag 1\nantwoord");
+});
+
+test("page analysis has a hard stop, and every use on outside pages goes through it", async () => {
+  const { timeLimited } = serverLoader({})("src/lib/server/time-limit.ts");
+  const { websiteFacts } = serverLoader({})("src/lib/research/extract.ts");
+  assert.equal(timeLimited(() => 3), 3);
+  assert.throws(() => timeLimited(() => { throw new Error("eigen"); }), /eigen/);
+  const start = Date.now();
+  await quiet(() => assert.throws(() => timeLimited(() => websiteFacts("https://x.test", 200, "<script".repeat(200_000), 1), 300), /timeout/));
+  assert.ok(Date.now() - start < 5000);
+  for (const [f, call] of [["src/lib/server/seo.ts", /(.{18})parse(Page|Sitemap)\(/g], ["src/lib/server/research.ts", /(.{18})websiteFacts\(/g], ["src/app/api/brand/import/route.ts", /(.{18})extractFacts\(/g]])
+    for (const m of fs.readFileSync(f, "utf8").matchAll(call)) assert.ok(m[1].endsWith("timeLimited(() => ") || /html: ""/.test(fs.readFileSync(f, "utf8").slice(m.index, m.index + 120)), f + ": " + m[0]);
+});
+
 // --------------------------------------------------------- Telepizza rule
 test("review replies stay approval-only by default: no permission, no public answer", () => {
   const s = fs.readFileSync("src/lib/server/automation.ts", "utf8");

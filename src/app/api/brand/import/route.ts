@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { failure, HttpError, limited, sameOrigin, workspace } from "@/lib/server/access";
 import { robotsAllows, safeFetchPage } from "@/lib/server/safe-fetch";
+import { timeLimited } from "@/lib/server/time-limit";
 import { extractFacts } from "@/lib/brand-import";
 
 // Reads facts from the business's own public homepage for Brand Hub. Returns
@@ -26,7 +27,13 @@ export async function POST(request: Request) {
       throw new HttpError(400, "Mafix kon deze website niet openen. Controleer het adres.");
     }
     if (page.status >= 400 || !page.html) throw new HttpError(400, "Deze pagina gaf geen leesbare inhoud terug.");
-    const facts = extractFacts(page.html);
+    const html = page.html;
+    let facts;
+    try {
+      facts = timeLimited(() => extractFacts(html));
+    } catch {
+      throw new HttpError(400, "Mafix kon deze pagina niet lezen. Vul je gegevens zelf in.");
+    }
     return NextResponse.json({ url: page.url, facts }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Vul het adres van je website in."));

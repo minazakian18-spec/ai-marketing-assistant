@@ -4,6 +4,7 @@ import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { connectionToken, listReviews } from "./integrations";
 import { robotsAllows, safeFetchPage } from "./safe-fetch";
+import { timeLimited } from "./time-limit";
 import { researchSummary } from "./ai";
 import { metered } from "./ai-usage";
 import { emptyWorkspace } from "../storage";
@@ -142,7 +143,7 @@ async function website(url: string): Promise<WebsiteData | undefined> {
   if (!(await robotsAllows(target))) return undefined;
   const page = await safeFetchPage(target);
   if (page.status >= 400 || !page.html) return undefined;
-  return websiteFacts(page.url, page.status, page.html, page.ms);
+  return timeLimited(() => websiteFacts(page.url, page.status, page.html, page.ms));
 }
 
 async function inboxStats(workspaceId: string, channels: string[]): Promise<InboxData | undefined> {

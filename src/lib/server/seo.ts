@@ -4,6 +4,7 @@ import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { workspacePlan } from "./plan";
 import { assertPublicUrl, safeFetch } from "./safe-fetch";
+import { timeLimited } from "./time-limit";
 import { parsePage, parseSitemap, sameSite, type PageFacts } from "../seo/parse";
 import { crawlDelayMs, parseRobots, robotsAllowed, type Robots } from "../seo/robots";
 import { parsePsi, psiFailure } from "../seo/psi";
@@ -186,11 +187,12 @@ export async function verifySite(workspaceId: string, id: string) {
   let method: "meta" | "file" | null = null;
   try {
     const page = await safeFetch(site.url, { timeoutMs: 8000, maxBytes: 600_000, maxRedirects: 4 });
-    for (const tag of page.body.match(/<meta\b[^>]*>/gi) || []) {
-      if (!/name\s*=\s*["']?mavix-site-verification\b/i.test(tag)) continue;
-      const content = tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1]?.trim();
-      if (content === site.verification_token) method = "meta";
-    }
+    const found = timeLimited(() =>
+      (page.body.match(/<meta\b[^>]*>/gi) || []).some(
+        (tag) => /name\s*=\s*["']?mavix-site-verification\b/i.test(tag) && tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1]?.trim() === site.verification_token,
+      ),
+    );
+    if (found) method = "meta";
   } catch {
     /* try the file */
   }
@@ -356,7 +358,7 @@ export async function crawlSite(siteUrl: string, opts: { limit: number; keyword:
       site.nosniff = /nosniff/i.test(first.headers["x-content-type-options"] || "");
       statuses.set(keyOf(siteUrl), first.status);
       statuses.set(keyOf(first.url), first.status);
-      if (/html/i.test(first.type)) pages.push(parsePage({ url: first.url, status: first.status, html: first.body, headers: first.headers, redirects: first.chain, loadMs: first.ms }));
+      if (/html/i.test(first.type)) pages.push(timeLimited(() => parsePage({ url: first.url, status: first.status, html: first.body, headers: first.headers, redirects: first.chain, loadMs: first.ms })));
       else pages.push(parsePage({ url: first.url, status: first.status, html: "", headers: first.headers, redirects: first.chain, loadMs: first.ms }));
     } catch (e) {
       site.startError = (e as Error).message === "timeout" ? "timeout" : "unreachable";
@@ -385,12 +387,12 @@ export async function crawlSite(siteUrl: string, opts: { limit: number; keyword:
         if (!allowed(candidate)) continue;
         const r = await safeFetch(candidate, { timeoutMs: 8000, maxBytes: 5_000_000, maxRedirects: 3 });
         if (r.status !== 200 || !/<(urlset|sitemapindex)\b/i.test(r.body)) continue;
-        let parsed = parseSitemap(r.body);
+        let parsed = timeLimited(() => parseSitemap(r.body));
         if (parsed.sitemaps.length) {
           const child = parsed.sitemaps.find((u) => sameSite(u, site.finalUrl));
           if (child) {
             const c = await safeFetch(child, { timeoutMs: 8000, maxBytes: 5_000_000, maxRedirects: 3 }).catch(() => null);
-            if (c && c.status === 200) parsed = { urls: parseSitemap(c.body).urls, sitemaps: parsed.sitemaps };
+            if (c && c.status === 200) parsed = { urls: timeLimited(() => parseSitemap(c.body)).urls, sitemaps: parsed.sitemaps };
           }
         }
         site.sitemap = { found: true, url: candidate, urls: parsed.urls.length };
@@ -429,7 +431,14 @@ export async function crawlSite(siteUrl: string, opts: { limit: number; keyword:
         statuses.set(keyOf(r.url), r.status);
         if (r.chain.length && seen.has(keyOf(r.url)) && r.status < 400) continue; // a redirect to a page we already have
         seen.add(keyOf(r.url));
-        const page = parsePage({ url: r.url, status: r.status, html: /html/i.test(r.type) ? r.body : "", headers: r.headers, redirects: r.chain, loadMs: r.ms });
+        let page: PageFacts;
+        try {
+          page = timeLimited(() => parsePage({ url: r.url, status: r.status, html: /html/i.test(r.type) ? r.body : "", headers: r.headers, redirects: r.chain, loadMs: r.ms }));
+        } catch {
+          // A page built to keep the server busy: stop here, never try the next one.
+          site.crawl.stopped = "time";
+          break;
+        }
         pages.push(page);
         for (const link of page.internalLinks) if (queue.length < 400) queue.push(link);
       } catch (e) {
