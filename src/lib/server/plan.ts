@@ -1,6 +1,6 @@
 import "server-only";
 import { adminClient } from "./supabase";
-import { billingState } from "../billing-state";
+import { billingState, freeTrialExpired } from "../billing-state";
 import { HttpError } from "./access";
 import { creditPeriod, PLANS, type Entitlement, type Plan, type PlanId } from "../plans";
 
@@ -9,7 +9,7 @@ import { creditPeriod, PLANS, type Entitlement, type Plan, type PlanId } from ".
 //   no paid subscription (approved beta workspace)              → "Beta":
 //     every available feature, BETA_CREDITS (default 1,500) per calendar
 //     month, no per-action maxima — existing beta users keep what they have;
-//   subscription ended                                          → no AI credits,
+//   subscription ended, or free trial month over                → no AI credits,
 //     data and non-AI features stay available.
 
 export type WorkspacePlan = {
@@ -31,9 +31,12 @@ const inactivePlan = (): Plan => ({ ...PLANS.starter, name: "Geen actief abonnem
 const normalize = (p: string | null): PlanId | null => (p === "starter" || p === "growth" || p === "autopilot" ? p : p === "premium" ? "autopilot" : null);
 
 export async function workspacePlan(workspaceId: string, now = new Date()): Promise<WorkspacePlan> {
-  const { data, error } = await adminClient().from("subscriptions").select("plan,status,billing_interval,current_period_end").eq("workspace_id", workspaceId).maybeSingle();
+  const { data, error } = await adminClient().from("subscriptions").select("plan,status,billing_interval,current_period_end,provider_subscription_id").eq("workspace_id", workspaceId).maybeSingle();
   if (error) throw new HttpError(503, "Mafix kan het abonnement tijdelijk niet controleren.");
-  const state = billingState(data ? { plan: data.plan, status: data.status, billing_interval: data.billing_interval, current_period_end: data.current_period_end } : null);
+  // The free trial has no Stripe subscription that ends it, so its row keeps the
+  // status "trialing". Checked here as well as at sign-in (access.ts): cron and
+  // background work never pass that check.
+  const state = freeTrialExpired(data) ? "canceled" : billingState(data ? { plan: data.plan, status: data.status, billing_interval: data.billing_interval, current_period_end: data.current_period_end } : null);
   const id = normalize(data?.plan ?? null);
   if ((state === "active" || state === "trialing" || state === "past_due") && id)
     return { state: state === "past_due" ? "past_due" : "paid", planId: id, plan: PLANS[id], period: creditPeriod(data?.current_period_end || null, now) };

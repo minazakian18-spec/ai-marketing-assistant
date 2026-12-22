@@ -8,7 +8,13 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Buitensluiten via het aanvraagformulier opgelost (22 december 2026, branch `fix/klant-niet-buitensluiten`; lokaal gecommit, niet live):** geen migratie.
+- **Verlopen proefmaand krijgt geen betaalde AI meer (22 december 2026, branch `fix/verlopen-proef-geen-ai`; lokaal gecommit, niet live):** geen migratie.
+  - **Was:** `workspacePlan()` zag een verlopen gratis proefmaand nog als betaald pakket. De app zelf was dicht, maar automatische reviewantwoorden en mediacredits liepen door.
+  - **Nu:** `workspacePlan()` (`src/lib/server/plan.ts`) gebruikt `freeTrialExpired` en geeft `inactive`. Dat geldt voor alle AI via `metered()` en voor mediacredits. Proefperiodes van Stripe veranderen niet.
+  - **Automatisch antwoorden:** slaat werkruimtes zonder actief pakket over zonder iets vast te leggen, zodat de reviews na een nieuw abonnement alsnog worden opgepakt.
+  - **Niet gewijzigd:** al ingeplande posts en e-mails gaan ook na een verlopen proefmaand nog uit zodra de cron draait. Besluit van de eigenaar.
+  - **Tests:** `tests/trial-expired.test.mjs`.
+- **Buitensluiten via het aanvraagformulier opgelost (22 december 2026, branch `fix/klant-niet-buitensluiten`; gepusht naar `main` als `32cf482`):** geen migratie.
   - **Was:** `workspace()` zocht de nieuwste aanvraag op e-mailadres. Een vreemde kon zo een klant zonder abonnementsregel blokkeren met een proefaanvraag.
   - **Nu:** alleen een proefaanvraag met `account_applications.workspace_id` van deze werkruimte vraagt om eerst de proefmaand te starten. Koppelen gebeurt alleen door een beheerder en alleen bij het eerste besluit over toegang (`workspaces.access_changed_at` leeg): `linkTrialApplication()` bij goedkeuren via Klanten, `actOnApplication()` bij activeren via Aanvragen (`src/lib/server/applications.ts`).
   - **Openbaar formulier:** wijzigt nooit een gekoppelde aanvraag, en verandert na goedkeuring de keuze voor de proefmaand niet meer.

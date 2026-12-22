@@ -9,6 +9,7 @@ import { sendCampaign, sendingCapability } from "./email-campaigns";
 import { listGoogleReviews, putReviewReply } from "./google-business";
 import { generateReviewReply } from "./ai";
 import { metered } from "./ai-usage";
+import { workspacePlan } from "./plan";
 import { WORKFLOWS, amsterdamToUtc, dueItems, ratingDecision, workflowStatus, type ReplyRules, type WorkflowId } from "../automation";
 import { ratingRules, type RatingRules, type ReviewAutoReplySettings } from "../review-model";
 import { cacheReady, saveDraft } from "./review-cache";
@@ -139,6 +140,9 @@ export type ReviewDryRunItem = { reviewId: string; rating: number | null; action
 
 export async function autoReplyReviews(o: { workspaceId: string; userId: string | null; dryRun?: ReviewDryRunItem[] }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
   const workflow = "review_auto_reply";
+  // No active plan (ended, or trial month over): no AI. Nothing is recorded, so
+  // these reviews are still handled once the customer has a plan again.
+  if ((await workspacePlan(o.workspaceId).catch(() => null))?.state === "inactive") return 0;
   if (!o.userId) {
     if (o.dryRun) return 0;
     await record(o.workspaceId, workflow, "failed", null, "Geen eigenaar gevonden voor de AI-kosten. Zet de toestemming opnieuw aan.");
