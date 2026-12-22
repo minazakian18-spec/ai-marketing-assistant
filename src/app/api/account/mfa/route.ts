@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { failure, HttpError, identity, limited, recentSignIn, sameOrigin } from "@/lib/server/access";
+import { securityLog } from "@/lib/server/security-log";
 import { sessionAssurance, verifiedFactors } from "@/lib/session-assurance";
 import { sendTemplate } from "@/lib/server/email";
 import { adminClient } from "@/lib/server/supabase";
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
       const factorId = active.length && !aal2 ? active[0].id : body.factorId;
       if (!factorId || !own.includes(factorId)) throw new HttpError(400, "Begin opnieuw met het instellen van tweestapsverificatie.");
       const { error } = await db.auth.mfa.challengeAndVerify({ factorId, code: body.code });
+      if (error) securityLog("mfa_failed", { user: user.id });
       if (error) throw new HttpError(400, "Deze code klopt niet of is verlopen. Probeer de nieuwste code uit je app.");
       const added = !active.some((f) => f.id === factorId);
       await audit(added ? "mfa_enabled" : "mfa_passed");

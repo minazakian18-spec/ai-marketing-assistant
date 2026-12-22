@@ -6,6 +6,7 @@ import {authClient,adminClient,appUrl} from './supabase';
 import {hasRole,type Role} from '../security';
 import {freeTrialExpired} from '../billing-state';
 import {sessionAssurance,verifiedFactors} from '../session-assurance';
+import {securityLog} from './security-log';
 export class HttpError extends Error {constructor(public status:number, message:string){super(message);}}
 // Two-step verification and reauthentication. `access` tells the browser which screen to show; the server decides.
 export class MfaRequiredError extends HttpError {constructor(public access:'mfa_required'|'mfa_setup_required'){super(403,access==='mfa_required'?'Vul de code uit je authenticator-app in om verder te gaan.':'Zet eerst tweestapsverificatie aan bij Account > Beveiliging en privacy.');}}
@@ -37,10 +38,10 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER'], options
  // A selected workspace (switcher cookie) must be one of the caller's own;
  // without a selection the first approved workspace is used.
  const pool=selected?active.filter(m=>m.workspace_id===selected):active;
- if(!pool.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
+ if(!pool.length){securityLog('access_denied',{user:user.id,reason:'workspace'});throw new HttpError(403,'Geen toegang tot deze werkruimte.');}
  const chosen=pool.find(m=>status.get(m.workspace_id)==='approved');
  if(!chosen)throw new AccessPendingError(pool.some(m=>status.get(m.workspace_id)==='suspended')?'suspended':'pending');
- if(!hasRole(chosen.role as Role,roles))throw new HttpError(403,'Je hebt geen toestemming voor deze actie.');
+ if(!hasRole(chosen.role as Role,roles)){securityLog('access_denied',{user:user.id,workspace:chosen.workspace_id as string,reason:'role'});throw new HttpError(403,'Je hebt geen toestemming voor deze actie.');}
  if(!options.allowExpiredTrial){
   const {data:subscription,error:subscriptionError}=await adminClient().from('subscriptions').select('status,provider_subscription_id,current_period_end').eq('workspace_id',chosen.workspace_id).maybeSingle();
   if(subscriptionError)throw new HttpError(503,'Mafix kan je proefperiode tijdelijk niet controleren.');
@@ -56,7 +57,7 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER'], options
 // derived from an e-mail address or a client-supplied flag.
 // Two-step verification is mandatory for staff, on every admin route; `sensitive`
 // also asks for a recent sign-in or code.
-export async function platformAdmin(options:{sensitive?:boolean}={}){const {db,user}=await identity({allowMissingMfa:true});const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data)throw new HttpError(403,'Geen toegang.');
+export async function platformAdmin(options:{sensitive?:boolean}={}){const {db,user}=await identity({allowMissingMfa:true});const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data){securityLog('access_denied',{user:user.id,reason:'staff'});throw new HttpError(403,'Geen toegang.');}
  if(!verifiedFactors(user).length)throw new MfaRequiredError('mfa_setup_required');
  if(!(await sessionAssurance(db,user.id)).aal2)throw new MfaRequiredError('mfa_required');
  if(options.sensitive)await recentSignIn({db,user},60*60_000);
@@ -65,6 +66,6 @@ export async function platformAdmin(options:{sensitive?:boolean}={}){const {db,u
 export function sameOrigin(request:Request){if(!originAllowed(request.headers.get('origin'),{appUrl:appUrl(),host:request.headers.get('x-forwarded-host')||request.headers.get('host'),extra:process.env.ALLOWED_ORIGINS,production:process.env.NODE_ENV==='production'}))throw new HttpError(403,'Ongeldige aanvraag.');}
 /** Shared limiter in the database (all processes): at most `limit` calls per `window` seconds. Fails closed. */
 export class RateLimitError extends HttpError {constructor(public retryAfter:number){super(429,'Te veel aanvragen. Probeer het later opnieuw.');}}
-export async function limited(key:string,limit=20,window=60){const {data,error}=await adminClient().rpc('consume_rate_limit',{p_key:key,p_limit:limit,p_window:window});if(error)throw new HttpError(503,'Probeer het later opnieuw.');if(!data)throw new RateLimitError(window);}
+export async function limited(key:string,limit=20,window=60){const {data,error}=await adminClient().rpc('consume_rate_limit',{p_key:key,p_limit:limit,p_window:window});if(error)throw new HttpError(503,'Probeer het later opnieuw.');if(!data){securityLog('rate_limited',{reason:key.split(':')[0]});throw new RateLimitError(window);}}
 export async function audit(workspaceId:string,userId:string,event:string){const {error}=await adminClient().from('audit_logs').insert({workspace_id:workspaceId,actor_id:userId,event});if(error)throw new HttpError(503,'Actie kon niet worden geregistreerd.');}
 export function failure(error:unknown){const known=error instanceof HttpError;console.error(JSON.stringify({event:'request_failed',code:known?error.status:503}));return NextResponse.json({error:known?error.message:'Deze functie is nog niet beschikbaar. Probeer het later opnieuw.',...(error instanceof AccessPendingError||error instanceof MfaRequiredError||error instanceof ReauthRequiredError?{access:error.access}:error instanceof TrialExpiredError?{access:'trial_expired'}:error instanceof TrialPendingError?{access:'trial_pending'}:{}),...(known&&error.status===402?{plan_limit:true,upgrade:(error as {upgrade?:string|null}).upgrade??null}:{})},{status:known?error.status:503,headers:{'Cache-Control':'no-store',...(error instanceof RateLimitError?{'Retry-After':String(error.retryAfter)}:{})}});}

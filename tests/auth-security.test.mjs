@@ -214,3 +214,27 @@ test("all admin routes use the one staff check", () => {
     for (const m of s.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\([^]*?(?=export async function|$)/g)) assert.match(m[0], /await (platformAdmin|guard)\(/, f + " " + m[1]);
   }
 });
+
+test("security log: sign-in, wrong codes and refused access are traceable, without personal data", async () => {
+  const lines = [], w = console.warn, e = console.error;
+  console.warn = (l) => lines.push(String(l));
+  console.error = () => {};
+  try {
+    const body = { email: "ada@voorbeeld.test", password: "geheim-wachtwoord" };
+    await auth(app({ auth: { signInWithPassword: async () => ({ data: { user: { id: "u1" } }, error: null }) } }), "login", body);
+    await auth(app({ auth: { signInWithPassword: async () => ({ data: {}, error: { message: "no" } }) } }), "login", body);
+    app.refuse = () => true;
+    await auth(app(), "login", body);
+    app.refuse = undefined;
+    const member = app({ tables: { workspace_members: [{ user_id: "u1", workspace_id: "w1", role: "MEMBER" }], workspaces: [{ id: "w1", access_status: "approved", deleted_at: null }], platform_admins: [] } }).load("src/lib/server/access.ts");
+    await member.workspace(["OWNER"]).catch(() => {});
+    await member.platformAdmin().catch(() => {});
+    const { securityLog } = app().load("src/lib/server/security-log.ts");
+    securityLog("access_denied", { reason: 'x"}\n{"event":"sign_in"' });
+  } finally { console.warn = w; console.error = e; }
+  const rows = lines.map((l) => JSON.parse(l)).filter((r) => r.kind === "security");
+  assert.deepEqual(rows.map((r) => [r.event, r.reason, r.user]), [["sign_in", undefined, "u1"], ["sign_in_failed", undefined, undefined], ["rate_limited", "auth-ip", undefined], ["access_denied", "role", "u1"], ["access_denied", "staff", "u1"], ["access_denied", undefined, undefined]]);
+  assert.equal(rows[0].account, rows[1].account);
+  assert.ok(rows.every((r) => Date.parse(r.at)));
+  assert.ok(!/ada|voorbeeld|geheim|203\.0/.test(lines.join("")));
+});
