@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { submitApplication } from "@/lib/server/applications";
+import { trialMessage } from "@/lib/applications";
 
 // Public demo request / account application. Creates no account and grants
 // no access: a platform administrator reviews every request. Validated,
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     const { kind, consent: _consent, fax: _fax, trialRequested, ...fields } = body;
     void _consent;
     void _fax;
-    await submitApplication({ kind, ...fields, message: trialRequested && kind === "application" ? `[Aanvraag gratis proefmaand (30 dagen)]${fields.message ? " " + fields.message : ""}`.slice(0, 2000) : fields.message });
+    await submitApplication({ kind, ...fields, message: trialRequested && kind === "application" ? trialMessage(fields.message) : fields.message });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Controleer de velden. Naam, bedrijfsnaam, een geldig e-mailadres en je toestemming zijn verplicht."));

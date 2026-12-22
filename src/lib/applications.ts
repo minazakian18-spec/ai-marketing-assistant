@@ -54,6 +54,14 @@ export const ACTION_LABEL: Record<AdminAction, string> = {
   reopen: "Opnieuw beoordelen",
 };
 
+// The public form marks a request for the free trial month at the start of the
+// message. Anyone can send that form with any e-mail address, so the marker
+// means nothing until an administrator has linked the application to a
+// workspace (account_applications.workspace_id).
+const TRIAL_MARKER = "[Aanvraag gratis proefmaand (30 dagen)]";
+export const trialMessage = (message?: string) => `${TRIAL_MARKER}${message ? " " + message : ""}`.slice(0, 2000);
+export const isTrialMessage = (message?: string | null) => !!message?.startsWith(TRIAL_MARKER);
+
 type App = { status: ApplicationStatus; payment_status: PaymentStatus; demo_completed_at: string | null };
 type Rule = { from: ApplicationStatus[]; to: ApplicationStatus; payment?: PaymentStatus; check?: (a: App) => string | null };
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { platformAdmin, failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { adminClient } from "@/lib/server/supabase";
+import { linkTrialApplication } from "@/lib/server/applications";
 import { billingState, PLANS } from "@/lib/billing-state";
 import { DIAG_PREFIX } from "@/lib/server/webhook-diagnostics";
 
@@ -116,6 +117,7 @@ export async function PATCH(request: Request) {
       if (!Object.keys(change).length) return NextResponse.json({ ok: true });
     }
     if (!Object.keys(change).length) throw new HttpError(400, "Geen wijziging opgegeven.");
+    if (body.status === "approved") await linkTrialApplication(body.id);
     const { data, error } = await db.from("workspaces").update(change).eq("id", body.id).is("deleted_at", null).select("id").maybeSingle();
     if (error) throw new HttpError(503, "Opslaan is niet gelukt.");
     if (!data) throw new HttpError(404, "Werkruimte niet gevonden.");

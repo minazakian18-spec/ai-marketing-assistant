@@ -97,7 +97,7 @@ test("de gratis proefmaand start zonder Stripe en stopt na 30 dagen", async (t) 
 
 test("een goedgekeurde proefaanvraag krijgt pas toegang nadat de proefmaand start", async (t) => {
   t.mock.method(console, "error", () => {});
-  const e = env({ tables: { account_applications: [{ email: "u1@x.test", message: "[Aanvraag gratis proefmaand (30 dagen)]", created_at: "2026-01-01" }] } });
+  const e = env({ tables: { account_applications: [{ email: "u1@x.test", workspace_id: "w1", status: "active", message: "[Aanvraag gratis proefmaand (30 dagen)]", created_at: "2026-01-01" }] } });
   const plan = e.load("src/app/api/plan/route.ts");
   const before = await plan.GET();
   assert.equal(before.status, 403);

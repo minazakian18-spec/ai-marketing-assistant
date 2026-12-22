@@ -5,6 +5,7 @@ import {NextResponse} from 'next/server';
 import {authClient,adminClient,appUrl} from './supabase';
 import {hasRole,type Role} from '../security';
 import {freeTrialExpired} from '../billing-state';
+import {isTrialMessage} from '../applications';
 export class HttpError extends Error {constructor(public status:number, message:string){super(message);}}
 export async function identity(){const db=await authClient();const {data,error}=await db.auth.getUser();if(error||!data.user)throw new HttpError(401,'Log opnieuw in.');return {db,user:data.user};}
 // Private beta: a signed-in account alone grants nothing. The workspace must be
@@ -34,9 +35,11 @@ export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER'], options
   const {data:subscription,error:subscriptionError}=await adminClient().from('subscriptions').select('status,provider_subscription_id,current_period_end').eq('workspace_id',chosen.workspace_id).maybeSingle();
   if(subscriptionError)throw new HttpError(503,'Mafix kan je proefperiode tijdelijk niet controleren.');
   if(freeTrialExpired(subscription))throw new TrialExpiredError();
-  if(!subscription&&user.email){
-   const {data:applications}=await adminClient().from('account_applications').select('message').eq('email',user.email.toLowerCase()).order('created_at',{ascending:false}).limit(1);
-   if(applications?.[0]?.message?.startsWith('[Aanvraag gratis proefmaand (30 dagen)]'))throw new TrialPendingError();
+  // Only an application that an administrator linked to this workspace counts.
+  // Never look it up by e-mail: anyone can apply with someone else's address.
+  if(!subscription){
+   const {data:applications}=await adminClient().from('account_applications').select('message,status').eq('workspace_id',chosen.workspace_id);
+   if(applications?.some(a=>a.status!=='rejected'&&isTrialMessage(a.message)))throw new TrialPendingError();
   }
  }
  return {db,user,workspaceId:chosen.workspace_id as string,role:chosen.role as Role};

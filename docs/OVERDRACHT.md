@@ -8,6 +8,14 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
+- **Buitensluiten via het aanvraagformulier opgelost (22 december 2026, branch `fix/klant-niet-buitensluiten`; lokaal gecommit, niet live):** geen migratie.
+  - **Was:** `workspace()` zocht de nieuwste aanvraag op e-mailadres. Een vreemde kon zo een klant zonder abonnementsregel blokkeren met een proefaanvraag.
+  - **Nu:** alleen een proefaanvraag met `account_applications.workspace_id` van deze werkruimte vraagt om eerst de proefmaand te starten. Koppelen gebeurt alleen door een beheerder en alleen bij het eerste besluit over toegang (`workspaces.access_changed_at` leeg): `linkTrialApplication()` bij goedkeuren via Klanten, `actOnApplication()` bij activeren via Aanvragen (`src/lib/server/applications.ts`).
+  - **Openbaar formulier:** wijzigt nooit een gekoppelde aanvraag, en verandert na goedkeuring de keuze voor de proefmaand niet meer.
+  - **Let op bij livegang:** wie vóór deze versie via Klanten is goedgekeurd met een proefaanvraag en de proefmaand nog niet startte, is niet gekoppeld en krijgt direct toegang zonder einddatum. Kijk dit na in Beheer.
+  - **Blijft over:** voor iemand die nog niet is goedgekeurd kan een vreemde nog een proefaanvraag insturen. Die persoon moet dan na goedkeuring eerst op Start klikken.
+  - **Tests:** `tests/trial-lockout.test.mjs`.
+- **Niet-gecommit werk veiliggesteld (22 december 2026):** lokale branch `wip/prijzen-ai-limieten` (commit `3215f33`, 39 gewijzigde en 4 nieuwe bestanden; prijzen, AI-limieten, fotolabels). Niet beoordeeld, niet samengevoegd, niet gepusht. Daar staat ook de volledige overname-audit in dit bestand.
 - **Inbox verbeterd (22 december 2026, branch `feature/inbox-verbetering`; lokaal gecommit, niet live):** geen migratie, geen nieuwe dependencies, geen nieuwe Google-rechten (`GMAIL_READING` blijft `false`).
   - **Start:** opent op "Alle berichten"; onthoudt daarna "Alle berichten" of het gekozen kanaal (localStorage `mafix.inbox.view`; de oude sleutel `mafix.inbox.channel` telt niet mee). "Te beantwoorden" en "Ongelezen" worden niet onthouden. Niet meer verbonden kanaal: "Alle berichten". Logica: `src/lib/inbox/channel-default.ts`.
   - **Indeling:** `src/app/inbox.css` kijkt met container queries naar de breedte van de Inbox zelf: onder 764 px één kolom, vanaf 764 px lijst + gesprek met de filters als rij erboven, vanaf 980 px drie kolommen, vanaf 1260 px klantgegevens als vierde kolom (daaronder een paneel over het gesprek). Het gesprek is naast de lijst altijd minimaal 480 px. `toggleDetails()` leest uit de CSS of het paneel zweeft; zet dus geen vaste grens in de code. `use-inbox-frame.ts` meet de ruimte onder de kop en de hoogte bij een open schermtoetsenbord. Vensters met `position: fixed` horen buiten `.ib` (dat is een container), zoals "Nieuwe e-mail".
