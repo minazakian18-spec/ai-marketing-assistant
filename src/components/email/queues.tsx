@@ -141,7 +141,7 @@ export function EmailQueue({
                   })}
                 </span>
               </time>
-              <EmailStatus status={c.status} reason={c.reason} />
+              <EmailStatus campaign={c} />
               <button className="button secondary" onClick={() => onEdit(c)}>
                 Bekijken
               </button>
@@ -160,7 +160,7 @@ export function EmailQueue({
                 </small>
               </div>
               <div className="email-approval-body">
-                <EmailStatus status={c.status} reason={c.reason} />
+                <EmailStatus campaign={c} />
                 <h3>{c.title}</h3>
                 <p className="email-queue-subject">{c.subject}</p>
                 <p className="field-note">

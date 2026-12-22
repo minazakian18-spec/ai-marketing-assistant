@@ -8,6 +8,13 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
+- **Planner voor ingeplande posts en e-mails betrouwbaar gemaakt (22 december 2026, branch `fix/planner-ingepland`; lokaal gecommit, niet live):** geen migratie, geen nieuwe dependencies. **De planner draait pas als de eigenaar `CRON_SECRET` en de cron jobs in Hostinger instelt** (stappen in `docs/LIVEGANG-LOKAAL.md`).
+  - **Was:** maximaal 5 berichten per ronde voor alle klanten samen; een fout bij één klant stopte de hele ronde; een mislukte post werd zes uur lang elke 5 minuten opnieuw geprobeerd, met telkens een melding; te late e-mails bleven "Ingepland".
+  - **Nu (`runScheduled()` in `src/lib/server/automation.ts`):** maximaal 5 per klant per automatisering, elke klant staat los van de rest, posts en e-mails vóór reviews, na 4 minuten stopt de ronde en gaat de volgende verder bij een andere klant.
+  - **Mislukt:** opnieuw na 15 en na 60 minuten, daarna "Gemist" met de oorzaak en één melding. Fouten die niet vanzelf overgaan (400) stoppen meteen. Is onduidelijk of iets al online staat of verstuurd is (`CheckFirstError` in `src/lib/server/attempt.ts`), dan probeert Mafix het nooit zelf opnieuw.
+  - **Te laat (meer dan 6 uur):** ook e-mails worden nu "Gemist". Was iets wel verstuurd maar niet vastgelegd, dan wordt alleen de status hersteld.
+  - **Route:** alleen nog `/api/cron/publish`; de dubbele `/api/automation/cron` is verwijderd. Publiceren gaat daar vóór de andere controles.
+  - **Tests:** `tests/scheduler.test.mjs` en `tests/publishing.test.mjs`.
 - **Toegang alleen door de eigenaar (22 december 2026, branch `feature/toegang-door-eigenaar`; gepusht naar `main` op 22 december 2026):** besluit van de eigenaar. Vervangt de gratis proefmaand en de startactie (90 dagen gratis); de punten hieronder over proefmaanden zijn daarmee geschiedenis.
   - **Migratie, toegepast in productie op 22 december 2026:** `supabase/migrations/20261222120000_owner_access.sql` (staat in Supabase als versie `20261222170600`). Zonder deze migratie geeft de app iedereen 503; draai de app dus nooit tegen een database zonder deze migratie. Terugdraaien staat bovenin het bestand. De zelftest `supabase/tests/owner_access_selftest.sql` is alleen voor een lege testdatabase.
   - **Regel:** `accessState()` in `src/lib/access-state.ts`: open als `access_status = approved` en `access_until` leeg of in de toekomst is. Uitgenodigde collega's hebben een eigen `workspace_members.access_status`. Lukt de controle niet, dan is alles dicht.

@@ -28,7 +28,7 @@ WhatsApp, Facebook Messenger en TikTok zijn op 19 november 2026 uit Mafix verwij
 | `EMAIL_MARKETING_FROM` | Afzender op een **geverifieerd verzenddomein**, bijv. `Naam <nieuwsbrief@mail.domein.nl>`; zonder dit geen testmails of campagnes |
 | `EMAIL_MARKETING_ENABLED=1` | Schakelaar voor echte campagnes (testmails werken zonder) |
 | `RESEND_WEBHOOK_SECRET` | `whsec_…` voor `/api/webhooks/resend` (afgeleverd, bounces, klachten, opens, kliks) |
-| `CRON_SECRET` | Planner: Hostinger-cron elke 5 minuten `POST /api/automation/cron` met `Authorization: Bearer …` |
+| `CRON_SECRET` | Planner: Hostinger-cron elke 5 minuten `POST /api/cron/publish` met `Authorization: Bearer …` |
 | `INSTAGRAM_PUBLISHING=off` | Noodschakelaar om publiceren uit te zetten |
 
 Migraties die in Supabase moeten draaien (in volgorde):

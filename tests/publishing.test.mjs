@@ -341,8 +341,8 @@ test("automation: permission requires a working integration; review auto reply n
   assert.equal(env.tables.business_profiles[0].data.posts[0].status, "published");
   assert.equal(env.tables.instagram_publications[0].trigger, "automation");
   assert.equal(env.tables.automation_runs[0].status, "ok");
-  const cron = env.load("src/app/api/automation/cron/route.ts");
-  assert.equal((await cron.POST(new Request(origin + "/api/automation/cron", { method: "POST" }))).status, 401);
+  const cron = env.load("src/app/api/cron/publish/route.ts");
+  assert.equal((await cron.POST(new Request(origin + "/api/cron/publish", { method: "POST" }))).status, 401);
   const status = await auto.automationStatus("w1");
   assert.equal(status.find((s) => s.id === "instagram_publish_scheduled").state, "running");
   // Never twice: a second run leaves the published post alone.
@@ -426,4 +426,33 @@ test("Instagram + Facebook: per-platform result; a failed Facebook part is retri
   } finally {
     process.env = saved;
   }
+});
+
+test("planner: wat al online staat of verstuurd is maar niet zo was vastgelegd, wordt hersteld in plaats van herhaald", async (t) => {
+  quiet(t);
+  const env = setup({ posts: [post({ status: "scheduled", date: "2026-12-01T12:00" })] });
+  const calls = graphMock(t);
+  env.tables.instagram_publications.push({ id: "c", workspace_id: "w1", post_id: "p1", status: "published", media_id: "1799", permalink: "https://www.instagram.com/p/abc/", updated_at: "2026-12-01T11:00:00Z" });
+  const r = await env.load("src/lib/server/instagram-publish.ts").publishPost({ workspaceId: "w1", userId: null, trigger: "automation" }, "p1");
+  const saved = env.tables.business_profiles[0].data.posts[0];
+  assert.deepEqual([r.repeated, saved.status, saved.instagram.mediaId, calls.length], [true, "published", "1799", 0]);
+
+  const m = mailEnv(t);
+  m.env.tables.email_campaign_runs.push({ id: "run1", workspace_id: "w1", campaign_id: "e1", kind: "send", status: "sent", recipients: 2, sent: 2, updated_at: "2026-12-01T11:00:00Z" });
+  const c = () => m.env.tables.business_profiles[0].data.email.campaigns[0];
+  assert.notEqual(c().status, "sent");
+  assert.equal((await m.env.load("src/lib/server/email-campaigns.ts").sendCampaign({ workspaceId: "w1", userId: null, trigger: "automation" }, "e1")).repeated, true);
+  assert.deepEqual([c().status, c().delivery.runId, m.sent.length], ["sent", "run1", 0]);
+});
+
+test("planner: een mislukte publicatie meldt publishPost alleen bij zelf plaatsen; de planner meldt één keer aan het eind", async (t) => {
+  quiet(t);
+  const env = setup();
+  graphMock(t, { failPublish: true });
+  env.tables.notifications = [];
+  const { publishPost } = env.load("src/lib/server/instagram-publish.ts");
+  await assert.rejects(publishPost({ workspaceId: "w1", userId: null, trigger: "automation" }, "p1"));
+  assert.equal(env.tables.notifications.length, 0);
+  await assert.rejects(publishPost({ workspaceId: "w1", userId: "u1", trigger: "manual" }, "p1"));
+  assert.ok(env.tables.notifications.length > 0);
 });

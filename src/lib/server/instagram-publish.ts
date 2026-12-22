@@ -1,4 +1,5 @@
 import "server-only";
+import { BusyError, CheckFirstError } from "./attempt";
 import { notify } from "./notify";
 import { randomUUID } from "node:crypto";
 import { adminClient } from "./supabase";
@@ -311,18 +312,28 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
   const done = (t: SocialPlatform) => (t === "instagram" ? !!post.instagram?.mediaId || (rowOf(t)?.status === "published" && !post.facebook?.postId) : !!post.facebook?.postId || rowOf(t)?.status === "published");
   const pending = targets.filter((t) => !done(t));
   if (!pending.length) {
+    // It is online, but recording that on the post failed at the time.
+    if (post.status === "scheduled") {
+      const online = (t: SocialPlatform) => ({ id: String(rowOf(t)?.media_id || ""), permalink: (rowOf(t)?.permalink as string) || undefined, publishedAt: String(rowOf(t)?.updated_at || new Date().toISOString()) });
+      const ig = !post.instagram?.mediaId && targets.includes("instagram") && rowOf("instagram") ? online("instagram") : null;
+      const fb = !post.facebook?.postId && targets.includes("facebook") && rowOf("facebook") ? online("facebook") : null;
+      await mutateWorkspace(o.workspaceId, (data) => ({
+        data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId && p.status === "scheduled" ? { ...p, status: "published" as const, failureReason: undefined, ...(ig ? { instagram: { mediaId: ig.id, permalink: ig.permalink, publishedAt: ig.publishedAt } } : {}), ...(fb ? { facebook: { postId: fb.id, permalink: fb.permalink, publishedAt: fb.publishedAt } } : {}) } : p)) },
+        result: null,
+      }));
+    }
     const results = Object.fromEntries(targets.map((t) => [t, { status: "already" as const }]));
     return { status: "published", mediaId: post.instagram?.mediaId || post.facebook?.postId || String(rowOf(targets[0])?.media_id || ""), permalink: post.instagram?.permalink || post.facebook?.permalink, repeated: true, results };
   }
   for (const t of pending) {
     const r = rowOf(t);
     if (r?.status !== "publishing") continue;
-    if (Date.now() - Date.parse(r.updated_at as string) < STALE_MS) throw new HttpError(409, "Deze post wordt al gepubliceerd.");
+    if (Date.now() - Date.parse(r.updated_at as string) < STALE_MS) throw new BusyError("Deze post wordt al gepubliceerd.");
     // Interrupted (restart, time-out): Mafix cannot know whether the platform
     // received it. Release the claim with a warning instead of publishing
     // again on its own; the user checks and decides.
     const message = `Het publiceren op ${PLATFORM_NAME[t]} is onderbroken. Controleer op ${PLATFORM_NAME[t]} of de post er al staat voordat je opnieuw publiceert.`;
-    if (o.trigger === "automation") throw new HttpError(409, message);
+    if (o.trigger === "automation") throw new CheckFirstError(message);
     await db().from("instagram_publications").update({ status: "failed", error: message, updated_at: new Date().toISOString() }).eq("id", r.id).eq("status", "publishing");
     await mutateWorkspace(o.workspaceId, (data) => ({ data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message } : p)) }, result: null })).catch(() => null);
     console.error(JSON.stringify({ event: "instagram_publish_interrupted", platform: t }));
@@ -354,7 +365,7 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
     if (claimError || !claim) {
       const ids = Object.values(claims);
       if (ids.length) await db().from("instagram_publications").update({ status: "failed", error: "Niet gestart.", updated_at: new Date().toISOString() }).in("id", ids);
-      if (claimError?.code === "23505") throw new HttpError(409, "Deze post wordt al gepubliceerd.");
+      if (claimError?.code === "23505") throw new BusyError("Deze post wordt al gepubliceerd.");
       throw new HttpError(503, "Publiceren is in Mafix nog niet ingericht. Probeer het later opnieuw.");
     }
     claims[t] = claim.id;
@@ -391,7 +402,8 @@ export async function publishPost(o: { workspaceId: string; userId: string | nul
       data: { ...data, posts: ((data.posts || []) as Post[]).map((p) => (p.id === postId ? { ...p, failureReason: message, publishResults: { ...(p.publishResults || {}), ...Object.fromEntries(failed.map((t) => [t, { status: "failed", error: results[t]!.error, at: now }])) } } : p)) },
       result: null,
     })).catch(() => {});
-    await notify({ workspaceId: o.workspaceId, event: "content_failed", title: "Publiceren mislukt", body: message, link: "/social", entity: { type: "post", id: postId } });
+    // The scheduler tries again later and reports once, when it stops trying.
+    if (o.trigger === "manual") await notify({ workspaceId: o.workspaceId, event: "content_failed", title: "Publiceren mislukt", body: message, link: "/social", entity: { type: "post", id: postId } });
     throw new HttpError(502, message);
   }
 

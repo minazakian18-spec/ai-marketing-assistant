@@ -1,4 +1,5 @@
 import "server-only";
+import { BusyError } from "./attempt";
 import { notify } from "./notify";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
@@ -148,6 +149,17 @@ async function closeInterrupted(run: { id: string; recipients: number }) {
   return { status, sent, recipients: run.recipients, repeated: true };
 }
 
+async function markSent(workspaceId: string, campaignId: string, runId: string, recipients: number) {
+  type Doc = { settings?: unknown; campaigns?: EmailCampaign[] };
+  const open = (x: EmailCampaign) => x.id === campaignId && x.status !== "sent";
+  if (!(((await readWorkspace(workspaceId)).email || {}) as Doc).campaigns?.some(open)) return;
+  await mutateWorkspace(workspaceId, (data) => {
+    const email = (data.email || {}) as Doc;
+    const at = new Date().toISOString();
+    return { data: { ...data, email: { ...email, campaigns: (email.campaigns || []).map((x) => (open(x) ? { ...x, status: "sent" as const, reason: "", updatedAt: at, delivery: { runId, sentAt: at, recipients } } : x)) } }, result: null };
+  }).catch((e) => console.error(JSON.stringify({ event: "email_campaign_record_failed", code: (e as HttpError).status || "error" })));
+}
+
 export async function sendCampaign(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation" }, campaignId: string) {
   const cap = sendingCapability();
   if (!cap.ready) throw new HttpError(409, cap.message);
@@ -159,9 +171,13 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
     // for 15 minutes was interrupted (restart, time-out): close it honestly
     // from what was confirmed. Nothing is sent again, so nobody gets the
     // campaign twice.
-    if (Date.now() - Date.parse(existing[0].updated_at as string) < STALE_MS) throw new HttpError(409, "Deze campagne wordt al verstuurd.");
-    return closeInterrupted(existing[0] as { id: string; recipients: number });
+    if (Date.now() - Date.parse(existing[0].updated_at as string) < STALE_MS) throw new BusyError("Deze campagne wordt al verstuurd.");
+    const closed = await closeInterrupted(existing[0] as { id: string; recipients: number });
+    if (closed.sent) await markSent(o.workspaceId, campaignId, existing[0].id as string, closed.recipients);
+    return closed;
   }
+  // Already sent. If recording that on the campaign failed at the time, do it now.
+  if (existing?.[0]?.sent) await markSent(o.workspaceId, campaignId, existing[0].id as string, existing[0].recipients as number);
   if (existing?.[0]) return { status: existing[0].status as string, sent: existing[0].sent as number, recipients: existing[0].recipients as number, repeated: true };
 
   const { c, profile } = await loadCampaign(o.workspaceId, campaignId);
@@ -177,7 +193,7 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
     .insert({ workspace_id: o.workspaceId, campaign_id: campaignId, kind: "send", trigger: o.trigger, status: "sending", recipients: list.recipients.length, created_by: o.userId, created_at: now, updated_at: now })
     .select("id")
     .single();
-  if (runError?.code === "23505") throw new HttpError(409, "Deze campagne wordt al verstuurd.");
+  if (runError?.code === "23505") throw new BusyError("Deze campagne wordt al verstuurd.");
   if (runError || !run) throw new HttpError(503, "Versturen is in Mafix nog niet ingericht. Probeer het later opnieuw.");
   console.info(JSON.stringify({ event: "email_campaign_started", trigger: o.trigger, recipients: list.recipients.length }));
 
@@ -241,14 +257,10 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
   const status = unknown || (sent && failed) ? "partial" : sent ? "sent" : "failed";
   if (unknown) failed = Math.max(failed, list.recipients.length - sent);
   await db().from("email_campaign_runs").update({ status, sent, failed, updated_at: new Date().toISOString(), error: unknown ? "De provider bevestigde niet alle verzendingen. Controleer het verzendlogboek voordat je een nieuw bericht verstuurt." : failed ? `${failed} e-mail(s) niet verstuurd.` : null }).eq("id", run.id);
-  if (sent)
-    await mutateWorkspace(o.workspaceId, (data) => {
-      const email = (data.email || {}) as { settings?: unknown; campaigns?: EmailCampaign[] };
-      const at = new Date().toISOString();
-      return { data: { ...data, email: { ...email, campaigns: (email.campaigns || []).map((x) => (x.id === campaignId ? { ...x, status: "sent" as const, reason: "", updatedAt: at, delivery: { runId: String(run.id), sentAt: at, recipients: list.recipients.length } } : x)) } }, result: null };
-    }).catch((e) => console.error(JSON.stringify({ event: "email_campaign_record_failed", code: (e as HttpError).status || "error" })));
+  if (sent) await markSent(o.workspaceId, campaignId, String(run.id), list.recipients.length);
   console.info(JSON.stringify({ event: "email_campaign_done", status, sent, failed }));
-  await notify({ workspaceId: o.workspaceId, event: "email_campaign_completed", title: "E-mailcampagne verstuurd", body: `Verstuurd naar ${sent} van ${list.recipients.length} ontvangers.`, link: "/email", entity: { type: "email_campaign", id: campaignId } });
+  // Nothing sent by the scheduler: that reports once, when it stops trying.
+  if (sent || o.trigger === "manual") await notify({ workspaceId: o.workspaceId, event: "email_campaign_completed", title: sent ? "E-mailcampagne verstuurd" : "E-mailcampagne niet verstuurd", body: `Verstuurd naar ${sent} van ${list.recipients.length} ontvangers.`, link: "/email", entity: { type: "email_campaign", id: campaignId } });
   return { status, sent, recipients: list.recipients.length, repeated: false };
 }
 

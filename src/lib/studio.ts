@@ -3,7 +3,7 @@ import type { EmailCampaign } from "./email-model";
 import type { ContentVersion } from "./campaigns";
 import type { Campaign } from "./campaigns";
 import { postTitle, scheduleState } from "./instagram-publish.ts";
-import { isMissed } from "./access-state.ts";
+import { emailMissed, isMissed } from "./access-state.ts";
 import { awaitingApproval, postKind, type ContentKind, type ContentStatus } from "./studio-board.ts";
 
 // Content Studio: one overview over the content records the rest of Mafix
@@ -126,7 +126,7 @@ export function studioItems(data: Pick<Workspace, "posts" | "email"> & { copies?
     };
   });
   const mails: StudioItem[] = (data.email?.campaigns || []).map((c) => {
-    const [status, statusLabel] = review(c) ? (["review", "Wacht op goedkeuring"] as [StudioStatus, string]) : c.status === "blocked" && isMissed(c.reason) ? (["failed", "Gemist"] as [StudioStatus, string]) : EMAIL_STATUS[c.status] || ["other", c.status];
+    const [status, statusLabel] = review(c) ? (["review", "Wacht op goedkeuring"] as [StudioStatus, string]) : emailMissed(c) ? (["failed", "Gemist"] as [StudioStatus, string]) : EMAIL_STATUS[c.status] || ["other", c.status];
     return {
       id: c.id,
       channel: "email",

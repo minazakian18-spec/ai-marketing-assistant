@@ -6,9 +6,10 @@ import {
   type EmailCampaign,
 } from "@/lib/email-model";
 import type { Profile } from "@/lib/types";
-import { isMissed } from "@/lib/access-state";
-export function EmailStatus({ status, reason }: { status: EmailCampaign["status"]; reason?: string }) {
-  const missed = status === "blocked" && isMissed(reason);
+import { emailMissed } from "@/lib/access-state";
+export function EmailStatus({ campaign }: { campaign: Pick<EmailCampaign, "status" | "reason" | "date"> }) {
+  const { status } = campaign;
+  const missed = emailMissed(campaign);
   return (
     <span
       key={status}
@@ -26,7 +27,7 @@ export function EmailStatus({ status, reason }: { status: EmailCampaign["status"
         {
           draft: "Wacht op goedkeuring",
           approved: "Goedgekeurd",
-          scheduled: "Ingepland",
+          scheduled: missed ? "Gemist" : "Ingepland",
           rejected: "Afgewezen",
           blocked: missed ? "Gemist" : "Geblokkeerd",
           sent: "Verzonden (gesimuleerd)",

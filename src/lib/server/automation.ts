@@ -1,6 +1,8 @@
 import "server-only";
 import { adminClient } from "./supabase";
-import { HttpError } from "./access";
+import { HttpError, NoAccessError } from "./access";
+import { BusyError, CheckFirstError } from "./attempt";
+import { notify } from "./notify";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
 import { markMissed, openWorkspaces } from "./workspace-access";
 import { plannedBefore } from "../access-state";
@@ -20,7 +22,7 @@ import type { EmailCampaign } from "../email-model";
 
 // Server side of the shared automation model (../automation.ts): real facts
 // per workflow, the explicit permission switch, and the scheduler that runs
-// permitted workflows (POST /api/automation/cron with CRON_SECRET).
+// permitted workflows (POST /api/cron/publish with CRON_SECRET).
 
 const db = () => adminClient();
 const notReady = (e: { code?: string } | null) => !!e && ["42P01", "PGRST205", "42703"].includes(e.code || "");
@@ -224,12 +226,6 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
   return done;
 }
 
-/**
- * The scheduler: for workspaces that explicitly permitted it, publishes due
- * scheduled Instagram posts, sends due scheduled campaigns and answers new
- * positive Google reviews. At most `max` items per call; every action and
- * skip is recorded.
- */
 /** Workflows the scheduler runs; a cron job can pick a subset (e.g. only reviews). */
 export function pickWorkflows(raw: string | null | undefined) {
   if (!raw) return AUTO_WORKFLOWS;
@@ -254,58 +250,133 @@ export async function dryRunReviewReplies() {
   return { dryRun: true, workspaces: out };
 }
 
-export async function runScheduled(now = Date.now(), max = 5, workflows: string[] = AUTO_WORKFLOWS) {
+/** How long to wait before the next try after each failure; then Mafix stops and tells the owner. */
+const RETRY_AFTER_MS = [0, 15 * 60_000, 60 * 60_000];
+/** Older than this is never sent late on its own. */
+const WINDOW_MS = 6 * 3600_000;
+/** Stop starting new work after this long; the next run (5 minutes later) continues. */
+const BUDGET_MS = 4 * 60_000;
+
+/** Failed tries of these items, newest first. An unreadable history stops the caller: never guess. */
+async function failures(workspaceId: string, workflow: string | null, ids: string[], since: number) {
+  if (!ids.length) return [];
+  let q = db().from("automation_runs").select("item_id,detail,created_at").eq("workspace_id", workspaceId).eq("status", "failed").in("item_id", ids).gte("created_at", new Date(since).toISOString());
+  if (workflow) q = q.eq("workflow", workflow);
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(1000);
+  if (error) throw new HttpError(503, "De eerdere pogingen konden niet worden gecontroleerd.");
+  return (data || []) as { item_id: string; detail: string | null; created_at: string }[];
+}
+
+/** Stops trying: the item becomes "Gemist" with the real cause, and the owner hears it once. */
+async function giveUp(workspaceId: string, kind: "post" | "email", id: string, cause: string) {
+  const reason = "Gemist: " + cause;
+  await mutateWorkspace(workspaceId, (d) => {
+    if (kind === "post") return { data: { ...d, posts: ((d.posts || []) as Post[]).map((p) => (p.id === id && p.status === "scheduled" ? { ...p, status: "failed" as const, failureReason: reason } : p)) }, result: null };
+    const email = (d.email || {}) as { campaigns?: EmailCampaign[] };
+    return { data: { ...d, email: { ...email, campaigns: (email.campaigns || []).map((c) => (c.id === id && c.status === "scheduled" ? { ...c, status: "blocked" as const, reason, updatedAt: new Date().toISOString() } : c)) } }, result: null };
+  });
+  await notify({ workspaceId, event: "content_failed", title: kind === "post" ? "Geplande post niet geplaatst" : "Geplande e-mail niet verstuurd", body: cause, link: kind === "post" ? "/social" : "/email", entity: { type: kind === "post" ? "post" : "email_campaign", id } });
+}
+
+type Attempt = { status: "ok" | "failed" | "skipped"; detail: string; final?: boolean };
+
+async function publishOne(workspaceId: string, p: Post): Promise<Attempt> {
+  const res = await publishPost({ workspaceId, userId: null, trigger: "automation" }, p.id);
+  // A partly published post is no longer "scheduled"; publishPost already told the owner.
+  if (res.status === "partial") return { status: "failed", detail: "Deels gepubliceerd: " + Object.entries(res.results).filter(([, v]) => v?.status === "failed").map(([k, v]) => k + " (" + v?.error + ")").join(", ") };
+  return res.repeated ? { status: "skipped", detail: "Was al gepubliceerd." } : { status: "ok", detail: "Gepubliceerd op " + platformsLabel(postPlatforms(p)) + "." };
+}
+async function sendOne(workspaceId: string, c: EmailCampaign): Promise<Attempt> {
+  const res = await sendCampaign({ workspaceId, userId: null, trigger: "automation" }, c.id);
+  if (res.sent) return res.repeated ? { status: "skipped", detail: "Was al verstuurd." } : { status: "ok", detail: `Verstuurd naar ${res.sent} ontvangers.` };
+  if (res.status === "failed" && !res.repeated) throw new HttpError(502, "De e-mailprovider weigerde de verzending.");
+  // No confirmation: it may have gone out, so never again on its own.
+  throw new CheckFirstError("De e-mailprovider bevestigde de verzending niet. Controleer het verzendlogboek voordat je opnieuw verstuurt.");
+}
+
+/** Tries the due items of one workspace, at most `max`. New items go before items that failed earlier. */
+async function runDue<T extends { id: string; status: string; date: string }>(o: { workspaceId: string; workflow: string; kind: "post" | "email"; now: number; max: number; late: () => boolean }, due: T[], run: (item: T) => Promise<Attempt>) {
+  if (!due.length) return 0;
+  const history = await failures(o.workspaceId, o.workflow, due.map((i) => i.id), o.now - WINDOW_MS - 3600_000);
+  const tried = (i: T) => history.filter((h) => h.item_id === i.id && Date.parse(h.created_at) >= amsterdamToUtc(i.date));
+  const ready = due
+    .map((item) => ({ item, tries: tried(item) }))
+    .filter(({ tries }) => !tries.length || o.now - Date.parse(tries[0].created_at) >= (RETRY_AFTER_MS[tries.length] ?? 0))
+    .sort((a, b) => a.tries.length - b.tries.length || a.item.date.localeCompare(b.item.date));
+  let done = 0;
+  for (const { item, tries } of ready.slice(0, o.max)) {
+    if (o.late()) break;
+    let result: Attempt;
+    try {
+      result = await run(item);
+    } catch (e) {
+      if (e instanceof BusyError) continue;
+      // Withdrawn while this run was busy: nothing goes out, and it is not a failed try.
+      if (e instanceof NoAccessError) break;
+      const status = e instanceof HttpError ? e.status : 500;
+      result = { status: "failed", detail: e instanceof HttpError ? e.message : o.kind === "post" ? "Publiceren mislukt." : "Versturen mislukt.", final: e instanceof CheckFirstError || status === 400 || tries.length + 1 >= RETRY_AFTER_MS.length };
+    }
+    done++;
+    await record(o.workspaceId, o.workflow, result.status, item.id, result.detail);
+    if (result.final) await giveUp(o.workspaceId, o.kind, item.id, result.detail);
+  }
+  return done;
+}
+
+/**
+ * The scheduler: for workspaces that explicitly permitted it, publishes due
+ * scheduled posts, sends due scheduled campaigns and answers new Google
+ * reviews. At most `max` items per workspace and automation per call, so one
+ * busy customer never holds up another, and a problem with one workspace never
+ * stops the rest. Posts and e-mails go before reviews. Every action and skip
+ * is recorded.
+ */
+export async function runScheduled(now = Date.now(), max = 5, workflows: string[] = AUTO_WORKFLOWS, budgetMs = BUDGET_MS) {
   if (!workflows.length) return { processed: 0 };
   const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,workflow,updated_by").eq("enabled", true).in("workflow", workflows).limit(500);
   if (error) throw new HttpError(503, "Automatiseringen zijn nog niet ingericht.");
   const open = await openWorkspaces((rows || []).map((r) => r.workspace_id as string));
+  const started = Date.now();
+  const late = () => Date.now() - started >= budgetMs;
+  // Another customer goes first every run, in case the time runs out.
+  const active = (rows || []).filter((r) => open.has(r.workspace_id as string));
+  const first = active.length ? Math.floor(now / 300_000) % active.length : 0;
+  const queue = [...active.slice(first), ...active.slice(0, first)].sort((a, b) => AUTO_WORKFLOWS.indexOf(a.workflow as string) - AUTO_WORKFLOWS.indexOf(b.workflow as string));
+  const checked = new Set<string>();
   let done = 0;
-  for (const r of rows || []) {
-    if (done >= max) break;
+  let failed = 0;
+  for (const r of queue) {
+    if (late()) break;
     const workspaceId = r.workspace_id as string;
-    const access = open.get(workspaceId);
-    if (!access) continue;
-    // Planned while there was no access: never sent afterwards, also not within
-    // the 6-hour window. Normally already marked when access was given again.
-    const since = access.since || 0;
-    if (since) await markMissed(workspaceId, since).catch(() => null);
-    const data = await readWorkspace(workspaceId);
-    const due = <T extends { status: string; date: string }>(items: T[]) => dueItems(items, now).filter((i) => !plannedBefore(i, since));
-    if (r.workflow === "instagram_publish_scheduled") {
-      // Older than the 6-hour window: never published late on its own. The post
-      // becomes "failed" with a clear reason, so the owner can post it now or
-      // plan it again (Social > Gemist).
-      const tooLate = ((data.posts || []) as Post[]).filter((p) => p.status === "scheduled" && p.date && amsterdamToUtc(p.date) < now - 6 * 3600_000).map((p) => p.id);
-      if (tooLate.length) {
-        await mutateWorkspace(workspaceId, (d) => ({
-          data: { ...d, posts: ((d.posts || []) as Post[]).map((p) => (tooLate.includes(p.id) && p.status === "scheduled" ? { ...p, status: "failed" as const, failureReason: "Niet gepubliceerd op het geplande moment. Plaats de post nu of plan hem opnieuw in." } : p)) },
-          result: null,
-        })).catch(() => null);
-        for (const id of tooLate) await record(workspaceId, r.workflow, "failed", id, "Gemist: het geplande moment is voorbij.");
+    try {
+      // Planned while there was no access: never sent afterwards, also not
+      // within the 6-hour window. Normally already marked when access was given.
+      const since = open.get(workspaceId)!.since || 0;
+      if (!checked.has(workspaceId)) {
+        checked.add(workspaceId);
+        await closeMissed(workspaceId, since, now);
       }
-      for (const p of due((data.posts || []) as Post[])) {
-        if (done++ >= max) break;
-        try {
-          const res = await publishPost({ workspaceId, userId: null, trigger: "automation" }, p.id);
-          if (res.status === "partial") await record(workspaceId, r.workflow, "failed", p.id, "Deels gepubliceerd: " + Object.entries(res.results).filter(([, v]) => v?.status === "failed").map(([k, v]) => k + " (" + v?.error + ")").join(", "));
-          else await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", p.id, res.repeated ? "Was al gepubliceerd." : "Gepubliceerd op " + platformsLabel(postPlatforms(p)) + ".");
-        } catch (e) {
-          await record(workspaceId, r.workflow, "failed", p.id, e instanceof HttpError ? e.message : "Publiceren mislukt.");
-        }
-      }
-    } else if (r.workflow === "email_send_scheduled") {
-      for (const c of due(((data.email as { campaigns?: EmailCampaign[] })?.campaigns || []) as EmailCampaign[])) {
-        if (done++ >= max) break;
-        try {
-          const res = await sendCampaign({ workspaceId, userId: null, trigger: "automation" }, c.id);
-          await record(workspaceId, r.workflow, res.repeated ? "skipped" : "ok", c.id, res.repeated ? "Was al verstuurd." : `Verstuurd naar ${res.sent} ontvangers.`);
-        } catch (e) {
-          await record(workspaceId, r.workflow, "failed", c.id, e instanceof HttpError ? e.message : "Versturen mislukt.");
-        }
-      }
-    } else if (r.workflow === "review_auto_reply") {
-      done += await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, accessSince: access.since }, data, Math.min(REPLIES_PER_RUN, max - done));
+      const data = await readWorkspace(workspaceId);
+      const due = <T extends { status: string; date: string }>(items: T[]) => dueItems(items, now).filter((i) => !plannedBefore(i, since));
+      const o = { workspaceId, workflow: r.workflow as string, now, max, late };
+      if (r.workflow === "instagram_publish_scheduled") done += await runDue({ ...o, kind: "post" }, due((data.posts || []) as Post[]), (p) => publishOne(workspaceId, p));
+      else if (r.workflow === "email_send_scheduled") done += await runDue({ ...o, kind: "email" }, due(((data.email as { campaigns?: EmailCampaign[] })?.campaigns || []) as EmailCampaign[]), (c) => sendOne(workspaceId, c));
+      else if (r.workflow === "review_auto_reply") done += await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, accessSince: since }, data, Math.min(REPLIES_PER_RUN, max));
+    } catch (e) {
+      failed++;
+      console.error(JSON.stringify({ event: "automation_workspace_failed", workflow: r.workflow, code: (e as HttpError).status || "error" }));
     }
   }
-  return { processed: Math.min(done, max) };
+  return { processed: done, ...(failed ? { failed } : {}) };
+}
+
+/** Too late to send: becomes "Gemist" with the last known cause, reported in one notification. */
+async function closeMissed(workspaceId: string, since: number, now: number) {
+  if (since) await markMissed(workspaceId, since).catch(() => null);
+  const missed = await markMissed(workspaceId, now - WINDOW_MS, async (ids) => new Map((await failures(workspaceId, null, ids, now - WINDOW_MS - 3600_000)).reverse().map((f) => [f.item_id, f.detail || ""]))).catch(() => null);
+  if (!missed) return;
+  for (const id of missed.posts) await record(workspaceId, "instagram_publish_scheduled", "failed", id, "Gemist: het geplande moment is voorbij.");
+  for (const id of missed.campaigns) await record(workspaceId, "email_send_scheduled", "failed", id, "Gemist: het geplande moment is voorbij.");
+  const n = missed.posts.length + missed.campaigns.length;
+  if (n) await notify({ workspaceId, event: "content_failed", title: n === 1 ? "Ingeplande content gemist" : n + " ingeplande berichten gemist", body: "Mafix heeft dit niet op het geplande moment geplaatst of verstuurd. Bekijk het en kies een nieuw moment.", link: missed.posts.length ? "/social" : "/email", dedupe: "missed-" + (missed.posts[0] || missed.campaigns[0]) });
 }

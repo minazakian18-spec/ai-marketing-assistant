@@ -38,21 +38,29 @@ export async function withAccess<T extends { workspace_id: string }>(rows: T[]) 
   return rows.filter((r) => open.has(r.workspace_id));
 }
 
-/** Everything still planned before `before` becomes "Gemist" and is never sent later. Nothing is removed. */
-export async function markMissed(workspaceId: string, before: number) {
+/**
+ * Everything still planned before `before` becomes "Gemist" and is never sent
+ * later. Nothing is removed. `why`: the last known cause per item, if any.
+ * Returns what was marked.
+ */
+export async function markMissed(workspaceId: string, before: number, why?: (ids: string[]) => Promise<Map<string, string>>) {
   type Doc = { posts?: Post[]; email?: { campaigns?: EmailCampaign[] } };
-  const late = (d: Doc) => [...(d.posts || []), ...(d.email?.campaigns || [])].some((i) => plannedBefore(i, before));
-  if (!late((await readWorkspace(workspaceId)) as Doc)) return;
-  await mutateWorkspace(workspaceId, (raw) => {
+  const late = <T extends { id: string; status: string; date?: string }>(items: T[] | undefined) => (items || []).filter((i) => plannedBefore(i, before)).map((i) => i.id);
+  const seen = (await readWorkspace(workspaceId)) as Doc;
+  const ids = [...late(seen.posts), ...late(seen.email?.campaigns)];
+  if (!ids.length) return { posts: [], campaigns: [] };
+  const causes = why ? await why(ids).catch(() => new Map<string, string>()) : new Map<string, string>();
+  const reason = (text: string, id: string) => text + (causes.get(id) ? " Oorzaak: " + causes.get(id) : "");
+  return mutateWorkspace(workspaceId, (raw) => {
     const d = raw as Doc;
     const at = new Date().toISOString();
     return {
       data: {
         ...raw,
-        ...(d.posts ? { posts: d.posts.map((p) => (plannedBefore(p, before) ? { ...p, status: "failed" as const, failureReason: MISSED_POST } : p)) } : {}),
-        ...(d.email?.campaigns ? { email: { ...d.email, campaigns: d.email.campaigns.map((c) => (plannedBefore(c, before) ? { ...c, status: "blocked" as const, reason: MISSED_EMAIL, updatedAt: at } : c)) } } : {}),
+        ...(d.posts ? { posts: d.posts.map((p) => (plannedBefore(p, before) ? { ...p, status: "failed" as const, failureReason: reason(MISSED_POST, p.id) } : p)) } : {}),
+        ...(d.email?.campaigns ? { email: { ...d.email, campaigns: d.email.campaigns.map((c) => (plannedBefore(c, before) ? { ...c, status: "blocked" as const, reason: reason(MISSED_EMAIL, c.id), updatedAt: at } : c)) } } : {}),
       },
-      result: null,
+      result: { posts: late(d.posts), campaigns: late(d.email?.campaigns) },
     };
   });
 }

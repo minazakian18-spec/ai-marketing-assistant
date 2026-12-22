@@ -425,3 +425,12 @@
   line-height: 1.5;
   color: var(--app-muted, #6b7280);
 }
+/* Gemist: op een telefoon staan de knoppen onder de tekst. */
+@media (max-width: 640px) {
+  .missedRow {
+    flex-wrap: wrap;
+  }
+  .missedRow .copy {
+    flex: 1 1 calc(100% - 50px);
+  }
+}

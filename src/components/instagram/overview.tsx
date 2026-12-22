@@ -45,16 +45,17 @@ export function InstagramOverview({ posts }: { posts: Post[] }) {
             </h2>
             <CalendarDays size={17} />
           </div>
-          <p className={styles.missedNote}>Deze posts stonden ingepland, maar zijn niet op Instagram geplaatst. Automatisch publiceren stond uit, de koppeling werkte niet of er was op dat moment geen toegang tot Mafix.</p>
+          <p className={styles.missedNote}>Deze posts stonden ingepland, maar zijn niet geplaatst. Staat er geen oorzaak bij? Dan stond automatisch publiceren uit of was er op dat moment geen toegang tot Mafix.</p>
           <div>
             {missed.map((post) => (
-              <div className={styles.row} key={post.id}>
+              <div className={styles.row + " " + styles.missedRow} key={post.id}>
                 <ContentIcon post={post} />
                 <span className={styles.copy}>
                   <strong>{postTitle(post)}</strong>
                   <small>
                     {post.contentType || "Post"} · gepland {timestamp(post.date)}
                   </small>
+                  {post.failureReason && <span className="field-error">{post.failureReason.replace(/^Gemist: /, "")}</span>}
                 </span>
                 <Link className="button primary" href={href(post)}>
                   Nu plaatsen

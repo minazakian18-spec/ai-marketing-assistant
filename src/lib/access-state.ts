@@ -31,5 +31,7 @@ export const lastDay = (until: string) => new Date(Date.parse(until) - 1000).toL
 export const MISSED_POST = "Gemist: deze post is niet op het geplande moment geplaatst. Plaats hem nu of plan hem opnieuw in.";
 export const MISSED_EMAIL = "Gemist: deze e-mail is niet op het geplande moment verstuurd. Kies een nieuw moment en keur hem opnieuw goed.";
 export const isMissed = (reason?: string | null) => !!reason?.startsWith("Gemist:");
-/** Planned before the current access started. */
+/** Planned before a moment and still not done. */
 export const plannedBefore = (item: { status: string; date?: string }, before: number) => item.status === "scheduled" && !!item.date && amsterdamToUtc(item.date) < before;
+/** A planned e-mail whose moment passed (15 minutes margin, like posts): shown as "Gemist". */
+export const emailMissed = (c: { status: string; date?: string; reason?: string }, now = Date.now()) => (c.status === "blocked" && isMissed(c.reason)) || plannedBefore(c, now - 15 * 60_000);
