@@ -1,8 +1,16 @@
 /* Dashboard widgets (src/components/dashboard/widgets.tsx).
-   The dashboard uses the shared page frame (PageLayout: same max width,
-   gutters and header as every other page). The grid picks its column count
-   from the real content width (container queries), so it adapts to every
-   screen size. Calm: white cards, thin borders, no shadows, purple accent. */
+   The dashboard uses the full width between the sidebar and the screen
+   edge; the grid picks its column count from the real content width
+   (container queries), so a folded sidebar gives more columns, not wider
+   cards. Calm: white cards, thin borders, no shadows, purple accent. */
+
+/* ---------- Full width on the dashboard (content and top bar) ---------- */
+.app-shell .main-shell > main:has(.page-body.dv),
+.app-shell:has(.page-body.dv) .topbar-inner { max-width: none; }
+.app-shell .main-shell > main:has(.page-body.dv) { padding: 20px clamp(16px, 2vw, 32px) 40px; }
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header { min-height: 40px; margin-bottom: 16px; }
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header h1 { font-size: 22px; }
+.app-shell .main-shell .page-layout:has(.page-body.dv) .page-header-actions { display: flex; gap: 8px; align-items: center; }
 
 .dv-period-select select {
   height: 38px; padding: 0 32px 0 12px; border: 1px solid #e6e2f0; border-radius: 12px; background-color: #fff;
