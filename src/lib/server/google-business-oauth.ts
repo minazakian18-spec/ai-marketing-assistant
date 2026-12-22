@@ -1,5 +1,6 @@
 import "server-only";
 import { platformFetch } from "./emergency";
+import { grantOf, revokeIfUnused } from "./google-account";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -236,6 +237,7 @@ export async function handleBusinessIntegration(request: Request, action: string
 
     // ---------- disconnect (nothing at Google is deleted)
     if (action === "disconnect" && method === "POST") {
+      const grant = await grantOf(auth.workspaceId, provider);
       const { error } = await db
         .from("integration_connections")
         .update({
@@ -256,6 +258,7 @@ export async function handleBusinessIntegration(request: Request, action: string
       const { error: stateError } = await db.from("oauth_states").delete().eq("workspace_id", auth.workspaceId).eq("provider", provider);
       if (stateError) throw stateError;
       (await cookies()).delete(cookieName);
+      await revokeIfUnused(auth.workspaceId, grant.email, grant.token);
       await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return json({ ok: true });
     }

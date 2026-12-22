@@ -1,9 +1,10 @@
 import "server-only";
 import { platformFetch } from "./emergency";
+import { grantOf, revokeIfUnused } from "./google-account";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { workspace, sameOrigin, limited, failure, HttpError } from "./access";
+import { audit, workspace, sameOrigin, limited, failure, HttpError } from "./access";
 import { adminClient, appUrl } from "./supabase";
 import { hash, encrypt, decrypt } from "./crypto";
 import { oauthStateMatches } from "../security";
@@ -256,6 +257,7 @@ export async function handleCalendarIntegration(
     }
 
     if (action === "disconnect" && method === "POST") {
+      const grant = await grantOf(auth.workspaceId, provider);
       const { data: existing, error } = await query();
       if (error) throw error;
       // Stop watch channels while credentials are still available. No Google
@@ -286,6 +288,8 @@ export async function handleCalendarIntegration(
         .eq("provider", provider);
       if (stateError) throw stateError;
       (await cookies()).delete(cookieName);
+      await revokeIfUnused(auth.workspaceId, grant.email, grant.token);
+      await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return json({ ok: true });
     }
     throw new HttpError(404, "Niet gevonden.");

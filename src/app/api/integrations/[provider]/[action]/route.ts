@@ -1,3 +1,4 @@
+import { grantOf, revokeIfUnused } from "@/lib/server/google-account";
 import { handleCalendarIntegration } from "@/lib/server/calendar-oauth";
 import { handleBusinessIntegration } from "@/lib/server/google-business-oauth";
 import { handleSearchConsoleIntegration } from "@/lib/server/search-console-oauth";
@@ -185,6 +186,7 @@ export async function POST(request: Request, { params }: Context) {
       return NextResponse.json({ url: url.toString() });
     }
     if (action === "disconnect" && provider === "gmail") {
+      const grant = await grantOf(auth.workspaceId, "gmail");
       const { error } = await db
         .from("integration_connections")
         .update({
@@ -218,6 +220,7 @@ export async function POST(request: Request, { params }: Context) {
         .eq("provider", "gmail");
       if (syncError) throw syncError;
       (await cookies()).delete("mafix_oauth_gmail");
+      await revokeIfUnused(auth.workspaceId, grant.email, grant.token);
       await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return NextResponse.json(
         { ok: true },
@@ -587,6 +590,7 @@ export async function GET(request: Request, { params }: Context) {
       {
         headers: { Authorization: "Bearer " + token.access_token },
         cache: "no-store",
+        signal: AbortSignal.timeout(15000),
       },
     );
     if (!who.ok)

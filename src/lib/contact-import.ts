@@ -31,13 +31,41 @@ export type ParsedSheet = {
   rows: string[][];
 };
 
+// Limits against files that freeze the browser: a small Excel file (a zip) can
+// unpack to gigabytes, so the declared unpacked size is checked first.
+export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
+export const IMPORT_MAX_ROWS = 20_000;
+export const IMPORT_MAX_COLUMNS = 100;
+const UNZIPPED_MAX = 200 * 1024 * 1024;
+export class ImportLimitError extends Error {}
+
+/** Declared unpacked size of a zip, from its central directory; Infinity when unreadable. */
+export function unzippedSize(buffer: ArrayBuffer): number {
+  const v = new DataView(buffer);
+  if (v.byteLength < 22 || v.getUint32(0, true) !== 0x04034b50) return 0; // not a zip (.csv, .xls)
+  let end = v.byteLength - 22;
+  const stop = Math.max(0, end - 65_535);
+  while (end >= stop && v.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < stop) return Infinity;
+  const count = v.getUint16(end + 10, true);
+  let at = v.getUint32(end + 16, true), total = 0;
+  for (let i = 0; i < count; i++) {
+    if (at + 46 > v.byteLength || v.getUint32(at, true) !== 0x02014b50) return Infinity;
+    total += v.getUint32(at + 24, true);
+    at += 46 + v.getUint16(at + 28, true) + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  return total;
+}
+
 export async function parseContactFile(file: File): Promise<ParsedSheet> {
+  if (file.size > IMPORT_MAX_BYTES) throw new ImportLimitError("Dit bestand is te groot. Importeer maximaal 10 MB per keer.");
   // Loaded only when someone picks a file: the spreadsheet library is the
   // largest part of the Contacts page otherwise (measured: 309 → 187 KB of
   // compressed JavaScript on first load).
   const XLSX = await import("xlsx");
   const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: "array" });
+  if (unzippedSize(buffer) > UNZIPPED_MAX) throw new ImportLimitError("Dit bestand is uitgepakt te groot of beschadigd. Bewaar het opnieuw als .csv en probeer het nog eens.");
+  const workbook = XLSX.read(buffer, { type: "array", sheetRows: IMPORT_MAX_ROWS + 2, cellFormula: false, cellHTML: false, bookVBA: false });
   const sheetName = workbook.SheetNames[0];
   if (!sheetName) return { headers: [], rows: [] };
   const sheet = workbook.Sheets[sheetName];
@@ -47,6 +75,9 @@ export async function parseContactFile(file: File): Promise<ParsedSheet> {
     defval: "",
   });
   if (!raw.length) return { headers: [], rows: [] };
+  // Never import a part of the list without saying so.
+  if (raw.length > IMPORT_MAX_ROWS + 1) throw new ImportLimitError("Dit bestand heeft meer dan 20.000 rijen. Splits het in kleinere bestanden.");
+  if (raw[0].length > IMPORT_MAX_COLUMNS) throw new ImportLimitError("Dit bestand heeft meer dan 100 kolommen. Laat alleen de kolommen staan die je nodig hebt.");
   const headers = raw[0].map((h) => String(h ?? "").trim());
   const dataRows = raw
     .slice(1)

@@ -8,6 +8,7 @@
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --experimental-strip-types --test tests/*.test.mjs",
+    "secrets": "node scripts/secret-scan.mjs",
     "test:db": "node --test tests/db/authorization.dbtest.mjs",
     "format": "prettier --write src tests README.md package.json tsconfig.json postcss.config.mjs",
     "lint": "eslint src"

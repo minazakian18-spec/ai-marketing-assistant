@@ -324,7 +324,7 @@ test("automation model: preference vs permission vs running; Amsterdam time; due
 
 test("automation: permission requires a working integration; review auto reply needs Google; scheduler only acts with permission", async (t) => {
   quiet(t);
-  process.env.CRON_SECRET = "cron-fixture-secret";
+  process.env.CRON_SECRET = "cron-fixture-secret-0123456789-abcdef";
   const env = setup({ posts: [post({ status: "scheduled", date: new Date(Date.now() + 2 * 3600_000 - 60_000).toLocaleString("sv-SE", { timeZone: "Europe/Amsterdam" }).slice(0, 16).replace(" ", "T") })] });
   const calls = graphMock(t);
   const auto = env.load("src/lib/server/automation.ts");

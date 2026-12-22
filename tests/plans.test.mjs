@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
+import { serverLoader, memoryDb, testSession } from "./helpers/server-loader.mjs";
 
 // Subscriptions: central configuration, credits and per-action limits
 // enforced in metered(), entitlements, workspace limits (users, contacts,
@@ -64,7 +64,7 @@ function env({ plan = null, status = "active", user = "u1", tables = {} } = {}) 
   tables.audit_logs ??= [];
   tables.library_files ??= [];
   const db = memoryDb(tables, { uuid: true });
-  db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }) };
+  db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }), getSession: async () => testSession(user) };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     "next/headers": { cookies: async () => ({ get: () => undefined }) },

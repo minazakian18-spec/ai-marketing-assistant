@@ -29,6 +29,17 @@ const input = z.object({
 const cors = (origin: string | null): Record<string, string> =>
   origin ? { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } : {};
 
+/** Only back to the website the form was posted from: this address is no open redirect for others. */
+function safeReturn(target: string | undefined, from: string | null) {
+  try {
+    const to = new URL(target || "");
+    const site = (h: string) => h.toLowerCase().replace(/^www\./, "");
+    return to.protocol === "https:" && !to.username && !to.password && site(to.host) === site(new URL(from || "").host) ? to.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: cors(request.headers.get("origin")) });
 }
@@ -52,7 +63,7 @@ export async function POST(request: Request) {
     const parsed = input.safeParse(raw);
     if (!parsed.success) return reply(false, 400);
     const body = parsed.data;
-    if (body.redirect && /^https:\/\//.test(body.redirect)) redirect = body.redirect;
+    redirect = safeReturn(body.redirect, origin && origin !== "null" ? origin : request.headers.get("referer"));
     const evidence = evidenceFrom(request, body.page || null);
     await limited("contact-intake-ip:" + (ipHash(evidence.ip) || "unknown"), 10);
     const db = adminClient();

@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { cronAuthorized } from "@/lib/server/cron-auth";
+import { cronAuthorized, cronSlot } from "@/lib/server/cron-auth";
 import { isOff } from "@/lib/server/emergency";
 import { dueSites, runScan, startScan } from "@/lib/server/seo";
 
@@ -9,6 +9,7 @@ import { dueSites, runScan, startScan } from "@/lib/server/seo";
 export async function POST(request: Request) {
   if (!cronAuthorized(request)) return NextResponse.json({ error: "Niet toegestaan." }, { status: 401 });
   if (await isOff("jobs")) return NextResponse.json({ paused: true });
+  if (!(await cronSlot("seo"))) return NextResponse.json({ skipped: true });
   const started: string[] = [];
   for (const site of await dueSites(3)) {
     try {

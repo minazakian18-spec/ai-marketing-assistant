@@ -143,6 +143,7 @@ export async function sendTemplate(template: TemplateName, data: TemplateData, i
         method: "POST",
         headers: { Authorization: "Bearer " + process.env.EMAIL_API_KEY, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey.slice(0, 256) },
         body,
+        signal: AbortSignal.timeout(10000),
       });
       if (res.ok) {
         console.info(JSON.stringify({ event: "email_sent", template }));

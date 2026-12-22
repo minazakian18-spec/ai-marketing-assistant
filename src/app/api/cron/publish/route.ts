@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { dryRunReviewReplies, pickWorkflows, runScheduled } from "@/lib/server/automation";
 import { runGoogleHealth } from "@/lib/server/google-health";
-import { cronAuthorized } from "@/lib/server/cron-auth";
+import { cronAuthorized, cronSlot } from "@/lib/server/cron-auth";
 import { isOff } from "@/lib/server/emergency";
 import { syncDueReviews } from "@/lib/server/review-cache";
 import { advanceDueJobs } from "@/lib/server/media-jobs";
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
     // ?workflows=a,b: run only these automations (e.g. reviews apart from social publishing).
     const only = url.searchParams.get("workflows");
     const workflows = pickWorkflows(only);
+    if (!(await cronSlot("automation:" + (only ? [...workflows].sort().join(",") : "all")))) return NextResponse.json({ skipped: true });
     // A job limited to some automations skips the shared housekeeping unless
     // it asks for it (&housekeeping=1); without ?workflows everything runs.
     const skip = !!only && url.searchParams.get("housekeeping") !== "1";

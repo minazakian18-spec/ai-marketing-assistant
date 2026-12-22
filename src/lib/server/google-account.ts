@@ -91,6 +91,36 @@ async function revoke(token: string) {
   console.info(JSON.stringify({ event: "google_revoke", status: r ? r.status : 0 }));
 }
 
+/**
+ * After disconnecting one Google service: revoke the grant at Google too, but
+ * only when nothing in Mafix uses that Google account any more. Google revokes
+ * every permission of the account at once, so an earlier revoke would break the
+ * other services. Without a known account nothing is revoked. Call it after the
+ * row was cleared, with the credentials read before.
+ */
+export async function revokeIfUnused(workspaceId: string, accountEmail: string | null | undefined, token: { refresh_token?: string; access_token?: string } | null) {
+  const secret = token?.refresh_token || token?.access_token;
+  if (!secret || !accountEmail) return false;
+  const google = [...providers, "google_ads", "google_analytics"];
+  const linked = () => db().from("integration_connections").select("account_email").in("provider", google).neq("status", "disconnected");
+  const [same, here] = await Promise.all([linked().eq("account_email", accountEmail).limit(1), linked().eq("workspace_id", workspaceId)]);
+  // A connection of this workspace without a known account may be the same one.
+  if (same.error || here.error || same.data?.length || here.data?.some((r) => !r.account_email)) return false;
+  await revoke(secret);
+  return true;
+}
+/** Account and token of one connection, for revokeIfUnused(). Unreadable credentials count as none. */
+export async function grantOf(workspaceId: string, provider: string) {
+  const { data } = await db().from("integration_connections").select("account_email,encrypted_credentials").eq("workspace_id", workspaceId).eq("provider", provider).maybeSingle();
+  let token: Token | null = null;
+  try {
+    if (data?.encrypted_credentials) token = decrypt<Token>(data.encrypted_credentials, workspaceId + ":" + provider);
+  } catch {
+    /* other key or broken: clearing it is enough */
+  }
+  return { email: (data?.account_email as string) || null, token };
+}
+
 /** Per service: connected or not, and what the next step is. Never tokens. */
 export async function googleStatus(workspaceId: string) {
   const { data, error } = await db().from("integration_connections").select("provider,status,scopes,account_email,encrypted_credentials,metadata").eq("workspace_id", workspaceId).in("provider", providers);

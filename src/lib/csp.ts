@@ -2,9 +2,12 @@
 // the nonce on its own scripts when it sees this header on the request.
 //
 // Two layers:
-//   enforced     base-uri, object-src, frame-ancestors, form targets;
-//   report-only  the strict policy with nonces. CSP_MODE=enforce makes that
-//                one binding after the reports in production were checked.
+//   enforced     base-uri, object-src, frame-ancestors, form targets: the fixed
+//                header in next.config.ts, for every response;
+//   report-only  the strict policy with nonces, set here. CSP_MODE=enforce makes
+//                that one binding after the reports in production were checked.
+// Never send a second enforced policy without a nonce from the proxy: Next.js
+// copies proxy response headers to the request and would read the nonce there.
 // 'unsafe-inline' for styles only: React style attributes need it. Images also
 // come from Supabase Storage, Google and Meta (profile photos, posts).
 
@@ -19,7 +22,7 @@ const origin = (value: string | undefined) => {
     return "";
   }
 };
-export function cspHeaders(nonce: string, o: { dev?: boolean; supabaseUrl?: string; enforce?: boolean } = {}) {
+export function cspHeaders(nonce: string, o: { dev?: boolean; supabaseUrl?: string; enforce?: boolean } = {}): Record<string, string> {
   const storage = origin(o.supabaseUrl);
   const base = ["base-uri 'self'", "object-src 'none'", "frame-ancestors 'self'", "form-action 'self' https:", ...(o.dev ? [] : ["upgrade-insecure-requests"])];
   const strict = [
@@ -39,5 +42,5 @@ export function cspHeaders(nonce: string, o: { dev?: boolean; supabaseUrl?: stri
   const report = "; report-uri /api/csp-report";
   return o.enforce
     ? { "Content-Security-Policy": strict + report }
-    : { "Content-Security-Policy": base.join("; "), "Content-Security-Policy-Report-Only": strict.replace("; upgrade-insecure-requests", "") + report };
+    : { "Content-Security-Policy-Report-Only": strict.replace("; upgrade-insecure-requests", "") + report };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { platformFetch } from "./emergency";
+import { grantOf, revokeIfUnused } from "./google-account";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -135,6 +136,7 @@ export async function handleSearchConsoleIntegration(request: Request, action: s
     // Disconnect: credentials removed; nothing at Google changes. Chosen
     // properties on SEO websites are cleared too.
     if (action === "disconnect" && method === "POST") {
+      const grant = await grantOf(auth.workspaceId, provider);
       const { error } = await db
         .from("integration_connections")
         .update({ status: "disconnected", encrypted_credentials: null, expires_at: null, scopes: [], metadata: {}, account_email: null, display_name: null, provider_account_id: null, connected_user: null, connection_generation: randomUUID() })
@@ -144,6 +146,7 @@ export async function handleSearchConsoleIntegration(request: Request, action: s
       await db.from("oauth_states").delete().eq("workspace_id", auth.workspaceId).eq("provider", provider);
       await db.from("seo_sites").update({ gsc_property: null }).eq("workspace_id", auth.workspaceId);
       (await cookies()).delete(cookieName);
+      await revokeIfUnused(auth.workspaceId, grant.email, grant.token);
       await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return NextResponse.json({ ok: true }, { headers });
     }

@@ -54,14 +54,25 @@ export async function fetchSheet(sheetId: string, gid: string): Promise<ParsedSh
   } catch {
     throw new HttpError(502, "Google Sheets reageerde niet. Probeer het later opnieuw.");
   }
+  // Google answers from its own hosts only; a redirect elsewhere is refused.
+  const host = res.url ? new URL(res.url).hostname : "docs.google.com";
+  if (!/(^|\.)(google\.com|googleusercontent\.com)$/.test(host)) throw new HttpError(400, "Mafix kan deze sheet niet lezen. Controleer de link.");
   const type = res.headers.get("content-type") || "";
   // A private sheet answers with a Google sign-in page instead of CSV.
   if (!res.ok || !type.includes("text/csv"))
     throw new HttpError(400, "Mafix kan deze sheet niet lezen. Zet delen op 'Iedereen met de link kan bekijken' en controleer de link.");
   const size = Number(res.headers.get("content-length") || 0);
   if (size > 5_000_000) throw new HttpError(413, "Deze sheet is te groot (maximaal 5 MB).");
-  const text = await res.text();
-  if (text.length > 5_000_000) throw new HttpError(413, "Deze sheet is te groot (maximaal 5 MB).");
+  // Without a declared size: stop reading at the limit instead of loading everything.
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  if (res.body)
+    for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+      total += chunk.length;
+      if (total > 5_000_000) throw new HttpError(413, "Deze sheet is te groot (maximaal 5 MB).");
+      chunks.push(chunk);
+    }
+  const text = Buffer.concat(chunks).toString("utf8");
   return parseCsv(text);
 }
 

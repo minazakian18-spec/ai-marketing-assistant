@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { workspacePlan } from "./plan";
+import { EXTENSION, fileProblem } from "./file-check";
 import {
   cleanName,
   LIBRARY_MAX_BYTES,
@@ -135,6 +136,9 @@ export async function uploadFiles(
   for (const f of files) {
     if (!LIBRARY_TYPES[f.type]) throw new HttpError(415, `"${cleanName(f.name)}" heeft een bestandstype dat niet wordt ondersteund.`);
     if (f.size > LIBRARY_MAX_BYTES) throw new HttpError(413, `"${cleanName(f.name)}" is groter dan 50 MB.`);
+    const problem = await fileProblem(f);
+    if (problem === "svg") throw new HttpError(415, `"${cleanName(f.name)}" bevat onderdelen die niet veilig zijn in een SVG. Gebruik een PNG of een eenvoudige SVG.`);
+    if (problem) throw new HttpError(415, `"${cleanName(f.name)}" is beschadigd of is geen echt ${EXTENSION[f.type]}-bestand.`);
   }
   const quota = await quotaFor(ctx.workspaceId);
   {
@@ -149,8 +153,7 @@ export async function uploadFiles(
       created.push(same[0].id as string);
       continue;
     }
-    const ext = (f.name.match(/\.([a-z0-9]{1,8})$/i)?.[1] || "bin").toLowerCase();
-    const path = `${ctx.workspaceId}/${randomUUID()}.${ext}`;
+    const path = `${ctx.workspaceId}/${randomUUID()}.${EXTENSION[f.type]}`;
     const { error: upErr } = await db().storage.from(BUCKET).upload(path, f, { contentType: f.type, upsert: false });
     if (upErr && /bucket/i.test(upErr.message)) setupCheck(upErr, "storage bucket library");
     if (upErr) throw new HttpError(502, "Uploaden is niet gelukt. Probeer het opnieuw.");

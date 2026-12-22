@@ -28,7 +28,7 @@ const review = (id, stars, comment, replied = false) => ({
 
 function setup(t, { permitted = true, updatedBy = "u1", minRating = 4, connected = true, ratingRules, settings = {} } = {}) {
   process.env.OAUTH_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
-  process.env.CRON_SECRET = "cron-fixture-secret";
+  process.env.CRON_SECRET = "cron-fixture-secret-0123456789-abcdef";
   const oldKey = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = "sk-test-fixture-000000000000";
   t.after(() => (oldKey === undefined ? delete process.env.OPENAI_API_KEY : (process.env.OPENAI_API_KEY = oldKey)));

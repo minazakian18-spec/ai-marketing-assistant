@@ -373,7 +373,7 @@ test("websites: members cannot add; schedules need verification; verification ch
 
 test("cron endpoint requires the secret", async (t) => {
   const f = api(t, { verified: true });
-  process.env.CRON_SECRET = "cron-secret-fixture";
+  process.env.CRON_SECRET = "cron-fixture-secret-0123456789-abcdef";
   assert.equal((await f.call("cron/route.ts", "POST", { headers: { authorization: "Bearer wrong" } })).status, 401);
   delete process.env.CRON_SECRET;
   assert.equal((await f.call("cron/route.ts", "POST", { headers: { authorization: "Bearer " } })).status, 401, "no secret configured: always refused");

@@ -264,7 +264,7 @@ test("invalid_grant requires reconnect; network, quota and server failures prese
     t.mock.restoreAll();
   }
 });
-test("disconnect blocks late callback and late refresh; does not revoke Google grants", async (t) => {
+test("disconnect blocks late callback and late refresh; the grant is revoked at Google when nothing else uses the account", async (t) => {
   const f = setup(t),
     c = await f.connect(),
     url = await f.start();
@@ -279,6 +279,14 @@ test("disconnect blocks late callback and late refresh; does not revoke Google g
   assert.match(late.headers.get("location"), /error=expired&provider=gmail$/);
   assert.equal(c.encrypted_credentials, null);
   assert.equal(c.status, "disconnected");
+  assert.equal(f.requests.filter((r) => r.url.includes("/revoke")).length, 1);
+});
+test("disconnecting Gmail keeps the Google grant while another service still uses the account", async (t) => {
+  const f = setup(t),
+    c = await f.connect();
+  f.tables.integration_connections.push({ workspace_id: "w1", provider: "google_calendar", status: "connected", account_email: c.account_email, encrypted_credentials: "calendar-fixture" });
+  assert.equal((await f.action("disconnect", "POST")).status, 200);
+  assert.equal(c.encrypted_credentials, null);
   assert.ok(!f.requests.some((r) => r.url.includes("/revoke")));
 });
 test("foreign workspace cookie, unauthenticated session and member connect are rejected before provider calls", async (t) => {

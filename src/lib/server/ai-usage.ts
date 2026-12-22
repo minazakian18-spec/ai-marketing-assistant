@@ -161,6 +161,8 @@ export const limits = () => ({
   monthlyTokens: num(process.env.AI_MONTHLY_TOKEN_LIMIT, 300_000),
   dailyRequestsPerUser: num(process.env.AI_DAILY_REQUESTS_PER_USER, 40),
   globalMonthlyMicroUsd: Math.round(num(process.env.AI_GLOBAL_MONTHLY_BUDGET_USD, 8) * 1_000_000),
+  // One bad day may never use up the month: half of the monthly budget at most.
+  globalDailyMicroUsd: Math.round(num(process.env.AI_GLOBAL_DAILY_BUDGET_USD, num(process.env.AI_GLOBAL_MONTHLY_BUDGET_USD, 8) / 2) * 1_000_000),
   concurrentPerUser: 2,
 });
 export function priceFor(model: string) {
@@ -178,6 +180,20 @@ const monthStart = () => {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
 };
+const dayStart = () => new Date(new Date().setUTCHours(0, 0, 0, 0)).toISOString();
+// One log line when spending passes 50, 80 or 100% of a budget (per process).
+const alerted = new Set<string>();
+function budgetAlert(period: "month" | "day", spent: number, reserved: number, budget: number) {
+  const key = (period === "day" ? dayStart() : monthStart()) + period;
+  for (const pct of [100, 80, 50]) {
+    if (budget <= 0 || spent < (budget * pct) / 100) continue;
+    if (alerted.has(key + pct)) return;
+    if (alerted.size > 50) alerted.clear();
+    for (const p of [50, 80, 100]) if (p <= pct) alerted.add(key + p);
+    console.warn(JSON.stringify({ event: "ai_budget_alert", period, percent: pct, spentUsd: +(spent / 1e6).toFixed(2), budgetUsd: +(budget / 1e6).toFixed(2), requestUsd: +(reserved / 1e6).toFixed(3) }));
+    return;
+  }
+}
 const notReady = (e: { code?: string } | null) => !!e && ["42P01", "PGRST205", "42703"].includes(e.code || "");
 
 // Models (defaults here so both the client and the budget use the same ones).
@@ -333,16 +349,26 @@ export async function metered<T>(
     p_workspace: auth.workspaceId, p_user: auth.user.id, p_month: monthStart(),
     p_day: day, p_period: wp.period.start.toISOString(), p_recent: recent,
   });
-  const checkError = error || (!snapshot?.features || !["globalCost", "workspaceTokens", "daily", "running"].every((key) => Number.isSafeInteger(snapshot[key]) && snapshot[key] >= 0) ? {} : null);
+  // The same snapshot from the start of today (UTC): the daily budget of all customers together.
+  const today = error ? null : await db.rpc("ai_budget_snapshot", { p_workspace: auth.workspaceId, p_user: auth.user.id, p_month: dayStart(), p_day: day, p_period: dayStart(), p_recent: recent });
+  const todayCost = today?.data?.globalCost;
+  const checkError = error || today?.error || (!Number.isSafeInteger(todayCost) || todayCost < 0 ? {} : null) || (!snapshot?.features || !["globalCost", "workspaceTokens", "daily", "running"].every((key) => Number.isSafeInteger(snapshot[key]) && snapshot[key] >= 0) ? {} : null);
   const counts = Object.entries<number>(snapshot?.features || {});
   const creditsUsed = counts.reduce((sum, [name, count]) => sum + creditsOf(name) * count, 0);
   const actionUsed = counts.reduce((sum, [name, count]) => sum + (FEATURE_ACTION[name] === action ? count : 0), 0);
   const max = wp.plan.limits[action];
+  if (!checkError) {
+    budgetAlert("month", snapshot.globalCost, reserved, l.globalMonthlyMicroUsd);
+    budgetAlert("day", todayCost, reserved, l.globalDailyMicroUsd);
+  }
   let refusal: HttpError | null = null;
   if (checkError) refusal = fail(checkError);
   else if (snapshot.globalCost > l.globalMonthlyMicroUsd) {
     console.error(JSON.stringify({ event: "ai_global_budget_reached" }));
     refusal = new HttpError(503, "Het AI-budget van Mafix voor deze maand is bereikt. Er is niets gegenereerd.");
+  } else if (todayCost > l.globalDailyMicroUsd) {
+    console.error(JSON.stringify({ event: "ai_global_daily_budget_reached" }));
+    refusal = new HttpError(503, "Het AI-budget van Mafix voor vandaag is bereikt. Er is niets gegenereerd. Morgen kun je verder.");
   } else if (snapshot.workspaceTokens >= limit) {
     refusal = new HttpError(429, "Het AI-tegoed van deze maand is op. Neem contact op met Mafix om het te verhogen.");
   } else if (snapshot.daily > l.dailyRequestsPerUser) {

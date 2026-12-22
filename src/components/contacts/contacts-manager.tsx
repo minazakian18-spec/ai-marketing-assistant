@@ -16,7 +16,7 @@ import { NEWSLETTER_GROUP } from "@/lib/newsletter";
 import { audienceForFilter, contactName, distinctGroups } from "@/lib/contact-data";
 import { CONSENT_LABEL, consentOf, type Consent } from "@/lib/contact-segments";
 import { addTag, cleanTag, contactsCsv, distinctTags, lastActivity, sortContacts, type SortKey } from "@/lib/contact-analysis";
-import { parseContactFile, type ParsedSheet } from "@/lib/contact-import";
+import { ImportLimitError, parseContactFile, type ParsedSheet } from "@/lib/contact-import";
 import { isBrowserDemo } from "@/lib/demo";
 import type { Contact } from "@/lib/types";
 
@@ -132,8 +132,8 @@ export function ContactsManager() {
       setImportSheet(sheet);
       setImportFileName(file.name);
       setImportOpen(true);
-    } catch {
-      setMessage("Dit bestand kon niet worden gelezen. Gebruik een .xlsx-, .xls- of .csv-bestand.");
+    } catch (e) {
+      setMessage(e instanceof ImportLimitError ? e.message : "Dit bestand kon niet worden gelezen. Gebruik een .xlsx-, .xls- of .csv-bestand.");
     } finally {
       if (fileInput.current) fileInput.current.value = "";
     }

@@ -21,7 +21,9 @@ export class EmergencyError extends HttpError {
     super(503, "Deze functie is tijdelijk uitgezet door Mafix. Er is niets verstuurd of gewijzigd.");
   }
 }
-export const envControls = () => new Set((process.env.MAFIX_EMERGENCY_OFF || "").split(",").map((s) => s.trim()).filter(isControl));
+const named = () => (process.env.MAFIX_EMERGENCY_OFF || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+/** "all", or a name Mafix does not know (a typing error in an emergency), switches everything off. */
+export const envControls = () => (named().every(isControl) ? new Set(named().filter(isControl)) : new Set(CONTROLS.map((c) => c.id)));
 
 export async function emergencyRows(fresh = false): Promise<{ ready: boolean; rows: Row[] }> {
   if (!fresh && cache && Date.now() - cache.at < TTL) return { ready: true, rows: cache.rows };

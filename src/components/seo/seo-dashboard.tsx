@@ -71,7 +71,8 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 function csv(report: ScanReport) {
-  const q = (s: string) => '"' + s.replace(/"/g, '""') + '"';
+  // Texts come from scanned websites: a cell that looks like a formula is kept as text.
+  const q = (s: string) => '"' + (/^\s*[=+\-@\t]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"';
   const rows = [["Ernst", "Onderdeel", "Probleem", "Actie", "Pagina's"].map(q).join(";")];
   const sev: Record<string, string> = { critical: "Kritiek", high: "Hoog", medium: "Gemiddeld", low: "Laag" };
   for (const r of report.recommendations) rows.push([sev[r.severity], CATEGORY_LABEL[r.category], r.problem, r.action, r.urls.join(" ")].map(q).join(";"));

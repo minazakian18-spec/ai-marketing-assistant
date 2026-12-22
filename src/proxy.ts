@@ -31,8 +31,8 @@ export async function proxy(request:NextRequest) {
  // Next.js reads the nonce from the request header; never trust one sent by the browser.
  request.headers.delete('x-nonce');request.headers.delete('content-security-policy');request.headers.delete('content-security-policy-report-only');
  const page=!path.startsWith('/api/');const nonce=page?cspNonce():'';
- const csp:Record<string,string>=page?cspHeaders(nonce,{dev:process.env.NODE_ENV!=='production',supabaseUrl:supabaseUrl(),enforce:process.env.CSP_MODE==='enforce'}) as Record<string,string>:{};
- if(page){request.headers.set('x-nonce',nonce);request.headers.set('content-security-policy',Object.values(csp).at(-1)!);}
+ const csp:Record<string,string>=page?cspHeaders(nonce,{dev:process.env.NODE_ENV!=='production',supabaseUrl:supabaseUrl(),enforce:process.env.CSP_MODE==='enforce'}):{};
+ if(page){request.headers.set('x-nonce',nonce);request.headers.set('content-security-policy',Object.values(csp)[0]);}
  const moves=cookieMoves(request.cookies.getAll().map(c=>c.name));
  for(const m of moves){request.cookies.set(m.to,request.cookies.get(m.from)!.value);request.cookies.delete(m.from);}
  const response=await route(request);

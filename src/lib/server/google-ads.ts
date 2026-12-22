@@ -1,5 +1,6 @@
 import "server-only";
 import { platformFetch } from "./emergency";
+import { grantOf, revokeIfUnused } from "./google-account";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -326,16 +327,9 @@ export async function handleGoogleAds(request: Request, action: string) {
     }
 
     if (action === "disconnect" && method === "POST") {
-      const r = await row(auth.workspaceId);
-      if (r?.encrypted_credentials) {
-        try {
-          const t = decrypt<Token>(r.encrypted_credentials, ctx(auth.workspaceId));
-          await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: t.refresh_token || t.access_token }), cache: "no-store", signal: AbortSignal.timeout(10000) }).catch(() => null);
-        } catch {
-          /* unreadable token: clearing is enough */
-        }
-      }
+      const grant = await grantOf(auth.workspaceId, PROVIDER);
       await db().from("integration_connections").update({ status: "disconnected", encrypted_credentials: null, expires_at: null, scopes: [], metadata: {}, account_email: null, display_name: null, provider_account_id: null, connected_user: null, connection_generation: randomUUID() }).eq("workspace_id", auth.workspaceId).eq("provider", PROVIDER);
+      await revokeIfUnused(auth.workspaceId, grant.email, grant.token);
       await audit(auth.workspaceId, auth.user.id, "integration_disconnected");
       return NextResponse.json({ ok: true }, { headers });
     }
