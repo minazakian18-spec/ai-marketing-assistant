@@ -426,7 +426,8 @@ html:has(.app-shell) body::before {
   justify-content: space-between;
   gap: 16px;
   height: 100%;
-  max-width: calc(var(--app-content) + 64px);
+  /* Full width, like the content column below. */
+  max-width: none;
   margin: 0 auto;
   padding: 0 32px;
 }
@@ -710,24 +711,20 @@ html:has(.app-shell) body::before {
   color: var(--app-muted);
 }
 
-/* Content column */
+/* Content column: every page uses the full width between the sidebar and the
+   screen edge, with the same fluid gutters (16px on phones up to 32px on wide
+   screens). One rule for all pages, so every page lines up with the dashboard. */
 .app-shell .main-shell > main {
-  max-width: calc(var(--app-content) + 64px);
-  margin: 0 auto;
-  padding: 28px 32px 48px;
+  max-width: none;
+  margin: 0;
+  padding: 20px clamp(16px, 2vw, 32px) 40px;
 }
 @media (max-width: 900px) {
-  .app-shell .main-shell > main {
-    padding: 24px 20px 40px;
-  }
   .app-shell .topbar-inner {
     padding: 0 20px;
   }
 }
 @media (max-width: 650px) {
-  .app-shell .main-shell > main {
-    padding: 20px 16px 32px;
-  }
   .app-shell .topbar-inner {
     padding: 0 16px;
   }
