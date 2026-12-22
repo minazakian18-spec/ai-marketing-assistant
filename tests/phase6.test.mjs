@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
+import { serverLoader, memoryDb, testSession, verifiedFactor } from "./helpers/server-loader.mjs";
 
 // Phase 6: billing safety (no accidental payments), beta vs paid state,
 // deactivation guard, admin authorization and data exposure.
@@ -28,7 +28,7 @@ function env({ user = "u1", tables = {}, stripeCalls = [], wrongPrice = false } 
   tables.business_profiles ??= [{ workspace_id: "w1", data: {} }];
   tables.platform_admins ??= [];
   const db = memoryDb(tables, { uuid: true });
-  db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test" } : null }, error: null }), admin: { getUserById: async () => ({ data: { user: { email: "owner@x.test" } } }) } };
+  db.auth = { getUser: async () => ({ data: { user: user ? { id: user, email: user + "@x.test", factors: [verifiedFactor] } : null }, error: null }), getSession: async () => testSession(user, { aal: "aal2" }), admin: { getUserById: async () => ({ data: { user: { email: "owner@x.test" } } }) } };
   const fakeStripe = { customers: { create: async () => (stripeCalls.push("customer"), { id: "cus_1" }) }, checkout: { sessions: { create: async (p) => (stripeCalls.push(p), { url: "https://checkout.stripe.test/s" }) } }, billingPortal: { sessions: { create: async () => ({ url: "https://billing.stripe.test" }) } }, invoices: { list: async () => ({ data: [] }) }, subscriptions: { list: async () => ({ data: [] }) }, prices: { retrieve: async (id) => ({ currency: "eur", unit_amount: wrongPrice ? 1 : id.includes("growth") ? (id.endsWith("year") ? 106920 : 9900) : 0, recurring: { interval: id.endsWith("year") ? "year" : "month" } }) }, coupons: { retrieve: async (id) => (stripeCalls.push("coupon:" + id), { id }) } };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { dryRunReviewReplies, pickWorkflows, runScheduled } from "@/lib/server/automation";
 import { runGoogleHealth } from "@/lib/server/google-health";
 import { cronAuthorized } from "@/lib/server/cron-auth";
+import { isOff } from "@/lib/server/emergency";
 import { syncDueReviews } from "@/lib/server/review-cache";
 import { advanceDueJobs } from "@/lib/server/media-jobs";
 import { runWeeklyInsights } from "@/lib/server/weekly-insights";
@@ -18,6 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   if (!cronAuthorized(request)) return NextResponse.json({ error: "Niet toegestaan." }, { status: 401 });
+  if (await isOff("jobs")) return NextResponse.json({ paused: true });
   try {
     const url = new URL(request.url);
     // ?dryRun=reviews: what Auto Reply would do, without AI, Google writes or records.

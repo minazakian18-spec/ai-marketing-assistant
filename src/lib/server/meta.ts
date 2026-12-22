@@ -1,4 +1,5 @@
 import 'server-only';
+import {platformFetch} from './emergency';
 import {adminClient,appUrl} from './supabase';
 import {HttpError} from './access';
 import {encrypt,decrypt} from './crypto';
@@ -62,7 +63,7 @@ export type MetaCredentials={access_token:string;user_token?:string;obtained_at?
 const viaFacebook=(c:{metadata?:unknown})=>(c.metadata as {authMode?:string}|null)?.authMode==='facebook';
 
 export async function metaJson(url:string,init:RequestInit={},channel:Channel='instagram'){
- const r=await fetch(url,{...init,cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const r=await platformFetch('integration:meta',url,{...init,cache:'no-store',signal:AbortSignal.timeout(15000)});
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const e=mapMetaError(r.status,data?.error,channel);throw Object.assign(new HttpError(e.status,e.message),{provider:e});}
  return data;
@@ -78,7 +79,7 @@ export function authorizeUrl(provider:'instagram',state:string){
 // Instagram: code -> short-lived token -> long-lived (60 days) token, then the
 // professional account id webhooks use (entry.id) and a messages subscription.
 export async function completeInstagram(code:string){
- const r=await fetch('https://api.instagram.com/oauth/access_token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:process.env.INSTAGRAM_APP_ID!,client_secret:process.env.INSTAGRAM_APP_SECRET!,grant_type:'authorization_code',redirect_uri:metaCallback('instagram'),code}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const r=await platformFetch('integration:meta','https://api.instagram.com/oauth/access_token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:process.env.INSTAGRAM_APP_ID!,client_secret:process.env.INSTAGRAM_APP_SECRET!,grant_type:'authorization_code',redirect_uri:metaCallback('instagram'),code}),cache:'no-store',signal:AbortSignal.timeout(15000)});
  const raw=await r.json().catch(()=>({}));
  if(!r.ok)throw new HttpError(502,'Instagram-autorisatie is geweigerd of verlopen. Probeer opnieuw.');
  const short=(Array.isArray(raw.data)?raw.data[0]:raw) as {access_token?:string;permissions?:string|string[]};

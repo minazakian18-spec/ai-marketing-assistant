@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Inter } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, pageMetadata, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -40,13 +41,15 @@ export const viewport: Viewport = {
   themeColor: "#6d28d9",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") || undefined;
   return (
     <html lang="nl" className={inter.variable} data-scroll-behavior="smooth">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: STALE_GUARD }} />
+        {/* The browser hides the nonce attribute after loading, so React may not compare it. */}
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: STALE_GUARD }} />
       </head>
       <body>{children}</body>
     </html>

@@ -97,6 +97,10 @@ export function WorkspaceProvider({
     fetch("/api/workspace", { cache: "no-store" })
       .then(async (r) => {
         const result = await r.json();
+        if (!r.ok && result.access === "mfa_required") {
+          window.location.replace("/mfa?next=" + encodeURIComponent(window.location.pathname));
+          return;
+        }
         if (!r.ok && result.access) {
           if (active) setAccess(result.access);
           return;
@@ -199,7 +203,7 @@ export function WorkspaceProvider({
           }
           void authRequest("logout").catch((e) => setError(e.message));
         },
-        resume: () => window.location.assign("/login"),
+        resume: () => window.location.replace("/login"),
         deleteAccount: () => {
           setError(
             "Gebruik de beveiligde verwijderprocedure. Er zijn geen gegevens verwijderd.",

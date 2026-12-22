@@ -5,6 +5,7 @@ import { KeyRound, LogOut, Plug, Download, ShieldAlert, ArrowUpRight, Trash2 } f
 import { SubpageHeader } from "@/components/page-layout";
 import { downloadFile } from "@/lib/download";
 import { authRequest } from "@/lib/auth-client";
+import { MfaCard } from "@/components/account/mfa-card";
 
 // Security and privacy: only what Mafix really supports. Password changes go
 // through the e-mailed reset link; signing out ends every session.
@@ -72,6 +73,7 @@ export default function PrivacyPage() {
           </button>
         </div>
       </section>
+      <MfaCard />
       <section className="panel account-panel">
         <div className="section-heading">
           <div>

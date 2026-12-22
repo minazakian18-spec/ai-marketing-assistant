@@ -28,7 +28,7 @@ export async function GET() {
 export async function PUT(request: Request) {
   try {
     sameOrigin(request);
-    const { user } = await platformAdmin();
+    const { user } = await platformAdmin({ sensitive: true });
     await limited("admin-media-save:" + user.id, 20);
     const body = (await request.json().catch(() => null)) as Partial<MediaSettings> | null;
     if (!body || typeof body !== "object") throw new HttpError(400, "Ongeldige instellingen.");

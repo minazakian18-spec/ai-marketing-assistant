@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { connectionToken, listReviews } from "./integrations";
@@ -117,7 +118,7 @@ async function googleProfile(workspaceId: string, location: string): Promise<Goo
   const fields = "title,categories,regularHours,websiteUri,phoneNumbers,profile";
   // Read-only and without side effects on the connection status.
   const { token } = await connectionToken(workspaceId, "google_business");
-  const r = await fetch(`https://mybusinessbusinessinformation.googleapis.com/v1/${location}?readMask=${fields}`, {
+  const r = await platformFetch("integration:google", `https://mybusinessbusinessinformation.googleapis.com/v1/${location}?readMask=${fields}`, {
     headers: { Authorization: "Bearer " + token.access_token },
     cache: "no-store",
     signal: AbortSignal.timeout(15000),

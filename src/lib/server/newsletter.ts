@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
+import { clientIp } from "./client-ip";
 import { HttpError } from "./access";
 import { emailProvider } from "./notifications";
 import { mergeSubscribers, normalizeEmail, type SubscriberSync } from "../newsletter";
@@ -35,8 +36,11 @@ export const FORM_COLUMNS =
   "id,workspace_id,public_key,name,consent_text,privacy_policy_url,privacy_policy_version,allowed_origins,redirect_url,double_opt_in,active";
 
 // Keys derived from OAUTH_ENCRYPTION_KEY (no extra secret to manage).
+// The hashes made with them (unsubscribe links, suppression list) must stay the
+// same forever: before OAUTH_ENCRYPTION_KEY is rotated, NEWSLETTER_HMAC_KEY has
+// to get the old value, or unsubscribed people would no longer be recognised.
 function key(label: string) {
-  const secret = process.env.OAUTH_ENCRYPTION_KEY;
+  const secret = process.env.NEWSLETTER_HMAC_KEY || process.env.OAUTH_ENCRYPTION_KEY;
   if (!secret) throw new HttpError(503, "Aanmelden is tijdelijk niet mogelijk.");
   return createHmac("sha256", secret).update("mavix-newsletter:" + label).digest();
 }
@@ -76,7 +80,7 @@ export function originAllowed(form: Pick<NewsletterForm, "allowed_origins">, ori
 
 export type Evidence = { ip: string; userAgent: string; pageUrl: string | null };
 export function evidenceFrom(request: Request, pageUrl?: string | null): Evidence {
-  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || request.headers.get("x-real-ip") || "";
+  const ip = clientIp(request.headers);
   const referer = pageUrl ?? request.headers.get("referer");
   return { ip, userAgent: request.headers.get("user-agent") || "", pageUrl: referer && /^https?:\/\//.test(referer) ? referer : null };
 }

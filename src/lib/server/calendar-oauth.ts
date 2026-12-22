@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -162,7 +163,7 @@ export async function handleCalendarIntegration(
         )
       )
         return redirect(appUrl() + "/calendar?calendar_error=permission");
-      const who = await fetch(
+      const who = await platformFetch("integration:google", 
         "https://openidconnect.googleapis.com/v1/userinfo",
         {
           headers: { Authorization: "Bearer " + token.access_token },

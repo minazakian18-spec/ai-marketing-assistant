@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
+import { serverLoader, memoryDb, testSession, verifiedFactor } from "./helpers/server-loader.mjs";
 import { transition, allowedActions } from "../src/lib/applications.ts";
 
 const origin = "https://mafix.test";
@@ -20,7 +20,8 @@ function setup({ user = null, users = [], tables = {} } = {}) {
   const db = memoryDb(tables, { uuid: true });
   const session = { user };
   db.auth = {
-    getUser: async () => ({ data: { user: session.user ? { id: session.user } : null }, error: null }),
+    getUser: async () => ({ data: { user: session.user ? { id: session.user, factors: [verifiedFactor] } : null }, error: null }),
+    getSession: async () => testSession(session.user, { aal: "aal2" }),
     admin: { listUsers: async () => ({ data: { users }, error: null }) },
   };
   const load = serverLoader({

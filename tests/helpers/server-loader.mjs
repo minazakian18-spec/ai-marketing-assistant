@@ -268,3 +268,10 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
     return { data: true, error: null };
   } };
 }
+
+/** An unsigned test token with the claims Supabase Auth puts in a session (never valid anywhere). */
+export function testSession(userId, { aal = "aal1", signedInAgoMs = 0, method = "password" } = {}) {
+  const part = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  return { data: { session: { access_token: [part({ alg: "none" }), part({ sub: userId, aal, amr: [{ method, timestamp: Math.floor((Date.now() - signedInAgoMs) / 1000) }] }), "x"].join(".") } } };
+}
+export const verifiedFactor = { id: "00000000-0000-4000-8000-0000000000aa", factor_type: "totp", status: "verified" };

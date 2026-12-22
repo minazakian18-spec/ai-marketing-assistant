@@ -6,7 +6,9 @@ import { PageLayout } from "@/components/page-layout";
 import { ApplicationsAdmin } from "@/components/admin/applications-admin";
 import { WorkspaceDetail } from "@/components/admin/workspace-detail";
 import { MediaAdmin } from "@/components/admin/media-admin";
+import { EmergencyAdmin } from "@/components/admin/emergency-admin";
 import { PLANS } from "@/lib/plans";
+import Link from "next/link";
 
 // Mafix administration (public.platform_admins only; the server refuses
 // everyone else). Overview first; details of a customer (subscription,
@@ -39,9 +41,17 @@ export default function AdminPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "attention" | "unpaid">("all");
+  const [setup, setSetup] = useState(false);
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/workspaces", { cache: "no-store" });
     const body = await r.json().catch(() => ({}));
+    if (body.access === "mfa_required") return window.location.replace("/mfa?next=/beheer");
+    if (!r.ok && body.access === "mfa_setup_required") {
+      setSetup(true);
+      setError(body.error);
+      setRows([]);
+      return;
+    }
     if (!r.ok) {
       setError(r.status === 403 ? "Deze pagina is alleen voor Mafix-beheerders." : body.error || "Laden is niet gelukt.");
       setRows([]);
@@ -76,7 +86,7 @@ export default function AdminPage() {
     <PageLayout title="Beheer" subtitle="Demo's, klanten, abonnementen en facturen op één plek." className="admin-page adm">
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {error} {setup && <Link href="/account/privacy#tweestapsverificatie">Nu aanzetten</Link>}
         </p>
       )}
 
@@ -102,6 +112,7 @@ export default function AdminPage() {
       )}
 
       {!error && <ApplicationsAdmin />}
+      {!error && rows && <EmergencyAdmin />}
 
       {rows === null ? (
         <div className="admin-skeleton" aria-busy="true" aria-label="Laden" />

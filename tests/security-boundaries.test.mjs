@@ -45,6 +45,7 @@ const PUBLIC = {
   "/calendar/webhook": "channel token",
   "/automation/cron": "CRON_SECRET",
   "/seo/cron": "CRON_SECRET",
+  "/csp-report": "browser reports only: nothing stored, 16 KB and 30 lines a minute",
   "/cron/publish": "CRON_SECRET",
 };
 
@@ -60,7 +61,7 @@ test("every API route either requires a signed-in member or is a documented publ
 });
 
 test("every state-changing handler checks the request origin, unless it is a signed webhook or cron", () => {
-  const signed = ["/webhooks/meta", "/webhooks/resend", "/media/webhooks/higgsfield", "/billing/webhook", "/calendar/webhook", "/automation/cron", "/seo/cron", "/cron/publish", "/cron/contacts", "/contacts/intake", "/newsletter/subscribe", "/newsletter/confirm", "/newsletter/unsubscribe"];
+  const signed = ["/csp-report", "/webhooks/meta", "/webhooks/resend", "/media/webhooks/higgsfield", "/billing/webhook", "/calendar/webhook", "/automation/cron", "/seo/cron", "/cron/publish", "/cron/contacts", "/contacts/intake", "/newsletter/subscribe", "/newsletter/confirm", "/newsletter/unsubscribe"];
   for (const f of routes("src/app/api")) {
     const src = fs.readFileSync(f, "utf8");
     const writes = /export (async )?function (POST|PUT|PATCH|DELETE)\b/.test(src);

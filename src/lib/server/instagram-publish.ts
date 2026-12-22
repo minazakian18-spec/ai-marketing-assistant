@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled, platformFetch } from "./emergency";
 import { notify } from "./notify";
 import { randomUUID } from "node:crypto";
 import { adminClient } from "./supabase";
@@ -53,7 +54,7 @@ export async function publishCapability(workspaceId: string): Promise<PublishCap
 type Graph = { base: string; host: (path: string) => string; headers: Record<string, string> };
 
 async function call(url: string, init: RequestInit = {}) {
-  const r = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000) });
+  const r = await platformFetch("integration:meta", url, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw metaPublishError(r.status, data?.error);
   return data as Record<string, unknown>;
@@ -296,6 +297,7 @@ const PLATFORM_NAME: Record<SocialPlatform, string> = { instagram: "Instagram", 
  */
 export async function publishPost(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation"; platforms?: ("instagram" | "facebook")[] }, postId: string): Promise<PublishResult> {
   if (!/^[\w-]{1,80}$/.test(postId)) throw new HttpError(404, "Deze post bestaat niet.");
+  await assertEnabled("social", o.workspaceId);
   const ws = await readWorkspace(o.workspaceId);
   const post = ((ws.posts || []) as Post[]).find((p) => p.id === postId);
   if (!post) throw new HttpError(404, "Deze post bestaat niet.");

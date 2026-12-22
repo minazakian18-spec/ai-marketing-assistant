@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { encrypt, decrypt } from "./crypto";
@@ -22,7 +23,7 @@ export async function exchangeGscToken(body: Record<string, string>): Promise<Gs
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, "Google-koppeling vereist configuratie.");
   let r: Response;
   try {
-    r = await fetch("https://oauth2.googleapis.com/token", {
+    r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
@@ -102,7 +103,7 @@ async function gsc<T>(workspaceId: string, path: string, init: RequestInit = {})
   for (let attempt = 0; attempt < 2; attempt++) {
     let r: Response;
     try {
-      r = await fetch(API + path, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000), headers: { ...(init.headers || {}), Authorization: "Bearer " + t.access_token } });
+      r = await platformFetch("integration:google", API + path, { ...init, cache: "no-store", signal: AbortSignal.timeout(20000), headers: { ...(init.headers || {}), Authorization: "Bearer " + t.access_token } });
     } catch {
       throw new HttpError(503, "Google Search Console is tijdelijk niet bereikbaar.");
     }

@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
+import { serverLoader, memoryDb, testSession, verifiedFactor } from "./helpers/server-loader.mjs";
 
 const origin = "https://mafix.test";
 
-function setup(tables, userId = "u1") {
+function setup(tables, userId = "u1", mfa = null) {
   const db = memoryDb(tables);
-  db.auth = { getUser: async () => ({ data: { user: { id: userId, email: "x@example.com" } }, error: null }) };
+  db.auth = { getUser: async () => ({ data: { user: { id: userId, email: "x@example.com", ...(mfa ? { factors: [verifiedFactor] } : {}) } }, error: null }), getSession: async () => testSession(userId, { aal: mfa || "aal1" }) };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     "next/headers": { cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) },
@@ -79,14 +79,20 @@ test("private beta: missing access columns fail closed (no silent access)", asyn
 test("platform admin: only users listed in platform_admins pass", async () => {
   const { load } = setup({ platform_admins: [{ user_id: "staff" }] }, "u1");
   await assert.rejects(load("src/lib/server/access.ts").platformAdmin(), (e) => e.status === 403);
-  const staff = setup({ platform_admins: [{ user_id: "staff" }] }, "staff");
+  const staff = setup({ platform_admins: [{ user_id: "staff" }] }, "staff", "aal2");
   assert.equal((await staff.load("src/lib/server/access.ts").platformAdmin()).user.id, "staff");
+  // Two-step verification is mandatory: without a factor, or before the code, staff get nothing.
+  await assert.rejects(setup({ platform_admins: [{ user_id: "staff" }] }, "staff").load("src/lib/server/access.ts").platformAdmin(), (e) => e.status === 403 && e.access === "mfa_setup_required");
+  await assert.rejects(setup({ platform_admins: [{ user_id: "staff" }] }, "staff", "aal1").load("src/lib/server/access.ts").platformAdmin(), (e) => e.status === 403 && e.access === "mfa_required");
 });
 
 test("Beheer link: /api/admin/me is true only for platform admins, never for workspace owners", async () => {
   const tables = () => ({ platform_admins: [{ user_id: "staff" }], workspace_members: [{ user_id: "owner", workspace_id: "w1", role: "OWNER", created_at: "1" }], workspaces: [{ id: "w1", deleted_at: null, access_status: "approved" }] });
-  const staff = await setup(tables(), "staff").load("src/app/api/admin/me/route.ts").GET();
+  const staff = await setup(tables(), "staff", "aal2").load("src/app/api/admin/me/route.ts").GET();
   assert.deepEqual(await staff.json(), { admin: true });
+  // The link stays visible so staff can set up two-step verification; the admin routes stay closed.
+  const before = await setup(tables(), "staff").load("src/app/api/admin/me/route.ts").GET();
+  assert.deepEqual(await before.json(), { admin: true, mfa: "mfa_setup_required" });
   const owner = await setup(tables(), "owner").load("src/app/api/admin/me/route.ts").GET();
   assert.deepEqual(await owner.json(), { admin: false });
   assert.match(owner.headers.get("cache-control") || "", /no-store/);

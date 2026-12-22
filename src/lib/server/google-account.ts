@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -48,7 +49,7 @@ const providers = SERVICES.map((s) => s.provider);
 
 async function exchange(body: Record<string, string>): Promise<Token> {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, "Google-koppeling vereist configuratie.");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
+  const r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
     method: "POST",
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
@@ -160,7 +161,7 @@ export async function handleGoogleAccount(request: Request, action: string) {
       if (!code || code.length > 4096) return back("error=denied&provider=google");
       const token = await exchange({ code, grant_type: "authorization_code", redirect_uri: redirectUri(), code_verifier: (states[0] as { verifier: string }).verifier });
       const granted = (token.scope || "").split(" ").filter(Boolean);
-      const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
+      const who = await platformFetch("integration:google", "https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
       const account = who?.ok ? await who.json().catch(() => ({})) : {};
       if (typeof account.sub !== "string" || !account.sub || typeof account.email !== "string" || account.email_verified !== true) return back("error=failed&provider=google");
       // Google may leave out the refresh token on repeat consent: reuse ours for the same account.

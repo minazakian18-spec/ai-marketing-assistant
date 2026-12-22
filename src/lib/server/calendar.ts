@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
@@ -72,7 +73,7 @@ async function google<T = Record<string, unknown>>(
   let { token, c } = await connection(ctx.workspaceId, ctx.userId);
   let r: Response;
   const send = () =>
-    fetch(API + path, {
+    platformFetch("integration:google", API + path, {
       ...init,
       signal: AbortSignal.timeout(15000),
       headers: {

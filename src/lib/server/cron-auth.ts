@@ -1,3 +1,4 @@
+import "server-only";
 import { timingSafeEqual } from "node:crypto";
 
 /** True when the request carries "Authorization: Bearer <CRON_SECRET>" (constant-time compare). */

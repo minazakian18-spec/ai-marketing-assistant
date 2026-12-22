@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled, platformFetch } from "./emergency";
 import { HttpError } from "./access";
 import {
   gmailConnection,
@@ -27,6 +28,8 @@ export async function gmailRequest(
         "De Gmail-koppeling is gewijzigd. Laad de Inbox opnieuw.",
       );
   };
+  // Sending is the only write that leaves Mafix here.
+  if (/\/send\b/.test(path)) await assertEnabled("email", workspaceId);
   const current = await gmailConnection(workspaceId);
   check(current);
   const pinned = current.connection_generation;
@@ -40,7 +43,7 @@ export async function gmailRequest(
       );
     let response: Response;
     try {
-      response = await fetch(
+      response = await platformFetch("integration:google", 
         "https://gmail.googleapis.com/gmail/v1/users/me" + path,
         {
           ...init,

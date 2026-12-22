@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Building2, MailPlus, UserCheck } from "lucide-react";
 import { SubpageHeader } from "@/components/page-layout";
+import { TeamMembers } from "@/components/account/team-members";
 
 type Space = { workspace_id: string; role: string; workspaces: { name: string } };
 const ROLE: Record<string, string> = { OWNER: "Eigenaar", ADMIN: "Beheerder", MEMBER: "Lid" };
@@ -14,6 +15,7 @@ export default function TeamPage() {
   const [role, setRole] = useState("MEMBER");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [invited, setInvited] = useState(0);
   const invite = useSearchParams().get("invite");
   useEffect(() => {
     fetch("/api/workspaces")
@@ -105,6 +107,7 @@ export default function TeamPage() {
           )}
         </div>
       </section>
+      <TeamMembers refresh={invited} />
       <form
         className="panel account-panel"
         onSubmit={async (e) => {
@@ -112,6 +115,7 @@ export default function TeamPage() {
           if (await post("/api/team", { email, role })) {
             setMessage("Uitnodiging verstuurd naar " + email + ".");
             setEmail("");
+            setInvited((n) => n + 1);
           }
         }}
       >

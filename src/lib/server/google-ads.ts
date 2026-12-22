@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -34,7 +35,7 @@ const apiVersion = () => process.env.GOOGLE_ADS_API_VERSION || "v26";
 
 async function exchange(body: Record<string, string>): Promise<Token> {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, "Google-koppeling vereist configuratie.");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
+  const r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
     method: "POST",
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
@@ -76,7 +77,7 @@ async function accessibleAccounts(workspaceId: string) {
   const token = await accessToken(workspaceId);
   const h: Record<string, string> = { Authorization: "Bearer " + token };
   if (process.env.GOOGLE_ADS_DEVELOPER_TOKEN) h["developer-token"] = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
-  const r = await fetch(`https://googleads.googleapis.com/${apiVersion()}/customers:listAccessibleCustomers`, { headers: h, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
+  const r = await platformFetch("integration:google", `https://googleads.googleapis.com/${apiVersion()}/customers:listAccessibleCustomers`, { headers: h, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
   if (!r) throw new HttpError(503, "Google Ads is tijdelijk niet bereikbaar.");
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -103,7 +104,7 @@ async function gaql(workspaceId: string, customerId: string, query: string) {
   const rows: Record<string, any>[] = [];
   let pageToken = "";
   for (let i = 0; i < 10; i++) {
-    const r = await fetch(`https://googleads.googleapis.com/${apiVersion()}/customers/${customerId}/googleAds:search`, {
+    const r = await platformFetch("integration:google", `https://googleads.googleapis.com/${apiVersion()}/customers/${customerId}/googleAds:search`, {
       method: "POST",
       headers: h,
       body: JSON.stringify({ query, ...(pageToken ? { pageToken } : {}) }),
@@ -255,7 +256,7 @@ export async function handleGoogleAds(request: Request, action: string) {
       const granted = (token.scope || "").split(" ").filter(Boolean);
       if (!granted.includes(SCOPE)) return back("ads=permission");
       if (!token.refresh_token) return back("ads=offline");
-      const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
+      const who = await platformFetch("integration:google", "https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
       const account = who?.ok ? await who.json().catch(() => ({})) : {};
       if (typeof account.sub !== "string" || typeof account.email !== "string") return back("ads=failed");
       const { error } = await db()

@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled } from "./emergency";
 import { notify } from "./notify";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
@@ -108,6 +109,7 @@ export async function emailImageUrl(workspaceId: string, hero: string) {
 
 /** One test e-mail to the signed-in user's own address. Never to customers. */
 export async function sendTest(o: { workspaceId: string; userId: string; email: string }, campaignId: string) {
+  await assertEnabled("email", o.workspaceId);
   const cap = sendingCapability();
   if (!cap.testReady) throw new HttpError(409, cap.message);
   if (!o.email) throw new HttpError(400, "Je account heeft geen e-mailadres.");
@@ -148,6 +150,7 @@ async function closeInterrupted(run: { id: string; recipients: number }) {
 }
 
 export async function sendCampaign(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation" }, campaignId: string) {
+  await assertEnabled("email", o.workspaceId);
   const cap = sendingCapability();
   if (!cap.ready) throw new HttpError(409, cap.message);
   const { data: existing, error: lookupError } = await db().from("email_campaign_runs").select("id,status,sent,recipients,updated_at").eq("workspace_id", o.workspaceId).eq("campaign_id", campaignId).eq("kind", "send").in("status", ["sending", "sent", "partial"]).limit(1);
@@ -185,6 +188,8 @@ export async function sendCampaign(o: { workspaceId: string; userId: string | nu
     failed = 0,
     unknown = false;
   for (let i = 0; i < list.recipients.length; i += BATCH) {
+    // A running campaign stops at the next batch when sending is switched off.
+    await assertEnabled("email", o.workspaceId);
     const candidates = list.recipients.slice(i, i + BATCH);
     const [blocked, { data: subscribed, error: consentError }] = await Promise.all([
       suppressedEmails(o.workspaceId, candidates.map((r) => r.email)),

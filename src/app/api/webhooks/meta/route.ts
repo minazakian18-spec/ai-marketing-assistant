@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { verifyChallenge, verifyMetaSignature } from "@/lib/inbox/core";
 import { webhookSecrets } from "@/lib/server/meta";
 import { processMetaWebhook } from "@/lib/server/inbox";
+import { isOff } from "@/lib/server/emergency";
 import { recordWebhookDiagnostic } from "@/lib/server/webhook-diagnostics";
 
 // One public webhook for Instagram (Meta).
@@ -56,6 +57,8 @@ export async function POST(request: Request) {
     after(() => recordWebhookDiagnostic("rejected", object, { signature: signature ? "invalid" : "missing" }));
     return new Response(null, { status: 401 });
   }
+  // Switched off (or the switches cannot be read): not accepted, so Meta delivers it again later.
+  if (await isOff("integration:meta")) return new Response(null, { status: 503 });
   after(() => recordWebhookDiagnostic("verified", object, { bytes: raw.length }));
   after(async () => {
     try {

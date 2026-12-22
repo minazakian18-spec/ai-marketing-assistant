@@ -4,6 +4,7 @@ import { gmailRequest } from "./gmail-api";
 import { calendarToken } from "./calendar-credentials";
 import { businessToken, rawReviewsPage } from "./google-business";
 import "server-only";
+import { platformFetch } from "./emergency";
 import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
 import { encrypt, decrypt } from "./crypto";
@@ -38,7 +39,7 @@ export const callback = (provider: Provider) =>
 export async function googleToken(
   body: Record<string, string>,
 ): Promise<Credentials> {
-  const r = await fetch("https://oauth2.googleapis.com/token", {
+  const r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({

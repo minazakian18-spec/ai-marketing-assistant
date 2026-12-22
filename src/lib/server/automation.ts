@@ -1,4 +1,5 @@
 import "server-only";
+import { isOff } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
@@ -255,6 +256,8 @@ export async function runScheduled(now = Date.now(), max = 5, workflows: string[
     const workspaceId = r.workspace_id as string;
     const { data: ws } = await db().from("workspaces").select("deleted_at,access_status").eq("id", workspaceId).maybeSingle();
     if (!ws || ws.deleted_at || (ws.access_status && ws.access_status !== "approved")) continue;
+    // Emergency controls: skip without recording, so nothing counts as handled or failed.
+    if (await isOff(["jobs", r.workflow === "instagram_publish_scheduled" ? "social" : r.workflow === "email_send_scheduled" ? "email" : "reviews"], workspaceId)) continue;
     const data = await readWorkspace(workspaceId);
     if (r.workflow === "instagram_publish_scheduled") {
       // Older than the 6-hour window: never published late on its own. The post

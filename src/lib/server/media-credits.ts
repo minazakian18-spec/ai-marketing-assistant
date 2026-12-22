@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { workspacePlan } from "./plan";
@@ -131,6 +132,7 @@ const RESERVE_ERRORS: [RegExp, number, string][] = [
 
 /** Reserves before the provider is called; throws a clear HttpError when it cannot. */
 export async function reserveCredits(o: { workspaceId: string; jobId: string; credits: number; maxUsd: number }, s: MediaSettings) {
+  await assertEnabled("ai", o.workspaceId);
   const { data, error } = await db().rpc("media_reserve", {
     p_workspace: o.workspaceId,
     p_job: o.jobId,

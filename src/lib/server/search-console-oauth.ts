@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -95,7 +96,7 @@ export async function handleSearchConsoleIntegration(request: Request, action: s
       const token = await exchangeGscToken({ code, grant_type: "authorization_code", redirect_uri: redirectUri(), code_verifier: pending.verifier });
       const granted = (token.scope || "").split(" ").filter(Boolean);
       if (!granted.includes(GSC_SCOPE)) return back("gsc=permission");
-      const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
+      const who = await platformFetch("integration:google", "https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
       const account = who?.ok ? await who.json().catch(() => ({})) : {};
       if (typeof account.sub !== "string" || !account.sub || typeof account.email !== "string" || account.email_verified !== true) return back("gsc=failed");
       const { data: existing, error } = await query();

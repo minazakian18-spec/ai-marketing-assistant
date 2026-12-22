@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { adminClient, appUrl } from "./supabase";
 import { encrypt, decrypt } from "./crypto";
 import { emailProvider } from "./notifications";
@@ -43,7 +44,7 @@ async function refresh(refreshToken: string): Promise<{ ok: true; creds: Creds }
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return { ok: false, reason: "temporary" };
   let r: Response;
   try {
-    r = await fetch("https://oauth2.googleapis.com/token", {
+    r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(15000),

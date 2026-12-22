@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled, platformFetch } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { encrypt, decrypt } from "./crypto";
@@ -94,7 +95,7 @@ export async function exchangeBusinessToken(body: Record<string, string>): Promi
     throw new HttpError(503, "Google-koppeling vereist configuratie.");
   let response: Response;
   try {
-    response = await fetch("https://oauth2.googleapis.com/token", {
+    response = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
@@ -245,7 +246,7 @@ export async function businessRequest(workspaceId: string, url: string, init: Re
   for (let attempt = 0; attempt < 2; attempt++) {
     let response: Response;
     try {
-      response = await fetch(url, {
+      response = await platformFetch("integration:google", url, {
         ...init,
         headers: { ...init.headers, "Content-Type": "application/json", Authorization: "Bearer " + auth.token.access_token },
         cache: "no-store",
@@ -468,6 +469,7 @@ export async function getGoogleReview(workspaceId: string, id: string) {
 
 /** Creates or updates the owner reply; returns Google's accepted reply. */
 export async function putReviewReply(workspaceId: string, id: string, comment: string) {
+  await assertEnabled("reviews", workspaceId);
   const text = comment.replace(/\r\n/g, "\n").trim();
   if (!text || text.length > 4096) throw new HttpError(400, "Schrijf een antwoord van maximaal 4.096 tekens.");
   const s = await selected(workspaceId);

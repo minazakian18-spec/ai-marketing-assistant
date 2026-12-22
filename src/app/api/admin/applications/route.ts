@@ -27,7 +27,7 @@ const input = z.object({
 export async function PATCH(request: Request) {
   try {
     sameOrigin(request);
-    const { user } = await platformAdmin();
+    const { user } = await platformAdmin({ sensitive: true });
     await limited("admin-write:" + user.id, 30);
     const body = input.parse(await request.json());
     return NextResponse.json(await actOnApplication(body.id, body.action, user.id, { note: body.note, reason: body.reason }));

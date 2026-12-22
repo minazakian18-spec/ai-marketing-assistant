@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { encrypt, decrypt } from "./crypto";
@@ -24,7 +25,7 @@ export async function exchangeGmailToken(
     throw new HttpError(503, "Google-koppeling vereist configuratie.");
   let response: Response;
   try {
-    response = await fetch("https://oauth2.googleapis.com/token", {
+    response = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(15000),

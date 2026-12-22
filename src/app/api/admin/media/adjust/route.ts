@@ -7,7 +7,7 @@ import { adjustCredits } from "@/lib/server/media-credits";
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const { user } = await platformAdmin();
+    const { user } = await platformAdmin({ sensitive: true });
     await limited("admin-media-adjust:" + user.id, 20);
     const body = (await request.json().catch(() => ({}))) as { workspaceId?: string; amount?: number; note?: string };
     if (!/^[0-9a-f-]{36}$/.test(String(body.workspaceId))) throw new HttpError(400, "Kies een werkruimte.");

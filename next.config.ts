@@ -20,18 +20,24 @@ const legalRoutes: [string, string][] = [
 ];
 
 // Security headers on every response. Framing only by Mafix itself (no
-// clickjacking); HTTPS remembered for a year.
+// clickjacking); HTTPS remembered for a year. Pages get the full Content
+// Security Policy with a nonce from src/proxy.ts; the one here is for files.
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; upgrade-insecure-requests" },
+  { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests" },
+  // Popups Mafix opens itself (Google, Meta) keep working; other sites get no handle on Mafix windows.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Source maps are never published.
+  productionBrowserSourceMaps: false,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

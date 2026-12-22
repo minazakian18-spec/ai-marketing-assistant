@@ -1,4 +1,5 @@
 import "server-only";
+import { assertEnabled } from "./emergency";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
@@ -276,6 +277,7 @@ export async function metered<T>(
   requestKey?: string | null,
   preloadedPlan?: Awaited<ReturnType<typeof workspacePlan>>,
 ): Promise<T> {
+  await assertEnabled("ai", auth.workspaceId);
   const db = adminClient();
   const l = limits();
   const day = new Date(Date.now() - 86_400_000).toISOString();

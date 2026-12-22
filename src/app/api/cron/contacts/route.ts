@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/server/cron-auth";
+import { isOff } from "@/lib/server/emergency";
 import { runDueSources } from "@/lib/server/contact-sync";
 
 // Contact sources: call every hour (Hostinger cron) with
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   if (!cronAuthorized(request)) return NextResponse.json({ error: "Niet toegestaan." }, { status: 401 });
+  if (await isOff("jobs")) return NextResponse.json({ paused: true });
   try {
     return NextResponse.json(await runDueSources());
   } catch {

@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -24,7 +25,7 @@ const ctx = (ws: string) => ws + ":" + PROVIDER;
 
 async function exchange(body: Record<string, string>): Promise<Token> {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, "Google-koppeling vereist configuratie.");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
+  const r = await platformFetch("integration:google", "https://oauth2.googleapis.com/token", {
     method: "POST",
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
@@ -64,7 +65,7 @@ async function accessToken(workspaceId: string) {
 /** Calls a Google Analytics API with the stored token; maps errors to plain Dutch. */
 async function gaFetch(workspaceId: string, url: string, body?: object) {
   const token = await accessToken(workspaceId);
-  const r = await fetch(url, {
+  const r = await platformFetch("integration:google", url, {
     method: body ? "POST" : "GET",
     headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -189,7 +190,7 @@ export async function handleGoogleAnalytics(request: Request, action: string) {
       const granted = (token.scope || "").split(" ").filter(Boolean);
       if (!granted.includes(SCOPE)) return back("ga=permission");
       if (!token.refresh_token) return back("ga=offline");
-      const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
+      const who = await platformFetch("integration:google", "https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + token.access_token }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
       const account = who?.ok ? await who.json().catch(() => ({})) : {};
       if (typeof account.sub !== "string" || typeof account.email !== "string") return back("ga=failed");
       const { error } = await db()

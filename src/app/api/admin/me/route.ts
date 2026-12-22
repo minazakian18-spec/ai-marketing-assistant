@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { platformAdmin } from "@/lib/server/access";
+import { MfaRequiredError, platformAdmin } from "@/lib/server/access";
 
 // Whether the signed-in user is Mafix staff (public.platform_admins), using
 // the same server check as every /api/admin route. Only drives the visibility
@@ -9,7 +9,9 @@ export async function GET() {
   try {
     await platformAdmin();
     return NextResponse.json({ admin: true }, { headers });
-  } catch {
+  } catch (e) {
+    // Staff without (completed) two-step verification: show the link, so they can set it up.
+    if (e instanceof MfaRequiredError) return NextResponse.json({ admin: true, mfa: e.access }, { headers });
     return NextResponse.json({ admin: false }, { headers });
   }
 }

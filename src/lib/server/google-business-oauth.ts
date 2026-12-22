@@ -1,4 +1,5 @@
 import "server-only";
+import { platformFetch } from "./emergency";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -140,7 +141,7 @@ export async function handleBusinessIntegration(request: Request, action: string
       const token = await exchangeBusinessToken({ code, grant_type: "authorization_code", redirect_uri: redirectUri(), code_verifier: pending.verifier });
       const granted = (token.scope || "").split(" ").filter(Boolean);
       if (!granted.includes(GBP_MANAGE)) return back("error=permission&provider=" + provider);
-      const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      const who = await platformFetch("integration:google", "https://openidconnect.googleapis.com/v1/userinfo", {
         headers: { Authorization: "Bearer " + token.access_token },
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
