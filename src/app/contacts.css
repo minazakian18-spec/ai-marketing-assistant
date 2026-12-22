@@ -928,6 +928,9 @@
 
 /* Table */
 .app-shell .main-shell .ct-scroll {
+  /* position: relative keeps absolutely positioned children (sr-only labels)
+     inside the scroll box, so they never widen the page. */
+  position: relative;
   overflow-x: auto;
 }
 .app-shell .main-shell .ct-table {
