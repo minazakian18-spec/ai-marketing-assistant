@@ -8,7 +8,7 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Planner voor ingeplande posts en e-mails betrouwbaar gemaakt (22 december 2026, branch `fix/planner-ingepland`; lokaal gecommit, niet live):** geen migratie, geen nieuwe dependencies. **De planner draait pas als de eigenaar `CRON_SECRET` en de cron jobs in Hostinger instelt** (stappen in `docs/LIVEGANG-LOKAAL.md`).
+- **Planner voor ingeplande posts en e-mails betrouwbaar gemaakt (22 december 2026, branch `fix/planner-ingepland`; gepusht naar `main` op 22 december 2026):** geen migratie, geen nieuwe dependencies. **De planner draait pas als de eigenaar `CRON_SECRET` en de cron jobs in Hostinger instelt** (stappen in `docs/LIVEGANG-LOKAAL.md`).
   - **Was:** maximaal 5 berichten per ronde voor alle klanten samen; een fout bij één klant stopte de hele ronde; een mislukte post werd zes uur lang elke 5 minuten opnieuw geprobeerd, met telkens een melding; te late e-mails bleven "Ingepland".
   - **Nu (`runScheduled()` in `src/lib/server/automation.ts`):** maximaal 5 per klant per automatisering, elke klant staat los van de rest, posts en e-mails vóór reviews, na 4 minuten stopt de ronde en gaat de volgende verder bij een andere klant.
   - **Mislukt:** opnieuw na 15 en na 60 minuten, daarna "Gemist" met de oorzaak en één melding. Fouten die niet vanzelf overgaan (400) stoppen meteen. Is onduidelijk of iets al online staat of verstuurd is (`CheckFirstError` in `src/lib/server/attempt.ts`), dan probeert Mafix het nooit zelf opnieuw.
