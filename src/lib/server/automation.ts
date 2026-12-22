@@ -2,6 +2,8 @@ import "server-only";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
+import { markMissed, openWorkspaces } from "./workspace-access";
+import { plannedBefore } from "../access-state";
 import { publishCapability, publishPost } from "./instagram-publish";
 import { facebookCapability } from "./facebook-page";
 import { platformsLabel, postPlatforms } from "../social-platforms";
@@ -138,7 +140,7 @@ export function reviewRules(ws: { review?: unknown }): ReplyRules & { tone?: str
 /** nextRun: whether the next scheduler run would act on it (at most REPLIES_PER_RUN AI replies or drafts per run). */
 export type ReviewDryRunItem = { reviewId: string; rating: number | null; action: "auto" | "draft" | "manual" | "skip"; reason: string; nextRun: boolean };
 
-export async function autoReplyReviews(o: { workspaceId: string; userId: string | null; dryRun?: ReviewDryRunItem[] }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
+export async function autoReplyReviews(o: { workspaceId: string; userId: string | null; accessSince?: number | null; dryRun?: ReviewDryRunItem[] }, ws: { review?: unknown; profile?: unknown }, limit = REPLIES_PER_RUN) {
   const workflow = "review_auto_reply";
   // No active plan (ended, or trial month over): no AI. Nothing is recorded, so
   // these reviews are still handled once the customer has a plan again.
@@ -167,6 +169,8 @@ export async function autoReplyReviews(o: { workspaceId: string; userId: string 
     since = Date.now();
     if (!o.dryRun) await record(o.workspaceId, workflow, "skipped", SINCE, "Startmoment: alleen reviews van na dit moment worden automatisch behandeld.");
   }
+  // Reviews from a period without access stay with the owner.
+  since = Math.max(since, o.accessSince || 0);
   page = { ...page, reviews: page.reviews.filter((r) => Date.parse(r.createTime) >= since) };
   // Reviews Mafix already handled (any status), looked up by id: not limited to
   // the latest run history, so a handled review never costs AI credits twice.
@@ -238,12 +242,13 @@ export async function dryRunReviewReplies() {
   const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,updated_by").eq("enabled", true).eq("workflow", "review_auto_reply").limit(500);
   if (error) throw new HttpError(503, "Automatiseringen zijn nog niet ingericht.");
   const out: { workspaceId: string; owner: boolean; items: ReviewDryRunItem[] }[] = [];
+  const open = await openWorkspaces((rows || []).map((r) => r.workspace_id as string));
   for (const r of rows || []) {
     const workspaceId = r.workspace_id as string;
-    const { data: ws } = await db().from("workspaces").select("deleted_at,access_status").eq("id", workspaceId).maybeSingle();
-    if (!ws || ws.deleted_at || (ws.access_status && ws.access_status !== "approved")) continue;
+    const access = open.get(workspaceId);
+    if (!access) continue;
     const items: ReviewDryRunItem[] = [];
-    await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, dryRun: items }, await readWorkspace(workspaceId));
+    await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, accessSince: access.since, dryRun: items }, await readWorkspace(workspaceId));
     out.push({ workspaceId, owner: !!r.updated_by, items });
   }
   return { dryRun: true, workspaces: out };
@@ -253,13 +258,19 @@ export async function runScheduled(now = Date.now(), max = 5, workflows: string[
   if (!workflows.length) return { processed: 0 };
   const { data: rows, error } = await db().from("automation_permissions").select("workspace_id,workflow,updated_by").eq("enabled", true).in("workflow", workflows).limit(500);
   if (error) throw new HttpError(503, "Automatiseringen zijn nog niet ingericht.");
+  const open = await openWorkspaces((rows || []).map((r) => r.workspace_id as string));
   let done = 0;
   for (const r of rows || []) {
     if (done >= max) break;
     const workspaceId = r.workspace_id as string;
-    const { data: ws } = await db().from("workspaces").select("deleted_at,access_status").eq("id", workspaceId).maybeSingle();
-    if (!ws || ws.deleted_at || (ws.access_status && ws.access_status !== "approved")) continue;
+    const access = open.get(workspaceId);
+    if (!access) continue;
+    // Planned while there was no access: never sent afterwards, also not within
+    // the 6-hour window. Normally already marked when access was given again.
+    const since = access.since || 0;
+    if (since) await markMissed(workspaceId, since).catch(() => null);
     const data = await readWorkspace(workspaceId);
+    const due = <T extends { status: string; date: string }>(items: T[]) => dueItems(items, now).filter((i) => !plannedBefore(i, since));
     if (r.workflow === "instagram_publish_scheduled") {
       // Older than the 6-hour window: never published late on its own. The post
       // becomes "failed" with a clear reason, so the owner can post it now or
@@ -272,7 +283,7 @@ export async function runScheduled(now = Date.now(), max = 5, workflows: string[
         })).catch(() => null);
         for (const id of tooLate) await record(workspaceId, r.workflow, "failed", id, "Gemist: het geplande moment is voorbij.");
       }
-      for (const p of dueItems((data.posts || []) as Post[], now)) {
+      for (const p of due((data.posts || []) as Post[])) {
         if (done++ >= max) break;
         try {
           const res = await publishPost({ workspaceId, userId: null, trigger: "automation" }, p.id);
@@ -283,7 +294,7 @@ export async function runScheduled(now = Date.now(), max = 5, workflows: string[
         }
       }
     } else if (r.workflow === "email_send_scheduled") {
-      for (const c of dueItems(((data.email as { campaigns?: EmailCampaign[] })?.campaigns || []) as EmailCampaign[], now)) {
+      for (const c of due(((data.email as { campaigns?: EmailCampaign[] })?.campaigns || []) as EmailCampaign[])) {
         if (done++ >= max) break;
         try {
           const res = await sendCampaign({ workspaceId, userId: null, trigger: "automation" }, c.id);
@@ -293,7 +304,7 @@ export async function runScheduled(now = Date.now(), max = 5, workflows: string[
         }
       }
     } else if (r.workflow === "review_auto_reply") {
-      done += await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null }, data, Math.min(REPLIES_PER_RUN, max - done));
+      done += await autoReplyReviews({ workspaceId, userId: (r.updated_by as string | null) || null, accessSince: access.since }, data, Math.min(REPLIES_PER_RUN, max - done));
     }
   }
   return { processed: Math.min(done, max) };

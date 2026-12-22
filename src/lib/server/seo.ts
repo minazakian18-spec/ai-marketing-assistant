@@ -1,4 +1,5 @@
 import "server-only";
+import { withAccess } from "./workspace-access";
 import { randomBytes } from "node:crypto";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
@@ -567,8 +568,8 @@ export async function dueSites(limit = 3) {
     .neq("schedule", "off")
     .lte("next_scan_at", new Date().toISOString())
     .order("next_scan_at", { ascending: true })
-    .limit(limit);
+    .limit(500);
   if (error) throw error;
-  return ((data || []) as SiteRow[]).filter((s) => s.verified_at);
+  return (await withAccess(((data || []) as SiteRow[]).filter((s) => s.verified_at))).slice(0, limit);
 }
 

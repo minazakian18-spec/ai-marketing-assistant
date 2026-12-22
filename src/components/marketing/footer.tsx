@@ -17,7 +17,7 @@ const columns = [
     links: [
       ["/login", "Inloggen"],
       ["/demo", "Demo aanvragen"],
-      ["/aanvragen", "Account aanvragen"],
+      ["/aanvragen", "Toegang aanvragen"],
     ],
   },
   {

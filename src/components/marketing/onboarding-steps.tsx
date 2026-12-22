@@ -34,7 +34,7 @@ export function OnboardingSteps() {
         </Reveal>
         <Reveal delay={300}>
           <p className="mkt-onboarding-note">
-            Mafix is in besloten beta: je betaalt nu niets. <Link href="/aanvragen">Account aanvragen</Link>
+            Mafix is in besloten beta: je betaalt nu niets. <Link href="/aanvragen">Toegang aanvragen</Link>
           </p>
         </Reveal>
       </div>

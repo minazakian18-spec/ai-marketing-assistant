@@ -3,9 +3,10 @@
 // enforces them) and the admin page (which only shows allowed actions).
 //
 // Order (see docs/LAUNCH-READINESS.md): the owner reviews BEFORE any payment,
-// so rejected applicants never pay and need no refund. Activation always
-// needs an administrator, and a completed demo (or an explicit demo
-// confirmation by the administrator).
+// so rejected applicants never pay and need no refund. An application never
+// changes access: anyone can send one with someone else's e-mail address. The
+// administrator gives access on the customer's account (set_workspace_access);
+// open applications of that account then become "active".
 
 export const APPLICATION_STATUSES = [
   "demo_requested",
@@ -42,25 +43,15 @@ export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
 };
 
 // Administrator actions. Each names the target status and its preconditions.
-export type AdminAction = "complete_demo" | "approve" | "confirm_payment_manually" | "waive_payment" | "activate" | "reject" | "suspend" | "reopen";
+export type AdminAction = "complete_demo" | "approve" | "confirm_payment_manually" | "waive_payment" | "reject" | "reopen";
 export const ACTION_LABEL: Record<AdminAction, string> = {
   complete_demo: "Demo gehouden",
   approve: "Goedkeuren",
   confirm_payment_manually: "Betaling handmatig bevestigen",
   waive_payment: "Zonder online betaling (pilot/factuur)",
-  activate: "Account activeren",
   reject: "Afwijzen",
-  suspend: "Pauzeren",
   reopen: "Opnieuw beoordelen",
 };
-
-// The public form marks a request for the free trial month at the start of the
-// message. Anyone can send that form with any e-mail address, so the marker
-// means nothing until an administrator has linked the application to a
-// workspace (account_applications.workspace_id).
-const TRIAL_MARKER = "[Aanvraag gratis proefmaand (30 dagen)]";
-export const trialMessage = (message?: string) => `${TRIAL_MARKER}${message ? " " + message : ""}`.slice(0, 2000);
-export const isTrialMessage = (message?: string | null) => !!message?.startsWith(TRIAL_MARKER);
 
 type App = { status: ApplicationStatus; payment_status: PaymentStatus; demo_completed_at: string | null };
 type Rule = { from: ApplicationStatus[]; to: ApplicationStatus; payment?: PaymentStatus; check?: (a: App) => string | null };
@@ -76,13 +67,7 @@ const RULES: Record<AdminAction, Rule> = {
   // Only for payments received outside Mafix (bank transfer); audited.
   confirm_payment_manually: { from: ["awaiting_payment"], to: "payment_confirmed", payment: "paid" },
   waive_payment: { from: ["awaiting_payment"], to: "payment_confirmed", payment: "waived" },
-  activate: {
-    from: ["payment_confirmed"],
-    to: "active",
-    check: (a) => (a.payment_status === "paid" || a.payment_status === "waived" ? null : "Activeren kan pas na een bevestigde betaling of een vrijstelling."),
-  },
   reject: { from: ["demo_requested", "demo_completed", "application_pending", "awaiting_payment"], to: "rejected" },
-  suspend: { from: ["active"], to: "suspended" },
   reopen: { from: ["rejected", "suspended"], to: "application_pending" },
 };
 

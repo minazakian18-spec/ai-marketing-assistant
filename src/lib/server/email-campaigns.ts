@@ -5,6 +5,7 @@ import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
 import { emailHash, suppressedEmails, unsubscribeToken } from "./newsletter";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
+import { requireAccess } from "./workspace-access";
 import { normalizeEmail } from "../newsletter";
 import { campaignRecipients, renderCampaignEmail, type AudienceContact } from "../email-send";
 import { mediaIdOf } from "../media-ref";
@@ -150,6 +151,7 @@ async function closeInterrupted(run: { id: string; recipients: number }) {
 export async function sendCampaign(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation" }, campaignId: string) {
   const cap = sendingCapability();
   if (!cap.ready) throw new HttpError(409, cap.message);
+  await requireAccess(o.workspaceId);
   const { data: existing, error: lookupError } = await db().from("email_campaign_runs").select("id,status,sent,recipients,updated_at").eq("workspace_id", o.workspaceId).eq("campaign_id", campaignId).eq("kind", "send").in("status", ["sending", "sent", "partial"]).limit(1);
   if (lookupError) throw new HttpError(503, "De vorige verzending kon niet worden gecontroleerd.");
   if (existing?.[0]?.status === "sending") {

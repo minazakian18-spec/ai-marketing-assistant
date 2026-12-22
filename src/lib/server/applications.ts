@@ -1,8 +1,9 @@
 import "server-only";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
-import { isTrialMessage, transition, type AdminAction, type ApplicationStatus, type PaymentStatus } from "../applications";
+import { transition, type AdminAction, type ApplicationStatus, type PaymentStatus } from "../applications";
 import { sendTemplate } from "./email";
+import { accessState, type AccessState } from "../access-state";
 
 // Demo requests and account applications (migration 202610140001).
 // Public submissions never create accounts or grant access; only a platform
@@ -65,8 +66,7 @@ async function event(applicationId: string, from: string | null, to: string, act
  * Public demo request or application. One open record per e-mail address: a
  * later application continues an earlier demo request. The response never
  * reveals whether the address was already known. The sender is not verified, so
- * a record that is linked to a workspace is never changed here, and a record
- * that was already approved keeps its trial choice.
+ * a record that is linked to a workspace is never changed here.
  */
 export async function submitApplication(input: ApplicationInput) {
   const email = input.email.trim().toLowerCase();
@@ -81,7 +81,7 @@ export async function submitApplication(input: ApplicationInput) {
   };
   const { data: existing, error } = await db()
     .from("account_applications")
-    .select("id,status,plan,message")
+    .select("id,status,plan")
     .eq("email", email)
     .in("status", OPEN)
     .is("workspace_id", null)
@@ -89,13 +89,11 @@ export async function submitApplication(input: ApplicationInput) {
     .limit(1);
   check(error, "Je aanvraag kon niet worden verwerkt.");
   const now = new Date().toISOString();
-  const prev = existing?.[0] as { id: string; status: ApplicationStatus; plan: string | null; message: string | null } | undefined;
+  const prev = existing?.[0] as { id: string; status: ApplicationStatus; plan: string | null } | undefined;
 
   if (prev) {
     // A demo request followed by an application continues the same record.
     const next: ApplicationStatus = input.kind === "application" && (prev.status === "demo_requested" || prev.status === "demo_completed") ? "application_pending" : prev.status;
-    const reviewed = prev.status === "awaiting_payment" || prev.status === "payment_confirmed";
-    if (reviewed && isTrialMessage(prev.message) !== isTrialMessage(fields.message)) fields.message = prev.message;
     const { error: e } = await db()
       .from("account_applications")
       .update({ ...fields, plan: input.plan || prev.plan, status: next, status_at: next === prev.status ? undefined : now, updated_at: now })
@@ -125,56 +123,63 @@ export async function listApplications() {
     ? await db().from("account_application_events").select("application_id,from_status,to_status,note,created_at").in("application_id", ids).order("created_at", { ascending: true }).limit(3000)
     : { data: [], error: null };
   check(e, "De geschiedenis kon niet worden geladen.");
-  return (data || []).map((a) => ({ ...(a as ApplicationRow), events: (events || []).filter((ev) => ev.application_id === a.id) }));
+  const accounts = await accountsByEmail((data || []).map((a) => String(a.email).toLowerCase()));
+  return (data || []).map((a) => ({ ...(a as ApplicationRow), account: accounts.get(String(a.email).toLowerCase()) || null, events: (events || []).filter((ev) => ev.application_id === a.id) }));
 }
 
-// Finds the existing Mafix account (and its own workspace) for an e-mail.
-async function ownerWorkspace(email: string): Promise<string | null> {
-  for (let page = 1; page <= 20; page++) {
+// The Mafix account behind each address (own workspace and its access). Only for
+// the administrator's overview: the address on an application is not verified,
+// so this never decides anything.
+async function accountsByEmail(emails: string[]) {
+  const wanted = new Set(emails);
+  const users = new Map<string, string>();
+  for (let page = 1; wanted.size && page <= 20; page++) {
     const { data, error } = await db().auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new HttpError(503, "Accounts konden niet worden gecontroleerd.");
-    const user = data.users.find((u) => (u.email || "").toLowerCase() === email);
-    if (user) {
-      const { data: m, error: me } = await db().from("workspace_members").select("workspace_id").eq("user_id", user.id).eq("role", "OWNER").order("created_at").limit(1);
-      check(me, "Accounts konden niet worden gecontroleerd.");
-      return (m?.[0]?.workspace_id as string) || null;
-    }
+    for (const u of data.users) if (wanted.has((u.email || "").toLowerCase())) users.set(u.id, u.email!.toLowerCase());
     if (data.users.length < 1000) break;
   }
-  return null;
-}
-
-// True until an administrator has decided about access for the first time.
-// Every decision sets access_changed_at; a new sign-up leaves it empty.
-async function neverDecided(workspaceId: string) {
-  const { data, error } = await db().from("workspaces").select("access_changed_at").eq("id", workspaceId).maybeSingle();
-  check(error, "De werkruimte kon niet worden gecontroleerd.");
-  return !!data && !data.access_changed_at;
+  const out = new Map<string, { workspaceId: string; state: AccessState }>();
+  if (!users.size) return out;
+  const { data: owners, error: oe } = await db().from("workspace_members").select("workspace_id,user_id").eq("role", "OWNER").in("user_id", [...users.keys()]);
+  check(oe, "Accounts konden niet worden gecontroleerd.");
+  if (!owners?.length) return out;
+  const { data: spaces, error: we } = await db().from("workspaces").select("id,access_status,access_until").in("id", owners.map((o) => o.workspace_id as string)).is("deleted_at", null);
+  check(we, "Accounts konden niet worden gecontroleerd.");
+  for (const s of spaces || []) {
+    const owner = owners.find((o) => o.workspace_id === s.id);
+    if (owner) out.set(users.get(owner.user_id as string)!, { workspaceId: s.id as string, state: accessState(s) });
+  }
+  return out;
 }
 
 /**
- * Call before approving a workspace directly from the customer list. Links the
- * owner's open trial application, so the customer first starts the trial
- * month. Only at the very first decision: a customer who already had access
- * can never be stopped by an application that someone else sent.
+ * After the administrator gave or refused access: the open applications of the
+ * account's own (confirmed) address follow that decision. Never the other way
+ * around.
  */
-export async function linkTrialApplication(workspaceId: string) {
-  if (!(await neverDecided(workspaceId))) return;
+export async function closeApplications(workspaceId: string, decision: "approved" | "rejected", actorId: string) {
   const { data: owner, error } = await db().from("workspace_members").select("user_id").eq("workspace_id", workspaceId).eq("role", "OWNER").order("created_at").limit(1);
   check(error, "De eigenaar kon niet worden gecontroleerd.");
   if (!owner?.[0]) return;
-  const { data: account, error: ae } = await db().auth.admin.getUserById(owner[0].user_id as string);
-  if (ae) throw new HttpError(503, "De eigenaar kon niet worden gecontroleerd.");
-  const email = account?.user?.email?.toLowerCase();
-  if (!email) return;
-  const { data: open, error: oe } = await db().from("account_applications").select("id,message").eq("email", email).in("status", OPEN).is("workspace_id", null).order("created_at", { ascending: false }).limit(1);
+  const { data: account } = await db().auth.admin.getUserById(owner[0].user_id as string);
+  const user = account?.user;
+  if (!user?.email || !user.email_confirmed_at) return;
+  const email = user.email.toLowerCase();
+  const { data: open, error: oe } = await db().from("account_applications").select("id,status,name,company,plan").eq("email", email).in("status", OPEN).order("created_at", { ascending: false });
   check(oe, "De aanvraag kon niet worden gecontroleerd.");
-  if (!open?.[0] || !isTrialMessage(open[0].message as string | null)) return;
-  const { error: le } = await db().from("account_applications").update({ workspace_id: workspaceId }).eq("id", open[0].id);
-  check(le, "De aanvraag kon niet worden gekoppeld.");
+  const now = new Date().toISOString();
+  const to: ApplicationStatus = decision === "approved" ? "active" : "rejected";
+  for (const a of open || []) {
+    const { error: ue } = await db().from("account_applications").update({ status: to, status_at: now, updated_at: now, reviewed_by: actorId, reviewed_at: now, workspace_id: workspaceId }).eq("id", a.id).eq("status", a.status);
+    check(ue, "De aanvraag kon niet worden bijgewerkt.");
+    await event(a.id as string, a.status as string, to, actorId, decision === "approved" ? "Toegang gegeven" : "Toegang geweigerd");
+  }
+  const latest = open?.[0];
+  if (latest && decision === "approved") await notify("account_activated", { id: latest.id as string, email, name: latest.name as string, company: latest.company as string, plan: latest.plan as string | null });
 }
 
-/** Administrator action on an application (platformAdmin checked by the caller). */
+/** Administrator action on an application (platformAdmin checked by the caller). Never changes access. */
 export async function actOnApplication(id: string, action: AdminAction, actorId: string, opts: { note?: string; reason?: string } = {}) {
   const { data: app, error } = await db().from("account_applications").select("*").eq("id", id).maybeSingle();
   check(error, "De aanvraag kon niet worden geladen.");
@@ -191,31 +196,13 @@ export async function actOnApplication(id: string, action: AdminAction, actorId:
   if (action === "reject") change.rejection_reason = (opts.reason || "").slice(0, 500) || null;
   if (action === "reopen") change.rejection_reason = null;
 
-  // Access follows the application: activation approves the customer's own
-  // workspace; suspension pauses it. Both require an existing account.
-  let workspaceId = a.workspace_id;
-  if (action === "activate" || action === "suspend") {
-    workspaceId ??= await ownerWorkspace(a.email);
-    if (!workspaceId)
-      throw new HttpError(409, "Er bestaat nog geen Mafix-account met dit e-mailadres. Vraag de klant eerst een account aan te maken; daarna kun je activeren.");
-    // A trial application is only linked at the first decision about access;
-    // otherwise it would stop a customer who already has access.
-    if (a.workspace_id || !isTrialMessage(a.message) || (await neverDecided(workspaceId))) change.workspace_id = workspaceId;
-  }
-
   const { data: updated, error: ue } = await db().from("account_applications").update(change).eq("id", id).eq("status", a.status).select("id").maybeSingle();
   check(ue, "Opslaan is niet gelukt.");
   if (!updated) throw new HttpError(409, "Deze aanvraag is intussen gewijzigd. Vernieuw de pagina.");
 
-  if (workspaceId && (action === "activate" || action === "suspend")) {
-    const access = action === "activate" ? "approved" : "suspended";
-    const { error: we } = await db().from("workspaces").update({ access_status: access, access_changed_at: now }).eq("id", workspaceId).is("deleted_at", null);
-    if (we) throw new HttpError(503, "De toegang van de werkruimte kon niet worden aangepast.");
-    await db().from("audit_logs").insert({ workspace_id: workspaceId, actor_id: actorId, event: "application_" + action });
-  }
   await event(id, a.status, t.to, actorId, opts.note || (action === "reject" ? opts.reason : undefined));
 
-  const template = action === "approve" ? "application_approved" : action === "reject" ? "application_rejected" : action === "activate" ? "account_activated" : null;
+  const template = action === "approve" ? "application_approved" : action === "reject" ? "application_rejected" : null;
   if (template) await notify(template, { id, email: a.email, name: a.name, company: a.company, plan: a.plan, reason: change.rejection_reason as string | null });
   return { id, status: t.to };
 }

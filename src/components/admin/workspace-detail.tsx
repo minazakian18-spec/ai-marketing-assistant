@@ -4,6 +4,8 @@ import { Check, Plus, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { BRAND_LABEL, type Brand } from "@/components/brand-icon";
+import type { AccessState } from "@/lib/access-state";
+import { ACCESS_LABEL, ACCESS_TONE } from "./access-label";
 
 // One customer in /beheer: subscription and price, AI tokens, invoices
 // (marked paid by hand), integrations, team and recent events.
@@ -12,14 +14,16 @@ type Invoice = { id: string; period: string; amountCents: number; status: "open"
 type Detail = {
   id: string;
   name: string;
-  status: "pending" | "approved" | "suspended";
+  state: AccessState;
+  lastDay: string | null;
+  ownAccount: boolean;
   createdAt: string;
   aiLimit: number | null;
   priceCents: number | null;
   note: string;
   subscription: { plan: string | null; state: string; interval: string | null; periodEnd: string | null; viaStripe: boolean };
   usage: { tokens: number; costUsd: number; requests: number };
-  members: { email: string; role: string; lastSignIn: string | null }[];
+  members: { userId: string; access: string; confirmed: boolean; email: string; role: string; lastSignIn: string | null }[];
   integrations: { provider: string; status: string; name: string | null; updatedAt: string }[];
   invoices: Invoice[] | null;
   events: { event: string; at: string }[];
@@ -44,7 +48,13 @@ const EVENT: Record<string, string> = {
   invoice_void: "Factuur vervallen",
   invoice_deleted: "Factuur verwijderd",
   beta_access_approved: "Toegang goedgekeurd",
-  beta_access_suspended: "Toegang gepauzeerd",
+  beta_access_suspended: "Toegang ingetrokken",
+  beta_access_rejected: "Toegang geweigerd",
+  access_until_changed: "Einddatum aangepast",
+  member_joined: "Collega heeft uitnodiging geaccepteerd",
+  member_access_approved: "Collega toegang gegeven",
+  member_access_rejected: "Collega geweigerd",
+  member_access_suspended: "Toegang collega ingetrokken",
   beta_access_pending: "Terug naar wachten",
 };
 const eventLabel = (e: string) => EVENT[e] || (e.startsWith("plan_set_") ? "Abonnement gezet op " + (PLANS[e.slice(9) as keyof typeof PLANS]?.name || "beta") : e.replace(/_/g, " "));
@@ -57,6 +67,7 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
   const [busy, setBusy] = useState("");
   const [tab, setTab] = useState<"abonnement" | "facturen" | "activiteit">("abonnement");
   const [form, setForm] = useState({ plan: "", price: "", tokens: "", note: "" });
+  const [until, setUntil] = useState("");
   const [invoice, setInvoice] = useState({ period: thisMonth(), amount: "" });
 
   const load = useCallback(async () => {
@@ -64,6 +75,7 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
     const b = await r.json().catch(() => ({}));
     if (!r.ok) return setError(b.error || "Laden is niet gelukt.");
     setD(b);
+    setUntil(b.lastDay || "");
     setForm({ plan: b.subscription.plan || "", price: b.priceCents == null ? "" : String(b.priceCents / 100).replace(".", ","), tokens: b.aiLimit == null ? "" : String(b.aiLimit), note: b.note || "" });
     setInvoice((v) => ({ ...v, amount: v.amount || (b.priceCents != null ? String(b.priceCents / 100).replace(".", ",") : "") }));
   }, [id]);
@@ -105,6 +117,35 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
     void send("/api/admin/workspaces", "PATCH", patch, "save");
   }
 
+  function access(status: "approved" | "rejected" | "suspended") {
+    if (!d) return;
+    if (status === "suspended" && !window.confirm(`Toegang van ${d.name} intrekken? De app, de AI en alle ingeplande posts en e-mails stoppen direct. Er wordt niets verwijderd.`)) return;
+    if (status === "rejected" && !window.confirm(`${d.name} geen toegang geven?`)) return;
+    void send("/api/admin/workspaces", "PATCH", { id, status, lastDay: status === "approved" ? until || null : null }, "status");
+  }
+  const setMember = (userId: string, status: "approved" | "rejected" | "suspended") => void send("/api/admin/workspaces", "PATCH", { id, member: { userId, status } }, userId);
+  const member = (m: Detail["members"][number]) =>
+    m.role === "OWNER" ? null : (
+      <span className="adm-inv-actions">
+        {m.access !== "approved" && (
+          <button type="button" className="button secondary" disabled={!!busy} onClick={() => setMember(m.userId, "approved")}>
+            Toegang geven
+          </button>
+        )}
+        {m.access === "pending" && (
+          <button type="button" className="button secondary" disabled={!!busy} onClick={() => setMember(m.userId, "rejected")}>
+            Weigeren
+          </button>
+        )}
+        {m.access === "approved" && (
+          <button type="button" className="button secondary" disabled={!!busy} onClick={() => window.confirm(`Toegang van ${m.email} intrekken?`) && setMember(m.userId, "suspended")}>
+            Intrekken
+          </button>
+        )}
+      </span>
+    );
+  const waiting = d?.members.filter((m) => m.access === "pending") || [];
+
   const planPrice = form.plan ? PLANS[form.plan as keyof typeof PLANS]?.monthlyPrice : undefined;
   const open = d?.invoices?.filter((i) => i.status === "open" || i.status === "overdue") || [];
 
@@ -134,17 +175,43 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
         {d && (
           <>
             <div className="adm-access">
-              <Badge tone={d.status === "approved" ? "success" : d.status === "pending" ? "warn" : "neutral"}>{d.status === "approved" ? "Toegang" : d.status === "pending" ? "Wacht op goedkeuring" : "Gepauzeerd"}</Badge>
-              {d.status !== "approved" ? (
-                <button type="button" className="button primary" disabled={!!busy} onClick={() => void send("/api/admin/workspaces", "PATCH", { id, status: "approved" }, "status")}>
-                  Toegang geven
-                </button>
+              <Badge tone={ACCESS_TONE[d.state]}>{ACCESS_LABEL[d.state]}</Badge>
+              {d.ownAccount ? (
+                <p>Je eigen beheeraccount houdt altijd toegang.</p>
               ) : (
-                <button type="button" className="button secondary" disabled={!!busy} onClick={() => void send("/api/admin/workspaces", "PATCH", { id, status: "suspended" }, "status")}>
-                  Pauzeren
-                </button>
+                <>
+                  <label>
+                    Toegang tot en met
+                    <input type="date" min={new Date().toLocaleDateString("sv-SE")} value={until} onChange={(e) => setUntil(e.target.value)} />
+                  </label>
+                  <button type="button" className="button primary" disabled={!!busy || (d.state === "active" && until === (d.lastDay || ""))} onClick={() => access("approved")}>
+                    {d.state === "active" ? "Einddatum opslaan" : "Toegang geven"}
+                  </button>
+                  {d.state === "pending" && (
+                    <button type="button" className="button secondary" disabled={!!busy} onClick={() => access("rejected")}>
+                      Weigeren
+                    </button>
+                  )}
+                  {(d.state === "active" || d.state === "expired") && (
+                    <button type="button" className="button secondary" disabled={!!busy} onClick={() => access("suspended")}>
+                      Intrekken
+                    </button>
+                  )}
+                  <small>Leeg laten = geen einddatum. Zonder toegang stopt alles; gegevens blijven bewaard en gemiste posts en e-mails worden niet alsnog verstuurd.</small>
+                </>
               )}
             </div>
+            {waiting.length > 0 && (
+              <ul className="adm-list adm-waiting" aria-label="Collega's die wachten op goedkeuring">
+                {waiting.map((m) => (
+                  <li key={m.userId}>
+                    <strong>{m.email}</strong>
+                    <small>Uitgenodigde collega, wacht op jouw goedkeuring</small>
+                    {member(m)}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="adm-tabs" role="tablist">
               {(["abonnement", "facturen", "activiteit"] as const).map((t) => (
@@ -272,12 +339,15 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
                   <h3>Toegang</h3>
                   <ul className="adm-list">
                     {d.members.map((m) => (
-                      <li key={m.email}>
+                      <li key={m.userId}>
                         <strong>{m.email}</strong>
                         <small>
                           {ROLE[m.role] || m.role}
+                          {m.role === "OWNER" ? "" : " · " + (ACCESS_LABEL[(m.access === "approved" ? "active" : m.access) as AccessState] || m.access)}
+                          {m.confirmed ? "" : " · e-mailadres nog niet bevestigd"}
                           {m.lastSignIn ? " · laatst ingelogd " + day(m.lastSignIn) : " · nog nooit ingelogd"}
                         </small>
+                        {member(m)}
                       </li>
                     ))}
                   </ul>

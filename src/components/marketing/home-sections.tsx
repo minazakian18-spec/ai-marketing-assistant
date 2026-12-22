@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
-import { startactieEnabled } from "@/lib/promo";
 import { siBrevo, siBuffer, siSemrush } from "simple-icons";
 import { ALSO_IN_MAFIX, TOOL_PRICES, TOOLS_TOTAL_EUR, type ToolLogo } from "@/lib/tool-prices";
 import { Reveal } from "./reveal";
@@ -356,7 +355,7 @@ export function HomePricing() {
       <div className="mkt-container">
         <Reveal className="home-head">
           <h2 id="home-price-title">Drie pakketten, maandelijks opzegbaar.</h2>
-          <p>Prijzen per maand, exclusief btw. {startactieEnabled() ? "Kies jaarlijks voor 10% korting en als nieuwe klant 3 maanden gratis, of probeer Mafix één maand gratis." : "Kies jaarlijks voor 10% korting, of probeer Mafix één maand gratis."}</p>
+          <p>Prijzen per maand, exclusief btw. Kies jaarlijks voor 10% korting. Vraag eerst toegang aan; we beoordelen elke aanvraag persoonlijk.</p>
         </Reveal>
         <Reveal>
           <ul className="home-plans fx-stack">
@@ -427,7 +426,7 @@ export function HomeCta() {
               Plan een demo <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link href="/aanvragen" className="home-link home-link-light">
-              Account aanvragen <ArrowRight size={15} aria-hidden="true" />
+              Toegang aanvragen <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>

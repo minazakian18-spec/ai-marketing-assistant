@@ -6,7 +6,9 @@ import {
   type EmailCampaign,
 } from "@/lib/email-model";
 import type { Profile } from "@/lib/types";
-export function EmailStatus({ status }: { status: EmailCampaign["status"] }) {
+import { isMissed } from "@/lib/access-state";
+export function EmailStatus({ status, reason }: { status: EmailCampaign["status"]; reason?: string }) {
+  const missed = status === "blocked" && isMissed(reason);
   return (
     <span
       key={status}
@@ -26,7 +28,7 @@ export function EmailStatus({ status }: { status: EmailCampaign["status"] }) {
           approved: "Goedgekeurd",
           scheduled: "Ingepland",
           rejected: "Afgewezen",
-          blocked: "Geblokkeerd",
+          blocked: missed ? "Gemist" : "Geblokkeerd",
           sent: "Verzonden (gesimuleerd)",
         }[status]
       }

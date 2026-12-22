@@ -51,7 +51,7 @@ test("dashboardvoorkeur wordt per gebruiker opgeslagen en teruggelezen", async (
   const db = { auth: { updateUser: async ({ data }) => { Object.assign(user.user_metadata, data); return { error: null }; } } };
   const { GET, PUT } = serverLoader({
     "@/lib/server/access": {
-      identity: async () => ({ user, db }),
+      workspace: async () => ({ user, db }),
       limited: async () => {}, sameOrigin: () => {},
       failure: (e) => Response.json({ error: e.message }, { status: e.status || 500 }),
       HttpError: class extends Error {},

@@ -1,4 +1,5 @@
 import "server-only";
+import { hasAccess } from "./workspace-access";
 import { adminClient } from "./supabase";
 import { sendNotice } from "./email";
 import { effectiveEnabled } from "../notification-defaults";
@@ -47,10 +48,12 @@ async function sendWhatsApp(to: string, title: string, body: string) {
 export async function notify(n: NotifyInput) {
   try {
     const db = adminClient();
+    // No access: everything stops, notifications included.
+    if (!(await hasAccess(n.workspaceId))) return;
     // Every member gets it on the channels that are on for them: their saved
     // choice, or the default (src/lib/notification-defaults.ts).
     const [{ data: members }, { data: saved }] = await Promise.all([
-      db.from("workspace_members").select("user_id").eq("workspace_id", n.workspaceId),
+      db.from("workspace_members").select("user_id").eq("workspace_id", n.workspaceId).eq("access_status", "approved"),
       db.from("notification_preferences").select("user_id,event_type,channel,enabled").eq("workspace_id", n.workspaceId).eq("event_type", n.event),
     ]);
     const ids = [...new Set((members || []).map((m) => m.user_id as string))];

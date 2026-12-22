@@ -4,6 +4,7 @@ import { HttpError, limited } from "@/lib/server/access";
 import { adminClient, appUrl } from "@/lib/server/supabase";
 import { evidenceFrom, FORM_COLUMNS, ipHash, subscribe, type NewsletterForm } from "@/lib/server/newsletter";
 import { tableError } from "@/lib/server/contact-sync";
+import { hasAccess } from "@/lib/server/workspace-access";
 
 // Public endpoint for the customer's own website contact form (Contacten →
 // Bronnen → Websiteformulier). Accepts JSON (fetch, CORS) or a plain HTML form
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     const db = adminClient();
     const { data: source, error } = await db.from("contact_sources").select("id,workspace_id,config,active").eq("public_key", body.source).eq("kind", "webform").maybeSingle();
     if (error) tableError(error);
-    if (!source || !source.active) return reply(false, 404);
+    if (!source || !source.active || !(await hasAccess(source.workspace_id as string))) return reply(false, 404);
     await limited("contact-intake:" + source.id, 120);
     // Bots fill the hidden field: answer as if it worked, store nothing.
     if (body.website) return reply(true);

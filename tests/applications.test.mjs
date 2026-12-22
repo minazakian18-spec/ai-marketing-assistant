@@ -5,6 +5,7 @@ import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 import { transition, allowedActions } from "../src/lib/applications.ts";
 
 const origin = "https://mafix.test";
+const W = "99999999-9999-4999-8999-999999999999";
 const quiet = (t) => {
   t.mock.method(console, "info", () => {});
   t.mock.method(console, "error", () => {});
@@ -14,14 +15,14 @@ function setup({ user = null, users = [], tables = {} } = {}) {
   tables.platform_admins ??= [{ user_id: "admin1" }];
   tables.account_applications ??= [];
   tables.account_application_events ??= [];
-  tables.workspaces ??= [{ id: "w9", name: "Pizzeria Test", deleted_at: null, access_status: "pending" }];
-  tables.workspace_members ??= [{ workspace_id: "w9", user_id: "cust1", role: "OWNER", created_at: "1" }];
+  tables.workspaces ??= [{ id: W, name: "Pizzeria Test", deleted_at: null, access_status: "pending" }];
+  tables.workspace_members ??= [{ workspace_id: W, user_id: "cust1", role: "OWNER", created_at: "1" }];
   tables.audit_logs ??= [];
   const db = memoryDb(tables, { uuid: true });
   const session = { user };
   db.auth = {
-    getUser: async () => ({ data: { user: session.user ? { id: session.user } : null }, error: null }),
-    admin: { listUsers: async () => ({ data: { users }, error: null }) },
+    getUser: async () => ({ data: { user: session.user ? { id: session.user, email_confirmed_at: "2026-01-01" } : null }, error: null }),
+    admin: { listUsers: async () => ({ data: { users }, error: null }), getUserById: async (id) => ({ data: { user: users.find((u) => u.id === id) || null }, error: null }) },
   };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
@@ -41,6 +42,10 @@ function setup({ user = null, users = [], tables = {} } = {}) {
       const r = await admin.GET();
       return { status: r.status, body: await r.json() };
     },
+    access: async (body) => {
+      const r = await load("src/app/api/admin/workspaces/route.ts").PATCH(req("/api/admin/workspaces", "PATCH", { id: W, ...body }));
+      return { status: r.status, body: await r.json() };
+    },
     act: async (id, action, extra = {}) => {
       const r = await admin.PATCH(req("/api/admin/applications", "PATCH", { id, action, ...extra }));
       return { status: r.status, body: await r.json() };
@@ -49,15 +54,12 @@ function setup({ user = null, users = [], tables = {} } = {}) {
 }
 const demo = { kind: "demo", name: "Sanne de Vries", email: "Sanne@Pizzeria.test", company: "Pizzeria Test", consent: true };
 
-test("rules: approval needs a completed demo, activation needs payment or a waiver, invalid steps are refused", () => {
+test("rules: approval needs a completed demo, invalid steps are refused, and no action gives access", () => {
   const base = { payment_status: "not_started", demo_completed_at: null };
   assert.equal(transition({ ...base, status: "application_pending" }, "approve").ok, false);
   assert.match(transition({ ...base, status: "application_pending" }, "approve").reason, /demo/);
   assert.deepEqual(transition({ ...base, status: "application_pending", demo_completed_at: "x" }, "approve"), { ok: true, to: "awaiting_payment", payment: undefined });
-  assert.equal(transition({ ...base, status: "awaiting_payment" }, "activate").ok, false, "no activation before payment");
-  assert.equal(transition({ ...base, status: "payment_confirmed", payment_status: "paid" }, "activate").ok, true);
-  assert.equal(transition({ ...base, status: "payment_confirmed", payment_status: "failed" }, "activate").ok, false);
-  assert.equal(transition({ ...base, status: "rejected" }, "activate").ok, false);
+  for (const status of ["awaiting_payment", "payment_confirmed", "active"]) for (const a of ["activate", "suspend"]) assert.equal(transition({ ...base, status, payment_status: "paid" }, a).ok, false, a);
   assert.equal(transition({ ...base, status: "active" }, "approve").ok, false);
   // A direct application keeps its status when the demo is recorded.
   assert.deepEqual(transition({ ...base, status: "application_pending" }, "complete_demo"), { ok: true, to: "application_pending" });
@@ -115,13 +117,13 @@ test("admin endpoints: only platform administrators; applicants cannot move thei
   assert.equal((await env.list()).status, 403);
   assert.equal((await env.act(id, "approve")).status, 403);
   env.session.user = null;
-  assert.equal((await env.act(id, "activate")).status, 401);
+  assert.equal((await env.act(id, "approve")).status, 401);
   assert.equal(env.tables.account_applications[0].status, "application_pending");
 });
 
-test("full owner flow: demo -> approve -> waive payment -> activate approves the customer's own workspace, audited", async (t) => {
+test("full owner flow: demo -> approve -> waive payment changes no access; giving access closes the application", async (t) => {
   quiet(t);
-  const env = setup({ user: "admin1", users: [{ id: "cust1", email: "sanne@pizzeria.test" }] });
+  const env = setup({ user: "admin1", users: [{ id: "cust1", email: "sanne@pizzeria.test", email_confirmed_at: "2026-01-01" }] });
   await env.apply({ ...demo, kind: "application", plan: "starter" });
   const id = env.tables.account_applications[0].id;
   const early = await env.act(id, "approve");
@@ -129,30 +131,17 @@ test("full owner flow: demo -> approve -> waive payment -> activate approves the
   assert.match(early.body.error, /demo/);
   assert.equal((await env.act(id, "complete_demo")).status, 200);
   assert.equal((await env.act(id, "approve")).body.status, "awaiting_payment");
-  assert.equal((await env.act(id, "activate")).status, 409, "no activation before payment");
+  assert.equal((await env.act(id, "activate")).status, 400, "an application cannot give access");
   assert.equal((await env.act(id, "waive_payment")).body.status, "payment_confirmed");
-  const act = await env.act(id, "activate");
-  assert.equal(act.status, 200);
+  assert.equal(env.tables.workspaces[0].access_status, "pending");
+  assert.deepEqual((await env.list()).body.applications[0].account, { workspaceId: W, state: "pending" });
+  assert.equal((await env.access({ status: "approved" })).status, 200);
   assert.equal(env.tables.workspaces[0].access_status, "approved");
-  assert.equal(env.tables.account_applications[0].workspace_id, "w9");
+  assert.equal(env.tables.account_applications[0].workspace_id, W);
   assert.equal(env.tables.account_applications[0].payment_status, "waived");
-  assert.ok(env.tables.audit_logs.some((l) => l.event === "application_activate" && l.actor_id === "admin1"));
+  assert.ok(env.tables.audit_logs.some((l) => l.event === "beta_access_approved" && l.actor_id === "admin1"));
   const history = (await env.list()).body.applications[0].events.map((e) => e.to_status).filter((s) => s !== "email");
   assert.deepEqual(history, ["application_pending", "application_pending", "awaiting_payment", "payment_confirmed", "active"]);
-});
-
-test("activation without an existing account is refused with a clear next step", async (t) => {
-  quiet(t);
-  const env = setup({ user: "admin1", users: [] });
-  await env.apply({ ...demo, kind: "application", plan: "starter" });
-  const id = env.tables.account_applications[0].id;
-  await env.act(id, "complete_demo");
-  await env.act(id, "approve");
-  await env.act(id, "confirm_payment_manually");
-  const r = await env.act(id, "activate");
-  assert.equal(r.status, 409);
-  assert.match(r.body.error, /nog geen Mafix-account/);
-  assert.equal(env.tables.account_applications[0].status, "payment_confirmed");
 });
 
 test("reject stores the reason and blocks further steps until reopened", async (t) => {

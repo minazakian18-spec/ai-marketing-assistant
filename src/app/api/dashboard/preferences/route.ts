@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { identity, failure, HttpError, limited, sameOrigin } from "@/lib/server/access";
+import { workspace, failure, HttpError, limited, sameOrigin } from "@/lib/server/access";
 import { normalizeLayout } from "@/lib/dashboard-layout";
 
 const KEY = "mafix_dashboard_layout_v1";
 
 export async function GET() {
   try {
-    const { user } = await identity();
+    const { user } = await workspace();
     const raw = user.user_metadata?.[KEY];
     return NextResponse.json({ layout: raw ? normalizeLayout(raw) : null }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
@@ -17,7 +17,7 @@ export async function GET() {
 export async function PUT(request: Request) {
   try {
     sameOrigin(request);
-    const { db, user } = await identity();
+    const { db, user } = await workspace();
     await limited("dashboard-preferences:" + user.id, 30);
     const text = await request.text();
     if (text.length > 2000) throw new HttpError(413, "De dashboardinstellingen zijn te groot.");

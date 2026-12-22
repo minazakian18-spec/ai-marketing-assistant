@@ -1,4 +1,5 @@
 import "server-only";
+import { hasAccess } from "./workspace-access";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { adminClient, appUrl } from "./supabase";
 import { HttpError } from "./access";
@@ -65,7 +66,8 @@ export async function formByKey(publicKey: string): Promise<NewsletterForm | nul
   if (!/^[A-Za-z0-9_-]{24,64}$/.test(publicKey || "")) return null;
   const { data, error } = await db().from("newsletter_forms").select(FORM_COLUMNS).eq("public_key", publicKey).eq("active", true).maybeSingle();
   if (error) throw error;
-  return (data as NewsletterForm) || null;
+  // Without access the form takes no new sign-ups; unsubscribing always works.
+  return data && (await hasAccess(data.workspace_id as string)) ? (data as NewsletterForm) : null;
 }
 
 /** Website check for cross-origin posts; an empty list allows any website. */

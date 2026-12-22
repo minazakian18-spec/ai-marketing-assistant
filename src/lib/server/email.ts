@@ -69,7 +69,7 @@ export function render(template: TemplateName, d: TemplateData): Rendered {
       return {
         subject: "Je aanvraag voor Mafix is goedgekeurd",
         heading: "Je aanvraag is goedgekeurd",
-        paragraphs: [hi, `Goed nieuws: je aanvraag${plan} is goedgekeurd. Maak je account aan met dit e-mailadres (of log in als je dat al hebt gedaan).`, "We sturen je daarna de gegevens om het abonnement te betalen. Je account wordt geactiveerd zodra de betaling is bevestigd."],
+        paragraphs: [hi, `Goed nieuws: je aanvraag${plan} is goedgekeurd. Maak je account aan met dit e-mailadres (of log in als je dat al hebt gedaan).`, "We nemen contact met je op over het abonnement. Je kunt Mafix gebruiken zodra we je toegang hebben gegeven; daarover krijg je een aparte e-mail."],
         cta: { label: "Account aanmaken", href: base + "/register" },
       };
     case "application_rejected":

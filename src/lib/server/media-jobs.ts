@@ -514,7 +514,11 @@ export async function listJobs(workspaceId: string, kind?: "video" | "voice" | "
   return Promise.all(((data || []) as JobRow[]).map(publicJob));
 }
 
-/** Cron: open video jobs whose next check is due. */
+/**
+ * Cron: open video jobs whose next check is due. Also without access: the video
+ * was already ordered and paid with credits; this only fetches the result, so
+ * the customer does not lose it. New videos are refused (workspace()).
+ */
 export async function advanceDueJobs(max = 5) {
   const { data, error } = await db()
     .from("media_jobs")

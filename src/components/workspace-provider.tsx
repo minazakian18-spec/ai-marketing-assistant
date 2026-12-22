@@ -15,8 +15,8 @@ import { Toast } from "@/components/toast";
 import { MaviAvatar } from "@/components/mavi";
 import { authRequest } from "@/lib/auth-client";
 import type { Workspace } from "@/lib/types";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { NO_ACCESS_TEXT } from "@/lib/access-state";
+import { useSearchParams } from "next/navigation";
 import { moveBrowserStorage } from "@/lib/legacy-names";
 
 // Before any component reads storage: move settings saved under the old
@@ -54,7 +54,6 @@ export function WorkspaceProvider({
   children: ReactNode;
   demo?: boolean;
 }) {
-  const pathname = usePathname();
   const [data, setData] = useState<Workspace>(() => ({
     ...structuredClone(emptyWorkspace),
     contacts: [],
@@ -65,7 +64,7 @@ export function WorkspaceProvider({
     [error, setError] = useState(""),
     [toast, setToast] = useState("");
   const [draftScope, setDraftScope] = useState("");
-  const [access, setAccess] = useState<"" | "pending" | "suspended" | "trial_expired" | "trial_pending">("");
+  const [noAccess, setNoAccess] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [savedAt, setSavedAt] = useState(0);
   const [conflict, setConflict] = useState(false);
@@ -98,7 +97,7 @@ export function WorkspaceProvider({
       .then(async (r) => {
         const result = await r.json();
         if (!r.ok && result.access) {
-          if (active) setAccess(result.access);
+          if (active) setNoAccess(true);
           return;
         }
         if (!r.ok) throw new Error(result.error || "Laden mislukt.");
@@ -165,6 +164,7 @@ export function WorkspaceProvider({
       // 409s are rules (e.g. an unsubscribed contact): reloading would only
       // throw away the change, so no reload button for those.
       if (response.status === 409 && result.code === "version_conflict") setConflict(true);
+      if (result.access) setNoAccess(true);
       if (!response.ok) throw new Error(result.error || "Opslaan mislukt.");
       version.current = result.version;
       setData(next);
@@ -231,29 +231,8 @@ export function WorkspaceProvider({
           )}
         </div>
       )}
-      {(access === "trial_expired" || access === "trial_pending") && pathname === "/account/facturatie" ? children : access ? (
-        <div className="ws-boot ws-access" role="status">
-          <MaviAvatar size={56} />
-          <strong>{access === "trial_expired" ? "Je proefmaand is afgelopen" : access === "trial_pending" ? "Je proefmaand staat klaar" : access === "suspended" ? "Toegang gepauzeerd" : "Bedankt voor uw aanvraag!"}</strong>
-          {access === "trial_expired" ? (
-            <><p>Je kunt nu zelf een betaald pakket kiezen. Er is niets automatisch afgeschreven.</p><Link href="/account/facturatie" className="button primary">Kies een abonnement</Link></>
-          ) : access === "trial_pending" ? (
-            <><p>Start je gratis proefmaand wanneer je klaar bent. De 30 dagen beginnen pas wanneer je op Start klikt.</p><Link href="/account/facturatie" className="button primary">Start proefmaand</Link></>
-          ) : access === "suspended" ? (
-            <p>De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix als u denkt dat dit niet klopt.</p>
-          ) : (
-            <>
-              <p>
-                Wij hebben uw aanvraag voor Mafix ontvangen. Uw account wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons
-                bericht per e-mail.
-              </p>
-              <p>U hoeft voorlopig niets te doen. Er is nog niets afgeschreven: betalen gebeurt pas na goedkeuring.</p>
-            </>
-          )}
-          <button type="button" className="button secondary" onClick={() => void authRequest("logout").catch(() => window.location.reload())}>
-            Uitloggen
-          </button>
-        </div>
+      {noAccess ? (
+        <NoAccess />
       ) : ready ? (
         children
       ) : (
@@ -276,6 +255,36 @@ export function WorkspaceProvider({
       )}
       {toast && <Toast message={toast} onClose={close} />}
     </Context.Provider>
+  );
+}
+/** Everything someone without access sees. An invitation link can still be accepted here; that also waits for approval. */
+function NoAccess() {
+  const invite = useSearchParams().get("invite");
+  const [state, setState] = useState<"" | "busy" | "done">("");
+  const [error, setError] = useState("");
+  async function accept() {
+    setState("busy");
+    setError("");
+    const r = await fetch("/api/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "accept", token: invite }) }).catch(() => null);
+    const b = await r?.json().catch(() => ({}));
+    if (r?.ok) return setState("done");
+    setState("");
+    setError(b?.error || "Accepteren is niet gelukt. Probeer het opnieuw.");
+  }
+  return (
+    <div className="ws-boot ws-access" role="status">
+      <MaviAvatar size={56} />
+      <strong>{NO_ACCESS_TEXT}</strong>
+      {error && <p className="field-error">{error}</p>}
+      {invite && state !== "done" && (
+        <button type="button" className="button primary" disabled={state === "busy"} onClick={() => void accept()}>
+          Uitnodiging accepteren
+        </button>
+      )}
+      <button type="button" className="button secondary" onClick={() => void authRequest("logout").catch(() => window.location.reload())}>
+        Uitloggen
+      </button>
+    </div>
   );
 }
 export const useWorkspace = () => useContext(Context);

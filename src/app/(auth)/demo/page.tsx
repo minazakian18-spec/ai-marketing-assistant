@@ -24,7 +24,7 @@ export default function DemoPage() {
       visualBody="We bespreken je marketing, laten de werkruimte zien en beantwoorden je vragen. Daarna beslis je of je een account aanvraagt."
       footer={
         <p className="mkt-auth-footer-link">
-          Al een demo gehad? <Link href="/aanvragen">Account aanvragen</Link>
+          Al een demo gehad? <Link href="/aanvragen">Toegang aanvragen</Link>
         </p>
       }
     >

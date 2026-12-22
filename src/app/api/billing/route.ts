@@ -3,11 +3,11 @@ import { z } from "zod";
 import { workspace, failure, sameOrigin, limited, audit, HttpError } from "@/lib/server/access";
 import { adminClient, appUrl } from "@/lib/server/supabase";
 import { stripe, priceId } from "@/lib/server/billing";
-import { STARTACTIE, startactieEligible, startactieEnabled, freeTrialEnd } from "@/lib/promo";
 import { billingState, checkoutAllowed, freeTrialExpired, INTERVALS, PLANS } from "@/lib/billing-state";
 import { PLANS as PLAN_DETAILS, yearlyPrice } from "@/lib/plans";
 
-// Subscription and invoices (owners only). Payments are OFF until the owner
+// Subscription and invoices (owners with access only; access itself is given by
+// the administrator, never started here). Payments are OFF until the owner
 // sets BILLING_CHECKOUT_ENABLED=1: Mafix is not being sold yet, and beta
 // workspaces must never be charged by accident. Checkout uses the payment
 // methods enabled in the Stripe dashboard (card, iDEAL via SEPA Direct Debit
@@ -18,13 +18,9 @@ const headers = { "Cache-Control": "no-store" };
 const enabled = () => process.env.BILLING_CHECKOUT_ENABLED === "1" && !!process.env.STRIPE_SECRET_KEY;
 const yearlyConfigured = () => PLANS.every((p) => !!process.env[`STRIPE_PRICE_${p.toUpperCase()}_YEAR`]);
 
-async function approved(workspaceId: string) {
-  const { data } = await adminClient().from("workspaces").select("access_status").eq("id", workspaceId).maybeSingle();
-  return !data?.access_status || data.access_status === "approved";
-}
 export async function GET() {
   try {
-    const auth = await workspace(["OWNER"], { allowExpiredTrial: true });
+    const auth = await workspace(["OWNER"]);
     const { data, error } = await adminClient().from("subscriptions").select("*").eq("workspace_id", auth.workspaceId).maybeSingle();
     if (error) throw error;
     let invoices: { number: string | null; date: number; amount: number; currency: string; status: string | null; url: string | null; pdf: string | null }[] = [];
@@ -46,13 +42,10 @@ export async function GET() {
         invoices,
         invoiceError,
         configured: !!process.env.STRIPE_SECRET_KEY,
-        checkout: checkoutAllowed({ enabled: enabled(), approved: await approved(auth.workspaceId), state }),
+        checkout: checkoutAllowed({ enabled: enabled(), approved: true, state }),
         portal: !!data?.provider_customer_id && !!process.env.STRIPE_SECRET_KEY,
         // Yearly billing only when every yearly Stripe price is configured.
         yearly: yearlyConfigured(),
-        annualPromoEnabled: startactieEnabled(),
-        freeTrialAvailable: !data,
-        freeTrial: !!data && !data.provider_subscription_id && data.status === "trialing" && !freeTrialExpired(data),
       },
       { headers },
     );
@@ -63,30 +56,19 @@ export async function GET() {
 
 const input = z.union([
   z.object({ action: z.literal("portal") }),
-  z.object({ action: z.literal("trial"), plan: z.enum(PLANS) }),
   z.object({ action: z.literal("checkout"), plan: z.enum(PLANS), interval: z.enum(INTERVALS) }),
 ]);
 
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const auth = await workspace(["OWNER"], { allowExpiredTrial: true });
+    const auth = await workspace(["OWNER"]);
     await limited("billing:" + auth.user.id, 5);
     const body = input.parse(await request.json());
     const db = adminClient();
     const { data: existing, error } = await db.from("subscriptions").select("*").eq("workspace_id", auth.workspaceId).maybeSingle();
     if (error) throw error;
     let subscription = existing;
-
-    if (body.action === "trial") {
-      if (!await approved(auth.workspaceId)) throw new HttpError(403, "Je werkruimte wacht op goedkeuring.");
-      if (subscription) throw new HttpError(409, "De gratis proefmaand is alleen beschikbaar voor nieuwe werkruimtes en kan één keer worden gebruikt.");
-      const end = freeTrialEnd();
-      const { error: trialError } = await db.from("subscriptions").insert({ workspace_id: auth.workspaceId, plan: body.plan, status: "trialing", billing_interval: "month", current_period_end: end });
-      if (trialError) throw new HttpError(409, "De proefmaand kon niet worden gestart. Controleer je abonnement of probeer het later opnieuw.");
-      await audit(auth.workspaceId, auth.user.id, "free_trial_started").catch(() => {});
-      return NextResponse.json({ ok: true, trialEndsAt: end }, { headers });
-    }
 
     if (!process.env.STRIPE_SECRET_KEY) throw new HttpError(503, "Betalen is in Mafix nog niet ingericht.");
     const client = stripe();
@@ -98,8 +80,8 @@ export async function POST(request: Request) {
     }
 
     const state = freeTrialExpired(subscription) ? "canceled" : billingState(subscription ? { plan: subscription.plan, status: subscription.status, billing_interval: subscription.billing_interval, current_period_end: subscription.current_period_end } : null);
-    if (!checkoutAllowed({ enabled: enabled(), approved: await approved(auth.workspaceId), state }))
-      throw new HttpError(409, state === "canceled" ? "Betaalde abonnementen zijn nog niet open. Je proefmaand is afgelopen; er wordt niets afgeschreven." : state === "beta" ? "Betaalde abonnementen zijn nog niet open. Je werkruimte blijft in de beta zonder kosten." : "Beheer je bestaande abonnement via het betaalportaal.");
+    if (!checkoutAllowed({ enabled: enabled(), approved: true, state }))
+      throw new HttpError(409, state === "canceled" ? "Betaalde abonnementen zijn nog niet open; er wordt niets afgeschreven." : state === "beta" ? "Betaalde abonnementen zijn nog niet open. Je werkruimte blijft in de beta zonder kosten." : "Beheer je bestaande abonnement via het betaalportaal.");
     if (body.interval === "year" && !yearlyConfigured()) throw new HttpError(409, "Jaarlijks betalen is nog niet beschikbaar. Kies maandelijks.");
     const price = (() => {
       try {
@@ -118,10 +100,6 @@ export async function POST(request: Request) {
       if (result.error) throw result.error;
       subscription = result.data;
     }
-    // Startactie: alleen voor klanten die nog nooit een abonnement hadden.
-    const previous = await client.subscriptions.list({ customer: subscription!.provider_customer_id, status: "all", limit: 1 });
-    // Nieuwe jaarklanten krijgen eerst 90 dagen gratis; de jaarprijs bevat 10% korting.
-    const promo = body.interval === "year" && startactieEligible(previous.data.length);
     const session = await client.checkout.sessions.create(
       {
         mode: "subscription",
@@ -133,13 +111,12 @@ export async function POST(request: Request) {
         customer_update: { address: "auto", name: "auto" },
         client_reference_id: auth.workspaceId,
         subscription_data: {
-          metadata: { workspace_id: auth.workspaceId, plan: body.plan, ...(promo ? { startactie: "1" } : {}) },
-          ...(promo ? { trial_period_days: STARTACTIE.trialDays, trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } } } : {}),
+          metadata: { workspace_id: auth.workspaceId, plan: body.plan },
         },
         success_url: appUrl() + "/account/facturatie?betaling=bezig",
         cancel_url: appUrl() + "/account/facturatie?betaling=geannuleerd",
       },
-      { idempotencyKey: "checkout-" + auth.workspaceId + "-" + price + (promo ? "-actie" : "") + "-" + Math.floor(Date.now() / 600000) },
+      { idempotencyKey: "checkout-" + auth.workspaceId + "-" + price + "-" + Math.floor(Date.now() / 600000) },
     );
     await audit(auth.workspaceId, auth.user.id, "billing_checkout_started").catch(() => {});
     return NextResponse.json({ url: session.url }, { headers });

@@ -2,25 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { NO_ACCESS_TEXT } from "@/lib/access-state";
 import { DemoContact } from "@/components/auth/demo-contact";
 
 export const metadata: Metadata = { title: "Aanvraag ontvangen", robots: { index: false, follow: false } };
 
-export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ type?: string; trial?: string }> }) {
-  const { type, trial } = await searchParams;
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const { type } = await searchParams;
   const demo = type === "demo";
-  const trialRequested = trial === "1" && !demo;
   return (
     <AuthShell
-      title={demo ? "Bedankt voor je demo-aanvraag!" : "Bedankt voor uw aanvraag!"}
-      subtitle={demo ? "We nemen binnen twee werkdagen contact met je op om een moment af te spreken." : "Wij hebben uw aanvraag voor Mafix ontvangen."}
+      title={demo ? "Bedankt voor je demo-aanvraag!" : "Bedankt voor je aanvraag!"}
+      subtitle={demo ? "We nemen binnen twee werkdagen contact met je op om een moment af te spreken." : NO_ACCESS_TEXT}
       visualTitle="Wat gebeurt er nu?"
       visualBody={
         demo
           ? "We plannen samen een demo. Na de demo kun je een account aanvragen; we beoordelen elke aanvraag persoonlijk."
-          : trialRequested
-            ? "We beoordelen je aanvraag persoonlijk. Na goedkeuring maak je een account aan en start je 30 dagen gratis, zonder betaalgegevens. Daarna stopt de proefmaand vanzelf."
-            : "We beoordelen je aanvraag persoonlijk. Na goedkeuring maak je je account aan en kies je een abonnement; daarna activeren we je werkruimte."
+          : "We beoordelen elke aanvraag persoonlijk. Maak alvast een account aan met hetzelfde e-mailadres; je kunt Mafix gebruiken zodra we je toegang hebben gegeven."
       }
       footer={
         <p className="mkt-auth-footer-link">
@@ -38,8 +36,8 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
           </>
         ) : (
           <>
-            <p>Uw aanvraag wordt momenteel beoordeeld. Zodra de controle is afgerond, ontvangt u van ons bericht per e-mail.</p>
-            <p>{trialRequested ? "Je hoeft nu niets te betalen. Na goedkeuring kun je de gratis proefmaand starten." : "Er is niets afgeschreven: betalen gebeurt pas na goedkeuring."}</p>
+            <p>Nog geen account? <Link href="/register">Maak er een aan</Link> met hetzelfde e-mailadres.</p>
+            <p>Er is niets afgeschreven: betalen gebeurt pas na goedkeuring.</p>
           </>
         )}
       </div>

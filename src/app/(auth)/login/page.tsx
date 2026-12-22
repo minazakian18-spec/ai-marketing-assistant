@@ -40,7 +40,7 @@ function LoginForm() {
       visualBody="Reviews, Instagram, e-mail en content — allemaal op één plek, aangestuurd door AI die jouw merk kent."
       footer={
         <p className="mkt-auth-footer-link">
-          Nog geen account? <Link href="/aanvragen">Account aanvragen</Link>
+          Nog geen account? <Link href="/aanvragen">Toegang aanvragen</Link>
           <br />
           <Link href="/privacy">Privacybeleid</Link> · <Link href="/voorwaarden">Voorwaarden</Link> · <Link href="/en/privacy" hrefLang="en">Privacy (EN)</Link>
         </p>

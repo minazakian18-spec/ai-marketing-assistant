@@ -7,6 +7,8 @@ import { ApplicationsAdmin } from "@/components/admin/applications-admin";
 import { WorkspaceDetail } from "@/components/admin/workspace-detail";
 import { MediaAdmin } from "@/components/admin/media-admin";
 import { PLANS } from "@/lib/plans";
+import type { AccessState } from "@/lib/access-state";
+import { ACCESS_LABEL, ACCESS_TONE } from "@/components/admin/access-label";
 
 // Mafix administration (public.platform_admins only; the server refuses
 // everyone else). Overview first; details of a customer (subscription,
@@ -14,7 +16,9 @@ import { PLANS } from "@/lib/plans";
 type Row = {
   id: string;
   name: string;
-  status: "pending" | "approved" | "suspended";
+  state: AccessState;
+  lastDay: string | null;
+  pendingMembers: number;
   aiLimit: number | null;
   priceCents?: number | null;
   plan?: string | null;
@@ -27,8 +31,8 @@ type Row = {
   integrations?: { connected: string[]; attention: string[] };
 };
 const BILLING: Record<string, string> = { beta: "Beta", active: "Actief", trialing: "Proefperiode", past_due: "Betaling mislukt", incomplete: "Niet afgerond", canceled: "Opgezegd" };
-const LABEL = { pending: "Wacht op goedkeuring", approved: "Toegang", suspended: "Gepauzeerd" } as const;
-const TONE = { pending: "warn", approved: "success", suspended: "neutral" } as const;
+const waits = (r: Row) => r.state === "pending" || r.pendingMembers > 0;
+const date = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
 const fmt = new Intl.NumberFormat("nl-NL");
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
@@ -38,7 +42,7 @@ export default function AdminPage() {
   const [diagnostics, setDiagnostics] = useState<{ event: string; at: string }[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "attention" | "unpaid">("all");
+  const [filter, setFilter] = useState<"all" | "waiting" | "attention" | "unpaid">("all");
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/workspaces", { cache: "no-store" });
     const body = await r.json().catch(() => ({}));
@@ -58,22 +62,24 @@ export default function AdminPage() {
   const stats = useMemo(() => {
     const list = rows || [];
     return {
-      customers: list.filter((r) => r.status === "approved").length,
-      pending: list.filter((r) => r.status === "pending").length,
+      customers: list.filter((r) => r.state === "active").length,
+      pending: list.filter(waits).length,
       unpaid: list.reduce((s, r) => s + (r.unpaidInvoices || 0), 0),
-      mrr: list.filter((r) => r.status === "approved" && r.billing !== "beta").reduce((s, r) => s + price(r), 0),
+      mrr: list.filter((r) => r.state === "active" && r.billing !== "beta").reduce((s, r) => s + price(r), 0),
     };
   }, [rows]);
-  const shown = (rows || []).filter((r) => {
+  // Who waits for a decision comes first.
+  const shown = [...(rows || [])].sort((a, b) => Number(waits(b)) - Number(waits(a))).filter((r) => {
     const q = query.trim().toLowerCase();
     if (q && !(r.name + " " + (r.ownerEmail || "")).toLowerCase().includes(q)) return false;
-    if (filter === "attention") return r.status === "pending" || !!r.integrations?.attention.length || r.billing === "past_due";
+    if (filter === "waiting") return waits(r);
+    if (filter === "attention") return waits(r) || !!r.integrations?.attention.length || r.billing === "past_due";
     if (filter === "unpaid") return (r.unpaidInvoices || 0) > 0;
     return true;
   });
 
   return (
-    <PageLayout title="Beheer" subtitle="Demo's, klanten, abonnementen en facturen op één plek." className="admin-page adm">
+    <PageLayout title="Beheer" subtitle="Aanvragen, toegang, abonnementen en facturen op één plek." className="admin-page adm">
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -101,7 +107,7 @@ export default function AdminPage() {
         </ul>
       )}
 
-      {!error && <ApplicationsAdmin />}
+      {!error && <ApplicationsAdmin onOpenAccount={setSelected} refresh={rows} />}
 
       {rows === null ? (
         <div className="admin-skeleton" aria-busy="true" aria-label="Laden" />
@@ -119,6 +125,7 @@ export default function AdminPage() {
               </label>
               <select aria-label="Filter" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
                 <option value="all">Alle klanten</option>
+                <option value="waiting">Wacht op goedkeuring</option>
                 <option value="attention">Heeft aandacht nodig</option>
                 <option value="unpaid">Factuur open</option>
               </select>
@@ -147,7 +154,8 @@ export default function AdminPage() {
                     <small>tokens deze maand</small>
                   </span>
                   <span className="adm-badges">
-                    <Badge tone={TONE[r.status]}>{LABEL[r.status]}</Badge>
+                    <Badge tone={ACCESS_TONE[r.state]}>{ACCESS_LABEL[r.state] + (r.state === "active" && r.lastDay ? " t/m " + date(r.lastDay) : "")}</Badge>
+                    {r.pendingMembers > 0 && <Badge tone="warn">{r.pendingMembers === 1 ? "Collega wacht" : r.pendingMembers + " collega's wachten"}</Badge>}
                     {(r.unpaidInvoices || 0) > 0 && <Badge tone="warn">{r.unpaidInvoices} open</Badge>}
                     {!!r.integrations?.attention.length && <Badge tone="warn">Koppeling</Badge>}
                   </span>

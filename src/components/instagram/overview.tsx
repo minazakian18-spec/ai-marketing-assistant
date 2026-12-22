@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Image as ImageIcon, Film, Layers } from "lucide-react";
 import type { Post } from "@/lib/types";
 import { postTitle, scheduleState } from "@/lib/instagram-publish";
+import { isMissed } from "@/lib/access-state";
 import styles from "./overview.module.css";
 const href = (post: Post) =>
   "/studio/maken?post=" + encodeURIComponent(post.id);
@@ -33,7 +34,7 @@ export function InstagramOverview({ posts }: { posts: Post[] }) {
     .filter((p) => scheduleState(p) === "upcoming")
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 3);
-  const missed = posts.filter((p) => scheduleState(p) === "missed").sort((a, b) => b.date.localeCompare(a.date));
+  const missed = posts.filter((p) => scheduleState(p) === "missed" || (p.status === "failed" && isMissed(p.failureReason))).sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div className={styles.overview}>
       {missed.length > 0 && (
@@ -44,7 +45,7 @@ export function InstagramOverview({ posts }: { posts: Post[] }) {
             </h2>
             <CalendarDays size={17} />
           </div>
-          <p className={styles.missedNote}>Deze posts stonden ingepland, maar zijn niet op Instagram geplaatst. Automatisch publiceren staat uit of de koppeling werkte niet op dat moment.</p>
+          <p className={styles.missedNote}>Deze posts stonden ingepland, maar zijn niet op Instagram geplaatst. Automatisch publiceren stond uit, de koppeling werkte niet of er was op dat moment geen toegang tot Mafix.</p>
           <div>
             {missed.map((post) => (
               <div className={styles.row} key={post.id}>

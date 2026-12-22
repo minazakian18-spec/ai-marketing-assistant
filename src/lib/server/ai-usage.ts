@@ -1,7 +1,8 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { adminClient } from "./supabase";
-import { HttpError } from "./access";
+import { HttpError, NoAccessError } from "./access";
+import { accessState } from "../access-state";
 import { workspacePlan } from "./plan";
 import { ACTIONS, ACTION_ENTITLEMENT, FEATURE_ACTION, upgradeFor, type PlanId } from "../plans";
 
@@ -284,8 +285,10 @@ export async function metered<T>(
     console.error(JSON.stringify({ event: notReady(err) ? "ai_usage_not_provisioned" : "ai_usage_failed", code: err.code || "error" }));
     return new HttpError(503, "AI is tijdelijk niet beschikbaar. Probeer het later opnieuw.");
   };
-  const { data: ws, error: wsError } = await db.from("workspaces").select("ai_monthly_token_limit").eq("id", auth.workspaceId).maybeSingle();
+  const { data: ws, error: wsError } = await db.from("workspaces").select("ai_monthly_token_limit,access_status,access_until").eq("id", auth.workspaceId).maybeSingle();
   if (wsError || !ws) throw fail(wsError || {});
+  // Also for work without a signed-in customer (scheduler, webhooks).
+  if (accessState(ws) !== "active") throw new NoAccessError();
   const limit = (ws?.ai_monthly_token_limit as number | null) ?? l.monthlyTokens;
 
   // 0. Plan: is this action part of the workspace's subscription at all?

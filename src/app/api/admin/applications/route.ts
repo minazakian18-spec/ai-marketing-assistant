@@ -19,7 +19,7 @@ export async function GET() {
 
 const input = z.object({
   id: z.string().uuid(),
-  action: z.enum(["complete_demo", "approve", "confirm_payment_manually", "waive_payment", "activate", "reject", "suspend", "reopen"]),
+  action: z.enum(["complete_demo", "approve", "confirm_payment_manually", "waive_payment", "reject", "reopen"]),
   note: z.string().trim().max(500).optional(),
   reason: z.string().trim().max(500).optional(),
 });

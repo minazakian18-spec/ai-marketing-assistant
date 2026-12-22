@@ -7,7 +7,7 @@ const origin = "https://mafix.test";
 
 function setup(tables, userId = "u1") {
   const db = memoryDb(tables);
-  db.auth = { getUser: async () => ({ data: { user: { id: userId, email: "x@example.com" } }, error: null }) };
+  db.auth = { getUser: async () => ({ data: { user: { id: userId, email: "x@example.com", email_confirmed_at: "2026-01-01" } }, error: null }) };
   const load = serverLoader({
     [path.resolve("src/lib/server/supabase.ts")]: { adminClient: () => db, authClient: async () => db, appUrl: () => origin },
     "next/headers": { cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) },
@@ -21,18 +21,21 @@ test("private beta: a pending workspace gets no access, an approved one does", a
     workspaces: [{ id: "w1", deleted_at: null, access_status: "pending" }],
   });
   const access = load("src/lib/server/access.ts");
-  await assert.rejects(access.workspace(), (e) => e instanceof access.AccessPendingError && e.status === 403 && e.access === "pending");
-  const res = access.failure(new access.AccessPendingError("pending"));
-  assert.equal((await res.json()).access, "pending");
+  await assert.rejects(access.workspace(), (e) => e instanceof access.NoAccessError && e.status === 403);
+  const res = access.failure(new access.NoAccessError());
+  assert.equal((await res.json()).access, "none");
 });
 
-test("private beta: suspended workspaces are refused with their own message", async () => {
-  const { load } = setup({
+test("private beta: suspended, refused and expired workspaces all get the same answer", async () => {
+  const tables = {
     workspace_members: [{ user_id: "u1", workspace_id: "w1", role: "OWNER", created_at: "1" }],
     workspaces: [{ id: "w1", deleted_at: null, access_status: "suspended" }],
-  });
-  const access = load("src/lib/server/access.ts");
-  await assert.rejects(access.workspace(), (e) => e.access === "suspended" && /gepauzeerd/.test(e.message));
+  };
+  const access = setup(tables).load("src/lib/server/access.ts");
+  for (const row of [{ access_status: "suspended" }, { access_status: "rejected" }, { access_status: "approved", access_until: "2020-01-01T00:00:00Z" }, { access_status: "approved", access_until: "onleesbaar" }]) {
+    Object.assign(tables.workspaces[0], { access_until: null }, row);
+    await assert.rejects(access.workspace(), (e) => e.message === "Je aanvraag is ontvangen. Je krijgt toegang zodra we die hebben goedgekeurd.");
+  }
 });
 
 test("private beta: an invited member skips their own pending workspace and lands in the approved one", async () => {
@@ -50,7 +53,7 @@ test("private beta: an invited member skips their own pending workspace and land
   const auth = await access.workspace();
   assert.equal(auth.workspaceId, "team");
   assert.equal(auth.role, "MEMBER");
-  await assert.rejects(access.workspace(["OWNER", "ADMIN"]), (e) => e.status === 403 && !(e instanceof access.AccessPendingError));
+  await assert.rejects(access.workspace(["OWNER", "ADMIN"]), (e) => e.status === 403 && !(e instanceof access.NoAccessError));
 });
 
 test("private beta: missing access columns fail closed (no silent access)", async () => {
@@ -73,7 +76,7 @@ test("private beta: missing access columns fail closed (no silent access)", asyn
   } finally {
     console.error = original;
   }
-  assert.match(errors.join(""), /beta_access_not_provisioned/);
+  assert.match(errors.join(""), /access_not_provisioned/);
 });
 
 test("platform admin: only users listed in platform_admins pass", async () => {

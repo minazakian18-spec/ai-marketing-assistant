@@ -4,51 +4,47 @@ import {cookies} from 'next/headers';
 import {NextResponse} from 'next/server';
 import {authClient,adminClient,appUrl} from './supabase';
 import {hasRole,type Role} from '../security';
-import {freeTrialExpired} from '../billing-state';
-import {isTrialMessage} from '../applications';
+import {accessState,NO_ACCESS_TEXT} from '../access-state';
 export class HttpError extends Error {constructor(public status:number, message:string){super(message);}}
 export async function identity(){const db=await authClient();const {data,error}=await db.auth.getUser();if(error||!data.user)throw new HttpError(401,'Log opnieuw in.');return {db,user:data.user};}
-// Private beta: a signed-in account alone grants nothing. The workspace must be
-// approved by a platform administrator (workspaces.access_status). Fails closed
-// when the access columns are missing (migration 202610120001 not applied).
-export class AccessPendingError extends HttpError {constructor(public access:'pending'|'suspended'){super(403,access==='suspended'?'De toegang van deze werkruimte is gepauzeerd. Neem contact op met Mafix.':'Je account wacht op goedkeuring voor de besloten beta.');}}
-export class TrialExpiredError extends HttpError {constructor(){super(403,'Je gratis proefmaand is afgelopen. Kies een abonnement onder Account > Facturatie.');}}
-export class TrialPendingError extends HttpError {constructor(){super(403,'Start je gratis proefmaand onder Account > Facturatie. De 30 dagen beginnen pas wanneer je op Start klikt.');}}
-export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER'], options:{allowExpiredTrial?:boolean}={}) {
+// A signed-in account alone grants nothing: only the platform administrator
+// gives access (workspaces.access_status/access_until and, for a colleague,
+// workspace_members.access_status). Waiting, refused, withdrawn and expired all
+// get the same answer. Fails closed when the access columns are missing.
+export class NoAccessError extends HttpError {constructor(){super(403,NO_ACCESS_TEXT);}}
+/** All workspaces of this person that were not deactivated; `open` = access right now. */
+export async function memberships(userId:string) {
+ const db=adminClient();
+ const {data:members,error}=await db.from('workspace_members').select('workspace_id,role,access_status').eq('user_id',userId).order('created_at');
+ const {data:spaces,error:spaceError}=!error&&members?.length?await db.from('workspaces').select('id,name,access_status,access_until').in('id',members.map(m=>m.workspace_id as string)).is('deleted_at',null):{data:[],error:null};
+ const failed=error||spaceError;
+ if(failed){if(failed.code==='42703')console.error(JSON.stringify({event:'access_not_provisioned'}));throw new HttpError(503,'Mafix wordt bijgewerkt. Probeer het over enkele minuten opnieuw.');}
+ const byId=new Map((spaces||[]).map(s=>[s.id as string,s]));
+ return (members||[]).filter(m=>byId.has(m.workspace_id as string)).map(m=>{const s=byId.get(m.workspace_id as string)!;return {workspaceId:m.workspace_id as string,role:m.role as Role,name:s.name as string,open:m.access_status==='approved'&&accessState(s)==='active'};});
+}
+export async function workspace(roles:Role[]=['OWNER','ADMIN','MEMBER']) {
  const {db,user}=await identity();
  const selected=(await cookies()).get('mafix-workspace')?.value;
- const {data:memberships,error}=await db.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).order('created_at');
- if(error||!memberships?.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
- const ids=memberships.map(m=>m.workspace_id as string);
- const {data:spaces,error:workspaceError}=await db.from('workspaces').select('id,access_status').in('id',ids).is('deleted_at',null);
- if(workspaceError){if(workspaceError.code==='42703'){console.error(JSON.stringify({event:'beta_access_not_provisioned'}));throw new HttpError(503,'Mafix wordt bijgewerkt. Probeer het over enkele minuten opnieuw.');}throw new HttpError(403,'Geen toegang tot deze werkruimte.');}
- const status=new Map((spaces||[]).map(s=>[s.id as string,s.access_status as string]));
- const active=memberships.filter(m=>status.has(m.workspace_id));
+ const active=await memberships(user.id);
  // A selected workspace (switcher cookie) must be one of the caller's own;
- // without a selection the first approved workspace is used.
- const pool=selected?active.filter(m=>m.workspace_id===selected):active;
- if(!pool.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
- const chosen=pool.find(m=>status.get(m.workspace_id)==='approved');
- if(!chosen)throw new AccessPendingError(pool.some(m=>status.get(m.workspace_id)==='suspended')?'suspended':'pending');
- if(!hasRole(chosen.role as Role,roles))throw new HttpError(403,'Je hebt geen toestemming voor deze actie.');
- if(!options.allowExpiredTrial){
-  const {data:subscription,error:subscriptionError}=await adminClient().from('subscriptions').select('status,provider_subscription_id,current_period_end').eq('workspace_id',chosen.workspace_id).maybeSingle();
-  if(subscriptionError)throw new HttpError(503,'Mafix kan je proefperiode tijdelijk niet controleren.');
-  if(freeTrialExpired(subscription))throw new TrialExpiredError();
-  // Only an application that an administrator linked to this workspace counts.
-  // Never look it up by e-mail: anyone can apply with someone else's address.
-  if(!subscription){
-   const {data:applications}=await adminClient().from('account_applications').select('message,status').eq('workspace_id',chosen.workspace_id);
-   if(applications?.some(a=>a.status!=='rejected'&&isTrialMessage(a.message)))throw new TrialPendingError();
-  }
- }
- return {db,user,workspaceId:chosen.workspace_id as string,role:chosen.role as Role};
+ // without a selection, or when that one was closed, the first open one is used.
+ const pool=selected?active.filter(m=>m.workspaceId===selected):active;
+ if(active.length&&!pool.length)throw new HttpError(403,'Geen toegang tot deze werkruimte.');
+ let chosen=pool.find(m=>m.open)||active.find(m=>m.open);
+ // The administrator is never locked out of their own workspace.
+ if(!chosen&&await isPlatformAdmin(user))chosen=active.find(m=>m.role==='OWNER');
+ if(!chosen)throw new NoAccessError();
+ if(!hasRole(chosen.role,roles))throw new HttpError(403,'Je hebt geen toestemming voor deze actie.');
+ return {db,user,workspaceId:chosen.workspaceId,role:chosen.role};
 }
-// Mafix staff (public.platform_admins), checked with the service role. Never
-// derived from an e-mail address or a client-supplied flag.
-export async function platformAdmin(){const {user}=await identity();const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data)throw new HttpError(403,'Geen toegang.');return {user};}
+// Mafix administrator: listed in public.platform_admins (checked with the
+// service role) and with a confirmed e-mail address. Never derived from an
+// e-mail address or a client-supplied flag. Access decisions are checked once
+// more by the database itself (set_workspace_access).
+async function isPlatformAdmin(user:{id:string;email_confirmed_at?:string}){if(!user.email_confirmed_at)return false;const {data,error}=await adminClient().from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();return !error&&!!data;}
+export async function platformAdmin(){const {db,user}=await identity();if(!await isPlatformAdmin(user))throw new HttpError(403,'Geen toegang.');return {db,user};}
 // CSRF check (see src/lib/origin.ts): only pages of this site may post.
 export function sameOrigin(request:Request){if(!originAllowed(request.headers.get('origin'),{appUrl:appUrl(),host:request.headers.get('x-forwarded-host')||request.headers.get('host'),extra:process.env.ALLOWED_ORIGINS,production:process.env.NODE_ENV==='production'}))throw new HttpError(403,'Ongeldige aanvraag.');}
 export async function limited(key:string,limit=20){const {data,error}=await adminClient().rpc('consume_rate_limit',{p_key:key,p_limit:limit,p_window:60});if(error)throw new HttpError(503,'Probeer het later opnieuw.');if(!data)throw new HttpError(429,'Te veel aanvragen. Probeer het later opnieuw.');}
 export async function audit(workspaceId:string,userId:string,event:string){const {error}=await adminClient().from('audit_logs').insert({workspace_id:workspaceId,actor_id:userId,event});if(error)throw new HttpError(503,'Actie kon niet worden geregistreerd.');}
-export function failure(error:unknown){const known=error instanceof HttpError;console.error(JSON.stringify({event:'request_failed',code:known?error.status:503}));return NextResponse.json({error:known?error.message:'Deze functie is nog niet beschikbaar. Probeer het later opnieuw.',...(error instanceof AccessPendingError?{access:error.access}:error instanceof TrialExpiredError?{access:'trial_expired'}:error instanceof TrialPendingError?{access:'trial_pending'}:{}),...(known&&error.status===402?{plan_limit:true,upgrade:(error as {upgrade?:string|null}).upgrade??null}:{})},{status:known?error.status:503,headers:{'Cache-Control':'no-store'}});}
+export function failure(error:unknown){const known=error instanceof HttpError;console.error(JSON.stringify({event:'request_failed',code:known?error.status:503}));return NextResponse.json({error:known?error.message:'Deze functie is nog niet beschikbaar. Probeer het later opnieuw.',...(error instanceof NoAccessError?{access:'none'}:{}),...(known&&error.status===402?{plan_limit:true,upgrade:(error as {upgrade?:string|null}).upgrade??null}:{})},{status:known?error.status:503,headers:{'Cache-Control':'no-store'}});}

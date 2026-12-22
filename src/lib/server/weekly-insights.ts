@@ -1,4 +1,5 @@
 import "server-only";
+import { openWorkspaces } from "./workspace-access";
 import { adminClient } from "./supabase";
 import { notify } from "./notify";
 
@@ -36,11 +37,13 @@ export async function runWeeklyInsights(now = new Date(), limit = 25) {
   const db = adminClient();
   const week = isoWeek(now);
   const since = new Date(now.getTime() - 7 * 86400000).toISOString();
-  const { data: spaces } = await db.from("workspaces").select("id").eq("access_status", "approved").is("deleted_at", null).limit(500);
+  const { data: approved } = await db.from("workspaces").select("id").eq("access_status", "approved").is("deleted_at", null).limit(500);
+  const open = await openWorkspaces((approved || []).map((w) => w.id as string), now.getTime());
+  const spaces = (approved || []).filter((w) => open.has(w.id as string));
   const { data: done } = await db.from("audit_logs").select("workspace_id").eq("event", "weekly_insights:" + week);
   const sent = new Set((done || []).map((d) => d.workspace_id as string));
   let count = 0;
-  for (const w of spaces || []) {
+  for (const w of spaces) {
     if (count >= limit || sent.has(w.id as string)) continue;
     const id = w.id as string;
     // Mark first, so a crash or overlap never sends twice.

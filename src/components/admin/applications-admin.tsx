@@ -2,6 +2,8 @@
 import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui";
+import type { AccessState } from "@/lib/access-state";
+import { ACCESS_LABEL } from "./access-label";
 import { ACTION_LABEL, PAYMENT_LABEL, STATUS_LABEL, allowedActions, type AdminAction, type ApplicationStatus, type PaymentStatus } from "@/lib/applications";
 
 // Demo requests and account applications for Mafix staff. Shows only the
@@ -27,6 +29,8 @@ type Application = {
   preferred_time: string | null;
   rejection_reason: string | null;
   created_at: string;
+  /** Mafix account with this address, if there is one. */
+  account?: { workspaceId: string; state: AccessState } | null;
   events: Event[];
 };
 
@@ -46,11 +50,11 @@ const CONFIRM: Partial<Record<AdminAction, string>> = {
   approve: "Aanvraag goedkeuren? De klant krijgt (als e-mail is ingesteld) een bericht om een account aan te maken.",
   confirm_payment_manually: "Bevestig je dat de betaling buiten Mafix is ontvangen? Dit wordt vastgelegd.",
   waive_payment: "Deze klant zonder online betaling verder laten gaan (pilot of handmatige factuur)? Dit wordt vastgelegd.",
-  activate: "Account activeren? De werkruimte van deze klant krijgt toegang tot Mafix.",
-  suspend: "Toegang van deze klant pauzeren?",
 };
 
-export function ApplicationsAdmin() {
+// Access is never given here: anyone can send an application with someone
+// else's address. The administrator gives it on the account itself.
+export function ApplicationsAdmin({ onOpenAccount, refresh }: { onOpenAccount: (workspaceId: string) => void; refresh?: unknown }) {
   const [rows, setRows] = useState<Application[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -68,7 +72,7 @@ export function ApplicationsAdmin() {
   }, []);
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refresh]);
 
   async function act(app: Application, action: AdminAction) {
     let reason: string | undefined;
@@ -155,7 +159,6 @@ export function ApplicationsAdmin() {
             <span role="columnheader">Aanvrager</span>
             <span role="columnheader">Status</span>
             <span role="columnheader">Pakket en betaling</span>
-            <span role="columnheader">Acties</span>
           </div>
           {rows.map((a) => (
             <div key={a.id} className="admin-app">
@@ -174,19 +177,25 @@ export function ApplicationsAdmin() {
                 <span role="cell" className="admin-name">
                   <strong>{a.plan ? PLAN[a.plan] : "Geen pakket gekozen"}</strong>
                   <small>Betaling: {PAYMENT_LABEL[a.payment_status]}</small>
+                  <small>{a.account ? "Account: " + ACCESS_LABEL[a.account.state].toLowerCase() : "Nog geen account aangemaakt"}</small>
                 </span>
                 <span role="cell" className="admin-actions">
                   {allowedActions(a).map((action) => (
                     <button
                       key={action}
                       type="button"
-                      className={"button" + (action === "reject" || action === "suspend" ? " secondary" : "")}
+                      className={"button" + (action === "reject" ? " secondary" : "")}
                       disabled={busy === a.id}
                       onClick={() => void act(a, action)}
                     >
                       {ACTION_LABEL[action]}
                     </button>
                   ))}
+                  {a.account && (
+                    <button type="button" className="button secondary" onClick={() => onOpenAccount(a.account!.workspaceId)}>
+                      Toegang regelen
+                    </button>
+                  )}
                   <button type="button" className="button secondary" onClick={() => toggle(a)} aria-expanded={open === a.id}>
                     {open === a.id ? "Sluiten" : "Details en demo"}
                   </button>

@@ -1,4 +1,5 @@
 import "server-only";
+import { withAccess } from "./workspace-access";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { rawReviewsPage, selectedLocation } from "./google-business";
@@ -286,10 +287,10 @@ export async function clearDraft(workspaceId: string, id: string) {
 /** Planner: refresh stale caches of connected workspaces, a few per run. */
 export async function syncDueReviews(max = 3, now = Date.now()) {
   const before = new Date(now - 30 * 60_000).toISOString();
-  const { data, error } = await db().from("google_review_sync").select("workspace_id,synced_at").or(`synced_at.is.null,synced_at.lt.${before}`).order("synced_at", { ascending: true, nullsFirst: true }).limit(max);
+  const { data, error } = await db().from("google_review_sync").select("workspace_id,synced_at").or(`synced_at.is.null,synced_at.lt.${before}`).order("synced_at", { ascending: true, nullsFirst: true }).limit(500);
   if (error) return 0;
   let done = 0;
-  for (const r of (data || []) as { workspace_id: string }[]) {
+  for (const r of (await withAccess((data || []) as { workspace_id: string }[])).slice(0, max)) {
     try {
       if (await syncReviews(r.workspace_id, { now })) done++;
     } catch {

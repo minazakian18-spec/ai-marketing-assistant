@@ -1,4 +1,5 @@
 import "server-only";
+import { withAccess } from "./workspace-access";
 import { adminClient, appUrl } from "./supabase";
 import { encrypt, decrypt } from "./crypto";
 import { emailProvider } from "./notifications";
@@ -138,7 +139,7 @@ export async function runGoogleHealth(limit = 25, now = Date.now()) {
     return !Number.isFinite(at) || now - at > 20 * 3600_000;
   });
   let n = 0;
-  for (const row of due.slice(0, limit)) {
+  for (const row of (await withAccess(due)).slice(0, limit)) {
     await checkGoogleConnection(row).catch(() => null);
     n++;
   }

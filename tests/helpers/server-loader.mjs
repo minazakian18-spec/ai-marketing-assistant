@@ -190,7 +190,7 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
         return { data: null, error: { message: "simulated DB outage" } };
       const rows = (tables[table] ||= []);
       // Mirrors 202610120001_private_beta_ai_usage.sql: existing workspaces are approved.
-      if (table === "workspaces") for (const row of rows) row.access_status ??= "approved";
+      if (table === "workspaces" || table === "workspace_members") for (const row of rows) row.access_status ??= "approved";
       let selected = rows.filter((row) =>
         predicates.every((predicate) => predicate(row)),
       );
@@ -254,7 +254,35 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
     }
     return q;
   }
-  return { from, rpc: async (name, args) => {
+  // The database decides itself who may change access (auth.uid(), confirmed
+  // address), like supabase/migrations/20261222120000_owner_access.sql. The SQL
+  // itself is tested in supabase/tests/owner_access_selftest.sql.
+  async function access(name, args) {
+    const no = (message) => ({ data: null, error: { code: "42501", message } });
+    const user = (await self.auth?.getUser?.())?.data?.user;
+    const admin = (id) => (tables.platform_admins || []).some((a) => a.user_id === id);
+    if (!user?.email_confirmed_at || !admin(user.id)) return no("access_admin_only");
+    const now = Date.now();
+    const members = (tables.workspace_members || []).filter((m) => m.workspace_id === args.p_workspace);
+    if (name === "set_member_access") {
+      const m = members.find((x) => x.user_id === args.p_user);
+      if (!m) return no("not_found");
+      if (m.role === "OWNER") return no("owner_via_workspace");
+      m.access_status = args.p_status;
+      return { data: null, error: null };
+    }
+    const w = (tables.workspaces || []).find((x) => x.id === args.p_workspace && !x.deleted_at);
+    if (!w) return no("not_found");
+    if (members.some((m) => m.role === "OWNER" && admin(m.user_id)) && (args.p_status !== "approved" || args.p_until)) return no("admin_workspace");
+    if (args.p_until && Date.parse(args.p_until) <= now) return no("invalid_until");
+    const open = w.access_status === "approved" && (!w.access_until || Date.parse(w.access_until) > now);
+    const resumed = args.p_status === "approved" && !open;
+    Object.assign(w, { access_status: args.p_status, access_changed_at: new Date(now).toISOString(), access_until: args.p_status === "approved" ? args.p_until : null, ...(resumed ? { access_from: new Date(now).toISOString() } : {}) });
+    (tables.audit_logs ||= []).push({ workspace_id: w.id, actor_id: user.id, event: "beta_access_" + args.p_status });
+    return { data: { resumed }, error: null };
+  }
+  const self = { from, rpc: async (name, args) => {
+    if (name === "set_workspace_access" || name === "set_member_access") return access(name, args);
     if (name === "save_workspace_with_unsubscribes") {
       const { p_workspace: workspace, p_version: version, p_data: data, p_unsubscribes: unsubscribes } = args;
       const profile = tables.business_profiles.find((p) => p.workspace_id === workspace && p.version === version);
@@ -293,4 +321,5 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
     }
     return { data: true, error: null };
   } };
+  return self;
 }

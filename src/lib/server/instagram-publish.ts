@@ -5,6 +5,7 @@ import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { graph, igGraph, metaConfigured, metaConnection } from "./meta";
 import { mutateWorkspace, readWorkspace } from "./workspace-store";
+import { requireAccess } from "./workspace-access";
 import { instagramCaption, publishProblems } from "../instagram-publish";
 import { facebookProblems, facebookText, forPlatform, platformsLabel, postPlatforms, type SocialPlatform } from "../social-platforms";
 import { facebookApproved, facebookCapability, facebookPublishTarget } from "./facebook-page";
@@ -296,6 +297,7 @@ const PLATFORM_NAME: Record<SocialPlatform, string> = { instagram: "Instagram", 
  */
 export async function publishPost(o: { workspaceId: string; userId: string | null; trigger: "manual" | "automation"; platforms?: ("instagram" | "facebook")[] }, postId: string): Promise<PublishResult> {
   if (!/^[\w-]{1,80}$/.test(postId)) throw new HttpError(404, "Deze post bestaat niet.");
+  await requireAccess(o.workspaceId);
   const ws = await readWorkspace(o.workspaceId);
   const post = ((ws.posts || []) as Post[]).find((p) => p.id === postId);
   if (!post) throw new HttpError(404, "Deze post bestaat niet.");

@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { platformAdmin, failure, limited, sameOrigin, HttpError } from "@/lib/server/access";
 import { adminClient } from "@/lib/server/supabase";
-import { linkTrialApplication } from "@/lib/server/applications";
+import { closeApplications } from "@/lib/server/applications";
+import { setMemberAccess, setWorkspaceAccess } from "@/lib/server/workspace-access";
+import { accessState, endOfDay, lastDay } from "@/lib/access-state";
 import { billingState, PLANS } from "@/lib/billing-state";
 import { DIAG_PREFIX } from "@/lib/server/webhook-diagnostics";
 
 // Private beta administration (Mafix staff only, public.platform_admins):
-// list workspaces and approve, pause or set an AI quota. No customer content
+// list workspaces and give, refuse or withdraw access or set an AI quota. No customer content
 // is returned: names, status, owner e-mail and this month's token count.
 
 const monthStart = () => {
@@ -29,8 +31,8 @@ export async function GET() {
     if (error) throw new HttpError(503, "Werkruimtes konden niet worden geladen.");
     const ids = (spaces || []).map((s) => s.id as string);
     const none = Promise.resolve({ data: [] as Record<string, unknown>[] });
-    const [{ data: owners }, { data: usage }, { data: subs }, { data: conns }, { data: audit }, { data: diagnostics }, invoiceRows] = await Promise.all([
-      ids.length ? db.from("workspace_members").select("workspace_id,user_id").eq("role", "OWNER").in("workspace_id", ids) : none,
+    const [{ data: members }, { data: usage }, { data: subs }, { data: conns }, { data: audit }, { data: diagnostics }, invoiceRows] = await Promise.all([
+      ids.length ? db.from("workspace_members").select("workspace_id,user_id,role,access_status").in("workspace_id", ids) : none,
       ids.length ? db.from("ai_usage").select("workspace_id,input_tokens,output_tokens,cost_micro_usd").gte("created_at", monthStart()).in("workspace_id", ids).limit(50000) : none,
       ids.length ? db.from("subscriptions").select("workspace_id,plan,status").in("workspace_id", ids) : none,
       ids.length ? db.from("integration_connections").select("workspace_id,provider,status").in("workspace_id", ids) : none,
@@ -41,8 +43,9 @@ export async function GET() {
       ids.length ? db.from("workspace_invoices").select("workspace_id,status").in("workspace_id", ids).in("status", ["open", "overdue"]) : none,
     ]);
     const unpaid = (wsId: string) => ((invoiceRows as { data: { workspace_id: string }[] | null }).data || []).filter((i) => i.workspace_id === wsId).length;
+    const owners = (members || []).filter((m) => m.role === "OWNER");
     const emails = new Map<string, string>();
-    for (const o of owners || []) {
+    for (const o of owners) {
       if (emails.has(o.workspace_id as string)) continue;
       const { data } = await db.auth.admin.getUserById(o.user_id as string);
       if (data?.user?.email) emails.set(o.workspace_id as string, data.user.email);
@@ -56,7 +59,10 @@ export async function GET() {
         workspaces: (spaces || []).map((s) => ({
           id: s.id,
           name: s.name,
-          status: s.access_status,
+          state: accessState(s),
+          lastDay: s.access_until ? lastDay(s.access_until as string) : null,
+          /** Invited colleagues who still wait for approval. */
+          pendingMembers: (members || []).filter((m) => m.workspace_id === s.id && m.access_status === "pending").length,
           aiLimit: s.ai_monthly_token_limit,
           priceCents: (s as { monthly_price_cents?: number | null }).monthly_price_cents ?? null,
           plan: ((subs || []).find((x) => x.workspace_id === s.id) as { plan?: string | null } | undefined)?.plan || null,
@@ -85,7 +91,12 @@ export async function GET() {
 
 const input = z.object({
   id: z.string().uuid(),
-  status: z.enum(["approved", "pending", "suspended"]).optional(),
+  /** Access: give (also to change the last day), refuse or withdraw. */
+  status: z.enum(["approved", "rejected", "suspended"]).optional(),
+  /** Last day with access (Dutch date); null or absent = no end date. */
+  lastDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v)).nullable().optional(),
+  /** An invited colleague. */
+  member: z.object({ userId: z.string().uuid(), status: z.enum(["approved", "rejected", "suspended"]) }).optional(),
   aiLimit: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   /** Monthly price in cents for this customer (null = plan price). */
   priceCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
@@ -97,11 +108,20 @@ const input = z.object({
 export async function PATCH(request: Request) {
   try {
     sameOrigin(request);
-    const { user } = await platformAdmin();
+    const { user, db: session } = await platformAdmin();
     await limited("admin-write:" + user.id, 30);
     const body = input.parse(await request.json());
+    if (body.member) {
+      await setMemberAccess(session, body.id, body.member.userId, body.member.status);
+      return NextResponse.json({ ok: true });
+    }
+    if (body.status) {
+      const { resumed } = await setWorkspaceAccess(session, body.id, body.status, body.status === "approved" && body.lastDay ? endOfDay(body.lastDay) : null);
+      // Only bookkeeping: the decision itself is already made and recorded.
+      if (resumed || body.status === "rejected") await closeApplications(body.id, body.status === "rejected" ? "rejected" : "approved", user.id).catch(() => console.error(JSON.stringify({ event: "close_applications_failed" })));
+      return NextResponse.json({ ok: true });
+    }
     const change: Record<string, unknown> = {};
-    if (body.status) Object.assign(change, { access_status: body.status, access_changed_at: new Date().toISOString() });
     if (body.aiLimit !== undefined) change.ai_monthly_token_limit = body.aiLimit;
     if (body.priceCents !== undefined) change.monthly_price_cents = body.priceCents;
     if (body.note !== undefined) change.admin_note = body.note || null;
@@ -117,11 +137,10 @@ export async function PATCH(request: Request) {
       if (!Object.keys(change).length) return NextResponse.json({ ok: true });
     }
     if (!Object.keys(change).length) throw new HttpError(400, "Geen wijziging opgegeven.");
-    if (body.status === "approved") await linkTrialApplication(body.id);
     const { data, error } = await db.from("workspaces").update(change).eq("id", body.id).is("deleted_at", null).select("id").maybeSingle();
     if (error) throw new HttpError(503, "Opslaan is niet gelukt.");
     if (!data) throw new HttpError(404, "Werkruimte niet gevonden.");
-    await db.from("audit_logs").insert({ workspace_id: body.id, actor_id: user.id, event: body.status ? "beta_access_" + body.status : body.aiLimit !== undefined ? "ai_limit_changed" : body.priceCents !== undefined ? "price_changed" : "admin_note_changed" });
+    await db.from("audit_logs").insert({ workspace_id: body.id, actor_id: user.id, event: body.aiLimit !== undefined ? "ai_limit_changed" : body.priceCents !== undefined ? "price_changed" : "admin_note_changed" });
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof z.ZodError) return failure(new HttpError(400, "Ongeldige aanvraag."));

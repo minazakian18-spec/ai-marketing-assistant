@@ -138,7 +138,7 @@ export default function TeamPage() {
             </label>
           </div>
           <div className="st-row-end">
-            <small className="field-note">Uitgenodigde collega&apos;s krijgen toegang tot deze werkruimte.</small>
+            <small className="field-note">Uitgenodigde collega&apos;s krijgen toegang zodra Mafix die heeft goedgekeurd.</small>
             <button disabled={busy || !email} className="button primary">
               Uitnodigen
             </button>

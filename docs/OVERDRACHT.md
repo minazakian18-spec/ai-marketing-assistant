@@ -8,7 +8,17 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Verlopen proefmaand krijgt geen betaalde AI meer (22 december 2026, branch `fix/verlopen-proef-geen-ai`; lokaal gecommit, niet live):** geen migratie.
+- **Toegang alleen door de eigenaar (22 december 2026, branch `feature/toegang-door-eigenaar`; lokaal gecommit, NIET live):** besluit van de eigenaar. Vervangt de gratis proefmaand en de startactie (90 dagen gratis); de punten hieronder over proefmaanden zijn daarmee geschiedenis.
+  - **Migratie, nog NIET toegepast:** `supabase/migrations/20261222120000_owner_access.sql`. **Volgorde bij livegang: eerst de migratie, dan de app.** Andersom geeft de app iedereen 503. Tussen beide in werken klanten met toegang gewoon door; alleen de knoppen in Beheer werken dan even niet. Terugdraaien staat bovenin het bestand. De zelftest `supabase/tests/owner_access_selftest.sql` is alleen voor een lege testdatabase.
+  - **Regel:** `accessState()` in `src/lib/access-state.ts`: open als `access_status = approved` en `access_until` leeg of in de toekomst is. Uitgenodigde collega's hebben een eigen `workspace_members.access_status`. Lukt de controle niet, dan is alles dicht.
+  - **Wie mag dit:** `platform_admins` met een bevestigd e-mailadres. De app controleert dat (`platformAdmin()`) en de database ook (`set_workspace_access`, `set_member_access` met `auth.uid()`, plus triggers). Vergelijk nooit het letterlijke e-mailadres: het account staat met een punt in het adres in de database. De eigen werkruimte van de beheerder blijft altijd open.
+  - **Zonder toegang:** alleen de zin `NO_ACCESS_TEXT` en Uitloggen (en Uitnodiging accepteren bij een uitnodigingslink). AI (`metered()`), publiceren, versturen, planner, reviews, Google-controles, SEO, contacten, weekinzichten, meldingen, webhooks en aanmeldformulieren stoppen. Nieuwe achtergrondtaken moeten `openWorkspaces()`, `hasAccess()` of `requireAccess()` uit `src/lib/server/workspace-access.ts` gebruiken.
+  - **Uitzondering:** een video die al bij de aanbieder is besteld wordt nog opgehaald, zodat de klant die niet kwijtraakt.
+  - **Weer toegang:** `access_from` wordt gezet; alles wat daarvoor gepland stond wordt "Gemist" en gaat nooit alsnog uit.
+  - **Aanvragen:** veranderen nooit iets aan toegang. Toegang geef je bij de klant in Beheer; open aanvragen van dat bevestigde adres worden dan bijgewerkt.
+  - **Omgevingsvariabele `STARTACTIE_ENABLED`** wordt niet meer gebruikt en mag in Hostinger weg.
+  - **Tests:** `tests/access-gate.test.mjs`, `tests/private-beta.test.mjs`, `tests/applications.test.mjs`. `tests/trial-lockout.test.mjs` en `tests/promo.test.mjs` zijn vervallen.
+- **Verlopen proefmaand krijgt geen betaalde AI meer (22 december 2026, branch `fix/verlopen-proef-geen-ai`; gepusht naar `main` als `8d3c917`):** geen migratie.
   - **Was:** `workspacePlan()` zag een verlopen gratis proefmaand nog als betaald pakket. De app zelf was dicht, maar automatische reviewantwoorden en mediacredits liepen door.
   - **Nu:** `workspacePlan()` (`src/lib/server/plan.ts`) gebruikt `freeTrialExpired` en geeft `inactive`. Dat geldt voor alle AI via `metered()` en voor mediacredits. Proefperiodes van Stripe veranderen niet.
   - **Automatisch antwoorden:** slaat werkruimtes zonder actief pakket over zonder iets vast te leggen, zodat de reviews na een nieuw abonnement alsnog worden opgepakt.

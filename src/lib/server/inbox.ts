@@ -4,6 +4,7 @@ import { gmailRequest as gmail, GmailHistoryExpired } from "./gmail-api";
 import { gmailConnection as activeGmailConnection } from "./gmail-credentials";
 import { replyGmailThread } from "./gmail";
 import "server-only";
+import { openWorkspaces } from "./workspace-access";
 import { recordWebhookDiagnostic } from "./webhook-diagnostics";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
@@ -484,7 +485,7 @@ export async function processMetaWebhook(payload: unknown) {
   const cache = new Map<string, string[]>();
   const targets = async (accountId: string) => {
     if (!cache.has(accountId))
-      cache.set(accountId, await workspacesFor(provider, accountId));
+      cache.set(accountId, [...(await openWorkspaces(await workspacesFor(provider, accountId))).keys()]);
     return cache.get(accountId)!;
   };
   let processed = 0;

@@ -1,4 +1,5 @@
 import "server-only";
+import { withAccess } from "./workspace-access";
 import { randomBytes } from "node:crypto";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
@@ -156,11 +157,11 @@ export async function runDueSources(max = 20) {
     .eq("active", true)
     .lte("next_sync_at", new Date().toISOString())
     .order("next_sync_at", { ascending: true })
-    .limit(max);
+    .limit(500);
   if (error) tableError(error);
   let ok = 0,
     failed = 0;
-  for (const s of (data || []) as SourceRow[]) {
+  for (const s of (await withAccess((data || []) as SourceRow[])).slice(0, max)) {
     try {
       await syncSource(s);
       ok++;

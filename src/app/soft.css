@@ -427,7 +427,9 @@
 .adm-diag > :not(summary) { padding: 0 20px 16px; }
 @media (max-width: 760px) {
   .adm-customers button { grid-template-columns: 40px 1fr 18px; }
-  .adm-plan, .adm-usage, .adm-badges { display: none; }
+  .adm-plan, .adm-usage { display: none; }
+  /* Op een telefoon staat de toegang onder de naam. */
+  .adm-badges { grid-column: 2; grid-row: 2; justify-content: flex-start; margin-top: -8px; }
 }
 /* Planned demos */
 .adm-demos { display: grid; gap: 8px; margin: 0 16px 12px; padding: 0; list-style: none; }
@@ -446,7 +448,12 @@
 .adm-drawer-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; color: var(--min-ink, #2a0f5c); }
 .adm-drawer-head p { margin: 4px 0 0; font-size: 13px; color: var(--min-muted, #5f5d72); }
 .adm-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: #f1f1f5; cursor: pointer; }
-.adm-access { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #f7f7fa; }
+.adm-access { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #f7f7fa; }
+.adm-access .badge { margin-right: auto; }
+.adm-access label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.adm-access input { height: 38px; padding: 0 10px; border: 1px solid #d9d7e5; border-radius: 10px; background: #fff; font: inherit; }
+.adm-access small { flex-basis: 100%; font-size: 12px; color: var(--min-muted, #5f5d72); }
+.adm-access p { margin: 0; font-size: 13px; }
 .adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-tabs button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #f1f1f5; font: inherit; font-size: 13.5px; font-weight: 600; color: inherit; cursor: pointer; }
 .adm-tabs button[aria-selected="true"] { background: var(--min-ink, #2a0f5c); color: #fff; }
@@ -484,3 +491,9 @@
 .mx-orb-front { transform: translateZ(4px); }
 .mx-orb-back { transform: rotateY(180deg) translateZ(4px); filter: brightness(0.82) drop-shadow(0 6px 14px rgba(91, 58, 209, 0.3)); }
 .mx-orb-shadow { position: absolute; bottom: -2px; width: 56%; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 30, 140, 0.22), transparent); }
+
+/* Beheer: knoppen bij een aanvraag krijgen een eigen regel, zodat ze nooit over de gegevens vallen. */
+.admin-app .admin-row .admin-actions { grid-column: 1 / -1; grid-row: auto; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+.adm-access label { flex-direction: row; margin: 0; white-space: nowrap; }
+.adm-access input { width: auto; margin: 0; }
+.adm-access .button { margin: 0; }
