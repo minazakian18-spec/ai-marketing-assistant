@@ -8,7 +8,7 @@ import { contentHref } from "@/lib/calendar/planning";
 import { usePresence } from "@/components/use-presence";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { channelLabel, statusMeta, type CalendarItem } from "@/lib/calendar-data";
-import { usePanel } from "@/components/mobile/use-panel";
+import { MOBILE, usePanel } from "@/components/mobile/use-panel";
 const channelIcon = { Instagram, "E-mail": Mail } as const;
 export function CalendarDetailPanel({
   item,
@@ -133,6 +133,8 @@ export function CalendarDetailPanel({
         {moving && (
           <form
             className="cal-panel-move"
+            // On a phone the panel is longer than the screen: show the fields.
+            ref={(el) => void (el && window.matchMedia(MOBILE).matches && el.scrollIntoView({ block: "center" }))}
             onSubmit={(e) => {
               e.preventDefault();
               onMove(shown, moveDate, moveTime);

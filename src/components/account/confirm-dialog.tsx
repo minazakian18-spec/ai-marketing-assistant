@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import { usePresence } from "@/components/use-presence";
-import { usePanel } from "@/components/mobile/use-panel";
+import { MOBILE, usePanel } from "@/components/mobile/use-panel";
 export function ConfirmDialog({
   open,
   onClose,
@@ -30,7 +30,8 @@ export function ConfirmDialog({
     const el = dialog.current;
     if (present && !el?.open) {
       el?.showModal();
-      cancel.current?.focus();
+      // On a phone a long form starts at the top, not at the button below it.
+      cancel.current?.focus({ preventScroll: window.matchMedia(MOBILE).matches });
     } else if (!present && el?.open) el.close();
   }, [present]);
   const content = open

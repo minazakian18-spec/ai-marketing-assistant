@@ -8,23 +8,49 @@ import { useEffect, useRef } from "react";
 // On a computer this hook does nothing.
 export const MOBILE = "(max-width: 1023px)";
 
-type Panel = { close: () => void; href: string };
+type Panel = { close: () => void; href: string; step: boolean };
 const panels: Panel[] = [];
-let ownBack = 0;
+// Every open panel owns one step in the history. Closing gives the step back,
+// but going back takes the browser a moment. So a step that comes free is
+// first offered to a panel that opens at the same time (a menu that opens a
+// dialog), and a new step waits until the browser is done going back.
+let free = 0;
+let goingBack = false;
 let listening = false;
 
 // Runs before Next's own popstate listener (capture phase). The address and
 // the page are the same before and after, so the router must not react.
 function onPopState(e: PopStateEvent) {
-  if (ownBack > 0) {
-    ownBack--;
+  if (goingBack) {
+    goingBack = false;
     e.stopImmediatePropagation();
+    panels.forEach(takeStep);
     return;
   }
   const top = panels.pop();
   if (!top) return;
   if (location.href === top.href) e.stopImmediatePropagation();
   top.close();
+}
+
+function takeStep(panel: Panel) {
+  if (panel.step || goingBack) return;
+  panel.step = true;
+  if (free > 0) free--;
+  else window.history.pushState(null, "");
+}
+
+function giveBack(href: string) {
+  free++;
+  window.setTimeout(() => {
+    // Taken by another panel, or the panel led to another page.
+    if (!free) return;
+    const steps = free;
+    free = 0;
+    if (location.href !== href) return;
+    goingBack = true;
+    window.history.go(-steps);
+  });
 }
 
 let locks = 0;
@@ -48,21 +74,16 @@ export function usePanel(open: boolean, onClose: () => void, lock = true) {
       listening = true;
       window.addEventListener("popstate", onPopState, true);
     }
-    const panel: Panel = { close: () => close.current(), href: location.href };
+    const panel: Panel = { close: () => close.current(), href: location.href, step: false };
     panels.push(panel);
-    window.history.pushState(null, "");
+    takeStep(panel);
     if (lock) lockPage(true);
     return () => {
       if (lock) lockPage(false);
       const at = panels.indexOf(panel);
       if (at < 0) return; // closed with the Back button
       panels.splice(at, 1);
-      // Closed another way: take our own step out of the history again,
-      // unless the panel led to another page.
-      if (location.href === panel.href) {
-        ownBack++;
-        window.history.back();
-      }
+      if (panel.step) giveBack(panel.href);
     };
   }, [open, lock]);
 }

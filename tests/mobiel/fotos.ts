@@ -20,7 +20,7 @@ for (const maat of (process.env.MAAT || "390x844").split(",")) {
   await Promise.all(
     [0, 1, 2, 3].map(async () => {
       for (let s = wachtrij.shift(); s; s = wachtrij.shift()) {
-        const context = await browser.newContext({ baseURL: base, viewport: { width, height }, isMobile: mobiel && process.env.MOTOR !== "webkit" ? true : undefined, hasTouch: mobiel, locale: "nl-NL", timezoneId: "Europe/Amsterdam", reducedMotion: "reduce" });
+        const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: base, viewport: { width, height }, isMobile: mobiel && process.env.MOTOR !== "webkit" ? true : undefined, hasTouch: mobiel, locale: "nl-NL", timezoneId: "Europe/Amsterdam", reducedMotion: "reduce" });
         await afschermen(context, base);
         if (s.demo) await testmodus(context, base);
         if (s.demo && process.env.ECHT) await echtAccount(context, base);

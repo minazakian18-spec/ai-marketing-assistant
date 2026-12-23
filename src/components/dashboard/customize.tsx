@@ -81,7 +81,7 @@ export function DashboardCustomizer({ layout, onChange, onClose }: { layout: Das
       <div className="dash-custom-head">
         <div>
           <h2 id="dash-custom-title">Dashboard aanpassen</h2>
-          <p>Sleep widgets op het dashboard of gebruik de pijltjes. Je keuze wordt bij je account bewaard.</p>
+          <p><span className="mb-hide">Sleep widgets op het dashboard of gebruik de pijltjes.</span><span className="mb-only">Gebruik de pijltjes om een blok te verplaatsen.</span> Je keuze wordt bij je account bewaard.</p>
         </div>
         <div className="dash-custom-actions">
           {!isDefaultLayout(layout) && (

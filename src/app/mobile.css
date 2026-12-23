@@ -520,7 +520,13 @@
     display: flex;
     flex-flow: column-reverse nowrap;
     gap: 8px;
-    margin-top: 20px;
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 20px -16px calc(-16px - var(--safe-bottom));
+    padding: 12px 16px calc(16px + var(--safe-bottom));
+    border-top: 1px solid var(--app-line);
+    background: #fff;
   }
   #app#app .app-shell .dialog-actions > .button {
     justify-content: center;
@@ -746,5 +752,17 @@
   /* The notice of test mode takes room above the page. */
   html:has(.demo-banner) #app#app {
     --mb-banner: 45px;
+  }
+
+  /* Dark theme: the browser draws an open dialog outside the page, so the
+     inversion of the page (theme.css) does not reach it. */
+  html:has(#mafix-theme[data-theme-flag="donker"]) #app#app dialog:modal {
+    filter: invert(0.93) hue-rotate(180deg);
+  }
+
+  /* Safari draws date and time at the top of a taller field. */
+  #app#app .app-shell input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+    display: inline-flex;
+    align-items: center;
   }
 }
