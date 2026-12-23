@@ -117,3 +117,20 @@
   font-size: 12px;
   color: var(--nl-muted);
 }
+
+/* Phone: no zoom on the fields, and buttons and links that are easy to tap. */
+@media (max-width: 1023.98px) {
+  .nl-form input[type="email"],
+  .nl-form input[type="text"] {
+    height: 48px;
+    font-size: 16px;
+  }
+  .nl-form .nl-consent {
+    padding: 8px 0;
+  }
+  .nl-consent input {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+  }
+}

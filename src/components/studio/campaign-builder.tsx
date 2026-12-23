@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CalendarClock, Check, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { TwoPane } from "@/components/mobile/two-pane";
+import { showOnPhone } from "@/components/mobile/use-mobile";
 import { useWorkspace } from "@/components/workspace-provider";
 import { generateCampaignDraft, type CampaignDraft } from "@/lib/api-client";
 import { addCampaign, aiChannels, buildCampaignRecords, isStoryPart, partSchedule, suggestedDate, type CampaignChannel } from "@/lib/campaigns";
@@ -38,6 +40,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
   const [example, setExample] = useState(false);
   const [busy, setBusy] = useState<"" | "all" | CampaignChannel | "save">("");
   const [error, setError] = useState("");
+  const result = useRef<HTMLHeadingElement>(null);
   const name = data.profile.name || "";
   // The facts the owner gave travel with the subject, so Mafix never has to guess them.
   const brief = () => [goal.trim(), details.trim() && "Details die kloppen: " + details.trim()].filter(Boolean).join("\n").slice(0, 1000);
@@ -61,6 +64,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
           ? { ...d, ...fresh }
           : { title: r.draft.title, ctas: r.draft.ctas, missing_facts: r.draft.missing_facts, instagram: null, instagram_story: null, facebook: null, facebook_story: null, email: null, copy: null, ...fresh },
       );
+      if (!only) window.requestAnimationFrame(() => showOnPhone(result.current));
       setDates((cur) => {
         const next = only ? { ...cur } : {};
         for (const s of partSchedule(r.draft.schedule, wanted)) next[s.channel] = only && cur[s.channel] ? cur[s.channel] : suggestedDate(new Date(), s.day_offset, s.time);
@@ -139,7 +143,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
 
       {draft && (
         <>
-          <h2 className="cpb-step cpb-result-title">
+          <h2 className="cpb-step cpb-result-title" ref={result}>
             <span className="st2-step-n">3</span> Bekijk, bewerk en plan
           </h2>
           {example && <p className="cp-note">Testmodus: dit is een voorbeeld zonder AI, met plekken die je zelf invult.</p>}
@@ -161,7 +165,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
               <article key={c} className="st2-panel cp-item">
                 <PartHead channel={c} busy={busy === c} disabled={!!busy} onRegenerate={() => void generate(c)} />
                 {c === "instagram" && draft.instagram && (
-                  <div className="cp-two">
+                  <TwoPane>
                     <div className="cp-fields">
                       <label>
                         Caption <Count value={draft.instagram.caption} hard={2200} />
@@ -177,10 +181,10 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                       </label>
                     </div>
                     <InstagramPreview name={name} caption={draft.instagram.caption} hashtags={draft.instagram.hashtags} brief={draft.instagram.visual_brief} />
-                  </div>
+                  </TwoPane>
                 )}
                 {isStoryPart(c) && draft[c] && (
-                  <div className="cp-two">
+                  <TwoPane>
                     <div className="cp-fields">
                       <label>
                         Tekst op de foto <Count value={draft[c]!.text} soft={40} />
@@ -192,10 +196,10 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                       </label>
                     </div>
                     <StoryPreview name={name} platform={c === "instagram_story" ? "instagram" : "facebook"} text={draft[c]!.text} brief={draft[c]!.visual_brief} />
-                  </div>
+                  </TwoPane>
                 )}
                 {c === "facebook" && draft.facebook && (
-                  <div className="cp-two">
+                  <TwoPane>
                     <div className="cp-fields">
                       <label>
                         Tekst <Count value={draft.facebook.caption} />
@@ -203,10 +207,10 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                       </label>
                     </div>
                     <FacebookPreview name={name} text={draft.facebook.caption} brief={draft.instagram?.visual_brief} />
-                  </div>
+                  </TwoPane>
                 )}
                 {c === "email" && draft.email && (
-                  <div className="cp-two">
+                  <TwoPane>
                     <div className="cp-fields">
                       <label>
                         Onderwerp <Count value={draft.email.subject} soft={60} />
@@ -226,7 +230,7 @@ export function CampaignBuilder({ initialGoal = "" }: { initialGoal?: string }) 
                       </label>
                     </div>
                     <EmailPreview sender={name} subject={draft.email.subject} preview={draft.email.preview} body={draft.email.body} cta={draft.email.cta} />
-                  </div>
+                  </TwoPane>
                 )}
                 {c === "copy" && draft.copy && (
                   <div className="cp-fields">

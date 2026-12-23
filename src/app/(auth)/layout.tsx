@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../marketing.css";
 import "../marketing-theme.css";
+import "../mobile-auth.css";
 import { MarketingFooter } from "@/components/marketing/footer";
 
 // Account pages are reachable but not useful in search results.

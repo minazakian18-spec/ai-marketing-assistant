@@ -1,4 +1,5 @@
 "use client";
+import { MOBILE } from "@/components/mobile/use-panel";
 import { useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 
@@ -23,6 +24,8 @@ export function AdviceCall() {
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok || !d.url) return setError(d.error || "Inplannen is nu niet mogelijk.");
+    // A phone blocks a new tab that opens after waiting for the server.
+    if (window.matchMedia(MOBILE).matches) return window.location.assign(d.url);
     window.open(d.url, "_blank", "noopener");
     setS({ ...s!, used: true });
   }

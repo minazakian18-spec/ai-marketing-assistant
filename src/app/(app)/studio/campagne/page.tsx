@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Copy, ExternalLink, History, Loader2, RefreshCw } from "lucide-react";
+import { TwoPane } from "@/components/mobile/two-pane";
 import { useWorkspace } from "@/components/workspace-provider";
 import { generateCampaignDraft } from "@/lib/api-client";
 import { aiChannels, campaignItems, campaignSummary, withVersion, type CampaignChannel, type ContentVersion } from "@/lib/campaigns";
@@ -183,19 +184,19 @@ function CampaignView({ id }: { id: string }) {
                 </Link>
               </header>
               {i.kind === "instagram" ? (
-                <div className="cp-two">
+                <TwoPane first="Tekst">
                   {isEditing ? <textarea rows={8} value={text[i.record.id] ?? i.record.caption} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Caption" /> : <p className="cp-text">{i.record.caption}</p>}
                   {part === "facebook" ? (
                     <FacebookPreview name={data.profile.name} text={text[i.record.id] ?? i.record.caption} brief={i.record.visualBrief} />
                   ) : (
                     <InstagramPreview name={data.profile.name} caption={text[i.record.id] ?? i.record.caption} hashtags={i.record.hashtags} brief={i.record.visualBrief} />
                   )}
-                </div>
+                </TwoPane>
               ) : i.kind === "email" ? (
-                <div className="cp-two">
+                <TwoPane first="Tekst">
                   {isEditing ? <textarea rows={8} value={text[i.record.id] ?? i.record.body} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Inhoud" /> : <p className="cp-text">{i.record.body}</p>}
                   <EmailPreview sender={i.record.sender} subject={i.record.subject} preview={i.record.preview} body={text[i.record.id] ?? i.record.body} cta={i.record.cta} />
-                </div>
+                </TwoPane>
               ) : isEditing ? (
                 <textarea rows={6} value={text[i.record.id] ?? i.record.body} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Tekst" />
               ) : (

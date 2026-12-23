@@ -1,0 +1,24 @@
+/* Inloggen, registreren, wachtwoord, aanvragen en demo onder 1024 pixels.
+   Alleen het formulier; het deel van de marketingsite (de voet) blijft gelijk. */
+@media (max-width: 1023.98px) {
+  .mkt .mkt-auth-card :is(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+    min-height: 48px;
+    /* 16 pixels: an iPhone does not zoom in on the field. */
+    font-size: 16px;
+  }
+  .mkt .mkt-auth-card :is(.mkt-auth-mobile-brand, .mkt-auth-row a, .mkt-auth-footer-link a) {
+    align-items: center;
+    min-height: 44px;
+  }
+  .mkt .mkt-auth-card :is(.mkt-auth-row a, .mkt-auth-footer-link a) {
+    display: inline-flex;
+    padding: 0 4px;
+  }
+  .mkt .mkt-auth-card .mkt-btn {
+    min-height: 48px;
+  }
+  .mkt .mkt-auth-form-side {
+    padding-right: max(24px, env(safe-area-inset-right));
+    padding-left: max(24px, env(safe-area-inset-left));
+  }
+}

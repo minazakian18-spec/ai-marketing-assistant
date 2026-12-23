@@ -470,14 +470,15 @@
   #app#app .app-shell :is(input[type="checkbox"], input[type="radio"]):not(.sr-only) {
     flex: none;
   }
-  #app#app .app-shell .mafix-toast {
+  #app#app .mafix-toast {
     right: 12px;
     bottom: calc(var(--mb-bar) + 12px);
     left: 12px;
     max-width: none;
   }
-  #app#app .app-shell .mafix-toast > button {
+  #app#app .mafix-toast > button {
     width: 44px;
+    height: 44px;
     margin: -8px -8px -8px auto;
   }
 

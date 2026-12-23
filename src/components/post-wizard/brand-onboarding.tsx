@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { showOnPhone } from "@/components/mobile/use-mobile";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AUDIENCE_CHIPS, BUSINESS_TYPES } from "@/lib/post-wizard";
 import { TONE_PRESETS, strategyOf, voiceOf } from "@/lib/brand-strategy";
@@ -26,6 +27,11 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
     avoid: voiceOf(p).avoidWords || "",
   });
   const [error, setError] = useState("");
+  const top = useRef<HTMLElement>(null);
+  // On a phone every step starts at its question, not halfway the page.
+  useEffect(() => {
+    if (step > 0) showOnPhone(top.current);
+  }, [step]);
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
 
   function next() {
@@ -52,12 +58,15 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
       strategy: { ...strategyOf(p), tonePreset: tone?.id },
       brandVoice: { ...voiceOf(p), avoidWords: form.avoid.trim(), formality: tone?.formality || voiceOf(p).formality, emojiUsage: tone?.emoji || voiceOf(p).emojiUsage },
     };
-    if (await save({ ...data, profile: profile as typeof p }, "Je merkprofiel is opgeslagen")) onDone();
+    if (await save({ ...data, profile: profile as typeof p }, "Je merkprofiel is opgeslagen")) {
+      showOnPhone(top.current);
+      onDone();
+    }
     else setError("Opslaan is niet gelukt. Probeer het opnieuw.");
   }
 
   return (
-    <section className="pw" aria-labelledby="pw-onb-title">
+    <section ref={top} className="pw" aria-labelledby="pw-onb-title">
       <div className="pw-progress" aria-hidden="true">
         <i style={{ width: ((step + 1) / STEPS.length) * 100 + "%" }} />
       </div>

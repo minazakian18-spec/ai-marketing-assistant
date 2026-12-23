@@ -1641,4 +1641,135 @@
   #app#app .mx-recents ul {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* ---------- Studio: tekst en voorbeeld per onderdeel ---------- */
+  #app#app .cp-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  #app#app .cp-two:not(.is-preview) > :is(.cp-ig, .cp-story, .cp-mail),
+  #app#app .cp-two.is-preview > :not(.ew-switch, .cp-ig, .cp-story, .cp-mail) {
+    display: none;
+  }
+  #app#app :is(.cp-actions, .cp-save) > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .cp-item-head {
+    flex-wrap: nowrap;
+  }
+  #app#app .cpb-step-2 {
+    margin-top: 24px;
+  }
+  #app#app :is(.cpb-result-title, .pw) {
+    scroll-margin-top: calc(var(--app-topbar) + 12px);
+  }
+  #app#app .cpb-when input {
+    width: 100%;
+  }
+  #app#app .pw-nav > span:empty {
+    display: none;
+  }
+  #app#app .pw-lib-more {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .pw-advanced a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #app#app .pw-advanced-top {
+    margin: -8px 0 4px;
+  }
+  #app#app .cs-toolbar-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app#app .cs-toolbar-actions > :last-child {
+    grid-column: 1 / -1;
+  }
+  #app#app .cs-chip-more {
+    min-height: 44px;
+  }
+  #app#app .cs-ai-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  #app#app .cs-tool:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* The story preview is dark: a general text rule made its name dark and the
+     text on the light label white. */
+  #app#app .cp-story .cp-ig-head strong {
+    color: #fff;
+  }
+  #app#app .cp-story .cp-story-text {
+    color: #1f1a2e;
+  }
+  #app#app .cp-ig-avatar {
+    flex: none;
+  }
+  #app#app .pw-field {
+    display: block;
+  }
+  #app#app .pw-field :is(input, textarea) {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+  }
+  #app#app .pw-stepnr .pw-saved {
+    flex: none;
+  }
+  /* ---------- Carrousel ---------- */
+  #app#app .cr-steps {
+    gap: 8px 14px;
+    padding: 12px 14px 0;
+  }
+  #app#app .cr-nav {
+    width: 44px;
+  }
+  #app#app .cr-colors {
+    gap: 8px;
+  }
+  #app#app .cr-colors button {
+    width: 44px;
+    height: 44px;
+  }
+  #app#app .cr-slide-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app#app .cr-slide-actions > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .cr-slide-actions > .button:is(.primary:first-child, :last-child:nth-child(odd)) {
+    grid-column: 1 / -1;
+  }
+  #app#app .cs-ai-bar {
+    margin-right: 0;
+  }
+
+  #app#app .cr-text strong {
+    color: inherit;
+  }
+
+  #app#app .cs-ai-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app#app .cs-ai-bar > .cs-chip,
+  #app#app .cs-ai-bar > .ui-menu,
+  #app#app .cs-ai-bar .cs-chip-more,
+  #app#app .cs-ai-bar .ui-menu > button {
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+  }
+  #app#app .cs-ai-bar > :is(.cs-goal-inline, .cs-ai-busy, .cs-undo) {
+    grid-column: 1 / -1;
+  }
 }

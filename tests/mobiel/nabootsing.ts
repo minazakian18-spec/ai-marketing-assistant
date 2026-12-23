@@ -99,7 +99,7 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   if (m(/^\/api\/seo\/scans\/[^/]+$/)) return ja({ scan: { ...scan(0), stage: null, progress: {}, report: rapport } });
   if (pad === "/api/contacts/sources") return ja({ sources: [{ id: uid(50), kind: "google_sheet", name: "Reserveringen 2026", frequency: "daily", active: true, publicKey: null, sheetId: "x", mapping: null, newsletterFormId: null, nextSyncAt: dag(1), lastSyncAt: dag(0, 6), lastStatus: "ok", lastError: null, lastResult: { added: 3, updated: 12, skipped: 1 }, createdAt: dag(-40) }], intake: "https://voorbeeld.test/api/contacts/intake" });
   if (pad === "/api/newsletter/forms") return ja({ forms: [{ id: uid(60), public_key: "pk_test", name: "Nieuwsbrief website", consent_text: "Ja, ik wil de nieuwsbrief ontvangen.", privacy_policy_url: null, privacy_policy_version: "1", allowed_origins: [], redirect_url: null, double_opt_in: true, active: true }], emailConfigured: true, endpoint: "https://voorbeeld.test/api/newsletter/subscribe", hostedBase: "https://voorbeeld.test/nieuwsbrief/" });
-  if (pad === "/api/plan") return ja({ state: "active", planId: "growth", name: "Growth", entitlements: ["social_publishing", "email_campaigns", "review_auto_reply", "seo", "ads", "research", "inbox", "calendar", "carousel", "images"], inspirationMax: 3, carouselSlides: 10, imageLimit: 100 });
+  if (pad === "/api/plan") return ja({ state: "active", planId: "growth", name: "Growth", entitlements: ["social_publishing", "email_campaigns", "review_auto_reply", "seo", "ads", "research", "inbox", "calendar", "carousel", "carousels", "images"], inspirationMax: 3, carouselSlides: 10, imageLimit: 100 });
   if (pad === "/api/billing") return ja({ state: "active", subscription: { plan: "growth", billing_interval: "month", current_period_end: dag(14) }, invoices: Array.from({ length: 5 }, (_, i) => ({ number: "MFX-2026-00" + (i + 1), date: Math.floor(Date.parse(dag(-30 * i)) / 1000), amount: 9900, currency: "eur", status: i ? "paid" : "open", url: "https://voorbeeld.test/factuur", pdf: "https://voorbeeld.test/factuur.pdf" })), invoiceError: false, checkout: true, portal: true, yearly: true });
   if (pad === "/api/ai-usage") return ja({ configured: true, plan: { id: "growth", name: "Growth", state: "paid" }, credits: { total: 1500, used: 1310, remaining: 190 }, period: { start: dag(-15), end: dag(15) }, actions: ["Social post", "E-mailcampagne", "Reviewantwoord", "Afbeelding", "SEO-analyse"].map((label, i) => ({ action: "a" + i, label, credits: 1 + i, used: 12 * i, limit: i % 2 ? 60 : null, included: i !== 4 })), requests: 240, failed: 3 });
   if (pad === "/api/workspaces") return ja({ workspaces: [{ workspace_id: uid(1), role: "OWNER", workspaces: { name: "Ristorante Da Giovanni & Zonen Utrecht" } }, { workspace_id: uid(2), role: "ADMIN", workspaces: { name: "Pizzeria De Tweede Vestiging" } }], activeWorkspace: uid(1), active: uid(1) });
@@ -113,6 +113,24 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   if (pad === "/api/admin/workspaces") return ja({ workspaces: Array.from({ length: 7 }, (_, i) => klant(i)), webhookDiagnostics: [] });
   if (pad === "/api/admin/applications") return ja({ applications: [0, 1, 2].map(aanvraag) });
   if (pad === "/api/admin/media") return ja({ ready: true, settings: { ...DEFAULT_MEDIA_SETTINGS, ready: true }, keys: { higgsfield: false, elevenlabs: false, webhook: false, ffmpeg: true }, totals: { revenueEur: 297, mediaUsd: 0, textUsd: 3.1, costEur: 2.9, contributionEur: 294.1, credits: 0, jobs: 0, failed: 0, budgetUsedPct: 0, usdPerCreditActual: null }, providers: [], models: [], days: [], open: { count: 0, credits: 0, maxUsd: 0, oldest: null }, failed: [], customers: [] });
+  // Nagemaakte AI-antwoorden: er wordt geen betaalde AI aangeroepen.
+  if (pad === "/api/generate/instagram") {
+    const vraag = JSON.parse(inhoud || "{}") as { prompt?: string; type?: string };
+    return ja({ ...werkruimte.posts[0], id: "post-nieuw", title: vraag.prompt || "Nieuw", topic: vraag.prompt || "Nieuw", type: vraag.type || "Post", status: "draft", date: "", caption: "Vers uit de keuken: onze truffelpasta is terug. Alleen deze week, zolang de truffels er zijn.\n\nReserveer je tafel via de link in onze bio.", hashtags: "#truffel #pasta #utrecht #restaurant", media: [] });
+  }
+  if (pad === "/api/generate/post-variants") return ja({ variants: ["Onze truffelpasta is terug. Alleen deze week, zolang de truffels er zijn.", "Verse truffel, verse pasta en een goed glas wijn. Wie neem jij mee?", "Van de markt naar je bord: proef deze week onze truffelpasta."].map((caption) => ({ caption, hashtags: "#truffel #pasta #utrecht" })) });
+  if (pad === "/api/library/files" && methode === "POST") return ja({ ids: [uid(300)] });
+  if (pad === "/api/generate/image") return ja({ image: plaatje });
+  if (pad === "/api/generate/edit") return ja({ results: ["Onze truffelpasta is terug. Kom deze week proeven.", "Verse truffel, verse pasta. Alleen deze week.", "Tijd voor truffel: reserveer nu je tafel."].slice(0, inhoud.includes("alternatives") ? 3 : 1) });
+  if (pad === "/api/generate/copy") return ja({ text: "Bij Da Giovanni koken wij al dertig jaar met verse producten uit de streek." });
+  if (pad === "/api/generate/email") return ja({ ...werkruimte.email.campaigns[0], id: "mail-nieuw", status: "draft" });
+  if (pad === "/api/generate/ideas") return ja({ ideas: [0, 1, 2, 3, 4, 5].map((i) => ({ title: ["Kerstbrunch voor de hele familie", "Achter de schermen bij de pastamaker", "Wijn van de maand"][i % 3], note: "Laat zien wat er op tafel komt en vertel hoe gasten reserveren.", occasion: i ? "" : "Kerst", channel: ["instagram", "email", "story"][i % 3] })) });
+  if (pad === "/api/generate/campaign") {
+    const wil = (JSON.parse(inhoud || "{}") as { channels?: string[] }).channels || [];
+    const heeft = (k: string) => wil.includes(k);
+    return ja({ draft: { title: "Truffelweken", instagram: heeft("instagram") ? { caption: "De truffelweken zijn begonnen. Reserveer je tafel.", hashtags: "#truffel #pasta", visual_brief: "Close-up van de pasta" } : null, facebook: heeft("facebook") ? { caption: "De truffelweken zijn begonnen. Kom langs met het hele gezin." } : null, story: heeft("story") ? { text: "Truffelweken", visual_brief: "Staande foto van het bord" } : null, email: heeft("email") ? { subject: "De truffelweken zijn begonnen", preview: "Proef het zelf", body: "Beste gast,\n\nDe truffel is er weer.\n\nGroet,\nDa Giovanni", cta: "Reserveer nu" } : null, copy: heeft("copy") ? { title: "Truffelweken", body: "Proef deze maand onze verse truffelpasta." } : null, ctas: ["Reserveer nu", "Bekijk het menu"], schedule: wil.map((channel, i) => ({ channel, day_offset: i * 2 + 1, time: "17:00" })), missing_facts: ["Tot welke datum lopen de truffelweken?"] } });
+  }
+  if (pad === "/api/generate/carousel") return ja({ plan: { title: "Zo maken wij truffelpasta", concept: "Van deeg tot bord in vijf stappen", audience: "Gasten uit de buurt", goal: "Reserveringen", visual_style: "Warm en donker", slides: ["Van deeg tot bord", "Het deeg rust een nacht", "Wij snijden met de hand", "Truffel van de markt", "Reserveer je tafel"].map((headline) => ({ headline, body: "Elke dag vers gemaakt in onze eigen keuken.", image_brief: headline })), caption: "Zo maken wij onze truffelpasta.", hashtags: "#pasta #truffel" } });
   if (methode !== "GET") return ja({ ok: true });
   return ja({});
 }
@@ -127,6 +145,8 @@ export async function echtAccount(context: BrowserContext, base: string, aanpass
   await context.route("**/api/**", async (r) => {
     const u = new URL(r.request().url()), methode = r.request().method(), inhoud = r.request().postData() || "";
     if (methode !== "GET") verzonden.push({ methode, pad: u.pathname, inhoud });
+    // Een foto uit de bibliotheek: een echt plaatje, geen JSON.
+    if (methode === "GET" && r.request().resourceType() === "image") return void (await r.fulfill({ contentType: "image/png", body: Buffer.from(plaatje.split(",")[1], "base64") }).catch(() => {}));
     const eigen = aanpassing?.(u.pathname, methode);
     if (eigen?.wacht) await new Promise((ok) => setTimeout(ok, eigen.wacht));
     const a = eigen || antwoord(u.pathname, u.searchParams, methode, inhoud);

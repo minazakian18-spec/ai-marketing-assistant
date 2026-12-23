@@ -12,3 +12,8 @@ const subscribe = (onChange: () => void) => {
 export function useMobile() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(MOBILE).matches, () => false);
 }
+
+/** On a phone a result or a next step can open outside the screen: go there. */
+export function showOnPhone(el: Element | null) {
+  if (el && window.matchMedia(MOBILE).matches) el.scrollIntoView({ block: "start" });
+}
