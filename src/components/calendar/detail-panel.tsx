@@ -8,6 +8,7 @@ import { contentHref } from "@/lib/calendar/planning";
 import { usePresence } from "@/components/use-presence";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { channelLabel, statusMeta, type CalendarItem } from "@/lib/calendar-data";
+import { usePanel } from "@/components/mobile/use-panel";
 const channelIcon = { Instagram, "E-mail": Mail } as const;
 export function CalendarDetailPanel({
   item,
@@ -28,6 +29,7 @@ export function CalendarDetailPanel({
 }) {
   const open = !!item;
   const present = usePresence(open);
+  usePanel(open, onClose);
   const last = useRef<CalendarItem | null>(item);
   if (item) last.current = item;
   const shown = item || last.current;

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import { usePresence } from "@/components/use-presence";
+import { usePanel } from "@/components/mobile/use-panel";
 export function ConfirmDialog({
   open,
   onClose,
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const present = usePresence(open);
+  usePanel(open, onClose);
   const id = useId();
   const last = useRef({ title, children, confirmLabel, danger });
   if (open) last.current = { title, children, confirmLabel, danger };

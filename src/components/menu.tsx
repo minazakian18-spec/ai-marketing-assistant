@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
+import { MenuLayer } from "@/components/mobile/menu-layer";
 
 export type MenuItem =
   | { type?: "item"; label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; checked?: boolean; disabled?: boolean }
@@ -26,11 +27,12 @@ export function Menu({
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
     const outside = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node)) setOpen(false);
     };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -71,6 +73,7 @@ export function Menu({
         {trigger}
       </button>
       {open && (
+        <MenuLayer root={root} onClose={close}>
         <div className={"ui-menu-list is-" + align} role="menu" id={id} ref={list}>
           {items.map((item, i) => {
             if (item.type === "separator") return <hr key={i} />;
@@ -99,6 +102,7 @@ export function Menu({
             );
           })}
         </div>
+        </MenuLayer>
       )}
     </div>
   );

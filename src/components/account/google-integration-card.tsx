@@ -7,6 +7,7 @@ import { IconButton } from "@/components/ui";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
 import type { BusinessLocation } from "@/lib/reviews/google";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Shape of GET /api/integrations/{google_calendar|gmail|google_business}/status.
 type Status = {
@@ -173,6 +174,8 @@ export function GoogleIntegrationCard({
   const [manage, setManage] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [picker, setPicker] = useState<null | { loading: boolean; error: string; list: BusinessLocation[]; choice: string; saving: boolean }>(null);
+  usePanel(manage, () => setManage(false));
+  usePanel(!!picker, () => setPicker(null));
 
   const request = useCallback(
     async <T,>(path: string, method: "GET" | "POST" = "GET", body: unknown = {}): Promise<T> => {

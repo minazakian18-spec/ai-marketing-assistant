@@ -5,6 +5,7 @@ import { Check, ImageOff, X } from "lucide-react";
 import { IconButton } from "@/components/ui";
 import { isBrowserDemo } from "@/lib/demo";
 import { mediaRef } from "@/lib/media-ref";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Pick images from the Bibliotheek for a post. The library serves short-lived
 // signed URLs, so a chosen image is downloaded once and stored with the post
@@ -19,6 +20,7 @@ export function LibraryPicker({ open, max, onClose, onPick, accept = "image" }: 
   const [error, setError] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  usePanel(open, onClose);
 
   useEffect(() => {
     const el = dialog.current;

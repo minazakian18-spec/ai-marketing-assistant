@@ -6,6 +6,7 @@ import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { BRAND_LABEL, type Brand } from "@/components/brand-icon";
 import type { AccessState } from "@/lib/access-state";
 import { ACCESS_LABEL, ACCESS_TONE } from "./access-label";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // One customer in /beheer: subscription and price, AI tokens, invoices
 // (marked paid by hand), integrations, team and recent events.
@@ -68,6 +69,7 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
   const [tab, setTab] = useState<"abonnement" | "facturen" | "activiteit">("abonnement");
   const [form, setForm] = useState({ plan: "", price: "", tokens: "", note: "" });
   const [until, setUntil] = useState("");
+  usePanel(true, onClose);
   const [invoice, setInvoice] = useState({ period: thisMonth(), amount: "" });
 
   const load = useCallback(async () => {

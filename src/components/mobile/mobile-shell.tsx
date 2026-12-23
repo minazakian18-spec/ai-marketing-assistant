@@ -1,0 +1,204 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Ellipsis, Inbox, LayoutDashboard, LogOut, PenLine, Search, Star, X } from "lucide-react";
+import { accountLinks } from "@/components/account/account-nav";
+import { CreditsLink } from "@/components/account/credits-link";
+import { ThemeSwatches } from "@/components/account/theme-picker";
+import { MafixBlobIcon } from "@/components/agent/agent-fullscreen";
+import { searchPages } from "@/components/global-search";
+import { usePlatformAdmin } from "@/components/sidebar-navigation";
+import { useWorkspace } from "@/components/workspace-provider";
+import { ADMIN_ITEM, isActive, navigationGroups, navigationPath, pageLabel, systemNavigation, type NavGroup, type NavItem } from "@/lib/navigation";
+import { useInboxUnread } from "@/lib/use-inbox-unread";
+import { useKeyboard } from "./use-keyboard";
+import { usePageTitle } from "./page-title";
+import { countPage } from "./came-from-app";
+import { useTabsInView } from "./use-tabs-in-view";
+import { usePanel } from "./use-panel";
+
+// Everything around the page below 1024px: a top bar with the title, a bar
+// at the bottom with the four parts used every day, and "Meer" with the
+// rest. The sidebar takes over from 1024px (mobile.css).
+const DAILY: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/studio", label: "Studio", icon: PenLine },
+  { href: "/reviews", label: "Reviews", icon: Star },
+];
+
+export function MobileTopBar() {
+  const pathname = usePathname();
+  const path = navigationPath(pathname);
+  const page = usePageTitle();
+  const agent = path === "/agent";
+  const title = agent ? "Vraag Mafix" : page?.title || pageLabel(path, accountLinks.map(([href, label]) => [href, label] as const));
+  const back = page?.back;
+  return (
+    <header className={"mb-top" + (agent ? " is-agent" : "")}>
+      {back && (
+        <Link href={back.href} className="mb-top-button" aria-label={"Terug naar " + back.label}>
+          <ArrowLeft size={22} aria-hidden="true" />
+        </Link>
+      )}
+      {/* The page has its own h1 with the same words. */}
+      <p className="mb-top-title" aria-hidden="true">
+        {title}
+      </p>
+      {/* The agent page puts its own buttons here (chats, close). */}
+      <div className="mb-top-actions" id="mb-top-actions" />
+      {!agent && (
+        <Link href="/agent" className="mb-top-agent" aria-label="Vraag Mafix">
+          <MafixBlobIcon />
+        </Link>
+      )}
+    </header>
+  );
+}
+
+export function MobileBottomBar() {
+  const path = navigationPath(usePathname());
+  const unread = useInboxUnread();
+  const [more, setMore] = useState(false);
+  useKeyboard();
+  useTabsInView();
+  // Tapping the current page in "Meer" does not change the path: closing
+  // happens there (onClick); every other link closes here.
+  useEffect(() => {
+    setMore(false);
+    countPage();
+  }, [path]);
+  const daily = DAILY.some((i) => isActive(i.href, path));
+  return (
+    <>
+      <nav className="mb-bar" aria-label="Snelmenu">
+        {DAILY.map((item) => {
+          const active = isActive(item.href, path);
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} className="mb-bar-item" aria-current={active ? "page" : undefined}>
+              <span className="mb-bar-icon">
+                <Icon size={22} />
+                {item.href === "/inbox" && unread > 0 && (
+                  <span className="mb-bar-badge">
+                    {unread > 99 ? "99+" : unread}
+                    <span className="sr-only"> ongelezen</span>
+                  </span>
+                )}
+              </span>
+              {item.label}
+            </Link>
+          );
+        })}
+        <button type="button" className={"mb-bar-item" + (daily ? "" : " is-active")} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}>
+          <span className="mb-bar-icon">
+            <Ellipsis size={22} aria-hidden="true" />
+          </span>
+          Meer
+        </button>
+      </nav>
+      {more && <MorePanel path={path} onClose={() => setMore(false)} />}
+    </>
+  );
+}
+
+function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { logout } = useWorkspace();
+  const admin = usePlatformAdmin();
+  const [query, setQuery] = useState("");
+  const results = useMemo(() => (query.trim() ? searchPages(query) : null), [query]);
+  usePanel(true, onClose);
+  useEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal();
+  }, []);
+  const groups: NavGroup[] = [
+    ...navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !DAILY.some((d) => d.href === i.href)) })),
+    { label: "Account", items: admin ? [...systemNavigation, ADMIN_ITEM] : systemNavigation },
+  ].filter((g) => g.items.length);
+  // replace: the open panel already added a step to the history (usePanel);
+  // the new page takes its place, so Back returns to where you came from.
+  const leave = (href: string) => {
+    if (navigationPath(href) === path) onClose();
+  };
+  return (
+    <dialog
+      ref={dialog}
+      className="mb-more"
+      aria-labelledby="mb-more-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="mb-more-box">
+        <header className="mb-more-head">
+          <h2 id="mb-more-title">Meer</h2>
+          <button type="button" className="mb-top-button" aria-label="Sluiten" onClick={onClose}>
+            <X size={22} aria-hidden="true" />
+          </button>
+        </header>
+        <div className="mb-more-scroll">
+          <label className="mb-more-search">
+            <Search size={18} aria-hidden="true" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Zoek een pagina of instelling" aria-label="Zoek een pagina of instelling" enterKeyHint="search" autoComplete="off" spellCheck={false} />
+          </label>
+          {results ? (
+            <ul className="mb-more-results" aria-label="Gevonden pagina's">
+              {results.map((r) => (
+                <li key={r.href}>
+                  <Link replace href={r.href} onClick={() => (r.href.includes("?") ? onClose() : leave(r.href))}>
+                    <strong>{r.label}</strong>
+                    <small>{r.hint || r.group}</small>
+                  </Link>
+                </li>
+              ))}
+              {!results.length && <li className="mb-more-none">Geen pagina gevonden voor “{query.trim()}”.</li>}
+            </ul>
+          ) : (
+            <>
+              <nav aria-label="Alle onderdelen">
+                {groups.map((g, i) => (
+                  <section key={g.label || i} className="mb-more-group">
+                    {g.label && <h3>{g.label}</h3>}
+                    <div className="mb-more-links">
+                      {g.items.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) ? "page" : undefined} onClick={() => leave(item.href)}>
+                            <Icon size={20} />
+                            {item.label}
+                          </Link>
+                        );
+                      })}
+                      {g.label === "Account" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            void logout();
+                          }}
+                        >
+                          <LogOut size={20} aria-hidden="true" />
+                          Uitloggen
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                ))}
+              </nav>
+              <CreditsLink replace onClick={() => leave("/account/ai")} />
+              <div className="menu-theme mb-more-theme">
+                <span>Thema</span>
+                <ThemeSwatches />
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}

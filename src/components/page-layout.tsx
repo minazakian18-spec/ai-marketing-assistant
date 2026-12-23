@@ -2,9 +2,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Clapperboard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clapperboard } from "lucide-react";
 import { BrandIcon, type Brand } from "@/components/brand-icon";
-import { navigationGroups, navigationPath, systemNavigation, type NavItem } from "@/lib/navigation";
+import { useSetPageTitle } from "@/components/mobile/page-title";
+import { ADMIN_ITEM, navigationGroups, navigationPath, systemNavigation, type NavItem } from "@/lib/navigation";
 
 // The one page frame of the logged-in app. Every page in the menu renders
 // <PageLayout>: the same width, gutters and distance from the top bar, and
@@ -19,7 +20,7 @@ const MODULE_LOGOS: Record<string, Brand[]> = {
   "/ads": ["google_ads"],
 };
 const EXTRA_MODULES: NavItem[] = [
-  { href: "/beheer", label: "Beheer", icon: ShieldCheck },
+  ADMIN_ITEM,
   { href: "/media", label: "Video Studio", icon: Clapperboard },
 ];
 
@@ -46,8 +47,9 @@ function ModuleIcon() {
 type Back = { href: string; label: string };
 
 export function PageHeader({ title, subtitle, actions, back, icon }: { title: string; subtitle?: ReactNode; actions?: ReactNode; back?: Back; icon?: ReactNode }) {
+  useSetPageTitle(title, back);
   return (
-    <header className="page-header">
+    <header className={"page-header" + (actions ? "" : " has-no-actions")}>
       {icon ?? <ModuleIcon />}
       <div className="page-header-text">
         {back && (

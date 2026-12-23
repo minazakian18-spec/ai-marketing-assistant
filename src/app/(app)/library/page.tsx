@@ -42,6 +42,7 @@ import {
   type LibraryKind,
 } from "@/lib/library/shared";
 import "../../library.css";
+import { usePanel } from "@/components/mobile/use-panel";
 
 type Section = { type: "all" } | { type: "kind"; kind: LibraryKind } | { type: "album"; id: string } | { type: "drafts" };
 type Sort = "newest" | "oldest" | "name" | "size";
@@ -83,6 +84,7 @@ export default function LibraryPage() {
   const [failedUploads, setFailedUploads] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const [viewer, setViewer] = useState<LibraryFile | null>(null);
+  usePanel(!!viewer, () => setViewer(null));
   // Pixel size of the image in the viewer, read from the image itself (not stored on the file).
   const [dims, setDims] = useState<{ id: string; w: number; h: number } | null>(null);
   const [rename, setRename] = useState<{ file: LibraryFile; name: string } | null>(null);

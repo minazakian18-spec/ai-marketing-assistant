@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { X, ExternalLink, Trash2 } from "lucide-react";
 import { addDays, parseRepeat, type ClientEvent, type EventInput, type Repeat } from "@/lib/calendar/core";
 import { browserTimeZone, dayKey, timeKey, type GoogleCalendar } from "./model";
+import { usePanel } from "@/components/mobile/use-panel";
 
 export type Scope = "this" | "following" | "all";
 export type EditorState =
@@ -87,6 +88,7 @@ export function EventEditor({
   const [ask, setAsk] = useState<null | "save" | "delete">(null);
   const [scope, setScope] = useState<Scope>("this");
   const titleRef = useRef<HTMLInputElement>(null);
+  usePanel(!!state, onClose);
 
   const editing = state?.mode === "edit" ? state.event : null;
   const recurring = !!editing?.recurringEventId;

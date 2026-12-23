@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { CalendarPlus, Film, ImagePlus } from "lucide-react";
 import { InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
 import { PLAN_OPTIONS, planningHref, type PlanKind, type PlanSlot } from "@/lib/calendar/planning";
+import { usePanel } from "@/components/mobile/use-panel";
 
 export const PLAN_ICONS: Record<PlanKind, typeof Mail> = {
   event: CalendarPlus,
@@ -30,6 +31,7 @@ export function PlanMenu({
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(at);
+  usePanel(true, onClose);
 
   // Keep the menu inside the viewport.
   useLayoutEffect(() => {

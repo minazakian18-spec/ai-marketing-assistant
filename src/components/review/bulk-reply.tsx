@@ -5,6 +5,7 @@ import { isSensitiveReview, type GoogleReview } from "@/lib/reviews/google";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { useReviewApi } from "./review-api";
 import { StarRating } from "./shared";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // "Beantwoord met Mafix": a side panel to answer many unanswered reviews.
 // 1. Choose which reviews. 2. Mafix writes a reply per review (one AI call per
@@ -171,6 +172,7 @@ export function BulkReply({
     cancelled.current = true;
     onClose();
   }
+  usePanel(true, close);
 
   const count = (s: ItemState[]) => items?.filter((i) => s.includes(i.state)).length || 0;
   const handled = count(["posted", "skipped"]);

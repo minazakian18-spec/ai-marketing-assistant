@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Modal for the Contacts flows that need more than "Annuleren / Bevestigen":
 // a title, a scrollable body and a footer with the flow's own buttons.
@@ -23,6 +24,7 @@ export function CtDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  usePanel(open, onClose);
   useEffect(() => {
     const el = ref.current;
     if (open && el && !el.open) el.showModal();

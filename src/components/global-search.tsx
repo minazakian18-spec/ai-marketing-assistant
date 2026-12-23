@@ -54,6 +54,24 @@ const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.use
 
 const fold = (s: string) => s.toLocaleLowerCase("nl").normalize("NFD").replace(/[̀-ͯ]/g, "");
 
+function searchIn(all: Entry[], query: string): Entry[] {
+  const q = fold(query.trim());
+  if (!q) return all;
+  const words = q.split(/\s+/);
+  return all
+    .map((e) => {
+      const label = fold(e.label);
+      const hay = fold([e.label, e.hint, e.group, e.keywords].filter(Boolean).join(" "));
+      if (!words.every((w) => hay.includes(w))) return null;
+      return { e, score: label.startsWith(q) ? 0 : label.includes(q) ? 1 : 2 };
+    })
+    .filter((r): r is { e: Entry; score: number } => r !== null)
+    .sort((a, b) => a.score - b.score)
+    .map((r) => r.e);
+}
+/** The same search for "Meer" on a phone. */
+export const searchPages = (query: string) => searchIn(entries(), query);
+
 export function GlobalSearch() {
   const router = useRouter();
   const all = useMemo(() => entries(), []);
@@ -64,19 +82,7 @@ export function GlobalSearch() {
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
   const results = useMemo(() => {
-    const q = fold(query.trim());
-    if (!q) return all;
-    const words = q.split(/\s+/);
-    return all
-      .map((e) => {
-        const label = fold(e.label);
-        const hay = fold([e.label, e.hint, e.group, e.keywords].filter(Boolean).join(" "));
-        if (!words.every((w) => hay.includes(w))) return null;
-        return { e, score: label.startsWith(q) ? 0 : label.includes(q) ? 1 : 2 };
-      })
-      .filter((r): r is { e: Entry; score: number } => r !== null)
-      .sort((a, b) => a.score - b.score)
-      .map((r) => r.e);
+    return searchIn(all, query);
   }, [all, query]);
 
   // "Ctrl K" on the server, "⌘ K" on Apple devices after hydration.

@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { GoogleAccountCard } from "@/components/account/google-account-card";
 import { FacebookPageCard } from "@/components/account/facebook-page-card";
 import { isBrowserDemo } from "@/lib/demo";
+import { usePanel } from "@/components/mobile/use-panel";
 
 type Connection = {
   provider: string;
@@ -151,6 +152,7 @@ export default function IntegrationsPage() {
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
   const [manage, setManage] = useState<Integration | null>(null);
+  usePanel(!!manage, () => setManage(null));
   /** Card to open for management right after loading (from ?beheer=). */
   const [focus, setFocus] = useState("");
   // After OAuth with several locations: open the Google Bedrijfsprofiel picker.

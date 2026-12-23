@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { Contact } from "@/lib/types";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Consent record of a newsletter contact: what the person agreed to, when and
 // where, plus the GDPR erasure action.
@@ -16,6 +17,7 @@ export function ConsentDialog({ contact, canEdit, onClose, onErased }: { contact
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const id = contact.newsletter?.subscriberId;
+  usePanel(true, onClose);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();

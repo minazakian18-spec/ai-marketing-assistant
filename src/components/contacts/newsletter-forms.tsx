@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Plus, Trash2, X } from "lucide-react";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Newsletter signup forms: create, configure, embed. Signups land in Contacts
 // automatically (merged when the workspace loads).
@@ -78,6 +79,8 @@ export function NewsletterForms({ business, canEdit, onClose }: { business: stri
   const [meta, setMeta] = useState<Meta | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
+  usePanel(true, onClose);
+  usePanel(!!editing, () => setEditing(null));
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {

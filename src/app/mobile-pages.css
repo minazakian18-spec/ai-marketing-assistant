@@ -1,0 +1,65 @@
+/* Single pages on a phone or tablet (below 1024px). Shared parts: mobile.css. */
+@media (max-width: 1023px) {
+  /* ---------- Vraag Mafix: the whole screen, without the bar below ---------- */
+  #app .app-shell:has(.mx-agent-page) > .mb-bar {
+    display: none;
+  }
+  #app#app .app-shell:has(.mx-agent-page) > .main-shell > main {
+    min-height: 0;
+    padding: 0;
+  }
+  #app#app .main-shell .mx-agent-page {
+    display: block;
+  }
+  #app#app .main-shell .mx-agent.is-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--app-topbar));
+    min-height: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+  }
+  html[data-keyboard] #app#app .main-shell .mx-agent.is-page {
+    height: calc(100dvh - var(--app-topbar) - var(--keyboard, 0px));
+  }
+  #app#app .mx-agent.is-page .mx-agent-body {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #app#app .mx-agent.is-page .mx-agent-input {
+    flex: none;
+    width: auto;
+    margin: 0 12px calc(12px + var(--safe-bottom));
+  }
+  html[data-keyboard] #app#app .mx-agent.is-page .mx-agent-input {
+    margin-bottom: 8px;
+  }
+  html[data-keyboard] #app .mx-agent .mx-agent-hero :is(.mx-agent-chips, .mx-blob) {
+    display: none;
+  }
+  #app#app .main-shell .mx-recents {
+    display: none;
+  }
+  #app#app .main-shell .mx-recents.is-open {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 81;
+    display: flex;
+    max-width: 640px;
+    max-height: 80dvh;
+    margin: 0 auto;
+    padding: 20px 16px calc(16px + var(--safe-bottom));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    overscroll-behavior: contain;
+  }
+  #app .mx-recents li button {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}

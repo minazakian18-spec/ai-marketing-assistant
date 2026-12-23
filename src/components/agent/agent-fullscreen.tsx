@@ -1,8 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, MessageSquare, Plus, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowUp, History, MessageSquare, Plus, X } from "lucide-react";
+import { MOBILE, usePanel } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { Markdown } from "./markdown";
+import { cameFromApp } from "@/components/mobile/came-from-app";
 import { useAgent } from "./agent-provider";
 
 // Fullscreen "Vraag Mafix"-scherm (eigen Mafix-stijl). Gebruikt de
@@ -76,6 +80,14 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const [recents, setRecents] = useState<Recent[] | null>(null);
+  // Telefoon: de recente chats zijn een paneel, geopend vanuit de bovenbalk.
+  const [listOpen, setListOpen] = useState(false);
+  const closeList = useCallback(() => setListOpen(false), []);
+  usePanel(listOpen, closeList);
+  // Op een telefoon klapt het toetsenbord open bij focus: dan pas na een tik.
+  const focusInput = () => {
+    if (!window.matchMedia(MOBILE).matches) input.current?.focus();
+  };
 
   const loadRecents = useCallback(async () => {
     try {
@@ -92,6 +104,7 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
 
   const openConversation = useCallback(async (id: string) => {
     if (sending) return;
+    setListOpen(false);
     setConversationId(id);
     setMessages([]);
     try {
@@ -102,20 +115,21 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
     } catch {
       setMessages([{ id: "err", role: "assistant", content: "Dit gesprek kon niet worden geladen.", failed: true }]);
     }
-    input.current?.focus();
+    focusInput();
   }, [sending]);
 
   const newChat = () => {
     if (sending) return;
+    setListOpen(false);
     setConversationId(null);
     setMessages([]);
     setText("");
-    input.current?.focus();
+    focusInput();
   };
 
   useEffect(() => {
     if (page) {
-      const t = window.setTimeout(() => input.current?.focus(), 50);
+      const t = window.setTimeout(focusInput, 50);
       return () => window.clearTimeout(t);
     }
     if (!panelOpen) return;
@@ -202,7 +216,10 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
             <MafixBlob size={started ? 56 : 110} thinking={sending} />
             {!started && (
               <>
-                <h2>Hallo{firstName ? " " + firstName : ""} 👋</h2>
+                <h2>
+                  Hallo{firstName ? " " + firstName : ""}
+                  <span className="mb-hide"> 👋</span>
+                </h2>
                 <p>Waar kan ik je vandaag mee helpen?</p>
                 <div className="mx-agent-chips">
                   {SUGGESTIONS.map((s) => (
@@ -246,6 +263,7 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
             maxLength={1500}
             aria-label="Vraag Mafix iets"
             placeholder="Vraag Mafix iets…"
+            enterKeyHint="send"
             onChange={(e) => {
               setText(e.target.value);
               grow();
@@ -266,7 +284,9 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
   if (page)
     return (
       <div className="mx-agent-page">
-        <aside className="mx-recents" aria-label="Recente chats">
+        <AgentTopActions onList={() => setListOpen(true)} listOpen={listOpen} />
+        {listOpen && <div className="mb-scrim" onClick={closeList} aria-hidden="true" />}
+        <aside className={"mx-recents" + (listOpen ? " is-open" : "")} aria-label="Recente chats">
           <button type="button" className="mx-recents-new" onClick={newChat}>
             <Plus size={16} aria-hidden="true" /> Nieuwe chat
           </button>
@@ -295,5 +315,25 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
     <div className="mx-agent-overlay" onMouseDown={(e) => e.target === e.currentTarget && closePanel()}>
       {panel}
     </div>
+  );
+}
+
+/** Telefoon: knoppen in de bovenbalk om gesprekken te openen en te sluiten. */
+function AgentTopActions({ onList, listOpen }: { onList: () => void; listOpen: boolean }) {
+  const router = useRouter();
+  const path = usePathname();
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => setSlot(document.getElementById("mb-top-actions")), [path]);
+  if (!slot) return null;
+  return createPortal(
+    <>
+      <button type="button" className="mb-top-button" aria-label="Recente chats" aria-expanded={listOpen} onClick={onList}>
+        <History size={22} aria-hidden="true" />
+      </button>
+      <button type="button" className="mb-top-button" aria-label="Vraag Mafix sluiten" onClick={() => (cameFromApp() ? router.back() : router.push("/dashboard"))}>
+        <X size={22} aria-hidden="true" />
+      </button>
+    </>,
+    slot,
   );
 }

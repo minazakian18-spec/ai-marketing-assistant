@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import {
+  ADMIN_ITEM,
   isActive,
   navigationGroups,
   navigationPath,
@@ -21,7 +22,7 @@ function Item({
 }: {
   item: NavItem;
   path: string;
-  onNavigate: () => void;
+  onNavigate?: () => void;
   badge?: number;
 }) {
   const active = isActive(item.href, path);
@@ -46,7 +47,7 @@ function Item({
   );
 }
 
-export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
+export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const path = navigationPath(usePathname());
   const unread = useInboxUnread();
   // Groepen in- en uitklappen; onthouden in deze browser.
@@ -104,14 +105,10 @@ export function SidebarNavigation({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-// "Beheer" only for Mafix staff: the server decides (platform_admins), the
-// link stays hidden until it has confirmed. /beheer and /api/admin/* keep
-// refusing everyone else on their own.
-const ADMIN_ITEM: NavItem = { href: "/beheer", label: "Beheer", icon: ShieldCheck };
-// One request per page load, shared by every sidebar instance (desktop and
-// mobile) and kept across client-side navigation.
+// One request per page load, shared by every sidebar instance (sidebar and
+// "Meer" on a phone) and kept across client-side navigation.
 let adminCheck: Promise<boolean> | null = null;
-function usePlatformAdmin() {
+export function usePlatformAdmin() {
   const [admin, setAdmin] = useState(false);
   useEffect(() => {
     if (isBrowserDemo()) return;
@@ -128,7 +125,7 @@ function usePlatformAdmin() {
   return admin;
 }
 
-export function SystemNavigation({ onNavigate }: { onNavigate: () => void }) {
+export function SystemNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const path = navigationPath(usePathname());
   const admin = usePlatformAdmin();
   const items = admin ? systemNavigation.flatMap((item) => (item.href === "/account" ? [ADMIN_ITEM, item] : [item])) : systemNavigation;

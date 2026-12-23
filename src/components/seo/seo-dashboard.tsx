@@ -14,6 +14,7 @@ import { Performance } from "./seo-performance";
 import { SearchConsole } from "./seo-search-console";
 import { History, type ScanSummary } from "./seo-history";
 import { Pages } from "./seo-pages";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // SEO Intelligence: websites, analyses (crawler + Google PageSpeed Insights),
 // recommendations, history and the optional private Search Console data.
@@ -90,6 +91,7 @@ export function SeoDashboard() {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  usePanel(verifyOpen, () => setVerifyOpen(false));
   const [howOpen, setHowOpen] = useState(false);
   const [form, setForm] = useState({ url: "", keyword: "" });
   const [tasks, setTasks] = useState<Tasks | null>(null);

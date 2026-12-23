@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { DraftMenu } from "@/components/studio/draft-menu";
 import { brandGaps, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCounts, studioItems, type CreateOption, type DraftKey } from "@/lib/studio";
 import { CONTENT_KINDS, CONTENT_STATUSES, DATE_RANGES, inRange, type ContentKind, type ContentStatus, type DateRange } from "@/lib/studio-board";
+import { usePanel } from "@/components/mobile/use-panel";
 
 // Content Studio → Alle content: everything made in Mafix in one list
 // (Instagram posts and stories, Facebook posts, e-mails, extra texts), read
@@ -41,6 +42,7 @@ export function AllContent() {
   const [selected, setSelected] = useState<DraftKey[]>([]);
   const [remove, setRemove] = useState<DraftKey[] | null>(null);
   const [rename, setRename] = useState<{ key: DraftKey; name: string } | null>(null);
+  usePanel(!!rename, () => setRename(null));
   const items = useMemo(() => studioItems(data), [data]);
   const counts = studioCounts(items);
   const gaps = brandGaps(data.profile);

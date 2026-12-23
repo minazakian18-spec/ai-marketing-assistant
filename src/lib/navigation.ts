@@ -15,6 +15,7 @@ import {
   Images,
   Plug,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 
 export type NavItem = {
@@ -67,6 +68,11 @@ export const navigationGroups: NavGroup[] = [
 export const systemNavigation: NavItem[] = [
   { href: "/account", label: "Instellingen", icon: Settings },
 ];
+
+// "Beheer" only for Mafix staff: the server decides (platform_admins), the
+// link stays hidden until it has confirmed. /beheer and /api/admin/* keep
+// refusing everyone else on their own.
+export const ADMIN_ITEM: NavItem = { href: "/beheer", label: "Beheer", icon: ShieldCheck };
 
 const aliases: Record<string, string> = {
   "/bedrijfsprofiel": "/brand-hub",

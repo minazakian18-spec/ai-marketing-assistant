@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { DEMO_COOKIE, demoSession } from "@/lib/demo";
 import { redirect } from "next/navigation";
 import { authClient, configured } from "@/lib/server/supabase";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { AppShell } from "@/components/app-shell";
 import { SIDEBAR_COOKIE } from "@/lib/navigation";
@@ -23,6 +23,8 @@ import "../soft.css";
 import "../theme.css";
 import "../app-theme.css";
 import "../mafix-theme.css";
+import "../mobile.css";
+import "../mobile-pages.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 // Plus Jakarta Sans alleen voor de ingelogde app (eigen Mafix-stijl).
@@ -33,6 +35,9 @@ export const metadata: Metadata = {
   description: "Maak, bewerk en plan je marketingcontent in je Mafix-werkruimte.",
   robots: { index: false, follow: false, nocache: true },
 };
+// cover: the page also fills the area around the notch; mobile.css keeps
+// content clear of it. Zooming stays possible.
+export const viewport: Viewport = { viewportFit: "cover" };
 export default async function AppGroupLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -53,7 +58,7 @@ export default async function AppGroupLayout({
   const sidebarCollapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
   const theme = saved === "donker" || saved === "paars" ? saved : "licht";
   return (
-    <div className={jakarta.variable} style={{ display: "contents" }}>
+    <div id="app" className={jakarta.variable} style={{ display: "contents" }}>
     <WorkspaceProvider demo={demo}>
       {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
       <span hidden id="mafix-theme" data-theme-flag={theme} />

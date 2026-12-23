@@ -6,6 +6,7 @@ import { Mavi } from "@/components/mavi";
 import { IconButton } from "@/components/ui";
 import { addDays, type ClientEvent } from "@/lib/calendar/core";
 import { fromKey } from "./model";
+import { usePanel } from "@/components/mobile/use-panel";
 
 const dateLong = (d: Date) => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const time = (d: Date) => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
@@ -40,6 +41,7 @@ export function EventPopover({
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  usePanel(true, onClose);
 
   useEffect(() => {
     box.current?.focus();

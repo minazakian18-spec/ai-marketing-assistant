@@ -1,16 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Copy, MoreHorizontal, Pencil, PenLine, Trash2 } from "lucide-react";
+import { MenuLayer } from "@/components/mobile/menu-layer";
 
 // Context menu per item in Content Studio "Verder werken".
 export function DraftMenu({ href, title, canDelete, onRename, onDuplicate, onDelete }: { href: string; title: string; canDelete: boolean; onRename: () => void; onDuplicate: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const shut = useCallback(() => setOpen(false), []);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false);
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -29,7 +32,8 @@ export function DraftMenu({ href, title, canDelete, onRename, onDuplicate, onDel
         <MoreHorizontal size={16} aria-hidden="true" />
       </button>
       {open && (
-        <div className="st2-menu-list" role="menu">
+        <MenuLayer root={box} onClose={shut}>
+        <div className="st2-menu-list" role="menu" ref={list}>
           <Link role="menuitem" href={href}>
             <PenLine size={15} aria-hidden="true" /> Verder werken
           </Link>
@@ -45,6 +49,7 @@ export function DraftMenu({ href, title, canDelete, onRename, onDuplicate, onDel
             </button>
           )}
         </div>
+        </MenuLayer>
       )}
     </div>
   );

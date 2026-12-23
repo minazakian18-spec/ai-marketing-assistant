@@ -1,0 +1,586 @@
+/* Mafix on a phone or tablet: everything below 1024px. Loaded after the other
+   app sheets; nothing here applies from 1024px, so the computer version stays
+   as it is. #app is the wrapper in (app)/layout.tsx: it makes these rules win
+   from the older layered sheets and from the sheets of single pages.
+
+   1 Shell    2 "Meer"    3 Page header    4 Controls    5 Tabs
+   6 Panels and dialogs    7 Shared blocks (filters, tables)
+   The parts of single pages are in mobile-pages.css. */
+
+.mb-top,
+.mb-bar,
+.mb-only,
+.mb-filters-button {
+  display: none;
+}
+.mb-filters,
+.mb-filters-body {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .mb-scrim {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* ---------- 1 Shell ---------- */
+  #app .app-shell {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --app-topbar: calc(56px + var(--safe-top));
+    --mb-bar: calc(60px + var(--safe-bottom));
+    /* Side of every page and panel. */
+    --mb-gutter: 16px;
+    --app-h-md: 44px;
+    --app-h-sm: 44px;
+  }
+  #app .app-shell > .sidebar,
+  #app .app-shell .main-shell > .topbar,
+  #app .mb-hide {
+    display: none;
+  }
+  #app .mb-only {
+    display: revert;
+  }
+  #app#app .app-shell > .main-shell {
+    margin-left: 0;
+  }
+  #app .app-shell > .main-shell > main {
+    min-height: calc(100dvh - var(--app-topbar));
+    padding: 16px calc(var(--mb-gutter) + var(--safe-right)) calc(var(--mb-bar) + 24px) calc(var(--mb-gutter) + var(--safe-left));
+  }
+  html[data-panel-open],
+  html[data-panel-open] body {
+    overflow: hidden;
+  }
+  /* A finger that rests on a button should not select its label. */
+  #app .app-shell :is(button, summary, .button, .mb-bar-item) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #app .mb-top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--app-topbar);
+    padding: var(--safe-top) calc(8px + var(--safe-right)) 0 calc(var(--mb-gutter) + var(--safe-left));
+    border-bottom: 1px solid var(--app-line);
+    background: #fff;
+  }
+  #app .mb-top > .mb-top-button:first-child {
+    margin-left: -12px;
+  }
+  #app .mb-top-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--app-ink);
+  }
+  #app .mb-top-actions {
+    display: flex;
+  }
+  #app :is(.mb-top-button, .mb-top-agent) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--app-ink);
+    cursor: pointer;
+  }
+  #app :is(.mb-top-button, .mb-top-agent):active {
+    background: var(--app-hover);
+  }
+
+  #app .mb-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    height: var(--mb-bar);
+    padding: 0 calc(4px + var(--safe-right)) var(--safe-bottom) calc(4px + var(--safe-left));
+    border-top: 1px solid var(--app-line);
+    background: #fff;
+  }
+  html[data-keyboard] #app .mb-bar {
+    display: none;
+  }
+  #app .mb-bar-item {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: 128px;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-decoration: none;
+    color: var(--app-muted);
+    cursor: pointer;
+  }
+  #app .mb-bar-item:is([aria-current="page"], .is-active) {
+    font-weight: 600;
+    color: var(--app-accent-text);
+  }
+  #app .mb-bar-item:focus-visible {
+    outline-offset: -3px;
+  }
+  #app .mb-bar-icon {
+    position: relative;
+    display: grid;
+  }
+  #app .mb-bar-icon > svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+  }
+  #app .mb-bar-badge {
+    position: absolute;
+    top: -6px;
+    left: 13px;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 99px;
+    box-sizing: content-box;
+    min-width: 8px;
+    background: var(--app-accent-hover);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: #fff;
+  }
+  /* Test mode: one line. */
+  #app .demo-banner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+  #app .demo-banner button {
+    flex: none;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+  }
+
+  /* ---------- 2 "Meer" ---------- */
+  #app .mb-more {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 640px;
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: var(--app-text);
+  }
+  #app .mb-more-box {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--safe-top) - 24px - var(--keyboard, 0px));
+    margin-bottom: var(--keyboard, 0px);
+    border-radius: 20px 20px 0 0;
+    background: #fff;
+    overflow: hidden;
+  }
+  #app .mb-more-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 8px 0 20px;
+  }
+  #app .mb-more-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  #app .mb-more-scroll {
+    padding: 4px 16px calc(16px + var(--safe-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #app .mb-more-search {
+    position: relative;
+    display: block;
+  }
+  #app .mb-more-search > svg {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    color: var(--app-muted);
+    pointer-events: none;
+  }
+  #app .mb-more-search input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 42px;
+    border: 1px solid var(--app-line-strong);
+    border-radius: 12px;
+    background: var(--app-sunken);
+    color: var(--app-ink);
+    appearance: none;
+  }
+  #app .mb-more-group {
+    margin-top: 14px;
+  }
+  #app .mb-more-group h3 {
+    margin: 0 4px 2px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--app-muted);
+  }
+  #app .mb-more-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    column-gap: 8px;
+  }
+  #app .mb-more-links > * {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+    text-decoration: none;
+    color: var(--app-ink);
+    cursor: pointer;
+  }
+  #app .mb-more-links > * > svg {
+    flex: none;
+    color: var(--app-muted);
+    stroke-width: 1.8;
+  }
+  #app .mb-more-links > :active {
+    background: var(--app-hover);
+  }
+  #app .mb-more-links > [aria-current="page"],
+  #app .mb-more-links > [aria-current="page"] > svg {
+    color: var(--app-accent-text);
+  }
+  #app .mb-more .menu-credits {
+    margin-top: 12px;
+    padding: 12px 4px;
+    border-top: 1px solid var(--app-line);
+    border-bottom: 0;
+  }
+  #app .mb-more-theme {
+    padding: 12px 4px 0;
+    border-top: 1px solid var(--app-line);
+    border-bottom: 0;
+  }
+  #app .mb-more-theme button {
+    min-height: 56px;
+    font-size: 13px;
+  }
+  #app .mb-more-results {
+    display: grid;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  #app .mb-more-results a {
+    display: grid;
+    align-content: center;
+    min-height: 56px;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--app-line);
+    text-decoration: none;
+    color: var(--app-ink);
+  }
+  #app .mb-more-results strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #app .mb-more-results small {
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+  #app .mb-more-none {
+    padding: 20px 4px;
+  }
+
+  /* ---------- 3 Page header ----------
+     The top bar shows the title. The h1 stays for screen readers. */
+  #app#app .main-shell .page-header {
+    display: block;
+    min-height: 0;
+    margin: 0 0 16px;
+  }
+  #app#app .main-shell .page-header.has-no-actions {
+    margin: 0;
+  }
+  #app#app .main-shell .page-header > .page-header-icon {
+    display: none;
+  }
+  #app#app .main-shell .page-header > .page-header-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #app#app .main-shell .page-header > .page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+  #app#app .main-shell .page-header-actions > :is(.button, a, button) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  /* ---------- 4 Controls ----------
+     16px text in fields: an iPhone zooms in on anything smaller. */
+  #app#app .app-shell :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea, [contenteditable="true"]) {
+    font-size: 16px !important;
+    scroll-margin: 96px 0 120px;
+  }
+  #app .app-shell :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select) {
+    min-height: 44px;
+  }
+  #app .app-shell .button,
+  #app .app-shell :is(button, summary, [role="button"], [role="tab"], [role="menuitem"]) {
+    min-height: 44px;
+  }
+  #app .app-shell .button {
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+  #app .app-shell .button.is-small,
+  #app .app-shell .button.small,
+  #app .app-shell :is(td, .ui-section-header) .button {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  #app .app-shell :is(input, select, textarea) {
+    max-width: 100%;
+  }
+  #app .app-shell :is(p, h1, h2, h3, h4, li, dd, dt, td, label, strong, small, span, a) {
+    overflow-wrap: break-word;
+  }
+  #app .app-shell .mafix-toast {
+    right: 12px;
+    bottom: calc(var(--mb-bar) + 12px);
+    left: 12px;
+    max-width: none;
+  }
+  #app .app-shell .mafix-toast > button {
+    width: 44px;
+    margin: -8px -8px -8px auto;
+  }
+
+  /* ---------- 5 Tabs ----------
+     One row that scrolls; the shell brings the current tab into view and the
+     row runs to the edge of the screen, so a cut-off tab shows there is more. */
+  #app .app-shell .main-shell :is(.ws-tabs, .seo-tabs) {
+    gap: 22px;
+    margin: -4px calc(var(--mb-gutter) * -1) 16px;
+    padding: 0 var(--mb-gutter);
+    scroll-padding-inline: var(--mb-gutter);
+  }
+  #app .app-shell .main-shell :is(.ws-tabs a, .seo-tabs [role="tab"]) {
+    flex: none;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  /* ---------- 6 Panels and dialogs ----------
+     Every dialog comes from the bottom: title on top, content scrolls,
+     buttons stay visible above the keyboard. */
+  #app .app-shell :is(.account-dialog, .ct-dialog, .int-modal, .nlf, .seo-dialog, .ib-compose, .evp, .ce, .rvb, .adm-drawer, .cal-panel, .st2-rename) {
+    position: fixed;
+    inset: auto 0 var(--keyboard, 0px);
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    max-height: calc(100dvh - var(--safe-top) - 24px - var(--keyboard, 0px));
+    margin: 0 auto;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 32px rgba(26, 31, 54, 0.16);
+    transform: none;
+    overscroll-behavior: contain;
+  }
+  #app .app-shell .account-dialog > div {
+    padding: 20px 16px calc(16px + var(--safe-bottom));
+  }
+  #app .app-shell .dialog-actions {
+    display: flex;
+    flex-flow: column-reverse nowrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  #app .app-shell .dialog-actions > .button {
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+  }
+  #app .app-shell :is(.int-modal, .nlf, .seo-dialog, .ib-compose, .ct-dialog, .rvb, .ce) footer,
+  #app .app-shell :is(.ct-dialog-foot, .rvb-foot) {
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+  #app .app-shell :is(.int-modal, .nlf, .ct-dialog, .ib-compose) footer {
+    flex-wrap: wrap;
+  }
+  #app .app-shell :is(.int-modal, .nlf, .ct-dialog, .ib-compose) footer > .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  /* Menus: a list at the bottom instead of a small box at the button. */
+  #app .app-shell :is(.ui-menu-list, .st2-menu-list, .plan-menu) {
+    position: fixed !important;
+    inset: auto 8px calc(8px + var(--safe-bottom)) !important;
+    z-index: 90;
+    width: auto;
+    min-width: 0;
+    max-width: 480px;
+    max-height: min(70dvh, 520px);
+    margin: 0 auto;
+    padding: 8px;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 -8px 32px rgba(26, 31, 54, 0.16);
+    transform: none;
+  }
+  #app .app-shell :is(.ui-menu-list, .st2-menu-list, .plan-menu) :is(button, a) {
+    min-height: 48px;
+    padding: 0 12px;
+    gap: 12px;
+    font-size: 16px;
+    white-space: normal;
+  }
+
+  /* ---------- 7 Shared blocks ---------- */
+  /* Filters: one button that shows how many are on (filter-bar.tsx). */
+  #app .mb-filters {
+    display: block;
+    width: 100%;
+  }
+  #app .mb-filters-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--app-line-strong);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--app-ink);
+  }
+  #app .mb-filters-button > svg:last-child {
+    margin-left: auto;
+    color: var(--app-muted);
+  }
+  #app .mb-filters-button[aria-expanded="true"] > svg:last-child {
+    transform: rotate(180deg);
+  }
+  #app .mb-filters-count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: var(--app-accent-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    color: var(--app-accent-text);
+  }
+  #app .mb-filters-body {
+    display: none;
+  }
+  #app .mb-filters.is-open .mb-filters-body {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  #app#app .mb-filters.is-open .mb-filters-body > * {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+@media (max-width: 1023px) and (max-height: 480px) {
+  /* A phone on its side: less bar, more page. */
+  #app .app-shell {
+    --app-topbar: calc(48px + var(--safe-top));
+    --mb-bar: calc(48px + var(--safe-bottom));
+  }
+  #app .mb-bar-item {
+    flex-direction: row;
+    gap: 8px;
+    height: 48px;
+    max-width: 160px;
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  #app .mb-more[open] .mb-more-box,
+  #app .app-shell :is(.ui-menu-list, .st2-menu-list, .plan-menu) {
+    animation: mb-up 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @keyframes mb-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 1023px) {
+  /* Dark layer behind a panel or menu. */
+  #app .mb-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(26, 31, 54, 0.45);
+  }
+  #app .mb-scrim.is-menu {
+    z-index: 89;
+  }
+}
