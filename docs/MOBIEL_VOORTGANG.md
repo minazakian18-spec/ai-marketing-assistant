@@ -39,7 +39,9 @@ Opdracht van de eigenaar (22 december 2026): heel Mafix telefoonvriendelijk make
 2. **Eén grens:** onder 1024 pixels geldt de telefoonindeling, ook op een tablet. De gedeelde stijl staat in `src/app/mobile.css`, die per pagina in `src/app/mobile-pages.css`. Alles daarin werkt alleen onder 1024 pixels.
 3. **Titel in de bovenbalk:** het grote paginahoofd met icoon en uitleg vervalt op de telefoon. De titel blijft als kop bestaan voor schermlezers.
 4. **Zoeken, thema en uitloggen** staan op de telefoon in "Meer".
-5. **Terugknop:** elk open paneel zet één stap in de geschiedenis. De eerste keer terug sluit het paneel, de tweede keer ga je naar de vorige pagina.
+5. **Terugknop** (`use-panel.ts`): elk open paneel zet één stap in de geschiedenis. De eerste keer terug sluit het paneel, de tweede keer ga je naar de vorige pagina. Sluit je een paneel met een knop, dan blijft die stap staan en slaat "terug" hem vanzelf over. Mafix gaat dus nooit zelf terug, want dat brak in Chrome een pagina af die net werd geopend. In de stappen van een post, e-mail en merkprofiel gaat terug één stap terug.
+   - Is Mafix de eerste pagina in een nieuw tabblad en heb je daar een paneel gesloten, dan kan één extra druk op terug nodig zijn om het tabblad te verlaten.
+   - Getypte tekst in een formulier (contact, afspraak, nieuwe e-mail, reviewantwoord, bedrijfsgegevens): terug vraagt eerst of je die wilt weggooien.
 6. **Tabellen:** op de telefoon is elke rij een kaart met de naam bovenaan en daaronder elke waarde met zijn kolomnaam (`CardTable`). Er valt geen kolom weg.
 7. **Filters:** meer dan twee filters zitten achter één knop "Filters" (`FilterBar`) met een teller, zodat een filter dat aanstaat opvalt.
 8. **Kalender:** de lijst is de standaardweergave. In de maand laat een punt zien dat er iets staat; een tik op een dag opent die dag. Verplaatsen gaat via het item zelf (datum en tijd kiezen).
@@ -122,10 +124,26 @@ Video Studio staat sinds eerder niet meer in het menu en `/media` stuurt door na
 - Studio: wissel je in de bewerker van story naar post, dan blijft de paginatitel "Instagram-story" (ook op de computer).
 - Zoeken op "factuur" vindt niets; "facturatie" wel (ook op de computer).
 
+- Tabbladen: de lijn onder het actieve tabblad is op de computer onzichtbaar bij Studio, Reviews, E-mail, Ads en Inzichten (een regel in `polish.css` maakt hem doorzichtig). Op de telefoon gemaakt.
+- E-mail maken: de grote knop "Nieuwe e-mail" doet niets als je al in de stappen zit. Op de telefoon verborgen tijdens de stappen.
+- Openingstijden kun je na het eerste merkprofiel nergens meer aanpassen.
+- "Een gepland item heeft aandacht nodig" zegt niet wat er mis is.
+- AI-tegoed: het balkje in het menu toont wat over is, dat in Instellingen wat gebruikt is.
+- Foutmeldingen zien er per scherm anders uit en hebben niet overal een knop "Opnieuw proberen".
+
+## Fase 5: controlerondes
+
+| Ronde | Uitkomst |
+|---|---|
+| 1. Restauranteigenaar | 15 punten. Opgelost: foto uit de galerij kiezen, getypte tekst kwijt bij terug, terug in de stappen, knop "Goedkeuren en inplannen" bij de datum met daarna "Ingepland op", zoeken op "factuur" en "rekening", Bedrijf en Facturen direct in "Meer", "Volgende" altijd in beeld, telefoonvoorbeeld bij e-mail, groter kruisje bij een label. De rest staat hierboven of is een wens. |
+| 2. Ontwerper | 25 punten. Opgelost: vinkje bij notities, tabbladlijn, opsommingen, knopkleur, "Alle content" uitgelijnd, reviews op 320 pixels, facturatie, lange contactenlijst onder E-mail dicht, SEO-rapport, uitklappijlen, losse tegels op een tablet. Niet gedaan: verschillende stijlen van schakelaars en vensterkoppen, omdat die ook de goedgekeurde stijl op de computer zijn. |
+| 3. Programmeur | 1 ernstig: een keuze in een menu opende in Chrome soms de pagina niet. Terugknop opnieuw gebouwd, met 8 nieuwe tests (`terugknop`), elk 8 keer herhaald. Ook opgelost: sluiten tijdens versturen, zoekresultaat en geschiedenis, AI-tegoed in het accountmenu op de computer, tikken op grafieken, focus, dubbele regels. |
+| 4. Extra ronde | zie hieronder |
+
 ## Tests
 
 Zie `tests/mobiel/LEESMIJ.md`. Kort: `npm run build` en daarna `npm run test:mobiel`.
 
 ## Volgende stap
 
-Fase 1 tot en met 4 zijn klaar. Nu fase 5: drie controlerondes (restauranteigenaar, ontwerper, programmeur), daarna het eindverslag en wachten op "push".
+Extra controleronde verwerken, alles nog een keer testen, eindverslag maken en wachten op "push".

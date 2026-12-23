@@ -2211,4 +2211,17 @@
       margin-inline: -14px;
     }
   }
+
+  @media (min-width: 600px) {
+    #app#app .ct-bar {
+      flex-flow: row wrap;
+    }
+    #app#app .ct-actions {
+      flex: 1 1 100%;
+      order: 0;
+    }
+    #app#app .dv-kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
 }

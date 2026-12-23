@@ -18,6 +18,7 @@ Heb je nog geen testbrowsers, installeer die dan één keer met `npx playwright 
 | `specs/vensters` | drukt op elke knop en meet elk venster, menu en tabblad dat verschijnt |
 | `specs/toestanden` | elk scherm leeg, ladend en met een fout |
 | `specs/taken` | de zes volledige taken uit de opdracht, plus de terugknop, draaien, Vraag Mafix en de kalender |
+| `specs/terugknop` | de terugknop bij menu's, vensters, stappen en formulieren met getypte tekst |
 | `specs/toegankelijk` | WCAG A en AA met axe |
 | `specs/snelheid` | traag netwerk en trage processor (alleen Chromium) |
 | `specs/computer` | computerversie en marketingsite zijn gelijk aan een andere versie |
