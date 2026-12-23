@@ -923,7 +923,7 @@
     justify-content: center;
   }
   #app#app .seo-cats {
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
     gap: 0;
     padding: 0;
   }
@@ -2222,6 +2222,35 @@
     }
     #app#app .dv-kpis {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  #app#app :is(.bh-panel, .seo-scores) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app :is(.bh-fields, .bh-field) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  #app#app :is(.bh-import, .bh-analyze) .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  @media (max-width: 359px) {
+    #app#app :is(.bh-import, .bh-analyze) .button {
+      padding-inline: 8px;
+      font-size: 15px;
+    }
+  }
+
+  #app#app .seo-how-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+
+  @media (max-width: 359px) {
+    #app#app .seo-cat > div:last-child {
+      flex-wrap: wrap;
+      gap: 2px 8px;
     }
   }
 }

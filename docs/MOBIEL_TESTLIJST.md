@@ -37,3 +37,4 @@ Iets niet goed? Maak een schermfoto en schrijf het nummer erbij.
 15. Open **Meer**, dan Integraties, en tik op **Koppelen** bij Google of Instagram. Opent de inlogpagina in hetzelfde tabblad? Ga terug zonder in te loggen. ★
 16. Zet je telefoon op de donkere weergave en kies in **Meer** het donkere thema. Is alles leesbaar?
 17. Zet Mafix op je beginscherm (Safari: Delen, dan **Zet op beginscherm**). Opent het goed en valt er niets achter de klok bovenaan? ★
+18. Open **Contacten**, tik op **Contact toevoegen** en typ een naam. Druk op de terugknop van je telefoon. Vraagt Mafix eerst of je de tekst wilt weggooien? Sla niets op. ★

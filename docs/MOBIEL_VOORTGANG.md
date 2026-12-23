@@ -138,12 +138,26 @@ Video Studio staat sinds eerder niet meer in het menu en `/media` stuurt door na
 | 1. Restauranteigenaar | 15 punten. Opgelost: foto uit de galerij kiezen, getypte tekst kwijt bij terug, terug in de stappen, knop "Goedkeuren en inplannen" bij de datum met daarna "Ingepland op", zoeken op "factuur" en "rekening", Bedrijf en Facturen direct in "Meer", "Volgende" altijd in beeld, telefoonvoorbeeld bij e-mail, groter kruisje bij een label. De rest staat hierboven of is een wens. |
 | 2. Ontwerper | 25 punten. Opgelost: vinkje bij notities, tabbladlijn, opsommingen, knopkleur, "Alle content" uitgelijnd, reviews op 320 pixels, facturatie, lange contactenlijst onder E-mail dicht, SEO-rapport, uitklappijlen, losse tegels op een tablet. Niet gedaan: verschillende stijlen van schakelaars en vensterkoppen, omdat die ook de goedgekeurde stijl op de computer zijn. |
 | 3. Programmeur | 1 ernstig: een keuze in een menu opende in Chrome soms de pagina niet. Terugknop opnieuw gebouwd, met 8 nieuwe tests (`terugknop`), elk 8 keer herhaald. Ook opgelost: sluiten tijdens versturen, zoekresultaat en geschiedenis, AI-tegoed in het accountmenu op de computer, tikken op grafieken, focus, dubbele regels. |
-| 4. Extra ronde | zie hieronder |
+| 4. Extra ronde | 11 punten, 1 ernstig: na een afgeronde post of e-mail kon terug een pagina te ver gaan. Opgelost, met 5 nieuwe tests. Ook opgelost: Android-terug in een formulier vraagt eerst, meer stappen tegelijk terug, een oude e-mail kwam terug na "Nieuwe e-mail maken", een bestaande e-mail kostte 6 keer terug, vooruit, en productformulieren, projectinstructies en "Beantwoord met Mafix" vragen nu ook eerst. Niet gedaan: via de menubalk weggaan uit een half ingevuld formulier vraagt niets (op de computer ook niet), en vensters met maar één veld (naam, album, label) vragen niets. |
 
 ## Tests
 
 Zie `tests/mobiel/LEESMIJ.md`. Kort: `npm run build` en daarna `npm run test:mobiel`.
 
+## Laatste volledige test (23 december 2026)
+
+| Onderdeel | Uitkomst |
+|---|---|
+| Schermen, taken en terugknop | Chromium 377 en WebKit 377 geslaagd |
+| Toegankelijkheid en lege, ladende en foutmeldingen | Chromium 204 en WebKit 204 geslaagd |
+| Vensters op 390 pixels | Chromium 48 en WebKit 48 geslaagd |
+| Vensters op 320 pixels | Chromium: 46 van 48 geslaagd; Brand Hub en SEO daarna opgelost en los opnieuw geslaagd |
+| Computerversie en marketingsite naast `main` | 146 van 146 gelijk |
+| Bestaande tests, typecontrole, lint, build | 669 geslaagd, geen typefouten, 0 lintfouten en 21 waarschuwingen, build goed |
+| Snelheid | gelijk aan `main`; de pagina's verspringen minder tijdens het laden |
+
+Niet getest: echt inloggen (er is geen testaccount), het echte toetsenbord en de camera, de terugknop op een echte Android-telefoon, en de schermen "geen toegang" en "werkruimte niet bereikbaar" (alleen de indeling). Die staan waar mogelijk in `docs/MOBIEL_TESTLIJST.md`.
+
 ## Volgende stap
 
-Extra controleronde verwerken, alles nog een keer testen, eindverslag maken en wachten op "push".
+Alles staat in commits op `feature/mobiel`. Er is niets gepusht. Wachten op "push" van de eigenaar.
