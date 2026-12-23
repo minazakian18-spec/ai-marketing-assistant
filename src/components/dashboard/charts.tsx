@@ -3,6 +3,7 @@
 // accessible text summary (aria-label or a visually hidden table) so the
 // numbers are never only visible as shapes.
 import { useId, useState, type PointerEvent } from "react";
+import { MOBILE } from "@/components/mobile/use-mobile";
 
 const PALETTE = ["#6d28d9", "#0ea5e9", "#f59e0b", "#10b981", "#ef4444", "#a78bfa", "#64748b", "#ec4899"];
 export const chartColor = (i: number) => PALETTE[i % PALETTE.length];
@@ -27,7 +28,7 @@ export function Sparkline({ values, tone = "neutral" }: { values: number[]; tone
 function useTap(count: number) {
   const [at, setAt] = useState<number | null>(null);
   const onPointerUp = (e: PointerEvent<Element>) => {
-    if (e.pointerType === "mouse") return;
+    if (e.pointerType === "mouse" || !window.matchMedia(MOBILE).matches) return;
     const box = e.currentTarget.getBoundingClientRect();
     const i = Math.min(count - 1, Math.max(0, Math.round(((e.clientX - box.left) / box.width) * (count - 1))));
     setAt((old) => (old === i ? null : i));

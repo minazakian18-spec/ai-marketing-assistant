@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import { usePresence } from "@/components/use-presence";
-import { MOBILE, usePanel } from "@/components/mobile/use-panel";
+import { MOBILE, useFormPanel } from "@/components/mobile/use-panel";
 export function ConfirmDialog({
   open,
   onClose,
@@ -10,6 +10,7 @@ export function ConfirmDialog({
   onConfirm,
   confirmLabel,
   danger = false,
+  form = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -18,11 +19,13 @@ export function ConfirmDialog({
   onConfirm: () => void;
   confirmLabel: string;
   danger?: boolean;
+  /** Fields to fill in: Back asks before throwing them away. */
+  form?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const present = usePresence(open);
-  usePanel(open, onClose);
+  useFormPanel(open, onClose, false, form);
   const id = useId();
   const last = useRef({ title, children, confirmLabel, danger });
   if (open) last.current = { title, children, confirmLabel, danger };

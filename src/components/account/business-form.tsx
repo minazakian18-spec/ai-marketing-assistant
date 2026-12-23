@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, Palette, Save } from "lucide-react";
+import { useUnsaved } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { SubpageHeader } from "@/components/page-layout";
 import type { Profile } from "@/lib/types";
@@ -36,6 +37,7 @@ export function BusinessForm() {
   const [errors, setErrors] = useState<Partial<Record<keyof Profile, string>>>({});
   const [saved, setSaved] = useState(false);
   const dirty = FIELDS.some(([k]) => profile[k] !== data.profile[k]);
+  useUnsaved(dirty);
   return (
     <>
       <SubpageHeader title="Bedrijfsinstellingen" subtitle="De gegevens van je bedrijf, gedeeld met je Brand Hub." />

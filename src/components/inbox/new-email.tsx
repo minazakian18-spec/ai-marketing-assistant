@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Send, X } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { IconButton } from "@/components/ui";
-import { usePanel } from "@/components/mobile/use-panel";
+import { useFormPanel } from "@/components/mobile/use-panel";
 
 const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
@@ -25,7 +25,7 @@ export function NewEmailDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = useRef<HTMLInputElement>(null);
-  usePanel(true, onClose);
+  useFormPanel(true, onClose, busy);
 
   useEffect(() => {
     first.current?.focus();

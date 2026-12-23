@@ -85,6 +85,18 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
   const [listOpen, setListOpen] = useState(false);
   const closeList = useCallback(() => setListOpen(false), []);
   usePanel(listOpen, closeList);
+  const chats = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!listOpen) return;
+    const from = document.activeElement as HTMLElement | null;
+    chats.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => e.key === "Escape" && closeList();
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      from?.focus({ preventScroll: true });
+    };
+  }, [listOpen, closeList]);
   // Op een telefoon klapt het toetsenbord open bij focus: dan pas na een tik.
   const focusInput = () => {
     if (!window.matchMedia(MOBILE).matches) input.current?.focus();
@@ -287,7 +299,7 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
       <div className="mx-agent-page">
         <AgentTopActions onList={() => setListOpen(true)} listOpen={listOpen} />
         {listOpen && <div className="mb-scrim" onClick={closeList} aria-hidden="true" />}
-        <aside className={"mx-recents" + (listOpen ? " is-open" : "")} aria-label="Recente chats">
+        <aside ref={chats} className={"mx-recents" + (listOpen ? " is-open" : "")} aria-label="Recente chats">
           <button type="button" className="mx-recents-new" onClick={newChat}>
             <Plus size={16} aria-hidden="true" /> Nieuwe chat
           </button>

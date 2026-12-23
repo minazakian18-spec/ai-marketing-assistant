@@ -3,15 +3,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 
+export type Credits = { total: number; used: number; remaining: number } | null;
+
 /** AI credits of this period (owners and admins; others simply see nothing). Loads when shown: the account menu and "Meer" only mount it while open. */
-export function CreditsLink({ onClick, replace }: { onClick: () => void; replace?: boolean }) {
-  const [credits, setCredits] = useState<{ total: number; used: number; remaining: number } | null>(null);
+export function CreditsLink({ onClick, replace, memory }: { onClick: () => void; replace?: boolean; /** The last answer, so the block is there at once the next time. */ memory?: { current: Credits } }) {
+  const [credits, setCredits] = useState<Credits>(memory?.current ?? null);
   useEffect(() => {
     void fetch("/api/ai-usage", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setCredits(d?.credits ?? null))
-      .catch(() => setCredits(null));
-  }, []);
+      .then((d) => d?.credits ?? null)
+      .catch(() => null)
+      .then((c: Credits) => {
+        if (memory) memory.current = c;
+        setCredits(c);
+      });
+  }, [memory]);
   if (!credits) return null;
   return (
     <Link href="/account/ai" replace={replace} className="menu-credits" onClick={onClick}>

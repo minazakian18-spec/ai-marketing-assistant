@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check, Copy, Loader2, MessageSquareReply, Pencil, RotateCcw, Send, Sparkles, Trash2, X } from "lucide-react";
+import { useUnsaved } from "@/components/mobile/use-panel";
 import { Mavi } from "@/components/mavi";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { GoogleReview } from "@/lib/reviews/google";
@@ -32,10 +33,13 @@ export function LiveReviewCard({ review, onChange }: { review: GoogleReview; onC
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [start, setStart] = useState("");
+  useUnsaved(composing && draft.trim() !== start.trim());
   const edited = review.updateTime && review.createTime && Date.parse(review.updateTime) - Date.parse(review.createTime) > 60000;
 
   function open(text = "") {
     setDraft(text);
+    setStart(text);
     setBefore(null);
     setError("");
     setComposing(true);

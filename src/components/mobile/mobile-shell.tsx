@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Ellipsis, Inbox, LayoutDashboard, LogOut, PenLine, Search, Star, X } from "lucide-react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Building2, Ellipsis, Inbox, LayoutDashboard, LogOut, PenLine, ReceiptText, Search, Star, X } from "lucide-react";
 import { accountLinks } from "@/components/account/account-nav";
 import { CreditsLink } from "@/components/account/credits-link";
 import { ThemeSwatches } from "@/components/account/theme-picker";
@@ -16,7 +16,7 @@ import { useKeyboard } from "./use-keyboard";
 import { usePageTitle } from "./page-title";
 import { countPage } from "./came-from-app";
 import { useTabsInView } from "./use-tabs-in-view";
-import { usePanel } from "./use-panel";
+import { PanelHistory, usePanel } from "./use-panel";
 
 // Everything around the page below 1024px: a top bar with the title, a bar
 // at the bottom with the four parts used every day, and "Meer" with the
@@ -26,6 +26,18 @@ const DAILY: NavItem[] = [
   { href: "/inbox", label: "Inbox", icon: Inbox },
   { href: "/studio", label: "Studio", icon: PenLine },
   { href: "/reviews", label: "Reviews", icon: Star },
+];
+
+// Settings people look for by name, straight from "Meer".
+const SETTINGS: NavItem[] = [
+  { href: "/account/bedrijf", label: "Bedrijf", icon: Building2 },
+  { href: "/account/facturatie", label: "Facturen", icon: ReceiptText },
+];
+// Everyday words for the same pages.
+const OTHER_WORDS: [RegExp, string][] = [
+  [/^(factu|reken|betal|opzeg|kosten|prijs|prijzen)/i, "facturatie"],
+  [/^(telef|btw|kvk|bedrijfsg|vestig)/i, "bedrijfsinstellingen"],
+  [/^(uitlog|inlog|profiel|naam)/i, "account en profiel"],
 ];
 
 export function MobileTopBar() {
@@ -72,6 +84,9 @@ export function MobileBottomBar() {
   const daily = DAILY.some((i) => isActive(i.href, path));
   return (
     <>
+      <Suspense>
+        <PanelHistory />
+      </Suspense>
       <nav className="mb-bar" aria-label="Snelmenu">
         {DAILY.map((item) => {
           const active = isActive(item.href, path);
@@ -108,15 +123,22 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
   const { logout } = useWorkspace();
   const admin = usePlatformAdmin();
   const [query, setQuery] = useState("");
-  const results = useMemo(() => (query.trim() ? searchPages(query) : null), [query]);
+  const results = useMemo(() => {
+    if (!query.trim()) return null;
+    const found = searchPages(query);
+    const other = !found.length && OTHER_WORDS.find(([word]) => query.trim().length > 2 && word.test(query.trim()));
+    return other ? searchPages(other[1]) : found;
+  }, [query]);
   usePanel(true, onClose);
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
+    // close() puts the focus back on the button "Meer".
+    return () => el?.close();
   }, []);
   const groups: NavGroup[] = [
     ...navigationGroups.map((g) => ({ ...g, items: g.items.filter((i) => !DAILY.some((d) => d.href === i.href)) })),
-    { label: "Account", items: admin ? [...systemNavigation, ADMIN_ITEM] : systemNavigation },
+    { label: "Account", items: [...systemNavigation, ...SETTINGS, ...(admin ? [ADMIN_ITEM] : [])] },
   ].filter((g) => g.items.length);
   // replace: the open panel already added a step to the history (usePanel);
   // the new page takes its place, so Back returns to where you came from.
@@ -168,7 +190,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
                       {g.items.map((item) => {
                         const Icon = item.icon;
                         return (
-                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) ? "page" : undefined} onClick={() => leave(item.href)}>
+                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) && !(item.href === "/account" && SETTINGS.some((s) => s.href === path)) ? "page" : undefined} onClick={() => leave(item.href)}>
                             <Icon size={20} />
                             {item.label}
                           </Link>

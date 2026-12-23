@@ -59,7 +59,7 @@ export function ColumnChart({ points, format, axisFormat, height = 240, label }:
   if (!width) return <div className="adc" ref={box} style={{ height }} />;
   return (
     <div className="adc" ref={box}>
-      <svg width={width} height={height} role="img" aria-label={label} onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}>
+      <svg width={width} height={height} role="img" aria-label={label} onPointerLeave={(e) => (!mobile || e.pointerType === "mouse") && setActive(null)}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} className="adc-grid" />

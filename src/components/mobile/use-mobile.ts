@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { MOBILE } from "./use-panel";
+
+export const MOBILE = "(max-width: 1023.98px)";
 
 const subscribe = (onChange: () => void) => {
   const media = window.matchMedia(MOBILE);

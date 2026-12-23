@@ -53,6 +53,7 @@ export function ContactFormDialog({
   }, [open, contact, defaultOrigin]);
   return (
     <ConfirmDialog
+      form
       open={open}
       onClose={onClose}
       title={contact ? "Contact bewerken" : "Contact toevoegen"}

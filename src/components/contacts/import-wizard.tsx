@@ -69,6 +69,7 @@ export function ImportWizard({
   const hasEmailMapped = Object.values(mapping).includes("email");
   return (
     <ConfirmDialog
+      form
       open={open}
       onClose={onClose}
       title={step === "map" ? "Kolommen koppelen" : "Importvoorbeeld"}

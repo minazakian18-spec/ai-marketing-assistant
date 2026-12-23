@@ -19,7 +19,15 @@ async function foto(browser: Browser, base: string, pad: string, viewport: { wid
   const page = await context.newPage();
   await stil(page);
   await open(page, pad);
-  const beeld = await page.screenshot({ animations: "disabled", caret: "hide" });
+  // Sommige pagina's schuiven nog even na het laden: wacht tot het beeld stilstaat.
+  const maak = () => page.screenshot({ animations: "disabled", caret: "hide" });
+  let beeld = await maak();
+  for (let i = 0; i < 10; i++) {
+    await page.waitForTimeout(300);
+    const volgende = await maak();
+    if (volgende.equals(beeld)) break;
+    beeld = volgende;
+  }
   await context.close();
   return "data:image/png;base64," + beeld.toString("base64");
 }

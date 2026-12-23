@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarClock, Camera, Check, FileText, Image as ImageIcon, Loader2, PartyPopper, Send, Sparkles, Store, Wrench } from "lucide-react";
+import { usePanel } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { BrandIcon } from "@/components/brand-icon";
 import { isBrowserDemo } from "@/lib/demo";
@@ -137,6 +138,9 @@ export function PostWizard({ postId }: { postId?: string | null }) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, 250);
   }
+
+  // Phone: Back goes one step back, not out of the wizard.
+  usePanel(done || showOnboarding ? 0 : step - 1, () => (busy ? false : go(step - 1)), false);
 
   function go(next: number) {
     setError("");
@@ -348,10 +352,14 @@ export function PostWizard({ postId }: { postId?: string | null }) {
       {step === 2 && (
         <div className="pw-photo">
           <label className={"pw-drop" + (photo ? " has-photo" : "")}>
-            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => void onPhoto(Array.from(e.target.files || []))} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void onPhoto(Array.from(e.target.files || []))} />
             {/* eslint-disable-next-line @next/next/no-img-element -- preview of the chosen photo */}
             {photo ? <img src={photo} alt="Gekozen foto" /> : busy === "photo" ? <Loader2 size={28} className="pw-spin" aria-hidden="true" /> : <Camera size={30} aria-hidden="true" />}
             <span>{busy === "photo" ? "Foto opslaan…" : photo ? "Andere foto kiezen" : "Foto maken of kiezen"}</span>
+          </label>
+          <label className="pw-secondary mb-only pw-camera">
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" disabled={busy === "photo"} onChange={(e) => void onPhoto(Array.from(e.target.files || []))} />
+            <Camera size={18} aria-hidden="true" /> Camera openen
           </label>
           {photo && (
             <section className="pw-edit" aria-labelledby="pw-edit-title">

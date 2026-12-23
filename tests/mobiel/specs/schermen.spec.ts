@@ -29,6 +29,6 @@ test.describe("doorsturen", () => {
   for (const [van, naarPad] of doorsturen)
     test(van, async ({ page, naar }) => {
       await naar(van);
-      expect(new URL(page.url()).pathname).toBe(naarPad);
+      await expect.poll(() => new URL(page.url()).pathname).toBe(naarPad);
     });
 });

@@ -1061,6 +1061,18 @@ export function CreateStudio({
                     {fromCalendar ? "Publicatiemoment" : "Inplannen (optioneel)"}
                   </label>
                   <input id="ig-date" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} aria-describedby="ig-checks" />
+                  {/* Phone: the same button as in the bar at the top, next to the date. */}
+                  {date && (post.status === "scheduled" ? (
+                    <p className="cs-hint mb-only">
+                      <CalendarClock size={15} aria-hidden="true" /> Ingepland op {new Date(date).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  ) : (
+                    post.status !== "approved" && post.status !== "published" && (
+                      <button type="button" className="button primary mb-only cs-plan-here" onClick={() => void approve()} disabled={status === "saving"}>
+                        <CalendarClock size={15} aria-hidden="true" /> Goedkeuren en inplannen
+                      </button>
+                    )
+                  ))}
                   {video && <p className="cs-hint">Dit concept is een video-idee. Mafix maakt nog geen videobestanden.</p>}
                   {!ideas && checks.length > 0 && (
                     <ul id="ig-checks" className="cs-checks" aria-label="Controle voor Instagram">

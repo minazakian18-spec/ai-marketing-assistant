@@ -29,6 +29,7 @@ import {
   Users,
   Wand2,
 } from "lucide-react";
+import { MOBILE, usePanel } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { LibraryPicker } from "@/components/library/library-picker";
@@ -166,7 +167,7 @@ export function EmailWizard({
   const plannedDate = initialDate || initial?.date || "";
   const suggestion = useMemo(() => suggestedSendTime(new Date(), settings), [settings]);
   const [scheduleAt, setScheduleAt] = useState(plannedDate || suggestion.value);
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [device, setDevice] = useState<"desktop" | "mobile">(() => (typeof window !== "undefined" && window.matchMedia(MOBILE).matches ? "mobile" : "desktop"));
   const [busy, setBusy] = useState<"" | "generate" | "ideas" | "image" | "edit" | "test" | "send" | "schedule" | "upload">("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -320,6 +321,9 @@ export function EmailWizard({
     // "Genereer e-mail": one generation, only when there is no text yet (a changed brief offers a new one on the result screen).
     if (next === RESULT_STEP && !latest.current.w.manual && !latest.current.content.body.trim()) void generate();
   }
+
+  // Phone: Back goes one step back, not out of the wizard.
+  usePanel(done || !ready ? 0 : step - 1, () => (busy ? false : show(step - 1)), false);
   function go(next: number) {
     if (next > step) {
       if (step === 1 && !w.type) return setError("Kies eerst wat voor e-mail je wilt sturen.");

@@ -1,5 +1,5 @@
 /* Single pages on a phone or tablet (below 1024px). Shared parts: mobile.css. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   /* ---------- Vraag Mafix: the whole screen, without the bar below ---------- */
   #app#app .app-shell:has(.mx-agent-page) > .mb-bar {
     display: none;
@@ -599,7 +599,6 @@
     display: contents;
   }
   #app#app .cal-main .cal-title {
-    grid-column: 1;
     align-self: center;
     margin: 0;
     font-size: 17px !important;
@@ -880,10 +879,6 @@
     flex: 1;
     margin: 0;
   }
-  #app#app .adx-seg button {
-    flex: 1 1 auto;
-    padding-inline: 6px;
-  }
   #app#app .adx-top strong {
     white-space: normal;
   }
@@ -1055,7 +1050,6 @@
   }
   #app#app .cs-toolbar-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     width: 100%;
   }
   #app#app .cs-toolbar-actions .button {
@@ -1451,7 +1445,7 @@
   #app#app .si-bar {
     flex-wrap: wrap;
   }
-  #app#app .si-bar > .button {
+  #app#app .app-shell .main-shell .si-bar > .button {
     flex: none;
   }
   #app#app .st-link {
@@ -1962,5 +1956,226 @@
   #app#app .seo-table.seo-metrics thead th {
     overflow-wrap: normal;
     font-size: 12px;
+  }
+
+  /* ---------- Checked by a designer: alignment and spacing ---------- */
+  #app#app .sx-form .sx-check {
+    min-height: 44px;
+    gap: 4px;
+  }
+  #app#app .sx-form .sx-check input[type="checkbox"] {
+    flex: none;
+    width: 44px;
+    margin: 0 0 0 -12px;
+  }
+  #app#app .adx-opt-none > svg {
+    flex: none;
+    margin-top: 3px;
+  }
+  #app#app .app-shell .main-shell .si-why {
+    padding-left: 0;
+    list-style: none;
+  }
+  #app#app .main-shell .cal-create .ui-menu-trigger,
+  #app#app .main-shell .ag-new {
+    background: var(--app-accent-hover);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #app#app .rvr-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #app#app .rvr-stars {
+    column-gap: 2px;
+    flex-wrap: wrap;
+    white-space: nowrap;
+  }
+  #app#app .main-shell .rvr-stars-text {
+    margin-left: 0;
+    padding-inline: 1px 8px;
+  }
+  /* The checkbox sits on the right, so every title starts at the same line. */
+  #app#app .st2-row > .mb-check {
+    order: 2;
+    justify-content: flex-end;
+    padding: 0 0 0 8px;
+  }
+  #app#app .st2-row > .st2-item {
+    padding-right: 0;
+  }
+  #app#app .st2-item-main strong {
+    white-space: normal;
+  }
+  #app#app .sx-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #app#app .sx-filters > button {
+    flex: 1 0 auto;
+    padding-inline: 8px;
+  }
+  #app#app .st-billing .button {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  #app#app .st-billing .button > svg {
+    flex: none;
+  }
+  #app#app .bl-plans {
+    margin-top: 12px;
+  }
+  #app#app .bl-plans > .field-note {
+    grid-column: 1 / -1;
+  }
+  #app#app .si-bar {
+    flex-wrap: nowrap;
+  }
+  #app#app .seo-report .seo-sev {
+    display: table !important;
+    width: auto;
+    margin: 0 0 6px !important;
+  }
+  #app#app .theme-picker > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  #app#app .dv-head {
+    gap: 12px;
+  }
+  #app#app .ct-actions > .button.primary {
+    order: -1;
+  }
+  #app#app summary:is(.mdx-admin-block > *, .adm-diag > *, .adi-values > *) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    list-style: none;
+  }
+  #app#app summary:is(.mdx-admin-block > *, .adm-diag > *, .adi-values > *)::-webkit-details-marker {
+    display: none;
+  }
+  #app#app summary:is(.mdx-admin-block > *, .adm-diag > *, .adi-values > *)::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 4px 0;
+    border: solid var(--app-muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  #app#app details[open] > summary:is(.mdx-admin-block > *, .adm-diag > *, .adi-values > *)::after {
+    margin-bottom: -4px;
+    transform: rotate(225deg);
+  }
+  @media (min-width: 600px) {
+    #app#app .theme-picker > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+    #app#app .theme-picker {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #app#app .seo-cats {
+      column-gap: 32px;
+    }
+  }
+
+  #app#app .app-shell .main-shell .si-bar > .button {
+    flex: none;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  #app#app .si-bar > .button > svg {
+    width: 18px;
+    height: 18px;
+  }
+  #app#app .app-shell .sx-form .sx-check input[type="checkbox"] {
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+  }
+  #app#app .sx-form .sx-check {
+    gap: 10px;
+  }
+  @media (max-width: 359px) {
+    #app#app .st2-item .st2-item-main {
+      flex-basis: 120px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    #app#app .si-bar {
+      gap: 8px;
+    }
+    #app#app .si-bar .si-channel {
+      padding-inline: 8px;
+      font-size: 14px;
+    }
+  }
+
+  /* ---------- Wizards: the next step is always within reach ---------- */
+  #app#app .pw-nav:has(.pw-next) {
+    position: sticky;
+    bottom: var(--mb-bar);
+    z-index: 5;
+    margin: 0 -16px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--app-line);
+    background: #fff;
+  }
+  html[data-keyboard] #app#app .pw-nav {
+    position: static;
+  }
+  #app#app .pw-camera {
+    position: relative;
+    display: flex;
+    width: 100%;
+  }
+  #app#app .cs-plan-here {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .cs-hint.mb-only {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--app-text);
+  }
+  #app#app .ct-tag > button {
+    position: relative;
+  }
+  #app#app .ct-tag > button::after {
+    content: "";
+    position: absolute;
+    inset: -15px;
+  }
+
+  #app#app .pw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .pw-nav > :is(.pw-next, .pw-back) {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  #app#app .main-shell .cs-toolbar-actions .button {
+    white-space: normal;
+  }
+  @media (max-width: 359px) {
+    #app#app .pw-nav > .pw-next > svg {
+      display: none;
+    }
+    #app#app .pw-nav > :is(.pw-next, .pw-back) {
+      padding-inline: 8px;
+      gap: 4px;
+      font-size: 15px;
+    }
   }
 }

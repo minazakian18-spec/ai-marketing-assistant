@@ -1,6 +1,7 @@
 "use client";
 import { ComingSoon } from "@/components/channel/coming-soon";
 import { HeaderLink } from "@/components/mobile/top-actions";
+import { useMobile } from "@/components/mobile/use-mobile";
 import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -43,6 +44,7 @@ function Workspace() {
   const { data, ready, save } = useWorkspace();
   const router = useRouter();
   const search = useSearchParams();
+  const mobile = useMobile();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   // Bumped by "Nieuwe e-mail maken" so the wizard starts empty again.
@@ -168,7 +170,7 @@ function Workspace() {
       actions={
         <>
           <HeaderLink href="/account/integraties" label="Integraties" icon={<Plug size={15} />} />
-          <Link className="button primary" href="/email?tab=assist">
+          <Link className={"button primary" + (tab === "assist" ? " mb-hide" : "")} href="/email?tab=assist">
             <Plus size={15} />
             Nieuwe e-mail
           </Link>
@@ -196,7 +198,7 @@ function Workspace() {
             <SettingsGroup
               title="Contacten"
               description="Voeg contacten toe of importeer ze via Excel voordat je een campagne verstuurt."
-              open
+              open={!mobile}
             >
               <ContactsManager />
             </SettingsGroup>

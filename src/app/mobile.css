@@ -16,7 +16,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   /* ---------- 1 Shell ---------- */
   #app#app .app-shell {
     --safe-top: env(safe-area-inset-top, 0px);
@@ -622,14 +622,14 @@
     margin: 0;
   }
 }
-@media (max-width: 1023px) and (max-height: 480px) {
+@media (max-width: 1023.98px) and (max-height: 480px) {
   /* Label next to the icon: the counter must not cover the label. */
   #app#app .mb-bar-badge {
     right: auto;
     left: 12px;
   }
-  #app#app .mb-bar-item {
-    gap: 12px;
+  #app#app .mb-bar-item:has(.mb-bar-badge) {
+    gap: 16px;
   }
   /* A phone on its side: less bar, more page. */
   #app#app .app-shell {
@@ -643,7 +643,7 @@
     max-width: 160px;
   }
 }
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
   #app#app .mb-more[open] .mb-more-box,
   #app#app .app-shell :is(.ui-menu-list, .st2-menu-list, .plan-menu) {
     animation: mb-up 200ms cubic-bezier(0.2, 0, 0, 1);
@@ -655,7 +655,7 @@
     }
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   /* Dark layer behind a panel or menu. */
   #app#app .mb-scrim {
     position: fixed;
@@ -788,9 +788,6 @@
     #app#app .app-shell .main-shell :is(.rvs-grid, .sx-board) {
       grid-template-columns: minmax(0, 1fr);
     }
-    #app#app .app-shell .main-shell .si-bar {
-      flex-wrap: wrap;
-    }
     #app#app .mb-bar-item {
       font-size: 11px;
     }
@@ -801,5 +798,26 @@
       min-width: 0;
       width: 100%;
     }
+  }
+
+  /* The line under the active tab. */
+  #app#app .app-shell .main-shell .ws-tabs a[aria-current="page"] {
+    border-bottom-color: var(--app-accent) !important;
+  }
+  #app#app .app-shell input::placeholder {
+    text-overflow: ellipsis;
+  }
+  /* Lists keep their marker, so the indent makes sense. */
+  #app#app :is(.soon, .bh-why) ul {
+    list-style: disc;
+  }
+  #app#app .seo-steps {
+    list-style: decimal;
+  }
+  #app#app :is(.soon, .bh-why, .seo-steps) li {
+    display: list-item;
+  }
+  #app#app :is(.soon, .bh-why, .seo-steps) li::marker {
+    color: var(--app-accent);
   }
 }

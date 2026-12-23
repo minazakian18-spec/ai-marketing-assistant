@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { showOnPhone } from "@/components/mobile/use-mobile";
+import { usePanel } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { AUDIENCE_CHIPS, BUSINESS_TYPES } from "@/lib/post-wizard";
 import { TONE_PRESETS, strategyOf, voiceOf } from "@/lib/brand-strategy";
@@ -27,6 +28,8 @@ export function BrandOnboarding({ onDone }: { onDone: () => void }) {
     avoid: voiceOf(p).avoidWords || "",
   });
   const [error, setError] = useState("");
+  // Phone: Back goes one step back and keeps what was typed.
+  usePanel(step, () => setStep(step - 1), false);
   const top = useRef<HTMLElement>(null);
   // On a phone every step starts at its question, not halfway the page.
   useEffect(() => {

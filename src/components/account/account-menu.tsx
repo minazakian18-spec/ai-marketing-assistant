@@ -4,7 +4,7 @@ import { usePresence } from "@/components/use-presence";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
-import { CreditsLink } from "./credits-link";
+import { CreditsLink, type Credits } from "./credits-link";
 import { ThemeSwatches } from "./theme-picker";
 import { useWorkspace } from "@/components/workspace-provider";
 import { accountLinks } from "./account-nav";
@@ -23,6 +23,7 @@ export function AccountMenu() {
   const { data, ready, logout } = useWorkspace();
   const [open, setOpen] = useState(false);
   const present = usePresence(open);
+  const credits = useRef<Credits>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const path = usePathname();
@@ -82,7 +83,7 @@ export function AccountMenu() {
             </strong>
             {data.account.email && <span>{data.account.email}</span>}
           </div>
-          <CreditsLink onClick={() => setOpen(false)} />
+          <CreditsLink memory={credits} onClick={() => setOpen(false)} />
           <div className="menu-theme">
             <span>Thema</span>
             <ThemeSwatches />
