@@ -60,7 +60,13 @@ for (const s of appSchermen)
       const { klein, ...m } = await page.evaluate(meten, "[data-meten]");
       if (map) await page.screenshot({ path: `${map}/${s.naam}-${String(n++).padStart(2, "0")}-${naam.replace(/[^\w]+/g, "_")}.png` });
       const vak = (await venster.boundingBox())!;
-      const past = vak.x >= -1 && vak.y >= -1 && vak.x + vak.width <= width + 1 && vak.y + vak.height <= height + 1;
+      // Een lijst die in de pagina zelf openklapt schuift mee met de pagina; een
+      // zwevend venster moet helemaal in beeld passen.
+      const zwevend = await venster.evaluate((e) => {
+        for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) if (/fixed|absolute/.test(getComputedStyle(n).position)) return true;
+        return false;
+      });
+      const past = vak.x >= -1 && vak.x + vak.width <= width + 1 && (!zwevend || (vak.y >= -1 && vak.y + vak.height <= height + 1));
       expect.soft({ ...m, klein, past }, "na knop: " + naam).toEqual({ breder: 0, buiten: [], velden: [], bedekt: [], afgekapt: [], klein: [], past: true });
     }
     expect.soft(fouten).toEqual([]);

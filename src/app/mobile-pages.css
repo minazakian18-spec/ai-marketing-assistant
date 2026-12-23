@@ -2178,4 +2178,37 @@
       font-size: 15px;
     }
   }
+
+  #app#app .ct-list > li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #app#app .ct-list .ct-list-main > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  @media (max-width: 359px) {
+    #app#app .cal-sidebar {
+      width: 100%;
+      max-width: none;
+      padding-inline: 5px;
+    }
+    #app#app .cal-sidebar > :not(.mini-month) {
+      margin-inline: 11px;
+    }
+    #app#app .mini-month {
+      padding-inline: 0;
+    }
+    #app#app .mini-month-grid {
+      gap: 0;
+    }
+  }
+
+  @media (max-width: 359px) {
+    #app#app .cal-view .mg {
+      width: calc(100% + 28px);
+      margin-inline: -14px;
+    }
+  }
 }
