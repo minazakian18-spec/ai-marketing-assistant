@@ -2,7 +2,7 @@
 // Small, dependency-free SVG charts for the dashboard. Every chart has an
 // accessible text summary (aria-label or a visually hidden table) so the
 // numbers are never only visible as shapes.
-import { useId } from "react";
+import { useId, useState, type PointerEvent } from "react";
 
 const PALETTE = ["#6d28d9", "#0ea5e9", "#f59e0b", "#10b981", "#ef4444", "#a78bfa", "#64748b", "#ec4899"];
 export const chartColor = (i: number) => PALETTE[i % PALETTE.length];
@@ -23,6 +23,18 @@ export function Sparkline({ values, tone = "neutral" }: { values: number[]; tone
   );
 }
 
+/** On a phone a tap on a chart shows the numbers of that point below it. */
+function useTap(count: number) {
+  const [at, setAt] = useState<number | null>(null);
+  const onPointerUp = (e: PointerEvent<Element>) => {
+    if (e.pointerType === "mouse") return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const i = Math.min(count - 1, Math.max(0, Math.round(((e.clientX - box.left) / box.width) * (count - 1))));
+    setAt((old) => (old === i ? null : i));
+  };
+  return [at !== null && at < count ? at : null, onPointerUp] as const;
+}
+
 /** Area/line chart with a few x labels and y gridlines. */
 export function AreaChart({ series, labels, height = 180, format = (n: number) => String(n), name }: {
   series: { label: string; values: number[]; color?: string }[];
@@ -38,6 +50,7 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
   const max = Math.max(1, ...all);
   const nice = niceMax(max);
   const len = Math.max(...series.map((s) => s.values.length));
+  const [tapped, onPointerUp] = useTap(len);
   if (len < 2) return null;
   const x = (i: number) => (i / (len - 1)) * w;
   const y = (v: number) => h - 20 - (v / nice) * (h - 32);
@@ -45,7 +58,7 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
   const every = Math.max(1, Math.ceil(len / 6));
   return (
     <figure className="dv-area">
-      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={name}>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={name} onPointerUp={onPointerUp}>
         <defs>
           {series.map((s, i) => (
             <linearGradient key={i} id={gid + i} x1="0" x2="0" y1="0" y2="1">
@@ -66,6 +79,7 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
             </g>
           );
         })}
+        {tapped !== null && <line x1={x(tapped)} x2={x(tapped)} y1={y(nice)} y2={y(0)} className="dv-tapped" vectorEffect="non-scaling-stroke" />}
       </svg>
       <div className="dv-area-y" aria-hidden="true">
         {[...ticks].reverse().map((t) => <span key={t}>{format(t)}</span>)}
@@ -73,6 +87,12 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
       <div className="dv-area-x" aria-hidden="true">
         {labels.map((l, i) => (i % every === 0 || i === labels.length - 1 ? <span key={i} style={{ left: `${(i / (len - 1)) * 100}%` }}>{l}</span> : null))}
       </div>
+      {tapped !== null && (
+        <p className="dv-readout" role="status">
+          <strong>{labels[tapped]}</strong>
+          {series.map((s) => <span key={s.label}>{s.label} {format(s.values[tapped] ?? 0)}</span>)}
+        </p>
+      )}
       {series.length > 1 && (
         <figcaption className="dv-legend">
           {series.map((s, i) => <span key={s.label}><i style={{ background: s.color || chartColor(i) }} />{s.label}</span>)}
@@ -139,14 +159,23 @@ export function HBars({ items, format = (n: number) => String(n) }: { items: { l
 /** Vertical bars (activity per day). */
 export function Bars({ values, labels, name }: { values: number[]; labels: string[]; name: string }) {
   const max = Math.max(1, ...values);
+  const [tapped, onPointerUp] = useTap(values.length);
   return (
-    <div className="dv-bars" role="img" aria-label={name + ": " + values.reduce((a, b) => a + b, 0) + " in totaal"}>
+    <>
+    <div className="dv-bars" role="img" aria-label={name + ": " + values.reduce((a, b) => a + b, 0) + " in totaal"} onPointerUp={onPointerUp}>
       {values.map((v, i) => (
         <span key={i} className="dv-bar" title={`${labels[i]}: ${v}`}>
           <span style={{ height: `${Math.max(v ? 6 : 2, (v / max) * 100)}%` }} className={v ? "" : "is-zero"} />
         </span>
       ))}
     </div>
+    {tapped !== null && (
+      <p className="dv-readout" role="status">
+        <strong>{labels[tapped]}</strong>
+        <span>{values[tapped]}</span>
+      </p>
+    )}
+    </>
   );
 }
 

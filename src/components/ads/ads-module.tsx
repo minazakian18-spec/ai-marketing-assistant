@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -388,7 +389,7 @@ export function Campaigns({ data, period, setPeriod }: { data: Data; period: Per
               </div>
               {list.length ? (
                 <div className="ads-table-scroll">
-                  <table className="ads-live-table adx-table">
+                  <CardTable className="ads-live-table adx-table">
                     <thead>
                       <tr>
                         <th scope="col">Campagne</th>
@@ -423,7 +424,7 @@ export function Campaigns({ data, period, setPeriod }: { data: Data; period: Per
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </CardTable>
                 </div>
               ) : (
                 <p className="adx-muted">Geen campagnes met deze status in deze periode.</p>
@@ -435,7 +436,7 @@ export function Campaigns({ data, period, setPeriod }: { data: Data; period: Per
                     <span className="adx-muted">Zoektermen die tot klikken leidden</span>
                   </div>
                   <div className="ads-table-scroll">
-                    <table className="ads-live-table adx-table">
+                    <CardTable className="ads-live-table adx-table">
                       <thead>
                         <tr>
                           <th scope="col">Zoekterm</th>
@@ -454,7 +455,7 @@ export function Campaigns({ data, period, setPeriod }: { data: Data; period: Per
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </CardTable>
                   </div>
                   {r.searchTerms.length > 10 && (
                     <button type="button" className="rvl-link" onClick={() => setAllTerms(!allTerms)}>
@@ -637,7 +638,7 @@ export function HistoryTab({ data, period, setPeriod }: { data: Data; period: Pe
                   <p className="adx-muted">Geen gegevens in deze periode.</p>
                 ) : table ? (
                   <div className="ads-table-scroll">
-                    <table className="ads-live-table adx-table">
+                    <CardTable className="ads-live-table adx-table">
                       <thead>
                         <tr>
                           <th scope="col">Periode</th>
@@ -660,7 +661,7 @@ export function HistoryTab({ data, period, setPeriod }: { data: Data; period: Pe
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </CardTable>
                   </div>
                 ) : (
                   <ColumnChart points={points} format={fmt} axisFormat={axis} label={`${label} per ${unit}`} />

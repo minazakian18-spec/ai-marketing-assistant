@@ -3,6 +3,7 @@ import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plug } from "lucide-react";
+import { HeaderLink } from "@/components/mobile/top-actions";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import { socialRedirect } from "@/lib/workspace-navigation";
@@ -34,10 +35,7 @@ function Workspace() {
       subtitle={SUBTITLE}
       className="instagram-workspace"
       actions={
-        <Link className="button secondary" href="/account/integraties">
-          <Plug size={15} />
-          Integraties
-        </Link>
+        <HeaderLink href="/account/integraties" label="Integraties" icon={<Plug size={15} />} />
       }
     >
       <SocialInsightsDashboard />

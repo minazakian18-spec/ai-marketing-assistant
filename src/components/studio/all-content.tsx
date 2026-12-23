@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { FileText, Search, Smartphone, Trash2 } from "lucide-react";
 import { FacebookLogo, InstagramLogo as Instagram, GmailLogo as Mail } from "@/components/brand-logos";
+import { FilterBar } from "@/components/mobile/filter-bar";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { DraftMenu } from "@/components/studio/draft-menu";
@@ -73,34 +74,36 @@ export function AllContent() {
             <span className="sr-only">Zoek in je content</span>
             <input type="search" value={query} placeholder="Zoek op titel of tekst" onChange={(e) => (setQuery(e.target.value), setLimit(PAGE))} />
           </label>
-          <select aria-label="Type" value={kind} onChange={(e) => (setKind(e.target.value as typeof kind), setLimit(PAGE))}>
-            <option value="all">Alle typen</option>
-            {CONTENT_KINDS.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Status" value={status} onChange={(e) => (setStatus(e.target.value as typeof status), setLimit(PAGE))}>
-            <option value="all">Alle statussen</option>
-            {CONTENT_STATUSES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label} ({counts[s.id as keyof typeof counts] ?? 0})
-              </option>
-            ))}
-          </select>
-          <select aria-label="Datum" value={range} onChange={(e) => (setRange(e.target.value as DateRange), setLimit(PAGE))}>
-            {DATE_RANGES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-          {filtering && (
-            <button type="button" className="st2-link" onClick={reset}>
-              Filters wissen
-            </button>
-          )}
+          <FilterBar active={[kind !== "all", status !== "all", range !== DATE_RANGES[0].id].filter(Boolean).length}>
+            <select aria-label="Type" value={kind} onChange={(e) => (setKind(e.target.value as typeof kind), setLimit(PAGE))}>
+              <option value="all">Alle typen</option>
+              {CONTENT_KINDS.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+            <select aria-label="Status" value={status} onChange={(e) => (setStatus(e.target.value as typeof status), setLimit(PAGE))}>
+              <option value="all">Alle statussen</option>
+              {CONTENT_STATUSES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label} ({counts[s.id as keyof typeof counts] ?? 0})
+                </option>
+              ))}
+            </select>
+            <select aria-label="Datum" value={range} onChange={(e) => (setRange(e.target.value as DateRange), setLimit(PAGE))}>
+              {DATE_RANGES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+            {filtering && (
+              <button type="button" className="st2-link" onClick={reset}>
+                Filters wissen
+              </button>
+            )}
+          </FilterBar>
         </div>
 
         {selected.length > 0 && (
@@ -143,13 +146,15 @@ export function AllContent() {
               return (
                 <li key={i.channel + i.id} className="st2-row">
                   {draft ? (
-                    <input
-                      type="checkbox"
-                      className="st2-check"
-                      aria-label={"Selecteer " + i.title}
-                      checked={on}
-                      onChange={() => setSelected((cur) => (on ? cur.filter((s) => !(s.channel === k.channel && s.id === k.id)) : [...cur, k]))}
-                    />
+                    <label className="mb-check">
+                      <input
+                        type="checkbox"
+                        className="st2-check"
+                        aria-label={"Selecteer " + i.title}
+                        checked={on}
+                        onChange={() => setSelected((cur) => (on ? cur.filter((s) => !(s.channel === k.channel && s.id === k.id)) : [...cur, k]))}
+                      />
+                    </label>
                   ) : (
                     <span className="st2-check" aria-hidden="true" />
                   )}

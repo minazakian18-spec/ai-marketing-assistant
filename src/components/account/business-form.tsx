@@ -64,6 +64,7 @@ export function BusinessForm() {
                 <input
                   type={type}
                   autoComplete={auto}
+                  autoCapitalize={key === "website" ? "none" : key === "vatNumber" || key === "postalCode" ? "characters" : undefined}
                   maxLength={300}
                   aria-invalid={!!errors[key]}
                   placeholder={key === "website" ? "https://jouwbedrijf.nl" : undefined}

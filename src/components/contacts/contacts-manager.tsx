@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FolderInput, Mail, MoreHorizontal, Pencil, Plus, Search, ShieldCheck, Sparkles, Tag, Trash2, Users, X } from "lucide-react";
 import { Menu } from "@/components/menu";
+import { FilterBar } from "@/components/mobile/filter-bar";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { ContactFormDialog } from "./contact-form-dialog";
@@ -50,6 +51,7 @@ const COLUMNS: Column[] = [
   { key: "group", label: "Segment en tags" },
   { key: "source", label: "Bron" },
 ];
+const SORTS: Column[] = [...COLUMNS, { key: "createdAt", label: "Toegevoegd" }, { key: "activity", label: "Laatste activiteit" }];
 
 export function ContactsManager() {
   const { data, save } = useWorkspace();
@@ -338,57 +340,72 @@ export function ContactsManager() {
                 <span className="sr-only">Zoek contacten</span>
                 <input type="search" placeholder="Zoek op naam, e-mail, telefoon of tag" value={search} onChange={(e) => setSearch(e.target.value)} />
               </label>
-              <label className="ct-select">
-                <span className="sr-only">Bron</span>
-                <select value={source} onChange={(e) => setSource(e.target.value)}>
-                  <option value="all">Alle bronnen</option>
-                  {folders.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.label} ({f.count})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ct-select">
-                <span className="sr-only">Segment of tag</span>
-                <select value={segment} onChange={(e) => setSegment(e.target.value)}>
-                  <option value="all">Alle segmenten en tags</option>
-                  {allGroups.length > 0 && (
-                    <optgroup label="Segmenten">
-                      {allGroups.map((g) => (
-                        <option key={g} value={g}>
-                          {g}
-                        </option>
-                      ))}
-                      <option value="none">Zonder segment</option>
-                    </optgroup>
-                  )}
-                  {tags.length > 0 && (
-                    <optgroup label="Tags">
-                      {tags.map((t) => (
-                        <option key={t} value={"tag:" + t}>
-                          {t}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
-              </label>
-              <label className="ct-select">
-                <span className="sr-only">Marketingtoestemming</span>
-                <select value={consent} onChange={(e) => setConsent(e.target.value as ConsentFilter)}>
-                  <option value="all">Alle toestemmingen</option>
-                  <option value="proven">Toestemming: ja</option>
-                  <option value="pending">In afwachting</option>
-                  <option value="stated">Niet aantoonbaar</option>
-                  <option value="none">Afgemeld</option>
-                </select>
-              </label>
-              {filtersOn && (
-                <button type="button" className="ct-link" onClick={clearFilters}>
-                  {only ? "Toon alle contacten" : "Filters wissen"}
-                </button>
-              )}
+              <FilterBar label="Filteren en sorteren" active={[source, segment, consent].filter((v) => v !== "all").length + (only ? 1 : 0)}>
+                <label className="ct-select">
+                  <span className="sr-only">Bron</span>
+                  <select value={source} onChange={(e) => setSource(e.target.value)}>
+                    <option value="all">Alle bronnen</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label} ({f.count})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ct-select">
+                  <span className="sr-only">Segment of tag</span>
+                  <select value={segment} onChange={(e) => setSegment(e.target.value)}>
+                    <option value="all">Alle segmenten en tags</option>
+                    {allGroups.length > 0 && (
+                      <optgroup label="Segmenten">
+                        {allGroups.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                        <option value="none">Zonder segment</option>
+                      </optgroup>
+                    )}
+                    {tags.length > 0 && (
+                      <optgroup label="Tags">
+                        {tags.map((t) => (
+                          <option key={t} value={"tag:" + t}>
+                            {t}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                </label>
+                <label className="ct-select">
+                  <span className="sr-only">Marketingtoestemming</span>
+                  <select value={consent} onChange={(e) => setConsent(e.target.value as ConsentFilter)}>
+                    <option value="all">Alle toestemmingen</option>
+                    <option value="proven">Toestemming: ja</option>
+                    <option value="pending">In afwachting</option>
+                    <option value="stated">Niet aantoonbaar</option>
+                    <option value="none">Afgemeld</option>
+                  </select>
+                </label>
+                {filtersOn && (
+                  <button type="button" className="ct-link" onClick={clearFilters}>
+                    {only ? "Toon alle contacten" : "Filters wissen"}
+                  </button>
+                )}
+                {/* On a computer you sort with the column titles. */}
+                <div className="ct-sort-by mb-only">
+                  <select aria-label="Sorteren op" value={sort.key} onChange={(e) => sortBy(e.target.value as SortKey)}>
+                    {SORTS.map((s) => (
+                      <option key={s.key} value={s.key}>
+                        Sorteer op {s.label.toLowerCase()}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" className="button secondary" aria-label={sort.dir === "asc" ? "Oplopend, omdraaien" : "Aflopend, omdraaien"} onClick={() => sortBy(sort.key)}>
+                    {sort.dir === "asc" ? <ArrowUp size={16} aria-hidden="true" /> : <ArrowDown size={16} aria-hidden="true" />}
+                  </button>
+                </div>
+              </FilterBar>
               {segmentChosen && (
                 <button type="button" className="button secondary ct-export ct-campaign" onClick={() => startCampaign(segment)} disabled={!mailable} title={mailable ? undefined : "Niemand in deze selectie heeft aantoonbare marketingtoestemming."}>
                   <Mail size={14} aria-hidden="true" /> E-mail naar dit segment
@@ -406,7 +423,10 @@ export function ContactsManager() {
               <thead>
                 <tr>
                   <th scope="col" className="ct-check-col">
-                    <input type="checkbox" aria-label="Selecteer alle contacten op deze pagina" checked={allOnPage} onChange={togglePage} />
+                    <label className="mb-check">
+                      <input type="checkbox" aria-label="Selecteer alle contacten op deze pagina" checked={allOnPage} onChange={togglePage} />
+                      <span className="mb-only" aria-hidden="true">Alles op deze pagina</span>
+                    </label>
                   </th>
                   {COLUMNS.map((c) => header(c.key, c.label))}
                   <th scope="col">Toestemming</th>
@@ -423,7 +443,9 @@ export function ContactsManager() {
                   return (
                     <tr key={c.id} aria-selected={selected.has(c.id)}>
                       <td className="ct-check-col">
-                        <input type="checkbox" aria-label={"Selecteer " + contactName(c)} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+                        <label className="mb-check">
+                          <input type="checkbox" aria-label={"Selecteer " + contactName(c)} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+                        </label>
                       </td>
                       <td className="ct-name">
                         <button
@@ -439,8 +461,8 @@ export function ContactsManager() {
                         {c.company && <small>{c.company}</small>}
                       </td>
                       <td className="ct-email">{c.email}</td>
-                      <td className="ct-nowrap">{c.phone || <span className="ct-none">—</span>}</td>
-                      <td>
+                      <td className="ct-nowrap ct-phone">{c.phone || <span className="ct-none">—</span>}</td>
+                      <td className="ct-groups">
                         <span className="ct-tags">
                           {c.group && <span className="ct-segment">{c.group}</span>}
                           {(c.tags || []).slice(0, 3).map((t) => (
@@ -455,14 +477,14 @@ export function ContactsManager() {
                           {!c.group && !(c.tags || []).length && <span className="ct-none">—</span>}
                         </span>
                       </td>
-                      <td className="ct-nowrap">{sourceName(c)}</td>
-                      <td>
+                      <td className="ct-nowrap ct-source">{sourceName(c)}</td>
+                      <td className="ct-consent">
                         <span className={"ct-pill " + CONSENT_TONE[k]} title={CONSENT_LABEL[k]}>
                           {CONSENT_TEXT[k]}
                         </span>
                       </td>
-                      <td className="ct-nowrap ct-muted">{date(c.createdAt)}</td>
-                      <td className="ct-nowrap ct-muted">{relative(lastActivity(c))}</td>
+                      <td className="ct-nowrap ct-muted ct-added">{date(c.createdAt)}</td>
+                      <td className="ct-nowrap ct-muted ct-activity">{relative(lastActivity(c))}</td>
                       <td className="ct-menu-col">
                         <Menu
                           label={"Acties voor " + contactName(c)}

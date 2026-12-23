@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 
 // Small SVG line chart: one y-axis, thin 2px lines, recessive grid, crosshair
 // + tooltip on hover/focus, legend for 2+ series with direct end labels, and a
@@ -92,7 +93,7 @@ export function LineChart({
       )}
       {table ? (
         <div className="seo-table-wrap">
-          <table className="seo-table">
+          <CardTable className="seo-table">
             <thead>
               <tr>
                 <th scope="col">Datum</th>
@@ -113,7 +114,7 @@ export function LineChart({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </CardTable>
         </div>
       ) : (
         <div

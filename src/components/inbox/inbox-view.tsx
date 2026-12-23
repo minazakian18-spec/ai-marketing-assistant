@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MessagesSquare, PenLine, Plug } from "lucide-react";
+import { TopActions } from "@/components/mobile/top-actions";
+import { usePanel } from "@/components/mobile/use-panel";
 import { NewEmailDialog } from "@/components/inbox/new-email";
 
 import { BrandIcon } from "@/components/brand-icon";
@@ -305,6 +307,21 @@ export function InboxView() {
     }
   }, [view]);
 
+  // On a phone the open conversation takes the whole screen (mobile-pages.css)
+  // and the phone's Back button returns to the list.
+  const [full, setFull] = useState(false);
+  useLayoutEffect(() => {
+    const check = () => {
+      const items = root.current?.querySelector(".ib-list");
+      setFull(view === "thread" && !!selected && !!items && getComputedStyle(items).display === "none");
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [view, selected]);
+  usePanel(full, () => setView("list"), false);
+  usePanel(full && detailsOpen, () => setDetailsOpen(false), false);
+
   // The row that opened the conversation is hidden then: the keyboard focus
   // moves to the back button.
   const openId = detail?.conversation.id;
@@ -557,15 +574,22 @@ export function InboxView() {
     </div>
   );
   const newMail = !demo && gmailConnected && (
-    <button type="button" className="button primary ib-new-mail" onClick={() => setComposing(true)}>
-      <PenLine size={15} aria-hidden="true" />
-      Nieuwe e-mail
-    </button>
+    <>
+      <button type="button" className="button primary ib-new-mail mb-hide" onClick={() => setComposing(true)}>
+        <PenLine size={15} aria-hidden="true" />
+        Nieuwe e-mail
+      </button>
+      <TopActions>
+        <button type="button" className="mb-top-button" aria-label="Nieuwe e-mail" onClick={() => setComposing(true)}>
+          <PenLine aria-hidden="true" />
+        </button>
+      </TopActions>
+    </>
   );
   // Nothing to choose from: the message gets the room of list and conversation.
   const nothingToShow = !loading && !list.length && !debounced && !selected;
   const content = (
-    <div className="ib" ref={root} data-view={selected ? view : "list"} data-details={detailsOpen ? "open" : "closed"} data-empty={nothingToShow ? "yes" : "no"}>
+    <div className="ib" ref={root} data-view={selected ? view : "list"} data-full={full || undefined} data-details={detailsOpen ? "open" : "closed"} data-empty={nothingToShow ? "yes" : "no"}>
       {problems.map((p) => (
         <p key={p.channel} className="ib-problem" role="status">
           <BrandIcon brand={p.channel} size={14} />

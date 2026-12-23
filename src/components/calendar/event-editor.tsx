@@ -293,6 +293,8 @@ export function EventEditor({
                   <span>Gasten (e-mailadressen)</span>
                   <input
                     value={form.guests}
+                    inputMode="email"
+                    autoCapitalize="none"
                     placeholder="naam@voorbeeld.nl, …"
                     onChange={(e) => set({ guests: e.target.value })}
                   />

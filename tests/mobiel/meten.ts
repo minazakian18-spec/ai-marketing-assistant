@@ -11,7 +11,12 @@ export function meten(): Meting {
     if (e.closest("[inert],[hidden],[aria-hidden=true]")) return false;
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if (r.width < 2 || r.height < 2 || s.visibility !== "visible" || s.pointerEvents === "none") return false;
-    for (let p: Element | null = e; p; p = p.parentElement) if (getComputedStyle(p).opacity === "0") return false;
+    for (let p: Element | null = e; p; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (ps.opacity === "0") return false;
+      // Alleen voor schermlezers: tot 1 pixel weggeknipt.
+      if (ps.overflow === "hidden" && p.clientWidth <= 1 && p.clientHeight <= 1) return false;
+    }
     return true;
   };
   // Een strook die bewust zijwaarts schuift (tabbladen) mag buiten beeld lopen.
@@ -31,7 +36,8 @@ export function meten(): Meting {
       // Links midden in een zin zijn vrijgesteld (WCAG 2.5.8).
       if (e.tagName === "A" && getComputedStyle(e).display === "inline" && e.parentElement && (e.parentElement.innerText || "").trim().length > ((e as HTMLElement).innerText || "").trim().length + 3) continue;
       let doel: Element = e;
-      if (e.matches("input[type=checkbox],input[type=radio],input[type=file]")) doel = e.closest("label") || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e;
+      // Tikken op het label van een veld is hetzelfde als tikken op het veld.
+      if (e.matches("input")) doel = e.closest("label") || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e;
       const d = doel.getBoundingClientRect();
       // Een groter raakvlak via ::before/::after telt mee.
       let w = d.width, h = d.height;

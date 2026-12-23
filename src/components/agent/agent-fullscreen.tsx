@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TopActions } from "@/components/mobile/top-actions";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowUp, History, MessageSquare, Plus, X } from "lucide-react";
@@ -321,19 +322,14 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
 /** Telefoon: knoppen in de bovenbalk om gesprekken te openen en te sluiten. */
 function AgentTopActions({ onList, listOpen }: { onList: () => void; listOpen: boolean }) {
   const router = useRouter();
-  const path = usePathname();
-  const [slot, setSlot] = useState<Element | null>(null);
-  useEffect(() => setSlot(document.getElementById("mb-top-actions")), [path]);
-  if (!slot) return null;
-  return createPortal(
-    <>
+  return (
+    <TopActions>
       <button type="button" className="mb-top-button" aria-label="Recente chats" aria-expanded={listOpen} onClick={onList}>
         <History size={22} aria-hidden="true" />
       </button>
       <button type="button" className="mb-top-button" aria-label="Vraag Mafix sluiten" onClick={() => (cameFromApp() ? router.back() : router.push("/dashboard"))}>
         <X size={22} aria-hidden="true" />
       </button>
-    </>,
-    slot,
+    </TopActions>
   );
 }

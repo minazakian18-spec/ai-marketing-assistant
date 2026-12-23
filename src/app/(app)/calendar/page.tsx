@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FilterBar } from "@/components/mobile/filter-bar";
+import { useMobile } from "@/components/mobile/use-mobile";
+import { usePanel } from "@/components/mobile/use-panel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, Loader2, PanelLeft, Plug, Plus, RefreshCw, X } from "lucide-react";
@@ -157,6 +160,8 @@ export default function CalendarPage() {
   const lastPointer = useRef({ x: 0, y: 0 });
   const [selected, setSelected] = useState<CalendarItem | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  usePanel(panelOpen, () => setPanelOpen(false));
+  const mobile = useMobile();
   const [toast, setToast] = useState("");
   const [syncInfo, setSyncInfo] = useState<{ at: Date; mode: string } | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -598,6 +603,11 @@ export default function CalendarPage() {
   const googleLabel = conn.state === "ready" && conn.email ? "Google Agenda · " + conn.email : "Google Agenda";
   const popoverCalendar = popover ? allCalendars.find((c) => c.id === popover.calendarId) : null;
 
+  const showDay = (day: Date) => {
+    setAnchor(day);
+    setView("day");
+  };
+
   const planMenu = (
     <Menu
       label="Content plannen"
@@ -809,6 +819,7 @@ export default function CalendarPage() {
           <div className="cal-bar">
             <button type="button" className="ui-icon-button cal-sidebar-open" aria-label="Kalenders tonen" onClick={() => setPanelOpen(true)}>
               <PanelLeft size={17} />
+              <span className="mb-only">Kalenders</span>
             </button>
             <button type="button" className="button secondary cal-today" onClick={() => setAnchor(new Date())}>
               Vandaag
@@ -838,42 +849,44 @@ export default function CalendarPage() {
           </div>
 
           <div className="cal-filterbar">
-            <div className="cal-filters" role="group" aria-label="Filter op kanaal">
-              {CHANNELS.map((c) => {
-                const Icon = c.icon;
-                return (
-                  <button key={c.id} type="button" className="cal-pill" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)}>
-                    {Icon && <Icon size={13} aria-hidden="true" />}
-                    {c.label}
+            <FilterBar active={(channel === CHANNELS[0].id ? 0 : 1) + statuses.length}>
+              <div className="cal-filters" role="group" aria-label="Filter op kanaal">
+                {CHANNELS.map((c) => {
+                  const Icon = c.icon;
+                  return (
+                    <button key={c.id} type="button" className="cal-pill" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)}>
+                      {Icon && <Icon size={13} aria-hidden="true" />}
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="cal-legend" role="group" aria-label="Filter op status">
+                {STATUS_LEGEND.map((st) => {
+                  const on = statuses.includes(st.id);
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      className={"cal-legend-chip" + (on ? " is-on" : "") + (statuses.length && !on ? " is-dim" : "")}
+                      aria-pressed={on}
+                      style={{ ["--chip" as string]: STATUS_COLOR[st.id] }}
+                      onClick={() => toggleStatus(st.id, st.also)}
+                      title={on ? "Filter uitzetten" : "Alleen " + st.label.toLowerCase() + " tonen"}
+                    >
+                      <span className="cal-status-dot" aria-hidden="true" />
+                      {st.label}
+                      <span className="cal-count">{countOf(st.id, st.also)}</span>
+                    </button>
+                  );
+                })}
+                {statuses.length > 0 && (
+                  <button type="button" className="text-link cal-legend-reset" onClick={() => setStatuses([])}>
+                    Alle statussen
                   </button>
-                );
-              })}
-            </div>
-            <div className="cal-legend" role="group" aria-label="Filter op status">
-              {STATUS_LEGEND.map((st) => {
-                const on = statuses.includes(st.id);
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    className={"cal-legend-chip" + (on ? " is-on" : "") + (statuses.length && !on ? " is-dim" : "")}
-                    aria-pressed={on}
-                    style={{ ["--chip" as string]: STATUS_COLOR[st.id] }}
-                    onClick={() => toggleStatus(st.id, st.also)}
-                    title={on ? "Filter uitzetten" : "Alleen " + st.label.toLowerCase() + " tonen"}
-                  >
-                    <span className="cal-status-dot" aria-hidden="true" />
-                    {st.label}
-                    <span className="cal-count">{countOf(st.id, st.also)}</span>
-                  </button>
-                );
-              })}
-              {statuses.length > 0 && (
-                <button type="button" className="text-link cal-legend-reset" onClick={() => setStatuses([])}>
-                  Alle statussen
-                </button>
-              )}
-            </div>
+                )}
+              </div>
+            </FilterBar>
           </div>
 
           {needsReconnect ? (
@@ -908,12 +921,9 @@ export default function CalendarPage() {
                 entries={entries}
                 now={now}
                 onSelect={select}
-                onCreate={(day) => create(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), new Date(day.getFullYear(), day.getMonth(), day.getDate(), 10), false, true)}
+                onCreate={(day) => mobile ? showDay(day) : create(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), new Date(day.getFullYear(), day.getMonth(), day.getDate(), 10), false, true)}
                 onMoveDay={moveDay}
-                onShowDay={(day) => {
-                  setAnchor(day);
-                  setView("day");
-                }}
+                onShowDay={showDay}
                 onDropUnplanned={(id, day) => planUnplanned(id, day)}
               />
             ) : view === "agenda" ? (

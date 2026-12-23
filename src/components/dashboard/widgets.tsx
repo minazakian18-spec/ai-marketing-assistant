@@ -584,10 +584,26 @@ export function AttentionWidget() {
   const open = c.todos.filter((t) => !t.done);
   const urgent = open.filter((t) => t.urgent);
   const list = [...urgent, ...open.filter((t) => !t.urgent)].slice(0, 5);
+  // Only on a phone: messages and reviews that wait for an answer. On a
+  // computer their own widgets show this next to the list.
+  const reviews = metricOf(block(c, "reviews"), "Onbeantwoord")?.value ?? 0;
+  const waiting = [
+    { id: "unread", n: c.unread ?? 0, one: "ongelezen gesprek", many: "ongelezen gesprekken", href: "/inbox" },
+    { id: "reviews", n: reviews, one: "review zonder antwoord", many: "reviews zonder antwoord", href: "/reviews?tab=inbox" },
+  ].filter((w) => w.n > 0);
   return (
     <Frame title="Aandacht nodig" period={urgent.length ? `${urgent.length} urgent` : undefined} className={urgent.length ? "is-alert" : ""}>
-      {list.length ? (
+      {list.length || waiting.length ? (
         <ul className="dv-attn">
+          {waiting.map((w) => (
+            <li key={w.id} className="mb-only">
+              <Link href={w.href}>
+                <span className="dv-dot" aria-hidden="true" />
+                <span>{fmt(w.n)} {w.n === 1 ? w.one : w.many}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
           {list.map((t) => (
             <li key={t.id} className={t.urgent ? "is-urgent" : ""}>
               <Link href={t.href}>
@@ -598,7 +614,8 @@ export function AttentionWidget() {
             </li>
           ))}
         </ul>
-      ) : <p className="dv-muted">Alles is bijgewerkt.</p>}
+      ) : null}
+      {!list.length && <p className={"dv-muted" + (waiting.length ? " mb-hide" : "")}>Alles is bijgewerkt.</p>}
     </Frame>
   );
 }

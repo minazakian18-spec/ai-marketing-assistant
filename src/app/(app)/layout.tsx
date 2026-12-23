@@ -21,10 +21,10 @@ import "../motion.css";
 import "../minimal.css";
 import "../soft.css";
 import "../theme.css";
-import "../app-theme.css";
-import "../mafix-theme.css";
 import "../mobile.css";
 import "../mobile-pages.css";
+import "../app-theme.css";
+import "../mafix-theme.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 // Plus Jakarta Sans alleen voor de ingelogde app (eigen Mafix-stijl).

@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import { Printer } from "lucide-react";
 import { CATEGORY_LABEL, CATEGORY_WEIGHT } from "@/lib/seo/checks";
 import type { Category, ScanReport } from "@/lib/seo/types";
@@ -64,7 +65,7 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
       </section>
       <section className="ui-card">
         <h2 style={{ margin: "0 0 10px", fontSize: 17 }}>Scores</h2>
-        <table className="seo-table">
+        <CardTable className="seo-table">
           <thead>
             <tr>
               <th scope="col">Onderdeel</th>
@@ -83,7 +84,7 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
               </tr>
             ))}
           </tbody>
-        </table>
+        </CardTable>
         {psi && (
           <p className="seo-note" style={{ marginTop: 10 }}>
             Lighthouse mobiel (labmeting): prestaties {psi.categories.performance ?? "—"}, toegankelijkheid {psi.categories.accessibility ?? "—"}, SEO-basis {psi.categories.seo ?? "—"}.
@@ -124,7 +125,7 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
       </section>
       <section className="ui-card">
         <h2 style={{ margin: "0 0 10px", fontSize: 17 }}>Geanalyseerde pagina&apos;s</h2>
-        <table className="seo-table">
+        <CardTable className="seo-table">
           <thead>
             <tr>
               <th scope="col">Pagina</th>
@@ -141,7 +142,7 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
               </tr>
             ))}
           </tbody>
-        </table>
+        </CardTable>
       </section>
     </div>
   );

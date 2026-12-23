@@ -116,6 +116,9 @@ export function ProductFormDialog({
           Website-URL
           <input
             value={url}
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
             maxLength={300}
             placeholder="https://jouwbedrijf.nl/product"
             onChange={(e) => {

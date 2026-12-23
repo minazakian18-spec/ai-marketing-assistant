@@ -1,4 +1,5 @@
 "use client";
+import { useSetPageTitle } from "@/components/mobile/page-title";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,6 +16,7 @@ import "../../../agent.css";
 
 // Marketing copy editor (website, ad, flyer, product text). Stored in
 // workspace.copies; autosaves after a pause, with undo for every AI change.
+const STUDIO = { href: "/studio", label: "Content Studio" };
 const AUTOSAVE_MS = 1500;
 
 function CopyEditor() {
@@ -73,6 +75,7 @@ function CopyEditor() {
     [copy, title, prompt, kind, body],
   );
 
+  useSetPageTitle("Extra tekst", STUDIO);
   useEffect(() => {
     if (!dirty || busy) return;
     window.clearTimeout(timer.current);
@@ -157,7 +160,7 @@ function CopyEditor() {
 
   return (
     <div className="st2">
-      <Link href="/studio" className="st2-back">
+      <Link href="/studio" className="st2-back mb-hide">
         <ArrowLeft size={15} aria-hidden="true" /> Content Studio
       </Link>
       <div className="cs-studio">

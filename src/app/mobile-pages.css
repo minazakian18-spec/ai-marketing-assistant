@@ -1,7 +1,7 @@
 /* Single pages on a phone or tablet (below 1024px). Shared parts: mobile.css. */
 @media (max-width: 1023px) {
   /* ---------- Vraag Mafix: the whole screen, without the bar below ---------- */
-  #app .app-shell:has(.mx-agent-page) > .mb-bar {
+  #app#app .app-shell:has(.mx-agent-page) > .mb-bar {
     display: none;
   }
   #app#app .app-shell:has(.mx-agent-page) > .main-shell > main {
@@ -14,7 +14,7 @@
   #app#app .main-shell .mx-agent.is-page {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - var(--app-topbar));
+    height: calc(100dvh - var(--app-topbar) - var(--mb-banner, 0px));
     min-height: 0;
     max-height: none;
     border: 0;
@@ -22,7 +22,7 @@
     background: #fff;
   }
   html[data-keyboard] #app#app .main-shell .mx-agent.is-page {
-    height: calc(100dvh - var(--app-topbar) - var(--keyboard, 0px));
+    height: calc(100dvh - var(--app-topbar) - var(--mb-banner, 0px) - var(--keyboard, 0px));
   }
   #app#app .mx-agent.is-page .mx-agent-body {
     flex: 1;
@@ -39,7 +39,7 @@
   html[data-keyboard] #app#app .mx-agent.is-page .mx-agent-input {
     margin-bottom: 8px;
   }
-  html[data-keyboard] #app .mx-agent .mx-agent-hero :is(.mx-agent-chips, .mx-blob) {
+  html[data-keyboard] #app#app .mx-agent .mx-agent-hero :is(.mx-agent-chips, .mx-blob) {
     display: none;
   }
   #app#app .main-shell .mx-recents {
@@ -58,8 +58,1497 @@
     border-radius: 20px 20px 0 0;
     overscroll-behavior: contain;
   }
-  #app .mx-recents li button {
+  #app#app .mx-recents li button {
     min-height: 48px;
     font-size: 16px;
+  }
+
+  /* ---------- Dashboard ---------- */
+  #app#app .main-shell .page-body.dv .dash-block-grip {
+    display: none;
+  }
+  #app#app .main-shell .page-layout:has(.page-body.dv) .page-header {
+    margin-bottom: 12px;
+  }
+  #app#app .main-shell .page-layout:has(.page-body.dv) .page-header-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  #app#app .dv-period-select {
+    display: block;
+    flex: 1 1 50%;
+    min-width: 0;
+    margin: 0;
+  }
+  #app#app .dv-period-select select {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 32px 0 14px;
+  }
+  #app#app .dv-grid {
+    gap: 12px;
+  }
+  #app#app .dv-card {
+    padding: 16px;
+  }
+  #app#app .dv-head {
+    margin-bottom: 12px;
+    padding-right: 0;
+  }
+  #app#app .dv-head h3 {
+    font-size: 16px;
+  }
+  #app#app .dv-head h3 a {
+    display: block;
+    margin-block: -13px;
+    padding-block: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #app#app .dv-attn {
+    margin-block: -4px;
+    gap: 0;
+  }
+  #app#app .dv-attn a,
+  #app#app .dv-list a {
+    min-height: 48px;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--app-line);
+    border-radius: 0;
+    font-size: 15px;
+  }
+  #app#app :is(.dv-attn, .dv-list) li:last-child a {
+    border-bottom: 0;
+  }
+  #app#app .dv-attn span {
+    white-space: normal;
+  }
+  #app#app :is(.dv-attn, .dv-list) li {
+    min-width: 0;
+  }
+  #app#app .dv-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .dv-attn .dv-dot {
+    margin: 0 4px 0 0;
+  }
+  /* Key figures: label with its icon, value below; two next to each other. */
+  #app#app .dv-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  #app#app .dv-kpi-label {
+    hyphens: auto;
+  }
+  #app#app .dv-kpi-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 4px 6px;
+    padding: 12px;
+  }
+  #app#app .dv-kpi-link > * {
+    grid-column: 1 / -1;
+  }
+  #app#app .dv-kpi-link > .dv-kpi-label {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 34px;
+  }
+  #app#app .dv-kpi-link > .dv-kpi-icon {
+    grid-column: 2;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+  }
+  #app#app .dv-kpi-foot {
+    min-height: 18px;
+  }
+  #app#app .dv-kpi-note {
+    color: var(--app-muted);
+  }
+  /* Explanations open with a tap and lie over the full width of the card. */
+  #app#app :is(.dv-card, .dv-stats) {
+    position: relative;
+  }
+  #app#app .dv-tip {
+    position: static;
+    margin: -16px;
+    padding: 16px;
+  }
+  #app#app .dv-tip::after {
+    right: 0;
+    left: 0;
+    top: 48px;
+    width: auto;
+    max-width: none;
+    margin: 0 12px;
+    font-size: 14px;
+  }
+  #app#app .dv-stats .dv-tip::after {
+    top: auto;
+    bottom: calc(100% + 4px);
+    margin: 0;
+  }
+  #app#app .dv-tip:focus::after {
+    opacity: 1;
+  }
+  #app#app .dv-stat-label {
+    white-space: normal;
+  }
+  #app#app :is(.dv-area-x, .dv-area-y, .dv-period, .dv-list em, .dv-list time) {
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+  #app#app .dash-custom {
+    padding: 16px;
+  }
+  #app#app .dash-custom-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #app#app .dash-custom-actions > .button {
+    flex: 1;
+    justify-content: center;
+  }
+  #app#app .dash-custom-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .dash-custom-list li {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-block: 2px;
+  }
+  #app#app .dash-custom-list li .dash-custom-name {
+    flex: 1 1 120px;
+    font-size: 15px;
+  }
+  #app#app .dash-custom-list li select.dash-custom-size {
+    flex: 1 1 110px;
+    height: 44px;
+  }
+  #app#app .dash-custom-btn.is-icon {
+    width: 44px;
+  }
+  #app#app .dash-custom-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  /* ---------- Contacten: every contact is a card ---------- */
+  #app#app .ct-actions > .button.primary {
+    flex-basis: 100%;
+  }
+  #app#app .ct-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+  #app#app .ct-toolbar .ct-export {
+    flex: 1 1 100%;
+    justify-content: center;
+    margin: 0;
+  }
+  #app#app .ct-toolbar .ct-link {
+    min-height: 44px;
+  }
+  #app#app .ct-sort-by {
+    display: flex;
+    gap: 8px;
+  }
+  #app#app .ct-sort-by select {
+    flex: 1;
+    min-width: 0;
+  }
+  #app#app .ct-scroll {
+    overflow: visible;
+  }
+  #app#app .ct-table,
+  #app#app .ct-table :is(thead, tbody) {
+    display: block;
+    min-width: 0;
+  }
+  #app#app .ct-table thead tr {
+    display: block;
+  }
+  #app#app .ct-table th:not(.ct-check-col) {
+    display: none;
+  }
+  #app#app .ct-table th.ct-check-col {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  #app#app .ct-table th .mb-check {
+    justify-content: flex-start;
+    padding-left: 14px;
+  }
+  #app#app .ct-table tbody tr {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto 48px;
+    align-items: center;
+    padding: 6px 0 10px;
+    border-bottom: 1px solid var(--app-line);
+  }
+  #app#app .ct-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  #app#app .ct-table tbody tr[aria-selected="true"] {
+    background: #f8f7ff;
+  }
+  #app#app .ct-table tbody td {
+    grid-column: 2 / 4;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 1px 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #app#app .ct-table tbody td:is(.ct-check-col, .ct-menu-col) {
+    grid-row: 1;
+    align-self: start;
+    padding: 0 2px;
+  }
+  #app#app .ct-table tbody td.ct-check-col {
+    grid-column: 1;
+  }
+  #app#app .ct-table tbody td.ct-menu-col {
+    grid-column: 4;
+  }
+  #app#app .ct-table tbody td.ct-name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #app#app .ct-table tbody td.ct-consent {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #app#app .ct-table .ct-name-btn {
+    max-width: 100%;
+    font-size: 16px;
+    text-align: left;
+    white-space: normal;
+  }
+  #app#app .ct-table .ct-tags {
+    flex-wrap: wrap;
+    max-width: none;
+    padding: 4px 0;
+  }
+  #app#app .ct-table td.ct-source::before {
+    content: "Bron: ";
+  }
+  #app#app .ct-table td.ct-added::before {
+    content: "Toegevoegd: ";
+  }
+  #app#app .ct-table td.ct-activity::before {
+    content: "Laatste activiteit: ";
+  }
+  #app#app .ct-table td:is(.ct-source, .ct-added, .ct-activity) {
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+  #app#app .ct-table td:is(.ct-phone, .ct-groups):has(.ct-none) {
+    display: none;
+  }
+  #app#app .ct-pager-controls {
+    width: 100%;
+  }
+  #app#app .ct-pager-controls > .ct-muted {
+    margin-right: auto;
+  }
+
+  /* ---------- Content Studio ---------- */
+  #app#app .page-body:is(.st2, .ins) > .ws-tabs {
+    margin-bottom: -8px;
+  }
+  #app#app .main-shell .sx-toolbar .sx-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  #app#app .st2-panel {
+    padding: 16px;
+  }
+  #app#app .st2-row {
+    gap: 0;
+  }
+  #app#app .st2-row > .mb-check {
+    justify-content: flex-start;
+    min-width: 36px;
+    padding-right: 8px;
+  }
+  #app#app .st2-row > span.st2-check {
+    display: none;
+  }
+  #app#app .st2-row > .st2-item {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    min-width: 0;
+    padding: 12px 4px 12px 0;
+  }
+  #app#app .st2-item .st2-item-main {
+    flex: 1 1 160px;
+  }
+  #app#app .st2-item .st2-item-main strong {
+    font-size: 15px;
+  }
+  #app#app .st2-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .st2-item .st2-item-meta {
+    display: flex;
+    min-width: 0;
+    padding-left: 52px;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 8px;
+  }
+  #app#app .st2-item .st2-item-meta small {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #app#app .st2-items li + li .st2-item {
+    border-top: 0;
+  }
+  #app#app .st2-items li + li {
+    border-top: 1px solid var(--app-line);
+  }
+  #app#app .st2-menu .ui-icon-button {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Numbers of the tapped point of a chart. */
+  #app#app .dv-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+  #app#app .dv-tapped {
+    stroke: var(--app-ink);
+    stroke-width: 1;
+  }
+
+  /* ---------- Reviews ---------- */
+  #app#app .rvl-toolbar {
+    gap: 8px;
+  }
+  #app#app .rvl-toolbar > * {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  #app#app .rvl-toolbar > .button {
+    justify-content: center;
+  }
+  #app#app .rvl-filterbar {
+    gap: 8px;
+  }
+  #app#app .rvl-filterbar > .rvl-quick {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  #app#app .rvl-select {
+    display: block;
+    height: auto;
+    margin: 0;
+  }
+  #app#app .rvl-select select {
+    width: 100%;
+    max-width: none;
+  }
+  #app#app .rvl-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #app#app .rvl-range label {
+    flex: 1;
+    margin: 0;
+  }
+  #app#app .rvl-card {
+    padding: 16px;
+  }
+  #app#app .rvl-text,
+  #app#app :is(.rvl-reply, .rvl-draft) > p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  #app#app .rvl-reply-head {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  #app#app .rvl-reply-head .rvl-link {
+    margin-block: 0;
+  }
+  #app#app .rvl-reply-head > div {
+    margin-left: -8px;
+  }
+  /* Buttons of a review: the main one over the full width, within thumb reach. */
+  #app#app :is(.rvl-actions, .rvl-compose-bar) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 8px;
+  }
+  #app#app :is(.rvl-actions, .rvl-compose-bar) > .button {
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  #app#app .rvl-actions > .button.primary,
+  #app#app .rvl-actions > .button:first-child,
+  #app#app .rvl-compose-bar > .button.primary,
+  #app#app .rvl-actions > .button:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  #app#app .rvl-compose-bar > .button.primary {
+    order: -1;
+  }
+  #app#app .rvl-compose-bar > .rvl-count {
+    align-self: center;
+    margin: 0;
+    font-size: 13px;
+  }
+  #app#app .rvl-compose textarea {
+    min-height: 140px;
+    line-height: 24px;
+  }
+  #app#app .rvl-improve {
+    gap: 8px;
+  }
+  #app#app .rvl-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  #app#app .rvl-auto-card {
+    padding: 16px;
+  }
+  #app#app .rvl-auto-rules {
+    padding: 16px;
+  }
+  #app#app .rvr-seg {
+    display: flex;
+    width: 100%;
+  }
+  #app#app .rvr-table .rvr-seg button {
+    flex: 1 1 0;
+    padding: 4px 6px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  #app#app .rvr-switch {
+    min-height: 44px;
+  }
+  #app#app .rvl-auto-bar .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ---------- Contentkalender ----------
+     Title with arrows, the views, then "Kalenders" and "Filters" side by side. */
+  #app#app .main-shell .cal-shell {
+    display: block;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #app#app .main-shell .page-layout:has(.cal-page),
+  #app#app .main-shell .cal-page {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  #app#app .cal-create,
+  #app#app .cal-create > .ui-menu-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .cal-main {
+    background: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    height: auto;
+  }
+  #app#app .cal-main > *,
+  #app#app .cal-main .mb-filters-body {
+    grid-column: 1 / -1;
+  }
+  #app#app .cal-main :is(.cal-bar, .cal-filterbar, .mb-filters) {
+    display: contents;
+  }
+  #app#app .cal-main .cal-title {
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+    font-size: 17px !important;
+    line-height: 22px;
+  }
+  #app#app .cal-main .cal-arrows {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    gap: 0;
+  }
+  #app#app .cal-main .cal-today {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    margin-right: 92px;
+    padding-inline: 12px;
+  }
+  #app#app .cal-main .cal-title {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    padding-right: 190px;
+  }
+  #app#app .cal-main .cal-loading {
+    grid-column: 1 / -1;
+  }
+  #app#app .cal-main .cal-seg {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    background: #fff;
+  }
+  #app#app .cal-main .cal-seg > button {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 15px;
+  }
+  #app#app .cal-main .cal-sidebar-open,
+  #app#app .cal-main .mb-filters-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    grid-row: 3;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--app-line-strong);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--app-ink);
+  }
+  #app#app .cal-main .cal-sidebar-open {
+    grid-column: 1;
+  }
+  #app#app .cal-main .mb-filters-button {
+    grid-column: 2;
+  }
+  #app#app .cal-main .mb-filters-button > svg:last-child {
+    margin: 0;
+  }
+  #app#app .cal-main :is(.cal-filters, .cal-legend) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+  }
+  #app#app .cal-main :is(.cal-pill, .cal-legend-chip) {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--app-line-strong);
+    border-radius: 12px;
+    background-color: #fff;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #app#app .cal-main .cal-pill[aria-pressed="true"] {
+    background-color: var(--app-accent-soft);
+  }
+  #app#app .cal-main .cal-view {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  #app#app .cal-view .ag {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    gap: 16px;
+    padding: 0;
+  }
+  #app#app .cal-view .ag-day h3 {
+    font-size: 15px;
+  }
+  #app#app .cal-view .ag-day button {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    min-height: 56px;
+    padding: 10px 14px;
+  }
+  #app#app .cal-view .ag-day time {
+    width: auto;
+    order: 2;
+  }
+  #app#app .cal-view .ag-dot {
+    order: 1;
+  }
+  #app#app .cal-view .ag-title {
+    flex: 1 1 100%;
+    order: 0;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: normal;
+  }
+  #app#app .cal-view .ag-status {
+    order: 3;
+    margin: 0;
+    font-size: 13px;
+  }
+  #app#app .cal-view :is(.mg, .tg) {
+    border: 1px solid var(--app-line);
+    border-radius: 12px;
+  }
+  /* Month: a tap on a day opens that day; dots show how much there is. */
+  #app#app .cal-view .mg-weekdays div {
+    padding: 8px 0;
+    font-size: 13px;
+    text-align: center;
+  }
+  #app#app .cal-view .mg-cells {
+    grid-auto-rows: 60px;
+  }
+  #app#app .cal-view .mg-cell {
+    position: relative;
+    flex-flow: row wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+  }
+  #app#app .cal-view .mg-cell-head {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  #app#app .cal-view .mg-date {
+    position: static;
+    flex: none;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    min-height: 0;
+    font-size: 14px;
+  }
+  #app#app .cal-view .mg-date::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  #app#app .cal-view .mg-add {
+    display: none;
+  }
+  #app#app .cal-view .mg-cell .cal-chip {
+    flex: none;
+    width: 7px;
+    min-width: 0;
+    height: 7px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--chip);
+    box-shadow: none;
+    pointer-events: none;
+  }
+  #app#app .cal-view .mg-cell .cal-chip > * {
+    display: none;
+  }
+  #app#app .cal-view .mg-more {
+    min-height: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 12px;
+    pointer-events: none;
+  }
+  /* Day and week: week slides sideways inside its own frame. */
+  #app#app .cal-view .tg-body {
+    height: calc(100dvh - var(--app-topbar) - var(--mb-bar) - 260px);
+    min-height: 360px;
+  }
+  #app#app .cal-view .tg:has(.tg-day-head:nth-of-type(4)) {
+    overflow-x: auto;
+  }
+  #app#app .cal-view .tg:has(.tg-day-head:nth-of-type(4)) > * {
+    min-width: 760px;
+  }
+  #app#app .cal-view :is(.tg-hour, .tg-gutter, .tg-day-head, .tg-event-time) {
+    font-size: 12px;
+  }
+  #app#app .cal-foot {
+    padding: 8px 0 0;
+    border: 0;
+    font-size: 13px;
+  }
+  #app#app .cal-sidebar {
+    width: min(320px, 88vw);
+    padding: calc(12px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    z-index: 81;
+  }
+  #app#app .cal-sidebar-scrim {
+    z-index: 80;
+    background: rgba(26, 31, 54, 0.45);
+  }
+  #app#app .cal-sidebar .mini-month-day {
+    width: 100%;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  #app#app .cal-sidebar .mini-month-head button {
+    width: 44px;
+  }
+  #app#app .cal-sidebar .cal-checks label {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  #app#app .cal-sidebar .cal-connect-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ---------- Google Ads ---------- */
+  #app#app .page-body.ads > .workspace-tab-enter {
+    margin-top: -16px;
+  }
+  #app#app .main-shell .ads-card {
+    padding: 16px;
+  }
+  #app#app .ads-section-head {
+    gap: 12px;
+  }
+  #app#app .ads-head-actions {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  #app#app .ads-head-actions .ads-range {
+    flex: 1;
+    min-width: 0;
+  }
+  #app#app .ads-head-actions .ads-range select {
+    width: 100%;
+    margin: 0;
+  }
+  #app#app .adx-panel {
+    padding: 14px;
+  }
+  #app#app .adc-tick {
+    font-size: 12px;
+  }
+  #app#app .adx-toolbar,
+  #app#app .adx-toolbar > * {
+    width: 100%;
+  }
+  #app#app .adx-sort {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+  }
+  #app#app .adx-sort select {
+    flex: 1;
+    margin: 0;
+  }
+  #app#app .adx-seg button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+  #app#app .adx-top strong {
+    white-space: normal;
+  }
+
+  /* ---------- SEO ---------- */
+  #app#app .seo-sitebar {
+    padding: 16px;
+  }
+  #app#app .seo-site-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+  }
+  #app#app .seo-site-actions > .seo-inline {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #app#app .seo-site-actions > .seo-inline select {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+  }
+  #app#app .seo-site-actions > .button {
+    justify-content: center;
+  }
+  #app#app .seo-site-actions > .button.primary {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    margin: 0;
+  }
+  #app#app :is(.seo-suggest, .seo-suggest-row) > * {
+    min-width: 0;
+  }
+  #app#app .seo-suggest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .seo-suggest-row :is(select, .button) {
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+  }
+  #app#app .seo-cats {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+  #app#app .seo-cat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border: 0;
+    border-top: 1px solid var(--app-line);
+    border-radius: 0;
+    background: none;
+  }
+  #app#app .seo-cat > .seo-ring {
+    transform: scale(0.75);
+    margin: -8px;
+  }
+  #app#app .seo-cat > div:last-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  #app#app .seo-rec-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .seo-rec {
+    min-width: 0;
+  }
+  #app#app .seo-rec-row {
+    flex-wrap: wrap;
+  }
+  #app#app .seo-rec-row .seo-rec-head {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  #app#app .seo-rec-head .seo-sev {
+    order: -2;
+  }
+  #app#app .seo-rec-head .seo-rec-chevron {
+    order: -1;
+    margin-left: auto;
+  }
+  #app#app .seo-rec-head .seo-rec-title {
+    flex: 1 1 100%;
+    font-size: 15px;
+  }
+  #app#app .main-shell .seo .seo-status-select {
+    width: calc(100% - 28px);
+    max-width: none;
+    height: 44px;
+    margin: 0 14px 12px;
+  }
+  #app#app .seo-rec-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 14px 14px;
+  }
+  #app#app .seo-rec-cols,
+  #app#app .seo-two,
+  #app#app .seo-page-detail dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .seo-rec-body :is(p, li, h4) {
+    overflow-wrap: anywhere;
+  }
+  #app#app .seo-urls a {
+    min-height: 44px;
+  }
+  #app#app .seo-copy.is-small {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+  #app#app .seo-report-actions > .button {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  /* ---------- Inzichten ---------- */
+  #app#app .ga-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .ga-grid > * {
+    min-width: 0;
+  }
+  #app#app .ga-pages li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  #app#app .ga-pages li > :first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Content Studio: maken ---------- */
+  #app#app .cs-toolbar {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  #app#app .cs-toolbar-title {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 0;
+  }
+  #app#app .cs-toolbar-title :is(h1, h2) {
+    font-size: 16px;
+    white-space: normal;
+  }
+  #app#app .cs-view-switch {
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  #app#app .cs-view-switch > button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  #app#app .cs-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    width: 100%;
+  }
+  #app#app .cs-toolbar-actions .button {
+    justify-content: center;
+    height: auto;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  #app#app .cs-toolbar-actions .button span {
+    display: inline;
+  }
+  #app#app .cs-studio > .ig-pubbar {
+    margin: 12px 14px 0;
+  }
+  #app#app .cs-step {
+    padding: 16px 14px;
+  }
+  #app#app .cs-step > header {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  #app#app .cs-step > header .cs-step-n {
+    flex: none;
+  }
+  #app#app .cs-step > header h3 {
+    flex: 1;
+  }
+  #app#app .cs-step > header .cs-link {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin: 0 0 0 26px;
+    text-align: left;
+  }
+  #app#app .cs-brief {
+    padding: 12px;
+  }
+  #app#app .cs-brief textarea {
+    min-height: 120px;
+    padding: 4px;
+  }
+  #app#app .cs-brief-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #app#app .cs-brief-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #app#app .cs-tool {
+    justify-content: center;
+    height: auto;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #app#app .cs-brief-tools .mb-only {
+    display: inline-flex;
+  }
+  #app#app .cs-brief-bar > .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  #app#app .cs-brief-bar > small {
+    flex: 1 1 100%;
+  }
+  #app#app .cs-attach {
+    gap: 10px;
+  }
+  #app#app .cs-attach span {
+    width: 72px;
+    height: 72px;
+    overflow: visible;
+  }
+  #app#app .cs-attach img {
+    border-radius: 10px;
+  }
+  /* The cross stays small, the area you can tap is 44 pixels. */
+  #app#app .cs-attach button,
+  #app#app .cs-photos > div > button:not(.cs-photo-pick) {
+    width: 26px;
+    min-width: 0;
+    height: 26px;
+    min-height: 0;
+    overflow: visible;
+  }
+  #app#app .cs-attach button::after,
+  #app#app .cs-photos > div > button:not(.cs-photo-pick)::after {
+    position: absolute;
+    inset: -9px;
+    content: "";
+  }
+  #app#app .cs-brand-nudge {
+    grid-template-columns: auto minmax(0, 1fr);
+    background: var(--app-accent-soft);
+  }
+  #app#app .cs-brand-nudge > :is(.button, .cs-brand-nudge-actions) {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .cs-step .cs-more[open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .cs-goal-inline {
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+  #app#app .cs-goal-inline select {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+  }
+  #app#app .cs-preview {
+    border-left: 0;
+  }
+  #app#app .cs-image-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app#app .st2-idea-filters,
+  #app#app :is(.st2-seg, .ideas-filter) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  /* ---------- Social media ---------- */
+  #app#app .si-post-top + p + * {
+    margin-left: 0;
+  }
+
+  /* ---------- Bibliotheek ---------- */
+  #app#app .lb-legacy > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .lb-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  #app#app .lb-tools > .lb-search {
+    grid-column: 1 / -1;
+    height: 44px;
+  }
+  #app#app .lb-tools > .lb-sort,
+  #app#app .lb-tools > .lb-sort select {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+  }
+  #app#app .lb-toggle {
+    height: 48px;
+    align-items: center;
+  }
+  #app#app .lb-check {
+    width: 22px;
+    min-width: 0;
+    height: 22px;
+    min-height: 0;
+  }
+  #app#app .lb-check::after {
+    position: absolute;
+    inset: -11px;
+    content: "";
+  }
+  #app#app .lb-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+  #app#app .lb-row > .lb-check {
+    position: relative;
+    opacity: 1;
+  }
+  #app#app .lb-row:not(:has(.lb-check)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #app#app .lb-row :is(.lb-num, .lb-row-cell) {
+    display: none;
+  }
+  #app#app .lb-row-head {
+    display: none;
+  }
+  #app#app .lb-row-main strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #app#app .lb-card-body {
+    align-items: center;
+    gap: 0;
+    padding: 6px 0 6px 12px;
+  }
+  #app#app .lb-card-body strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #app#app .lb-card-body small {
+    font-size: 13px;
+  }
+  #app#app .lb-card-body > :last-child {
+    flex: none;
+  }
+
+  /* ---------- Brand Hub ----------
+     All steps fit: numbers-with-icon on one line, the name only of the
+     current one (it also stands above the form). */
+  #app#app .bh-stepper {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+    min-height: 44px;
+    overflow: visible;
+  }
+  #app#app .bh-stepper-track {
+    top: 21px;
+    right: 6.25%;
+    left: 6.25%;
+  }
+  #app#app .bh-step {
+    align-content: center;
+    height: 44px;
+    min-height: 44px;
+    min-width: 0;
+  }
+  #app#app .bh-step .bh-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #app#app .bh-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px 0 0;
+  }
+  #app#app .bh-actions > .button {
+    justify-content: center;
+  }
+  #app#app .bh-actions > .button:only-of-type {
+    grid-column: 1 / -1;
+  }
+  #app#app .bh-actions > .bh-autosave {
+    grid-column: 1 / -1;
+    order: 3;
+    font-size: 13px;
+  }
+
+  /* ---------- Instellingen ---------- */
+  #app#app .account-panel .section-heading:has(> .button) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  #app#app .account-panel .section-heading > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .photo-upload input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+  }
+  #app#app .bl-invoices {
+    gap: 0;
+  }
+  #app#app .bl-invoices li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+  }
+  #app#app .bl-invoices a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  #app#app .bl-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  #app#app .st-billing .button {
+    width: 100%;
+    height: auto;
+    justify-content: center;
+    white-space: normal;
+  }
+  #app#app .st-channel small {
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  /* ---------- Integraties ---------- */
+  #app#app .int-row {
+    row-gap: 8px;
+  }
+  #app#app .int-row > .int-logo {
+    align-self: start;
+  }
+  #app#app .int-google-services > li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 8px;
+    padding: 8px 0;
+  }
+  #app#app .int-google-services > li > * {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+  #app#app .int-google-services > li > svg {
+    grid-column: 1;
+    margin-top: 3px;
+  }
+  #app#app .int-row > .button,
+  #app#app .int-row > .int-actions {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .int-row > .int-actions > .button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* ---------- Beheer ---------- */
+  #app#app .admin-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app#app .admin-actions > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  #app#app .admin-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* ---------- Google Ads: ideeen en historie ---------- */
+  #app#app .adi-brief label {
+    margin: 0;
+  }
+  #app#app .adi-focus {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  #app#app .adi-focus > .button {
+    justify-content: center;
+  }
+  #app#app .adx-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app#app .adx-summary > div {
+    padding: 12px;
+  }
+  #app#app .adx-seg {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  #app#app .adx-seg button {
+    flex: 1 0 auto;
+    padding-inline: 12px;
+  }
+
+  /* ---------- Kleine correcties ---------- */
+  #app#app .app-shell .st2-back.mb-hide {
+    display: none;
+  }
+  #app#app .main-shell .cal-view .ag {
+    border: 0;
+    background: none;
+  }
+  #app#app .app-shell .main-shell :is(.lb-card, .lb-row) > .lb-check {
+    height: 22px;
+    min-height: 0;
+  }
+  #app#app .si-bar {
+    flex-wrap: nowrap;
+  }
+  #app#app .si-bar > .button {
+    flex: none;
+  }
+  #app#app .st-link {
+    min-height: 44px;
+  }
+  #app#app .si-post-top ~ :is(a, .button) {
+    min-height: 44px;
+  }
+  #app#app :is(.si-post-link, .bh-why a, .bh-aside a, [class*="overview_bottomLink"], .cs-where a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* ---------- Inbox ---------- */
+  #app#app .main-shell .page-layout.is-fill .ib {
+    --ib-gap: calc(var(--mb-bar) + 8px);
+  }
+  #app#app .main-shell .ib .ib-search,
+  #app#app .main-shell .ib .ib-search input {
+    height: 44px;
+  }
+  #app#app .main-shell .ib .ib-search-row .ui-menu-trigger {
+    width: 44px;
+    height: 44px;
+  }
+  #app#app .main-shell .ib .composer-send,
+  #app#app .mx-agent-send {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  #app#app .ib-thread-actions {
+    gap: 0;
+  }
+  #app#app .ib-thread-actions > :is(button, .ui-icon-button) {
+    border-color: transparent;
+  }
+  /* An open conversation takes the whole screen; it has its own way back. */
+  #app#app .app-shell:has(.ib[data-full]) :is(.mb-top, .mb-bar, .page-header) {
+    display: none;
+  }
+  #app#app .app-shell:has(.ib[data-full]) .main-shell > main {
+    min-height: 0;
+    padding: 0;
+  }
+  #app#app .main-shell .page-layout.is-fill .ib[data-full] {
+    --ib-gap: 0px;
+  }
+  #app#app .main-shell .ib[data-full] .ib-thread-head {
+    padding-top: calc(8px + var(--safe-top));
+  }
+  #app#app .ib[data-full] .ib-thread-title h2 {
+    font-size: 16px;
+  }
+  #app#app .ib-back {
+    border-color: transparent;
+  }
+
+  /* ---------- E-mail: tekst en voorbeeld om en om ---------- */
+  #app#app .ew-switch.mb-only {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--app-soft, #f1f0f5);
+  }
+  #app#app .ew-switch > button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--app-text-2);
+  }
+  #app#app .ew-switch > button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--app-ink);
+    box-shadow: 0 1px 2px rgba(21, 20, 26, 0.12);
+  }
+  #app#app .ew-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .ew-review.is-preview > .ew-edit,
+  #app#app .ew-review:not(.is-preview) > .ew-preview {
+    display: none;
+  }
+  #app#app .cs-device > button {
+    min-width: 44px;
+  }
+  #app#app .pw-nav > .pw-next {
+    flex: 1;
+    justify-content: center;
   }
 }

@@ -68,7 +68,8 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   if (pad === "/api/reviews/all") return ja({ reviews, nextPageToken: null, averageRating: 4.4, totalReviewCount: 34, complete: true, fetchedAt: dag(0, 9), source: "cache" });
   if (/^\/api\/reviews/.test(pad)) return methode === "GET" ? ja({ settings: null, reviews }) : ja({ suggestion: "Bedankt voor je review! We geven je tip over het zout door aan de keuken.", text: "Bedankt voor je review! We geven je tip over het zout door aan de keuken.", reply: { comment: "Bedankt voor je review!", updateTime: dag(0, 10) }, ok: true });
   if (pad === "/api/social/insights") return ja({ instagram: kanaal("instagram"), facebook: kanaal("facebook"), fetchedAt: dag(0, 9) });
-  if (pad === "/api/social/publish") return ja({ ok: true, results: {}, channels: {} });
+  if (pad === "/api/social/publish") return methode === "GET" ? ja({ capability: { ready: true, code: "ready", message: "Je kunt berichten op Instagram plaatsen.", account: "ristorantedagiovanni_utrecht" }, facebook: { ready: true, code: "ready", message: "Je kunt berichten op Facebook plaatsen.", account: "Ristorante Da Giovanni" } }) : ja({ ok: true, results: {}, channels: {} });
+  if (pad === "/api/email/send") return methode === "GET" ? ja({ capability: { ready: true, testReady: true, code: "ready", message: "Klaar om te versturen." }, recipients: 128 }) : ja({ ok: true, status: "queued" });
   if (pad === "/api/email/stats") return ja({ items: [{ campaignId: "mail-3", sentAt: dag(-7), status: "completed", recipients: 640, sent: 631, opened: 301, clicked: 44 }] });
   if (pad === "/api/library") return ja({ albums: [{ id: uid(290), name: "Kerst 2026", description: "Foto's voor december", system: false, count: 5, createdAt: dag(-20) }], files: bestanden, usage: { used: 48_000_000, quota: 1_000_000_000 }, canEdit: true });
   if (m(/^\/api\/library\/(files|media)\/.+/)) return ja({ url: plaatje });

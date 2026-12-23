@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, FileText, Minus } from "lucide-react";
 import { CATEGORY_LABEL } from "@/lib/seo/checks";
@@ -109,7 +110,7 @@ export function History({ scans, currentId, onOpen }: { scans: ScanSummary[]; cu
           )}
           {cmp && (
             <div className="seo-compare">
-              <table className="seo-table">
+              <CardTable className="seo-table">
                 <thead>
                   <tr>
                     <th scope="col">Onderdeel</th>
@@ -138,7 +139,7 @@ export function History({ scans, currentId, onOpen }: { scans: ScanSummary[]; cu
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </CardTable>
               <div className="seo-two">
                 <div>
                   <h4>Opgelost ({resolved.length})</h4>
@@ -173,7 +174,7 @@ export function History({ scans, currentId, onOpen }: { scans: ScanSummary[]; cu
       <section className="seo-block">
         <h3>Alle analyses</h3>
         <div className="seo-table-wrap">
-          <table className="seo-table">
+          <CardTable className="seo-table">
             <thead>
               <tr>
                 <th scope="col">Datum</th>
@@ -205,7 +206,7 @@ export function History({ scans, currentId, onOpen }: { scans: ScanSummary[]; cu
                 </tr>
               ))}
             </tbody>
-          </table>
+          </CardTable>
         </div>
       </section>
     </div>

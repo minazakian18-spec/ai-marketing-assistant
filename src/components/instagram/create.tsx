@@ -1,4 +1,5 @@
 "use client";
+import { useMobile } from "@/components/mobile/use-mobile";
 import { LOCATION_SHOTS, locationForBrief, shotById } from "@/lib/locations";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -117,6 +118,7 @@ export function CreateStudio({
   const plan = usePlan();
   const settings = data.instagram || defaultInstagram;
   const known = KINDS.some((f) => f.id === POST_TYPE(initialType as ContentType));
+  const mobile = useMobile();
   const [type, setType] = useState<ContentType>(POST_TYPE(editPost?.contentType) || (known ? (POST_TYPE(initialType as ContentType) as ContentType) : "Post"));
   const [notice, setNotice] = useState(initialType && UPCOMING[initialType] ? UPCOMING[initialType] : "");
   const [prompt, setPrompt] = useState(editPost?.prompt || initialBrief);
@@ -602,7 +604,7 @@ export function CreateStudio({
             void generate(!!post);
           }
         }}
-        placeholder={post ? "Pas je opdracht aan en genereer opnieuw" : "Bijvoorbeeld: onze pizza van de maand, voor gezinnen in het weekend. Tip: plak een foto of screenshot met Ctrl+V."}
+        placeholder={post ? "Pas je opdracht aan en genereer opnieuw" : "Bijvoorbeeld: onze pizza van de maand, voor gezinnen in het weekend." + (mobile ? "" : " Tip: plak een foto of screenshot met Ctrl+V.")}
       />
       {/* Own photos attached to this post (they take the place of the AI image). */}
       {!post && hasOwn && (
@@ -647,6 +649,22 @@ export function CreateStudio({
               type="file"
               multiple
               accept="image/png,image/jpeg,image/webp"
+              disabled={!!busy}
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = "";
+                void addOwnPhotos(files);
+              }}
+            />
+          </label>
+          {/* Phones only: straight to the camera. */}
+          <label className={"cs-tool mb-only" + (busy === "upload" ? " is-busy" : "")}>
+            <Camera size={15} aria-hidden="true" />
+            Camera
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              capture="environment"
               disabled={!!busy}
               onChange={(e) => {
                 const files = Array.from(e.target.files || []);

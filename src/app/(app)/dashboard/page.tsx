@@ -4,6 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { DashboardCustomizer, DraggableBlock, useDashboardLayout } from "@/components/dashboard/customize";
 import { kpisOf, moveKpiTo, visibleBlocks, type DashboardBlock, type KpiCard } from "@/lib/dashboard-layout";
 import { PageLayout } from "@/components/page-layout";
+import { useMobile } from "@/components/mobile/use-mobile";
 import { useWorkspace } from "@/components/workspace-provider";
 import { completion } from "@/lib/brand-strategy";
 import { useConnections } from "@/lib/use-connections";
@@ -46,6 +47,7 @@ export default function Dashboard() {
   const { data, ready } = useWorkspace();
   const { status, loaded, connections } = useConnections();
   const [layout, setLayout] = useDashboardLayout();
+  const mobile = useMobile();
   const [customizing, setCustomizing] = useState(false);
   const [period, setPeriod] = usePeriod();
   const [dragKpi, setDragKpi] = useState<KpiCard | null>(null);
@@ -54,7 +56,9 @@ export default function Dashboard() {
   const unread = isBrowserDemo() ? null : unreadCount;
   // One shared, measured read for KPIs, SEO, reviews and e-mail (Codex's /api/dashboard).
   const insights = useSource<InsightsData>("/api/dashboard");
-  const shown = visibleBlocks(layout);
+  const blocks = visibleBlocks(layout);
+  // On a phone you see one block at a time: what needs attention goes first.
+  const shown = mobile && blocks.includes("todos") ? (["todos", ...blocks.filter((id) => id !== "todos")] as typeof blocks) : blocks;
   const shownKey = shown.join();
   const [visibleCache, setVisibleCache] = useState({ key: "", set: new Set<string>() });
   if (visibleCache.key !== shownKey) setVisibleCache({ key: shownKey, set: new Set<string>(shown) });
@@ -100,7 +104,7 @@ export default function Dashboard() {
   function block(id: DashboardBlock) {
     switch (id) {
       case "overview":
-        return <KpiRow order={kpisOf(layout)} onDragStart={setDragKpi} onDropOn={(target) => dragKpi && setLayout(moveKpiTo(layout, dragKpi, target))} />;
+        return <KpiRow order={kpisOf(layout)} onDragStart={mobile ? undefined : setDragKpi} onDropOn={(target) => dragKpi && setLayout(moveKpiTo(layout, dragKpi, target))} />;
       case "todos":
         return <AttentionWidget />;
       case "website":
@@ -136,6 +140,7 @@ export default function Dashboard() {
     // The greeting follows the active workspace (its profile name), so it changes with a workspace switch.
     <PageLayout
       title={dashboardGreeting(data.profile.name, data.account.firstName)}
+      mobileTitle="Dashboard"
       subtitle={"Je resultaten — " + (PERIODS.find((p) => p.id === period)?.label ?? "").toLowerCase()}
       className="dash dv"
       actions={

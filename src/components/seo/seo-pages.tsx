@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import { ExternalLink } from "lucide-react";
 import type { StoredPage } from "@/lib/seo/types";
 import { KIND_LABEL, classifyPage, intentionalNoindex, type PageKind } from "@/lib/seo/classify";
@@ -50,7 +51,7 @@ export function Pages({ pages, homeUrl }: { pages: StoredPage[]; homeUrl: string
         <p className="seo-note">Archief-, juridische, account- en voorbeeldpagina&apos;s staan onder &quot;Alle pagina&apos;s&quot;. Ze tellen niet mee in de inhoudscontroles.</p>
       </div>
     <div className="seo-table-wrap">
-      <table className="seo-table seo-pages">
+      <CardTable className="seo-table seo-pages">
         <thead>
           <tr>
             <th scope="col">Pagina</th>
@@ -132,7 +133,7 @@ export function Pages({ pages, homeUrl }: { pages: StoredPage[]; homeUrl: string
             );
           })}
         </tbody>
-      </table>
+      </CardTable>
     </div>
     </div>
   );

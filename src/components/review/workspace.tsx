@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { HeaderLink } from "@/components/mobile/top-actions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LayoutDashboard, Inbox, Sparkles, Settings, Plug } from "lucide-react";
@@ -187,10 +188,7 @@ function Workspace() {
       subtitle="Lees en beantwoord je Google-reviews vanuit één plek."
       className="rv-workspace"
       actions={
-        <Link className="button secondary" href="/account/integraties">
-          <Plug size={15} />
-          Integraties
-        </Link>
+        <HeaderLink href="/account/integraties" label="Integraties" icon={<Plug size={15} />} />
       }
     >
       {demo && (

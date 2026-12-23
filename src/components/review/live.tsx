@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { FilterBar } from "@/components/mobile/filter-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw, Search, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
@@ -355,24 +356,26 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
             Voorstel klaar <span>{draftCount}</span>
           </button>
         )}
-        <Select label="Antwoord" value={query.reply} onChange={(v) => set({ reply: v as ReviewQuery["reply"] })} options={[["all", "Beantwoord of niet"], ["answered", "Beantwoord"], ["unanswered", "Niet beantwoord"]]} />
-        <Select label="Inhoud" value={query.text} onChange={(v) => set({ text: v as ReviewQuery["text"] })} options={[["all", "Met of zonder tekst"], ["with", "Met tekst"], ["without", "Zonder tekst"]]} />
-        <Select label="Sterren" value={String(query.stars)} onChange={(v) => set({ stars: v === "all" ? "all" : (Number(v) as 1) })} options={[["all", "Alle beoordelingen"], ["5", "5 sterren"], ["4", "4 sterren"], ["3", "3 sterren"], ["2", "2 sterren"], ["1", "1 ster"]]} />
-        <Select label="Periode" value={query.period} onChange={(v) => set({ period: v as ReviewQuery["period"] })} options={[["all", "Alle perioden"], ["7", "Afgelopen 7 dagen"], ["30", "Afgelopen 30 dagen"], ["90", "Afgelopen 90 dagen"], ["custom", "Aangepaste periode"]]} />
-        {query.period === "custom" && (
-          <span className="rvl-range">
-            <label>
-              <span className="sr-only">Vanaf</span>
-              <input type="date" value={query.from || ""} onChange={(e) => set({ from: e.target.value })} />
-            </label>
-            –
-            <label>
-              <span className="sr-only">Tot en met</span>
-              <input type="date" value={query.to || ""} onChange={(e) => set({ to: e.target.value })} />
-            </label>
-          </span>
-        )}
-        <Select label="Sorteren" value={query.sort} onChange={(v) => set({ sort: v as ReviewQuery["sort"] })} options={[["newest", "Nieuwste eerst"], ["oldest", "Oudste eerst"], ["highest", "Hoogste beoordeling"], ["lowest", "Laagste beoordeling"]]} />
+        <FilterBar label="Filteren en sorteren" active={[query.reply, query.text, String(query.stars), query.period].filter((v) => v !== "all").length + (query.sort === "newest" ? 0 : 1)}>
+          <Select label="Antwoord" value={query.reply} onChange={(v) => set({ reply: v as ReviewQuery["reply"] })} options={[["all", "Beantwoord of niet"], ["answered", "Beantwoord"], ["unanswered", "Niet beantwoord"]]} />
+          <Select label="Inhoud" value={query.text} onChange={(v) => set({ text: v as ReviewQuery["text"] })} options={[["all", "Met of zonder tekst"], ["with", "Met tekst"], ["without", "Zonder tekst"]]} />
+          <Select label="Sterren" value={String(query.stars)} onChange={(v) => set({ stars: v === "all" ? "all" : (Number(v) as 1) })} options={[["all", "Alle beoordelingen"], ["5", "5 sterren"], ["4", "4 sterren"], ["3", "3 sterren"], ["2", "2 sterren"], ["1", "1 ster"]]} />
+          <Select label="Periode" value={query.period} onChange={(v) => set({ period: v as ReviewQuery["period"] })} options={[["all", "Alle perioden"], ["7", "Afgelopen 7 dagen"], ["30", "Afgelopen 30 dagen"], ["90", "Afgelopen 90 dagen"], ["custom", "Aangepaste periode"]]} />
+          {query.period === "custom" && (
+            <span className="rvl-range">
+              <label>
+                <span className="sr-only">Vanaf</span>
+                <input type="date" value={query.from || ""} onChange={(e) => set({ from: e.target.value })} />
+              </label>
+              –
+              <label>
+                <span className="sr-only">Tot en met</span>
+                <input type="date" value={query.to || ""} onChange={(e) => set({ to: e.target.value })} />
+              </label>
+            </span>
+          )}
+          <Select label="Sorteren" value={query.sort} onChange={(v) => set({ sort: v as ReviewQuery["sort"] })} options={[["newest", "Nieuwste eerst"], ["oldest", "Oudste eerst"], ["highest", "Hoogste beoordeling"], ["lowest", "Laagste beoordeling"]]} />
+        </FilterBar>
       </div>
       <p className="rvl-matches" role="status">
         {data ? `${shown.length} ${shown.length === 1 ? "review" : "reviews"}` : ""}

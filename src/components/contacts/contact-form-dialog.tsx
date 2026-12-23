@@ -117,7 +117,7 @@ export function ContactFormDialog({
       <div className="ig-two-fields">
         <label>
           Telefoonnummer (optioneel)
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input value={phone} inputMode="tel" autoComplete="off" onChange={(e) => setPhone(e.target.value)} />
         </label>
         <label>
           Bedrijf (optioneel)

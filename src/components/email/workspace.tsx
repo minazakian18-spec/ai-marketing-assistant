@@ -1,5 +1,6 @@
 "use client";
 import { ComingSoon } from "@/components/channel/coming-soon";
+import { HeaderLink } from "@/components/mobile/top-actions";
 import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -166,10 +167,7 @@ function Workspace() {
       className="instagram-workspace email-workspace"
       actions={
         <>
-          <Link className="button secondary" href="/account/integraties">
-            <Plug size={15} />
-            Integraties
-          </Link>
+          <HeaderLink href="/account/integraties" label="Integraties" icon={<Plug size={15} />} />
           <Link className="button primary" href="/email?tab=assist">
             <Plus size={15} />
             Nieuwe e-mail

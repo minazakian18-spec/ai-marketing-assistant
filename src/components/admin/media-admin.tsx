@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import { AlertTriangle, Check, Clapperboard, X } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { ColumnChart } from "@/components/ads/ads-chart";
@@ -172,7 +173,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
               <h3>Per provider en model (deze maand)</h3>
               {data.models?.length ? (
                 <div className="mdx-table-wrap">
-                  <table className="mdx-table">
+                  <CardTable className="mdx-table">
                     <thead>
                       <tr>
                         <th scope="col">Model</th>
@@ -204,7 +205,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </CardTable>
                 </div>
               ) : (
                 <p className="muted">Nog geen opdrachten deze maand.</p>
@@ -233,7 +234,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
             <h3>Per klant (deze maand)</h3>
             {data.customers?.length ? (
               <div className="mdx-table-wrap">
-                <table className="mdx-table">
+                <CardTable className="mdx-table">
                   <thead>
                     <tr>
                       <th scope="col">Klant</th>
@@ -272,7 +273,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </CardTable>
               </div>
             ) : (
               <p className="muted">Nog geen klanten met omzet of kosten deze maand.</p>

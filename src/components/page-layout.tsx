@@ -46,8 +46,8 @@ function ModuleIcon() {
 
 type Back = { href: string; label: string };
 
-export function PageHeader({ title, subtitle, actions, back, icon }: { title: string; subtitle?: ReactNode; actions?: ReactNode; back?: Back; icon?: ReactNode }) {
-  useSetPageTitle(title, back);
+export function PageHeader({ title, subtitle, actions, back, icon, mobileTitle }: { title: string; mobileTitle?: string; subtitle?: ReactNode; actions?: ReactNode; back?: Back; icon?: ReactNode }) {
+  useSetPageTitle(mobileTitle ?? title, back);
   return (
     <header className={"page-header" + (actions ? "" : " has-no-actions")}>
       {icon ?? <ModuleIcon />}
@@ -73,6 +73,7 @@ export function PageHeader({ title, subtitle, actions, back, icon }: { title: st
  */
 export function PageLayout({
   title,
+  mobileTitle,
   subtitle,
   actions,
   back,
@@ -82,6 +83,8 @@ export function PageLayout({
   children,
 }: {
   title: string;
+  /** Shorter title for the top bar on a phone. */
+  mobileTitle?: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
   /** Sub-pages (a step inside a module): a small link back above the title. */
@@ -94,7 +97,7 @@ export function PageLayout({
 }) {
   return (
     <div className={"page-layout" + (fill ? " is-fill" : "")}>
-      <PageHeader title={title} subtitle={subtitle} actions={actions} back={back} icon={icon} />
+      <PageHeader title={title} mobileTitle={mobileTitle} subtitle={subtitle} actions={actions} back={back} icon={icon} />
       <div className={"page-body" + (className ? " " + className : "")}>{children}</div>
     </div>
   );

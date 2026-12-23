@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { CardTable } from "@/components/mobile/card-table";
 import { ExternalLink, Lock } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { LineChart } from "./line-chart";
@@ -253,7 +254,7 @@ function TopTable({ rows, label, path = false, issues }: { rows: (Metrics & { ke
   if (!rows.length) return <p className="seo-note">Geen gegevens.</p>;
   return (
     <div className="seo-table-wrap">
-      <table className="seo-table">
+      <CardTable className="seo-table">
         <thead>
           <tr>
             <th scope="col">{label}</th>
@@ -289,7 +290,7 @@ function TopTable({ rows, label, path = false, issues }: { rows: (Metrics & { ke
             </tr>
           ))}
         </tbody>
-      </table>
+      </CardTable>
     </div>
   );
 }

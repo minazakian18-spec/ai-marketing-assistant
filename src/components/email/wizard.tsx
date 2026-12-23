@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CalendarClock,
   Check,
+  Eye,
   FileText,
   Gift,
   Heart,
@@ -18,6 +19,7 @@ import {
   Monitor,
   Newspaper,
   PartyPopper,
+  PenLine,
   RefreshCw,
   Send,
   Smartphone,
@@ -474,6 +476,7 @@ export function EmailWizard({
 
   // Server check (real accounts): can Mafix send, and how many recipients with recorded opt-in.
   const recordId = record?.id;
+  const [showPreview, setShowPreview] = useState(false);
   useEffect(() => {
     if (demo || step !== RESULT_STEP) return;
     let active = true;
@@ -1056,7 +1059,16 @@ export function EmailWizard({
             </div>
           ) : (
             <>
-              <div className="ew-review">
+              {/* Phones: text and example take turns. */}
+              <div className="ew-switch mb-only" role="group" aria-label="Weergave">
+                <button type="button" aria-pressed={!showPreview} onClick={() => setShowPreview(false)}>
+                  <PenLine size={16} aria-hidden="true" /> Bewerken
+                </button>
+                <button type="button" aria-pressed={showPreview} onClick={() => setShowPreview(true)}>
+                  <Eye size={16} aria-hidden="true" /> Voorbeeld
+                </button>
+              </div>
+              <div className={"ew-review" + (showPreview ? " is-preview" : "")}>
                 <div className="ew-edit">
                   {warnings.length > 0 && (
                     <p className="ew-note" role="status">

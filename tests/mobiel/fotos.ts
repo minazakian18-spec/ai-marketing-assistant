@@ -22,7 +22,8 @@ for (const maat of (process.env.MAAT || "390x844").split(",")) {
       for (let s = wachtrij.shift(); s; s = wachtrij.shift()) {
         const context = await browser.newContext({ baseURL: base, viewport: { width, height }, isMobile: mobiel && process.env.MOTOR !== "webkit" ? true : undefined, hasTouch: mobiel, locale: "nl-NL", timezoneId: "Europe/Amsterdam", reducedMotion: "reduce" });
         await afschermen(context, base);
-        if (s.demo) await (process.env.ECHT ? echtAccount(context, base) : testmodus(context, base));
+        if (s.demo) await testmodus(context, base);
+        if (s.demo && process.env.ECHT) await echtAccount(context, base);
         const page = await context.newPage();
         const fouten: string[] = [];
         page.on("pageerror", (e) => fouten.push("pagina: " + e.message.slice(0, 160)));
@@ -30,8 +31,9 @@ for (const maat of (process.env.MAAT || "390x844").split(",")) {
         try {
           await stil(page);
           await open(page, s.pad);
+          await page.addStyleTag({ content: "nextjs-portal { display: none }" });
           verslag[s.naam + "@" + maat] = { ...(await page.evaluate(meten)), hoogte: await page.evaluate(() => document.documentElement.scrollHeight), fouten };
-          await page.screenshot({ path: `${uit}/${s.naam}-${width}.png`, fullPage: true, animations: "disabled", caret: "hide" });
+          await page.screenshot({ path: `${uit}/${s.naam}-${width}.png`, fullPage: !process.env.VENSTER, animations: "disabled", caret: "hide" });
         } catch (e) {
           verslag[s.naam + "@" + maat] = { mislukt: String(e).slice(0, 200), fouten };
         }
