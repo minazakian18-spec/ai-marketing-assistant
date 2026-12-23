@@ -5,6 +5,8 @@ import { echtAccount, type Aanpassing, type Verzoek } from "./nabootsing.ts";
 type Soort = "account" | "los";
 type Mijn = {
   soort: Soort;
+  /** De werkruimte zelf (posts, contacten, instellingen). Standaard goed gevuld. */
+  gegevens: unknown;
   /** Wat de app naar de server wilde sturen (er gaat niets echt weg). */
   verzonden: Verzoek[];
   /** Eigen antwoorden voor deze test, bijvoorbeeld een fout. */
@@ -16,18 +18,20 @@ type Mijn = {
 /** `soort: "account"` = de app met een nagemaakt account, `"los"` = zonder inloggen. */
 export const test = gewoon.extend<Mijn>({
   soort: ["account", { option: true }],
+  gegevens: [undefined, { option: true }],
   antwoorden: async ({}, use) => use({}),
   isMobile: async ({ browserName, viewport }, use) => use(browserName === "chromium" && !!viewport && viewport.width < 1024),
   hasTouch: async ({ viewport }, use) => use(!!viewport && viewport.width < 1024),
-  verzonden: async ({ context, baseURL, soort, antwoorden }, use) => {
+  verzonden: async ({ context, baseURL, soort, gegevens, antwoorden }, use) => {
     await afschermen(context, baseURL!);
     if (soort === "los") return use([]);
-    await testmodus(context, baseURL!);
+    await testmodus(context, baseURL!, gegevens);
     await use(await echtAccount(context, baseURL!, (pad, methode) => antwoorden.aanpassing?.(pad, methode)));
   },
   fouten: async ({ page }, use) => {
     const fouten: string[] = [];
-    page.on("pageerror", (e) => fouten.push("pagina: " + e.message.slice(0, 200)));
+    // WebKit meldt een vooraf geladen pagina die door doorklikken niet meer nodig is als fout.
+    page.on("pageerror", (e) => !/_rsc=.* due to access control checks/.test(e.message) && fouten.push("pagina: " + e.message.slice(0, 200)));
     page.on("console", (m) => m.type() === "error" && fouten.push("console: " + m.text().slice(0, 200)));
     await use(fouten);
   },

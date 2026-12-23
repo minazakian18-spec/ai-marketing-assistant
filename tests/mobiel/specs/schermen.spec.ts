@@ -13,7 +13,7 @@ for (const [width, height] of FORMATEN) {
       for (const s of schermen)
         test(s.naam, async ({ page, naar, fouten }) => {
           await naar(s.pad);
-          const { klein, ...m } = await page.evaluate(meten);
+          const { klein, ...m } = await page.evaluate(meten, undefined);
           // De voet van de marketingsite hoort niet bij deze opdracht.
           const voet = soort === "los" ? await page.locator("footer a").allInnerTexts() : [];
           expect.soft(m, "indeling").toEqual({ breder: 0, buiten: [], velden: [], bedekt: [], afgekapt: [] });

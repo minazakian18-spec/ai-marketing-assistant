@@ -52,31 +52,33 @@ Opdracht van de eigenaar (22 december 2026): heel Mafix telefoonvriendelijk make
 
 Status: ☐ nog doen, ◐ bezig, ☑ klaar.
 
+Elk scherm is gemeten op zes formaten. Van elk scherm zijn alle knoppen ingedrukt (met een nagemaakte server) en is elk venster, menu en tabblad gemeten en bekeken. Ook leeg, ladend en met een fout.
+
 | Status | Scherm | Wat pas na een klik verschijnt |
 |---|---|---|
-| ☐ | Inloggen, registreren, wachtwoord vergeten, nieuw wachtwoord | foutmeldingen, bevestiging |
-| ☐ | Aanvragen, bedankt, demo | foutmeldingen, keuze abonnement |
-| ☐ | Nieuwsbrief bevestigen, afmelden, status | bevestiging |
-| ☐ | Wachten op toegang (`NoAccess`) | uitnodiging accepteren, uitloggen |
-| ◐ | Dashboard | periode, aanpassen (volgorde, tonen/verbergen), uitleg bij cijfers |
-| ◐ | Vraag Mafix (`/agent`) | recente chats, nieuwe chat, antwoord, fout |
-| ◐ | Inbox | filters, sorteren, gesprek, klantgegevens, notities, labels, nieuwe e-mail, herschrijven |
-| ◐ | Contacten | filters, rijmenu, toevoegen, bewerken, importeren, bronnen, toestemming, aanmeldformulier |
-| ◐ | Content Studio: Maken, In één keer, Ideeën, Alles, Notities | filters, menu per concept, naam wijzigen, verwijderen |
-| ◐ | Studio: post of story maken, carrousel | stappen, bibliotheek kiezen, voorbeeld/bewerken, inplannen, plaatsen |
-| ◐ | Studio: tekst, campagne | voorbeeld/bewerken, stappen |
-| ◐ | Social media | Instagram/Facebook, uitleg |
-| ◐ | E-mail: overzicht, maken, bewerken, automatisch | sjablonen, voorbeeld, test, versturen, ontvangers |
-| ◐ | Kalender | weergaven, filters, planmenu, item openen, bewerken, verplaatsen, nog in te plannen |
-| ◐ | Reviews: overzicht, reviews, automatisch, instellingen | filters, antwoord schrijven, voorstel, samen beantwoorden, verwijderen |
-| ◐ | Google Ads: overzicht, ideeën, campagnes, optimalisaties, historie | filters, periode, voorstel bekijken |
-| ◐ | SEO en rapport | actie openen, pagina's, prestaties, zoekresultaten, historie, website toevoegen |
-| ◐ | Inzichten: 7 tabbladen | uitleg, onderzoek starten |
-| ◐ | Brand Hub | 7 stappen, bronnen |
-| ◐ | Bibliotheek | uploaden, albums, bekijken, menu, selecteren |
-| ◐ | Integraties | beheren, ontkoppelen, vestiging kiezen |
-| ◐ | Instellingen: account, bedrijf, team, AI, meldingen, abonnement, privacy | bevestigen, uitnodigen, thema |
-| ◐ | Beheer | klant openen, factuur, aanvraag, media |
+| ☑ | Inloggen, registreren, wachtwoord vergeten, nieuw wachtwoord | foutmeldingen, bevestiging |
+| ☑ | Aanvragen, bedankt, demo | foutmeldingen, keuze abonnement |
+| ☑ | Nieuwsbrief bevestigen, afmelden, status | bevestiging |
+| ☑ | Wachten op toegang en "werkruimte niet bereikbaar" | alleen de opmaak nagekeken: deze schermen bestaan alleen bij een echt account en inloggen omzeilen we niet |
+| ☑ | Dashboard | periode, aanpassen (volgorde, tonen/verbergen), uitleg bij cijfers |
+| ☑ | Vraag Mafix (`/agent`) | recente chats, nieuwe chat, antwoord, fout |
+| ☑ | Inbox | filters, sorteren, gesprek, klantgegevens, notities, labels, nieuwe e-mail, herschrijven |
+| ☑ | Contacten | filters, rijmenu, toevoegen, bewerken, importeren, bronnen, toestemming, aanmeldformulier |
+| ☑ | Content Studio: Maken, In één keer, Ideeën, Alles, Notities | filters, menu per concept, naam wijzigen, verwijderen |
+| ☑ | Studio: post of story maken, carrousel | stappen, bibliotheek kiezen, voorbeeld/bewerken, inplannen, plaatsen |
+| ☑ | Studio: tekst, campagne | voorbeeld/bewerken, stappen |
+| ☑ | Social media | Instagram/Facebook, uitleg |
+| ☑ | E-mail: overzicht, maken, bewerken, automatisch | sjablonen, voorbeeld, test, versturen, ontvangers |
+| ☑ | Kalender | weergaven, filters, planmenu, item openen, bewerken, verplaatsen, nog in te plannen |
+| ☑ | Reviews: overzicht, reviews, automatisch, instellingen | filters, antwoord schrijven, voorstel, samen beantwoorden, verwijderen |
+| ☑ | Google Ads: overzicht, ideeën, campagnes, optimalisaties, historie | filters, periode, voorstel bekijken |
+| ☑ | SEO en rapport | actie openen, pagina's, prestaties, zoekresultaten, historie, website toevoegen |
+| ☑ | Inzichten: 7 tabbladen | uitleg, onderzoek starten |
+| ☑ | Brand Hub | 7 stappen, bronnen |
+| ☑ | Bibliotheek | uploaden, albums, bekijken, menu, selecteren |
+| ☑ | Integraties | beheren, ontkoppelen, vestiging kiezen |
+| ☑ | Instellingen: account, bedrijf, team, AI, meldingen, abonnement, privacy | bevestigen, uitnodigen, thema |
+| ☑ | Beheer | klant openen, factuur, aanvraag, media |
 | n.v.t. | `/media`, `/bedrijfsprofiel`, `/ads/ideeen`, `/studio/nieuw` | sturen alleen door |
 
 Video Studio staat sinds eerder niet meer in het menu en `/media` stuurt door naar de Studio. Er is dus geen los videoscherm om te testen; video's in de bibliotheek wel.
@@ -113,7 +115,17 @@ Video Studio staat sinds eerder niet meer in het menu en `/media` stuurt door na
 - Marketingsite, `/privacy`: twee onderdelen steken op 390 pixels net buiten beeld.
 - Studio, post maken: de tekst "Voeg eerst 1 tot 3 foto&apos;s" toont een code in plaats van een apostrof, ook op de computer.
 - Inzichten, website: weken heten "Week -11-18" (datum verkeerd afgekapt als de bron streepjes gebruikt; nagaan met echte gegevens).
+- Computer, "Alles in één keer", voorbeeld van een story: witte tekst op een wit label en een donkere naam op een donkere achtergrond. Op de telefoon gemaakt.
+- Computer, carrousel: de gekozen kleur van de kop is niet te zien in het voorbeeld. Op de telefoon gemaakt.
+- Computer, donker thema: vensters blijven wit. Op de telefoon gemaakt.
+- Computer, "Beantwoord met Mafix": de drie stappen hebben geen nummer. Op de telefoon gemaakt.
+- Studio: wissel je in de bewerker van story naar post, dan blijft de paginatitel "Instagram-story" (ook op de computer).
+- Zoeken op "factuur" vindt niets; "facturatie" wel (ook op de computer).
+
+## Tests
+
+Zie `tests/mobiel/LEESMIJ.md`. Kort: `npm run build` en daarna `npm run test:mobiel`.
 
 ## Volgende stap
 
-Fase 2 is klaar. Fase 3: alle schermen zijn ingedeeld op 390 pixels (◐); nu alle vensters en menu's openen en nakijken, daarna de inlogpagina's, de andere formaten, de donkere en paarse weergave en WebKit.
+Fase 1 tot en met 4 zijn klaar. Nu fase 5: drie controlerondes (restauranteigenaar, ontwerper, programmeur), daarna het eindverslag en wachten op "push".

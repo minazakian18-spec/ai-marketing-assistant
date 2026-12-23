@@ -1841,8 +1841,126 @@
   }
 
   /* A link inside a sentence is recognisable without its colour. */
-  #app#app .main-shell :is(p, small, .ig-workspace-footer span) > a:not(.button, [class*="link"], [class*="btn"], :has(svg)) {
+  #app#app .main-shell :is(p:not(.bh-used), small, .ig-workspace-footer span) > a:not(.button, [class*="link"], [class*="btn"], :has(svg)) {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  /* ---------- Vensters ---------- */
+  #app#app :is(.ct-dialog-inner, .ct-dialog-body, .ct-analysis, .ct-analysis-section, .ct-segments, .ct-list) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  #app#app .ct-analysis-head {
+    flex-wrap: wrap;
+  }
+  #app#app .ct-dialog-close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  #app#app .rvb-steps {
+    list-style: decimal;
+  }
+  #app#app .rvb-warn > svg {
+    flex: none;
+  }
+  #app#app .app-shell :is(dialog, .lb-viewer) a.ui-icon-button {
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  #app#app :is(.cs-switch, .cs-undo) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #app#app .main-shell button[aria-label="Melding sluiten"] {
+    flex: none;
+    min-width: 44px;
+  }
+  #app#app .main-shell .seo-table .seo-link-button {
+    justify-content: flex-start;
+    min-width: 44px;
+  }
+  #app#app .seo-panel,
+  #app#app .seo-panel > *,
+  #app#app .seo-block {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  #app#app .seo-panel .seo-lh {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app#app .app-shell .main-shell .button.bh-card-edit {
+    height: 44px;
+    min-height: 44px;
+  }
+  #app#app .bh-used :is(a, button) {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  #app#app .bh-mini button {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 32px;
+  }
+
+  #app#app .sx-notes form input {
+    min-height: 44px;
+  }
+
+  /* ---------- Kleine verbeteringen na het nalopen van alle toestanden ---------- */
+  #app#app .pw-advanced-top > a {
+    text-decoration: none;
+  }
+  #app#app .main-shell .adm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app#app .main-shell .adm-stats li {
+    align-content: space-between;
+    padding: 12px 16px;
+  }
+  #app#app .main-shell .adi-brief label {
+    display: block;
+  }
+  #app#app .main-shell .adi-brief label > :is(input, select, textarea) {
+    margin-top: 6px;
+  }
+  #app#app .ads-connect-done {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+  #app#app .lb-row > .lb-check {
+    inset: auto;
+    align-self: center;
+    margin: 0;
+  }
+  /* Write a reply: copy and cancel next to each other, the counter below. */
+  #app#app .rvl-compose-bar > .rvl-count {
+    order: 9;
+    grid-column: 1 / -1;
+    text-align: right;
+  }
+
+  #app#app .ib-list-empty {
+    padding: 16px;
+  }
+
+  #app#app .seo-table.seo-metrics :is(th, td) {
+    padding-inline: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 389px) {
+    #app#app :is(.rvl-actions, .rvl-compose-bar) > .button {
+      padding-inline: 4px;
+      gap: 4px;
+      font-size: 13px;
+    }
+  }
+
+  #app#app .seo-table.seo-metrics thead th {
+    overflow-wrap: normal;
+    font-size: 12px;
   }
 }

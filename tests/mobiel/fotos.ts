@@ -32,7 +32,7 @@ for (const maat of (process.env.MAAT || "390x844").split(",")) {
           await stil(page);
           await open(page, s.pad);
           await page.addStyleTag({ content: "nextjs-portal { display: none }" });
-          verslag[s.naam + "@" + maat] = { ...(await page.evaluate(meten)), hoogte: await page.evaluate(() => document.documentElement.scrollHeight), fouten };
+          verslag[s.naam + "@" + maat] = { ...(await page.evaluate(meten, undefined)), hoogte: await page.evaluate(() => document.documentElement.scrollHeight), fouten };
           await page.screenshot({ path: `${uit}/${s.naam}-${width}.png`, fullPage: !process.env.VENSTER, animations: "disabled", caret: "hide" });
         } catch (e) {
           verslag[s.naam + "@" + maat] = { mislukt: String(e).slice(0, 200), fouten };

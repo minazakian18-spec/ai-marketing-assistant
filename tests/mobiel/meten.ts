@@ -1,6 +1,8 @@
 // Draait in de browser: meet wat op een telefoon mis kan gaan.
 export type Meting = { bedekt: string[]; afgekapt: string[]; breder: number; buiten: string[]; klein: string[]; velden: string[] };
-export function meten(): Meting {
+/** `binnen`: meet alleen in dit venster of menu. */
+export function meten(binnen?: string): Meting {
+  const grens = binnen ? document.querySelector(binnen) : null;
   const W = document.documentElement.clientWidth;
   const naam = (e: Element) => {
     const t = (e.getAttribute("aria-label") || (e as HTMLElement).innerText || (e as HTMLInputElement).placeholder || "").trim().replace(/\s+/g, " ").slice(0, 32);
@@ -21,16 +23,18 @@ export function meten(): Meting {
     }
     return true;
   };
-  // Een strook die bewust zijwaarts schuift (tabbladen) mag buiten beeld lopen.
+  // Een strook die bewust zijwaarts schuift (tabbladen) mag buiten beeld lopen;
+  // een venster dat op en neer schuift mag dat zijwaarts niet ook.
   const schuift = (e: Element) => {
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
       const s = getComputedStyle(p);
-      if ((s.overflowX === "auto" || s.overflowX === "scroll") && p.scrollWidth > p.clientWidth + 1) return true;
+      if ((s.overflowX === "auto" || s.overflowX === "scroll") && p.scrollWidth > p.clientWidth + 1 && p.scrollHeight <= p.clientHeight + 24) return true;
     }
     return false;
   };
   const buiten: string[] = [], klein: string[] = [], velden: string[] = [], bedekt: string[] = [], afgekapt: string[] = [];
   for (const e of document.querySelectorAll("body *")) {
+    if (grens && !grens.contains(e)) continue;
     if (!zichtbaar(e)) continue;
     const r = e.getBoundingClientRect();
     if ((r.right > W + 1.5 || r.left < -1.5) && !schuift(e) && getComputedStyle(e).position !== "fixed" && !(e.parentElement && e.parentElement.getBoundingClientRect().right > W + 1.5)) buiten.push(naam(e) + " " + Math.round(r.left) + ".." + Math.round(r.right));
@@ -55,13 +59,18 @@ export function meten(): Meting {
   // knop komt, en of de tekst erin past.
   const begin = [...document.querySelectorAll("*")].filter((e) => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth).map((e) => [e, e.scrollLeft, e.scrollTop] as const);
   for (const e of document.querySelectorAll<HTMLElement>("button,a[href],input,select,textarea,summary")) {
-    if (!zichtbaar(e) || getComputedStyle(e).display === "inline") continue;
+    if ((grens && !grens.contains(e)) || !zichtbaar(e) || getComputedStyle(e).display === "inline") continue;
     e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
     const r = e.getBoundingClientRect();
     const boven = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (boven && !e.contains(boven) && !boven.contains(e) && !(e.closest("label") && e.closest("label")!.contains(boven))) bedekt.push(naam(e) + " door " + naam(boven));
-    if (e.matches("button,a.button") && getComputedStyle(e).overflowX !== "visible" && e.scrollWidth > e.clientWidth + 2) afgekapt.push(naam(e) + " " + e.scrollWidth + ">" + e.clientWidth);
-    else if (e.matches("button,a.button") && [...e.children].some((k) => k.getBoundingClientRect().right > r.right + 2 && getComputedStyle(k).position !== "absolute")) afgekapt.push(naam(e) + " tekst over de rand");
+    if (e.matches("button,a.button")) {
+      // De tekst zelf meten; een glans die over een drukke knop schuift telt niet.
+      const tekst = document.createRange();
+      tekst.selectNodeContents(e);
+      const stuk = [...tekst.getClientRects()].find((x) => x.width > 1 && (x.right > r.right + 2 || x.left < r.left - 2));
+      if (stuk && ![...e.querySelectorAll("*")].some((k) => getComputedStyle(k).position === "absolute" || getComputedStyle(k).textOverflow === "ellipsis")) afgekapt.push(naam(e) + " tekst over de rand");
+    }
   }
   for (const [e, left, top] of begin) e.scrollTo({ left, top, behavior: "instant" });
   return { breder: document.documentElement.scrollWidth - W, buiten, klein, velden, bedekt, afgekapt };
