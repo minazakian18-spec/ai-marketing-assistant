@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, inBeeld, test } from "../basis.ts";
+import { antwoord } from "../nabootsing.ts";
 
 // De zes taken uit de opdracht, met één duim op een gewone telefoon.
 // Versturen, plaatsen en opslaan wordt afgevangen; de test kijkt of het
@@ -143,3 +144,26 @@ test("kalender: item verplaatsen zonder slepen", async ({ page, naar }) => {
   await expect(page.locator(".cal-panel")).toBeHidden();
   await expect(page).toHaveURL(/calendar/);
 });
+
+for (const [knop, dienst, buiten] of [
+  ["Google-account", "Google", "https://accounts.google.com/o/oauth2/v2/auth?test=1"],
+  ["Instagram", "Meta", "https://www.instagram.com/oauth/authorize?test=1"],
+] as const)
+  test(`koppelen met ${dienst}: zelfde tabblad en weer terug`, async ({ page, context, naar, antwoorden }) => {
+    // De echte inlogpagina wordt nagedaan; de koppeling zelf wordt niet gebruikt.
+    await context.route(buiten.split("?")[0] + "**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>Inlogpagina</h1>" }));
+    antwoorden.aanpassing = (pad, methode) => {
+      if (pad === "/api/integrations" && methode === "GET") return { inhoud: { scope: "test", connections: [] } };
+      if (/\/status$/.test(pad)) return { inhoud: { ...(antwoord(pad, new URLSearchParams(), methode, "").inhoud as object), status: "disconnected", connected: false } };
+      if (methode === "POST" && pad.startsWith("/api/integrations")) return { inhoud: { url: buiten } };
+      return undefined;
+    };
+    await naar("/account/integraties");
+    const rij = page.locator(".int-row").filter({ has: page.getByText(knop, { exact: true }) }).first();
+    await rij.getByRole("button", { name: /Koppelen|Verbinden|Doorgaan/ }).first().tap();
+    await expect(page.getByRole("heading", { name: "Inlogpagina" })).toBeVisible();
+    expect(context.pages()).toHaveLength(1);
+    await page.goBack();
+    await expect(page).toHaveURL(/integraties/);
+    await expect(page.locator(".int-row").first()).toBeVisible();
+  });
