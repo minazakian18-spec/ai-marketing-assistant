@@ -1449,7 +1449,7 @@
     min-height: 0;
   }
   #app#app .si-bar {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   #app#app .si-bar > .button {
     flex: none;
@@ -1771,5 +1771,78 @@
   }
   #app#app .cs-ai-bar > :is(.cs-goal-inline, .cs-ai-busy, .cs-undo) {
     grid-column: 1 / -1;
+  }
+
+  #app#app .sx-note-open strong {
+    padding-right: 88px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* ---------- Raakvlak ----------
+     A text link on its own line: 44 pixels to tap, without moving the text. */
+  #app#app :is(.ig-workspace-footer > a, .panel h3 + * a, .panel h3 ~ * a, .seo-page-list a, .seo-link-button, [class*="overview_archive"] a, .dv-card-head h3 a, .dash-block h3 > a, .ew-sent-main) {
+    position: relative;
+  }
+  #app#app :is(.ig-workspace-footer > a, [class*="overview_archive"] a, .dash-block h3 > a) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #app#app .cal-main .cal-title {
+    pointer-events: none;
+  }
+  #app#app .st2-row input.st2-check {
+    width: 44px;
+  }
+  #app#app .sx-idea-actions .button {
+    min-width: 0;
+    padding: 0 10px;
+  }
+  @media (max-width: 359px) {
+    #app#app .sx-idea-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #app#app .ct-table .ct-name-btn {
+      min-width: 44px;
+    }
+  }
+  /* Eight steps of 44 pixels do not fit on a small phone: two rows. */
+  @media (max-width: 389px) {
+    #app#app .bh-stepper {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px 0;
+    }
+    #app#app .bh-stepper-track {
+      display: none;
+    }
+    #app#app .bh-actions > .button,
+    #app#app .sx-idea-actions .button {
+      padding: 0 6px;
+      font-size: 14px;
+    }
+  }
+
+  #app#app :is(.panel > h3 + a, .panel > h3 ~ a, .seo-panel li > a[target="_blank"], .seo-scores .seo-link-button) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #app#app .ig-pubbar-switch {
+    min-height: 44px;
+  }
+
+  #app#app .ig-publish {
+    justify-items: stretch;
+  }
+
+  /* A link inside a sentence is recognisable without its colour. */
+  #app#app .main-shell :is(p, small, .ig-workspace-footer span) > a:not(.button, [class*="link"], [class*="btn"], :has(svg)) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }

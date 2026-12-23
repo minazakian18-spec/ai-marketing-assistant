@@ -623,6 +623,14 @@
   }
 }
 @media (max-width: 1023px) and (max-height: 480px) {
+  /* Label next to the icon: the counter must not cover the label. */
+  #app#app .mb-bar-badge {
+    right: auto;
+    left: 12px;
+  }
+  #app#app .mb-bar-item {
+    gap: 12px;
+  }
   /* A phone on its side: less bar, more page. */
   #app#app .app-shell {
     --app-topbar: calc(48px + var(--safe-top));
@@ -765,5 +773,33 @@
   #app#app .app-shell input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
     display: inline-flex;
     align-items: center;
+  }
+
+  /* Stacked blocks never grow with their content: a long word or a wide row
+     then breaks or scrolls inside its own block. */
+  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section, .sx-ideas, .ib-list-head) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section, .ib-list-head) > * {
+    min-width: 0;
+  }
+
+  @media (max-width: 359px) {
+    #app#app .app-shell .main-shell :is(.rvs-grid, .sx-board) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #app#app .app-shell .main-shell .si-bar {
+      flex-wrap: wrap;
+    }
+    #app#app .mb-bar-item {
+      font-size: 11px;
+    }
+    #app#app .cs-field > span {
+      min-width: 0;
+    }
+    #app#app .cs-field input {
+      min-width: 0;
+      width: 100%;
+    }
   }
 }

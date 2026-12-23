@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 
 export function StarRating({ rating }: { rating: number }) {
   return (
-    <span className="rv-stars" aria-label={rating + " van de 5 sterren"}>
+    <span className="rv-stars" role="img" aria-label={rating + " van de 5 sterren"}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}

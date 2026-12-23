@@ -79,7 +79,7 @@ function Change({ value, previous, higherIsBetter = true, against }: { value: nu
 
 function Tip({ text }: { text: string }) {
   return (
-    <span className="dv-tip" tabIndex={0} aria-label={text} data-tip={text}>
+    <span className="dv-tip" tabIndex={0} role="img" aria-label={text} data-tip={text}>
       <Info size={13} aria-hidden="true" />
     </span>
   );

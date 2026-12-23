@@ -8,3 +8,7 @@ out/
 !.env.example
 
 .claude/
+
+# Foto's en verslagen van de telefoontests
+test-results/
+playwright-report/

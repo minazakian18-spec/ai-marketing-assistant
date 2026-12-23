@@ -17,6 +17,10 @@
   .mkt .mkt-auth-card .mkt-btn {
     min-height: 48px;
   }
+  .mkt .mkt-auth-card label:has(> input[type="checkbox"]) {
+    min-height: 44px;
+    padding: 4px 0;
+  }
   .mkt .mkt-auth-form-side {
     padding-right: max(24px, env(safe-area-inset-right));
     padding-left: max(24px, env(safe-area-inset-left));

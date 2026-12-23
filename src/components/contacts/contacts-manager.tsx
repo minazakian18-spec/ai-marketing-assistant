@@ -527,7 +527,7 @@ export function ContactsManager() {
               <div className="ct-pager-controls">
                 <label className="ct-select is-small">
                   <span>Per pagina</span>
-                  <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+                  <select aria-label="Contacten per pagina" value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
                     {PAGE_SIZES.map((n) => (
                       <option key={n} value={n}>
                         {n}
