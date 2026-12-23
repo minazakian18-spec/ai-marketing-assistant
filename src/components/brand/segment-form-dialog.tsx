@@ -45,6 +45,7 @@ export function SegmentFormDialog({
   }, [open, segment]);
   return (
     <ConfirmDialog
+      form
       open={open}
       onClose={onClose}
       title={segment ? "Doelgroepsegment bewerken" : "Doelgroepsegment toevoegen"}

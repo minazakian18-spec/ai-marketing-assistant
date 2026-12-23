@@ -2,7 +2,8 @@
 import { useSetPageTitle } from "@/components/mobile/page-title";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useReplaceHere } from "@/components/mobile/use-panel";
 import { ArrowLeft, Check, Copy, Eye, PenLine, RefreshCw, Undo2, Wand2 } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { SaveIndicator, type SaveStatus } from "@/components/save-indicator";
@@ -21,7 +22,7 @@ const AUTOSAVE_MS = 1500;
 
 function CopyEditor() {
   const { data, save, saveState, ready } = useWorkspace();
-  const router = useRouter();
+  const replaceHere = useReplaceHere();
   const search = useSearchParams();
   const existing = (data.copies || []).find((c) => c.id === search.get("id"));
   const [copy, setCopy] = useState<MarketingCopy | null>(existing || null);
@@ -51,11 +52,11 @@ function CopyEditor() {
       setStatus(ok ? "saved" : "error");
       if (ok) {
         setCopy(next);
-        if (search.get("id") !== next.id) router.replace("/studio/tekst?id=" + next.id, { scroll: false });
+        if (search.get("id") !== next.id) replaceHere("/studio/tekst?id=" + next.id);
       }
       return ok;
     },
-    [data, save, router, search],
+    [data, save, replaceHere, search],
   );
   const current = useCallback(
     (over: Partial<MarketingCopy> = {}): MarketingCopy => {

@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useReplaceHere } from "@/components/mobile/use-panel";
 import {
   Archive,
   ArchiveRestore,
@@ -97,7 +98,7 @@ const sortRecent = (list: Conversation[]) => [...list].sort((a, b) => (a.last_me
 export function AgentWorkspace() {
   const { data: workspaceData } = useWorkspace();
   const firstName = (workspaceData.account.firstName || "").trim().split(/s+/)[0] || "";
-  const router = useRouter();
+  const replaceHere = useReplaceHere();
   const search = useSearchParams();
   const { takeHandoff, setActivity } = useAgent();
   const demo = isBrowserDemo();
@@ -202,7 +203,7 @@ export function AgentWorkspace() {
       // A new conversation can start inside a project; an existing one shows its own project.
       setDraftFolder(id ? null : folderId);
       if (!id && folderId) setOpenFolders((o) => ({ ...o, [folderId]: true }));
-      router.replace(id ? "/agent?c=" + id : folderId ? "/agent?project=" + folderId : "/agent", { scroll: false });
+      replaceHere(id ? "/agent?c=" + id : folderId ? "/agent?project=" + folderId : "/agent");
       if (!id) {
         setMessages([]);
         setMoreMessages(false);
@@ -220,7 +221,7 @@ export function AgentWorkspace() {
       setMessages(r.body.messages);
       setMoreMessages(r.body.more);
     },
-    [router],
+    [replaceHere],
   );
 
   // A project from the URL that is not (or no longer) one of the user's own:
@@ -228,8 +229,8 @@ export function AgentWorkspace() {
   useEffect(() => {
     if (loadingList || !draftFolder || folders.some((f) => f.id === draftFolder)) return;
     setDraftFolder(null);
-    if (!activeId) router.replace("/agent", { scroll: false });
-  }, [loadingList, draftFolder, folders, activeId, router]);
+    if (!activeId) replaceHere("/agent");
+  }, [loadingList, draftFolder, folders, activeId, replaceHere]);
 
   // Conversation from the URL after a reload.
   useEffect(() => {
@@ -301,12 +302,12 @@ export function AgentWorkspace() {
         setActiveId(conv.id);
         setDraftFolder(null);
         if (conv.folder_id) setOpenFolders((o) => ({ ...o, [conv.folder_id as string]: true }));
-        router.replace("/agent?c=" + conv.id, { scroll: false });
+        replaceHere("/agent?c=" + conv.id);
       }
       upsert(conv);
       setMessages((m) => [...m.filter((x) => x.id !== tempId), ...(r.body.userMessage ? [r.body.userMessage] : []), ...(r.body.reply ? [r.body.reply] : [])]);
     },
-    [sending, configured, demo, activeId, draftFolder, router, setActivity],
+    [sending, configured, demo, activeId, draftFolder, replaceHere, setActivity],
   );
 
   // Prompt handed over from the dashboard or the quick panel.
@@ -315,12 +316,12 @@ export function AgentWorkspace() {
     handoffDone.current = true;
     const q = takeHandoff();
     if (!q) return;
-    router.replace("/agent", { scroll: false });
+    replaceHere("/agent");
     setActiveId(null);
     setDraftFolder(null);
     setMessages([]);
     void send(q);
-  }, [configured, takeHandoff, send, router]);
+  }, [configured, takeHandoff, send, replaceHere]);
 
   // ---------- Conversation and folder actions ----------
   async function patchConversation(id: string, patch: Partial<{ title: string; folderId: string | null; pinned: boolean; archived: boolean }>) {
@@ -831,6 +832,7 @@ export function AgentWorkspace() {
       </ConfirmDialog>
 
       <ConfirmDialog
+        form
         open={!!instructions}
         onClose={() => setInstructions(null)}
         title={"Instructies voor " + (instructions?.name || "project")}

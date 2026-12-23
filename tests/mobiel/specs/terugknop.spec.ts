@@ -176,3 +176,125 @@ test("draaien naar de telefoonindeling met een open paneel", async ({ page, naar
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(page).toHaveURL(/library/);
 });
+
+// Naar een adres binnen de app, zoals een gewone koppeling dat doet.
+const ga = (page: Page, adres: string) => page.evaluate((u) => (window as unknown as { next: { router: { push: (u: string) => void } } }).next.router.push(u), adres);
+const blijftOp = async (page: Page, adres: RegExp) => {
+  await expect(page).toHaveURL(adres);
+  await rust(page);
+  await expect(page).toHaveURL(adres);
+};
+
+test("afgeronde e-mail: terug gaat naar de vorige pagina, niet verder", async ({ page, naar }) => {
+  await naar("/reviews");
+  await balk(page).getByRole("link", { name: /Dashboard/ }).tap();
+  await expect(page).toHaveURL(/dashboard/);
+  await ga(page, "/email?tab=assist");
+  await page.locator(".pw-card").first().tap();
+  for (let i = 2; i <= 5; i++) {
+    const tekst = page.locator(".pw textarea").first();
+    if (i === 4) await tekst.fill("Kerstmenu met zes gangen");
+    if (i > 2) await page.locator(".pw-nav .pw-next").tap();
+    await expect(page.locator(".pw-stepnr")).toContainText("Stap " + (i > 2 ? i : 2));
+  }
+  await page.locator(".pw-nav .pw-back").tap();
+  await expect(page.locator(".pw-stepnr")).toContainText("Stap 4");
+  for (let i = 0; i < 2; i++) await page.locator(".pw-nav .pw-next").tap();
+  await page.getByRole("button", { name: "Opslaan als concept" }).tap();
+  const opnieuw = page.getByRole("button", { name: "Nieuwe e-mail maken" });
+  await expect(opnieuw).toBeVisible();
+  await rust(page);
+  // Klaar, terug: de vorige pagina en niet nog een verder.
+  await page.goBack();
+  await blijftOp(page, /dashboard/);
+  await page.goBack();
+  await blijftOp(page, /reviews/);
+});
+
+test("nieuwe e-mail na een oude: terug opent de oude niet", async ({ page, naar }) => {
+  await naar("/dashboard");
+  await ga(page, "/email?tab=assist&campaign=mail-1");
+  const nummer = page.locator(".pw-stepnr");
+  await expect(nummer).toBeVisible();
+  await rust(page);
+  // Een bestaande e-mail opent op zijn laatste stap: terug gaat meteen terug.
+  await page.goBack();
+  await blijftOp(page, /dashboard/);
+  await ga(page, "/email?tab=assist&campaign=mail-1");
+  await page.locator(".pw-nav .pw-back").tap();
+  await page.locator(".pw-nav .pw-next").tap();
+  await page.getByRole("button", { name: "Opslaan als concept" }).tap();
+  await page.getByRole("button", { name: "Nieuwe e-mail maken" }).tap();
+  await expect(nummer).toContainText("Stap 1");
+  await expect(page).toHaveURL(/tab=assist$/);
+  await page.locator(".pw-card").first().tap();
+  await expect(nummer).toContainText("Stap 2");
+  await rust(page);
+  await page.goBack();
+  await expect(nummer).toContainText("Stap 1");
+  await rust(page);
+  await page.goBack();
+  await blijftOp(page, /dashboard/);
+});
+
+test("getypte tekst: ook Escape en Android vragen eerst", async ({ page, naar }) => {
+  let vragen = 0;
+  page.on("dialog", (d) => {
+    vragen++;
+    void d.dismiss();
+  });
+  await naar("/contacten");
+  await page.getByRole("button", { name: "Contact toevoegen" }).first().tap();
+  const naam = page.locator("dialog[open] input").first();
+  await naam.fill("Anna");
+  await page.keyboard.press("Escape");
+  await expect.poll(() => vragen).toBe(1);
+  await expect(naam).toHaveValue("Anna");
+  // Zo sluit de browser een venster als je twee keer snel op terug drukt.
+  await page.locator("dialog[open]").evaluate((d: HTMLDialogElement) => d.close());
+  await expect.poll(() => vragen).toBe(2);
+  await expect(naam).toBeVisible();
+  await expect(naam).toHaveValue("Anna");
+});
+
+test("twee vensters boven elkaar en meer stappen tegelijk terug", async ({ page, naar }) => {
+  await naar("/dashboard");
+  await ga(page, "/calendar");
+  await page.locator(".ag-day button").first().tap();
+  await page.locator(".cal-panel").getByRole("button", { name: /Verwijderen/ }).first().tap();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await rust(page);
+  await page.evaluate(() => window.history.go(-2));
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(page.locator(".cal-panel")).toHaveCount(0);
+  await blijftOp(page, /calendar/);
+  // Nu allebei met een knop dicht: daarna is één keer terug genoeg.
+  await page.locator(".ag-day button").first().tap();
+  await page.locator(".cal-panel").getByRole("button", { name: /Verwijderen/ }).first().tap();
+  await page.locator("dialog[open]").getByRole("button", { name: "Annuleren" }).tap();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.locator(".cal-panel").getByRole("button", { name: "Sluiten" }).first().tap();
+  await expect(page.locator(".cal-panel")).toHaveCount(0);
+  await rust(page);
+  await page.goBack();
+  await blijftOp(page, /dashboard/);
+});
+
+test("dezelfde pagina kiezen in Meer kost geen extra terug, en vooruit werkt", async ({ page, naar }) => {
+  await naar("/dashboard");
+  await ga(page, "/calendar");
+  await expect(page.locator(".cal-main")).toBeVisible();
+  await meer(page).tap();
+  await page.locator('.mb-more-links a[href="/calendar"]').first().tap();
+  await expect(page.locator(".mb-more")).toBeHidden();
+  await balk(page).getByRole("link", { name: /Reviews/ }).tap();
+  await blijftOp(page, /reviews/);
+  await page.goBack();
+  await blijftOp(page, /calendar/);
+  await page.goForward();
+  await blijftOp(page, /reviews/);
+  await page.goBack();
+  await blijftOp(page, /calendar/);
+  await page.goBack();
+  await blijftOp(page, /dashboard/);
+});

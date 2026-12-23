@@ -29,7 +29,7 @@ import {
   Users,
   Wand2,
 } from "lucide-react";
-import { MOBILE, usePanel } from "@/components/mobile/use-panel";
+import { MOBILE, useSteps } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { LibraryPicker } from "@/components/library/library-picker";
@@ -323,7 +323,7 @@ export function EmailWizard({
   }
 
   // Phone: Back goes one step back, not out of the wizard.
-  usePanel(done || !ready ? 0 : step - 1, () => (busy ? false : show(step - 1)), false);
+  useSteps(step, (to) => (busy ? false : show(to)), !done && ready);
   function go(next: number) {
     if (next > step) {
       if (step === 1 && !w.type) return setError("Kies eerst wat voor e-mail je wilt sturen.");

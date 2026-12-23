@@ -39,6 +39,10 @@ export function CtDialog({
         e.preventDefault();
         onClose();
       }}
+      onClose={(e) => {
+        // Android may close it without asking (Back twice).
+        if (open && !e.currentTarget.open) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Sparkles } from "lucide-react";
 
 export type Credits = { total: number; used: number; remaining: number } | null;
 
 /** AI credits of this period (owners and admins; others simply see nothing). Loads when shown: the account menu and "Meer" only mount it while open. */
-export function CreditsLink({ onClick, replace, memory }: { onClick: () => void; replace?: boolean; /** The last answer, so the block is there at once the next time. */ memory?: { current: Credits } }) {
+export function CreditsLink({ onClick, replace, memory }: { onClick: (e: MouseEvent) => void; replace?: boolean; /** The last answer, so the block is there at once the next time. */ memory?: { current: Credits } }) {
   const [credits, setCredits] = useState<Credits>(memory?.current ?? null);
   useEffect(() => {
     void fetch("/api/ai-usage", { cache: "no-store" })

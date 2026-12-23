@@ -41,6 +41,7 @@ export function ProductFormDialog({
   }, [open, product]);
   return (
     <ConfirmDialog
+      form
       open={open}
       onClose={onClose}
       title={product ? "Product bewerken" : "Product toevoegen"}

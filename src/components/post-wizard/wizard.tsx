@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarClock, Camera, Check, FileText, Image as ImageIcon, Loader2, PartyPopper, Send, Sparkles, Store, Wrench } from "lucide-react";
-import { usePanel } from "@/components/mobile/use-panel";
+import { fromPageStart, panelMarks, useSteps } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { BrandIcon } from "@/components/brand-icon";
 import { isBrowserDemo } from "@/lib/demo";
@@ -140,7 +140,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
   }
 
   // Phone: Back goes one step back, not out of the wizard.
-  usePanel(done || showOnboarding ? 0 : step - 1, () => (busy ? false : go(step - 1)), false);
+  useSteps(step, (to) => (busy ? false : go(to)), !done && !showOnboarding);
 
   function go(next: number) {
     setError("");
@@ -300,14 +300,16 @@ export function PostWizard({ postId }: { postId?: string | null }) {
           <button
             type="button"
             className="pw-next"
-            onClick={() => {
-              setDone("");
-              setId("");
-              setPhoto("");
-              setW(emptyWizard());
-              setStep(1);
-              window.history.replaceState(null, "", "/studio/maken");
-            }}
+            onClick={() =>
+              fromPageStart(() => {
+                setDone("");
+                setId("");
+                setPhoto("");
+                setW(emptyWizard());
+                setStep(1);
+                window.history.replaceState(panelMarks(), "", "/studio/maken");
+              })
+            }
           >
             Nieuwe post maken
           </button>

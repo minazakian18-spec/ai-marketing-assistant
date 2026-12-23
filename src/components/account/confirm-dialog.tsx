@@ -25,7 +25,9 @@ export function ConfirmDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const present = usePresence(open);
-  useFormPanel(open, onClose, false, form);
+  const leave = useFormPanel(open, onClose, false, form);
+  // Phone: Android closes a dialog itself on Back, so that asks first too.
+  const dismiss = () => (window.matchMedia(MOBILE).matches ? leave() : onClose());
   const id = useId();
   const last = useRef({ title, children, confirmLabel, danger });
   if (open) last.current = { title, children, confirmLabel, danger };
@@ -65,10 +67,14 @@ export function ConfirmDialog({
       }}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        dismiss();
+      }}
+      onClose={(e) => {
+        // The browser may close it without asking (Back twice on Android).
+        if (open && !e.currentTarget.open && dismiss() === false) e.currentTarget.showModal();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div inert={!open}>

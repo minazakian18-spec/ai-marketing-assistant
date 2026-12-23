@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ArrowLeft, Building2, Ellipsis, Inbox, LayoutDashboard, LogOut, PenLine, ReceiptText, Search, Star, X } from "lucide-react";
 import { accountLinks } from "@/components/account/account-nav";
 import { CreditsLink } from "@/components/account/credits-link";
@@ -142,8 +142,10 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
   ].filter((g) => g.items.length);
   // replace: the open panel already added a step to the history (usePanel);
   // the new page takes its place, so Back returns to where you came from.
-  const leave = (href: string) => {
+  const leave = (e: MouseEvent, href: string) => {
     if (navigationPath(href) === path) onClose();
+    // Already there: only close, and keep the marked entry (usePanel).
+    if (href === window.location.pathname + window.location.search) e.preventDefault();
   };
   return (
     <dialog
@@ -154,6 +156,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
         e.preventDefault();
         onClose();
       }}
+      onClose={(e) => !e.currentTarget.open && onClose()}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="mb-more-box">
@@ -172,7 +175,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
             <ul className="mb-more-results" aria-label="Gevonden pagina's">
               {results.map((r) => (
                 <li key={r.href}>
-                  <Link replace href={r.href} onClick={() => (r.href.includes("?") ? onClose() : leave(r.href))}>
+                  <Link replace href={r.href} onClick={(e) => (r.href.includes("?") ? onClose() : leave(e, r.href))}>
                     <strong>{r.label}</strong>
                     <small>{r.hint || r.group}</small>
                   </Link>
@@ -190,7 +193,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
                       {g.items.map((item) => {
                         const Icon = item.icon;
                         return (
-                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) && !(item.href === "/account" && SETTINGS.some((s) => s.href === path)) ? "page" : undefined} onClick={() => leave(item.href)}>
+                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) && !(item.href === "/account" && SETTINGS.some((s) => s.href === path)) ? "page" : undefined} onClick={(e) => leave(e, item.href)}>
                             <Icon size={20} />
                             {item.label}
                           </Link>
@@ -212,7 +215,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
                   </section>
                 ))}
               </nav>
-              <CreditsLink replace onClick={() => leave("/account/ai")} />
+              <CreditsLink replace onClick={(e) => leave(e, "/account/ai")} />
               <div className="menu-theme mb-more-theme">
                 <span>Thema</span>
                 <ThemeSwatches />

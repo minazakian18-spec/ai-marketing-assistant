@@ -2,6 +2,7 @@
 import { ComingSoon } from "@/components/channel/coming-soon";
 import { HeaderLink } from "@/components/mobile/top-actions";
 import { useMobile } from "@/components/mobile/use-mobile";
+import { fromPageStart } from "@/components/mobile/use-panel";
 import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -78,11 +79,13 @@ function Workspace() {
     });
   }
   function navigate(next: string, c?: EmailCampaign) {
-    router.replace(
-      "/email?tab=" +
-        next +
-        (c ? "&campaign=" + encodeURIComponent(c.id) : ""),
-      { scroll: false },
+    fromPageStart(() =>
+      router.replace(
+        "/email?tab=" +
+          next +
+          (c ? "&campaign=" + encodeURIComponent(c.id) : ""),
+        { scroll: false },
+      ),
     );
     setMessage("");
   }
@@ -277,11 +280,13 @@ function Workspace() {
               initialBrief={search.get("brief")?.slice(0, 1500) || ""}
               manualStart={search.get("start") === "manual"}
               onSave={persist}
-              onRestart={() => {
-                router.replace("/email?tab=assist", { scroll: false });
-                setRound((r) => r + 1);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onRestart={() =>
+                fromPageStart(() => {
+                  router.replace("/email?tab=assist", { scroll: false });
+                  setRound((r) => r + 1);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                })
+              }
             />
             <SettingsGroup
               title="Wacht op goedkeuring"

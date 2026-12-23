@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMobile } from "./use-mobile";
 
 export { MOBILE } from "./use-mobile";
@@ -15,52 +15,123 @@ export { MOBILE } from "./use-mobile";
 // Closing a panel with a button leaves its entry where it is. Going back at
 // that moment would cancel a page that is just being opened from the panel
 // (a menu item, a link). A left-over entry is used again by the next panel,
-// and Back skips it, so nobody notices.
+// and Back skips it, so nobody notices. All entries of one page visit share
+// { mafixPage }, so they are not mistaken for those of the page before.
 type Panel = { close: () => unknown };
 const panels: Panel[] = [];
-const height = () => Number((window.history.state as { mafixPanel?: number } | null)?.mafixPanel) || 0;
+type Mark = { path: string; page?: string; height: number };
+function mark(): Mark {
+  const s = window.history.state as { mafixPanel?: number; mafixPage?: string } | null;
+  return { path: window.location.pathname, page: s?.mafixPage, height: Number(s?.mafixPanel) || 0 };
+}
+/** The marks of this entry, to keep them when only the address changes. */
+export function panelMarks() {
+  const { page, height } = mark();
+  return page ? { mafixPage: page, mafixPanel: height } : null;
+}
 
 /**
- * Height of the entry the browser was on before Back or Forward. Written a
- * moment later: Next may already draw the page before our listener runs.
+ * The entry the browser was on before Back or Forward. Written a moment
+ * later: Next may already draw the page before our listener runs.
  */
-let before = 0;
-const remember = () => window.setTimeout(() => (before = height()));
-let skipping = false;
+let before: Mark = { path: "", height: 0 };
+/** What our own history.go() is doing, so its popstate is not seen as a tap on Back. */
+let moving: "" | "skip" | "leave" | "forward" = "";
+let afterSkip: (() => void) | undefined;
+const remember = () =>
+  window.setTimeout(() => {
+    before = mark();
+    if (moving !== "skip") moving = "";
+  });
 
 function takeStep() {
-  for (let h = height() + 1; h <= panels.length; h++) window.history.pushState({ mafixPanel: h }, "");
+  const now = mark();
+  if (now.height < panels.length) {
+    const mafixPage = now.page || Math.random().toString(36).slice(2);
+    if (!now.page) window.history.replaceState({ ...window.history.state, mafixPage }, "");
+    for (let h = now.height + 1; h <= panels.length; h++) window.history.pushState({ mafixPage, mafixPanel: h }, "");
+  }
   remember();
+}
+
+/** To a lower entry of this same page. */
+function skip(steps: number, then?: () => void) {
+  moving = "skip";
+  afterSkip = then;
+  window.history.go(-steps);
+}
+/** On to the page before this one. */
+function leavePage(now: Mark) {
+  moving = "leave";
+  window.history.go(-now.height - 1);
 }
 
 function onPopState() {
   const from = before;
-  const now = (before = height());
-  if (skipping) {
-    skipping = false;
+  const now = (before = mark());
+  const move = moving;
+  moving = "";
+  if (move === "skip") {
+    const then = afterSkip;
+    afterSkip = undefined;
+    if (then) window.setTimeout(then);
     return;
   }
-  const top = panels.at(-1);
-  if (top && from) {
+  const samePage = !!from.page && from.page === now.page;
+  const back = from.path === now.path && now.height < from.height && (samePage || !from.page || !now.page);
+  if (move === "forward" && !(samePage && back)) return;
+  if (move !== "leave") {
+    if (back) return stepBack(now);
+    // Forward: on past the entries that no panel uses any more.
+    if (samePage && now.height > from.height) {
+      if (now.height > panels.length) {
+        moving = "forward";
+        window.history.go(1);
+      }
+      return;
+    }
+  }
+  // On another page: never stop at one of its left-over entries.
+  if (now.height) skip(now.height);
+}
+
+function stepBack(now: Mark) {
+  // Only left-over entries here: on to the page before.
+  if (!panels.length) return leavePage(now);
+  // At least one panel closes; more when Back went several entries at once.
+  const keep = Math.min(now.height, panels.length - 1);
+  while (panels.length > keep) {
+    const top = panels.at(-1)!;
     // false: this panel may not close now (still sending, or typed text that
     // should stay). "leave": on to the page before.
     const answer = top.close();
     if (answer === false) return takeStep();
     const at = panels.indexOf(top);
     if (at >= 0) panels.splice(at, 1);
-    if (answer === "leave") window.history.go(-now - 1);
-    else if (now > panels.length) skip(now - panels.length);
-    return;
+    if (answer === "leave") return leavePage(now);
   }
-  // From an entry that no panel uses any more: go on to the page before.
-  if (from) return window.history.go(-now - 1);
-  // Back from another page, or Forward: never stop at a left-over entry.
-  if (now > panels.length) skip(now - panels.length);
+  if (now.height > keep) skip(now.height - keep);
 }
 
-function skip(steps: number) {
-  skipping = true;
-  window.history.go(-steps);
+/** First back to the start of this page, then do this. For a wizard that starts over. */
+export function fromPageStart(then: () => void) {
+  const { height } = mark();
+  if (height) skip(height, then);
+  else then();
+}
+
+let carry: { url: string; marks: object } | undefined;
+/** Like router.replace, for a new address of the page you are already on. */
+export function useReplaceHere() {
+  const router = useRouter();
+  return useCallback(
+    (url: string) => {
+      const marks = panelMarks();
+      carry = marks ? { url, marks } : undefined;
+      router.replace(url, { scroll: false });
+    },
+    [router],
+  );
 }
 
 /** In the app shell: listens to Back, and after every new page remembers which entry we are on. */
@@ -72,6 +143,8 @@ export function PanelHistory() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
   useEffect(() => {
+    if (carry && new URL(carry.url, window.location.href).href === window.location.href) window.history.replaceState({ ...window.history.state, ...carry.marks }, "");
+    carry = undefined;
     remember();
   }, [path, search]);
   return null;
@@ -124,24 +197,39 @@ export function usePanel(open: boolean | number, onClose: () => unknown, lock = 
   }, [locked]);
 }
 
+/**
+ * A wizard: Back goes one step back, down to the step where it was opened.
+ * From there Back leaves the page.
+ */
+export function useSteps(step: number, onBack: (step: number) => unknown, active = true) {
+  const [first, setFirst] = useState(step);
+  if (step < first) setFirst(step);
+  usePanel(active ? Math.max(0, step - first) : 0, () => onBack(step - 1), false);
+}
+
 const ASK = "Je wijzigingen zijn nog niet opgeslagen. Wil je ze weggooien?";
 
-/** A panel with a form: Back asks first when something was typed or changed. */
+/**
+ * A panel with a form: Back asks first when something was typed or changed.
+ * Returns the same careful way to close; false means it stays open.
+ */
 export function useFormPanel(open: boolean, onClose: () => unknown, busy = false, ask = true) {
   const changed = useRef(false);
-  usePanel(open, () => {
+  const close = () => {
     if (busy || (ask && changed.current && !window.confirm(ASK))) return false;
     onClose();
-  });
+  };
+  usePanel(open, close);
   useEffect(() => {
     if (!open) return;
     changed.current = false;
-    const note = () => {
-      changed.current = true;
+    const note = (e: Event) => {
+      if ((e.target as HTMLInputElement).type !== "radio") changed.current = true;
     };
     document.addEventListener("input", note);
     return () => document.removeEventListener("input", note);
   }, [open]);
+  return close;
 }
 
 /** A form on the page itself: Back asks first while there are unsaved changes. */
