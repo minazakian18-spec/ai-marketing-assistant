@@ -1,0 +1,47 @@
+// Draait in de browser: meet wat op een telefoon mis kan gaan.
+export type Meting = { breder: number; buiten: string[]; klein: string[]; velden: string[] };
+export function meten(): Meting {
+  const W = document.documentElement.clientWidth;
+  const naam = (e: Element) => {
+    const t = (e.getAttribute("aria-label") || (e as HTMLElement).innerText || (e as HTMLInputElement).placeholder || "").trim().replace(/\s+/g, " ").slice(0, 32);
+    const c = typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 3).join(".") : "";
+    return e.tagName.toLowerCase() + c + (t ? " '" + t + "'" : "");
+  };
+  const zichtbaar = (e: Element) => {
+    if (e.closest("[inert],[hidden],[aria-hidden=true]")) return false;
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width < 2 || r.height < 2 || s.visibility !== "visible" || s.pointerEvents === "none") return false;
+    for (let p: Element | null = e; p; p = p.parentElement) if (getComputedStyle(p).opacity === "0") return false;
+    return true;
+  };
+  // Een strook die bewust zijwaarts schuift (tabbladen) mag buiten beeld lopen.
+  const schuift = (e: Element) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if ((s.overflowX === "auto" || s.overflowX === "scroll") && p.scrollWidth > p.clientWidth + 1) return true;
+    }
+    return false;
+  };
+  const buiten: string[] = [], klein: string[] = [], velden: string[] = [];
+  for (const e of document.querySelectorAll("body *")) {
+    if (!zichtbaar(e)) continue;
+    const r = e.getBoundingClientRect();
+    if ((r.right > W + 1.5 || r.left < -1.5) && !schuift(e) && getComputedStyle(e).position !== "fixed" && !(e.parentElement && e.parentElement.getBoundingClientRect().right > W + 1.5)) buiten.push(naam(e) + " " + Math.round(r.left) + ".." + Math.round(r.right));
+    if (e.matches("button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=menuitem],[role=switch],[role=option]")) {
+      // Links midden in een zin zijn vrijgesteld (WCAG 2.5.8).
+      if (e.tagName === "A" && getComputedStyle(e).display === "inline" && e.parentElement && (e.parentElement.innerText || "").trim().length > ((e as HTMLElement).innerText || "").trim().length + 3) continue;
+      let doel: Element = e;
+      if (e.matches("input[type=checkbox],input[type=radio],input[type=file]")) doel = e.closest("label") || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e;
+      const d = doel.getBoundingClientRect();
+      // Een groter raakvlak via ::before/::after telt mee.
+      let w = d.width, h = d.height;
+      for (const ps of ["::before", "::after"]) {
+        const s = getComputedStyle(doel, ps);
+        if (s.content !== "none" && s.position === "absolute" && s.pointerEvents !== "none") { w = Math.max(w, parseFloat(s.width) || 0); h = Math.max(h, parseFloat(s.height) || 0); }
+      }
+      if (w < 43.5 || h < 43.5) klein.push(naam(e) + " " + Math.round(w) + "x" + Math.round(h));
+    }
+    if (e.matches("input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea,[contenteditable=true]") && parseFloat(getComputedStyle(e).fontSize) < 15.99) velden.push(naam(e) + " " + getComputedStyle(e).fontSize);
+  }
+  return { breder: document.documentElement.scrollWidth - W, buiten, klein, velden };
+}
