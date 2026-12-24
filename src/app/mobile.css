@@ -763,12 +763,6 @@
     --mb-banner: 45px;
   }
 
-  /* Dark theme: the browser draws an open dialog outside the page, so the
-     inversion of the page (theme.css) does not reach it. */
-  html:has(#mafix-theme[data-theme-flag="donker"]) #app#app dialog:modal {
-    filter: invert(0.93) hue-rotate(180deg);
-  }
-
   /* Safari draws date and time at the top of a taller field. */
   #app#app .app-shell input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
     display: inline-flex;

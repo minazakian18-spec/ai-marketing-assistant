@@ -1695,17 +1695,6 @@
     grid-column: 1 / -1;
   }
 
-  /* The story preview is dark: a general text rule made its name dark and the
-     text on the light label white. */
-  #app#app .cp-story .cp-ig-head strong {
-    color: #fff;
-  }
-  #app#app .cp-story .cp-story-text {
-    color: #1f1a2e;
-  }
-  #app#app .cp-ig-avatar {
-    flex: none;
-  }
   #app#app .pw-field {
     display: block;
   }
@@ -1745,10 +1734,6 @@
   }
   #app#app .cs-ai-bar {
     margin-right: 0;
-  }
-
-  #app#app .cr-text strong {
-    color: inherit;
   }
 
   #app#app .cs-ai-bar {
@@ -1852,9 +1837,6 @@
     flex: none;
     width: 44px;
     height: 44px;
-  }
-  #app#app .rvb-steps {
-    list-style: decimal;
   }
   #app#app .rvb-warn > svg {
     flex: none;

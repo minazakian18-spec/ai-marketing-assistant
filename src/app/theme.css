@@ -12,6 +12,10 @@ html:has(#mafix-theme[data-theme-flag="donker"]) {
 html:has(#mafix-theme[data-theme-flag="donker"]) :is(img, video, canvas, picture, iframe, [style*="background-image"], .brand-icon, .keep-colors) {
   filter: invert(1) hue-rotate(180deg);
 }
+/* The browser draws an open dialog on top of the page, outside the filter above. */
+html:has(#mafix-theme[data-theme-flag="donker"]) dialog:modal {
+  filter: invert(0.93) hue-rotate(180deg);
+}
 html:has(#mafix-theme[data-theme-flag="donker"]) body::before {
   display: none;
 }

@@ -28,6 +28,9 @@ const KEYWORDS: Record<string, string> = {
   "/brand-hub": "merk bedrijf huisstijl toon doelgroep",
   "/library": "media afbeeldingen bestanden uploads foto's",
   "/account/integraties": "koppelingen verbinden google meta instagram gmail",
+  "/account": "profiel naam inloggen uitloggen",
+  "/account/bedrijf": "telefoonnummer adres vestiging btw kvk bedrijfsgegevens",
+  "/account/facturatie": "factuur facturen rekening rekeningen betaling betalen betaalmethode kosten prijs prijzen opzeggen abonnement",
 };
 
 function entries(): Entry[] {
@@ -45,7 +48,7 @@ function entries(): Entry[] {
   add({ href: "/ads?tab=ideas", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
   add({ href: "/media?tab=video", label: "Nieuwe video maken", group: "Acties", keywords: "video reel ai film" });
   for (const g of accountGroups)
-    for (const [href, label, hint] of g.links) add({ href, label, hint, group: "Instellingen", keywords: "instellingen account" });
+    for (const [href, label, hint] of g.links) add({ href, label, hint, group: "Instellingen", keywords: "instellingen account " + (KEYWORDS[href] || "") });
   return list;
 }
 

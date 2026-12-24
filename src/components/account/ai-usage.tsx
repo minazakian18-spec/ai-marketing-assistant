@@ -20,10 +20,11 @@ type Usage = {
 const nf = new Intl.NumberFormat("nl-NL");
 const date = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
 
-function Meter({ value, max, label }: { value: number; max: number; label: string }) {
+/** left: the bar shows what is left, so it warns when it is nearly empty. */
+function Meter({ value, max, label, left = false }: { value: number; max: number; label: string; left?: boolean }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
-    <div className={"ai-usage-meter" + (pct >= 85 ? " is-high" : "")} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
+    <div className={"ai-usage-meter" + ((left ? pct <= 15 : pct >= 85) ? " is-high" : "")} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
       <span style={{ width: pct + "%" }} />
     </div>
   );
@@ -74,7 +75,7 @@ export function AiUsage() {
               </div>
               <span className="ai-credits-plan">{usage.plan.name}</span>
             </div>
-            <Meter value={c.used} max={c.total} label="Gebruikte credits" />
+            <Meter value={c.remaining} max={c.total} label="Credits over" left />
             <p className="field-note">
               {nf.format(c.used)} credits gebruikt sinds {date(usage.period.start)}. Je tegoed vernieuwt op {date(usage.period.end)}; ongebruikte credits gaan niet mee.
               {c.remaining === 0 && " Nieuwe AI-acties zijn tot dan geblokkeerd; je bestaande content blijft gewoon beschikbaar."}

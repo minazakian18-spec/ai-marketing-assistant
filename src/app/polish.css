@@ -251,12 +251,10 @@
 }
 
 /* ---------- Tabs: sliding underline ---------- */
-.main-shell .ws-tabs a,
 .int-tabs button {
   position: relative;
   border-bottom-color: transparent !important;
 }
-.main-shell .ws-tabs a::after,
 .int-tabs button::after {
   content: "";
   position: absolute;
@@ -270,7 +268,6 @@
   transform: scaleX(0.4);
   transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-1);
 }
-.main-shell .ws-tabs a[aria-current="page"]::after,
 .int-tabs button[aria-selected="true"]::after {
   opacity: 1;
   transform: none;

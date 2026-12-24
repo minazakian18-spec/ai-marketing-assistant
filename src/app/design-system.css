@@ -827,6 +827,7 @@ button:focus-visible > .cs-chip, .cs-chip:focus-visible { outline: none; box-sha
 .cr-text-bar { width: 8cqw; height: 0.8cqw; min-height: 3px; border-radius: 2px; background: var(--accent); }
 .cr-text[style*="center"] .cr-text-bar { justify-self: center; }
 .cr-text[style*="right"] .cr-text-bar { justify-self: end; }
+.app-shell .main-shell .cr-text strong { color: inherit; }
 .cr-text strong { font-size: calc(var(--head, 0.066) * 100cqw); line-height: 1.2; overflow-wrap: anywhere; }
 .cr-text span:not(.cr-text-bar) { font-size: calc(var(--body, 0.038) * 100cqw); line-height: 1.35; overflow-wrap: anywhere; }
 .cr-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 13px; color: #5b5470; }

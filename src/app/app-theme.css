@@ -2832,6 +2832,7 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
   padding-left: 20px;
   font-size: var(--app-fs-sm);
   color: var(--app-text);
+  list-style: decimal;
 }
 .app-shell aside.rvb .rvb-summary {
   background: var(--app-sunken);

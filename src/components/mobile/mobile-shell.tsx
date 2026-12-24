@@ -34,12 +34,6 @@ const SETTINGS: NavItem[] = [
   { href: "/account/bedrijf", label: "Bedrijf", icon: Building2 },
   { href: "/account/facturatie", label: "Facturen", icon: ReceiptText },
 ];
-// Everyday words for the same pages.
-const OTHER_WORDS: [RegExp, string][] = [
-  [/^(factu|reken|betal|opzeg|kosten|prijs|prijzen)/i, "facturatie"],
-  [/^(telef|btw|kvk|bedrijfsg|vestig)/i, "bedrijfsinstellingen"],
-  [/^(uitlog|inlog|profiel|naam)/i, "account en profiel"],
-];
 
 export function MobileTopBar() {
   const pathname = usePathname();
@@ -139,12 +133,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
   const { logout } = useWorkspace();
   const admin = usePlatformAdmin();
   const [query, setQuery] = useState("");
-  const results = useMemo(() => {
-    if (!query.trim()) return null;
-    const found = searchPages(query);
-    const other = !found.length && OTHER_WORDS.find(([word]) => query.trim().length > 2 && word.test(query.trim()));
-    return other ? searchPages(other[1]) : found;
-  }, [query]);
+  const results = useMemo(() => (query.trim() ? searchPages(query) : null), [query]);
   usePanel(true, onClose);
   useEffect(() => {
     const el = dialog.current;

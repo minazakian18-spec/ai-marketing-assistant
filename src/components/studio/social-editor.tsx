@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { NeedPhotos } from "@/components/need-photos";
 import { PageLayout } from "@/components/page-layout";
@@ -11,6 +11,7 @@ import { PostWizard } from "@/components/post-wizard/wizard";
 import { defaultInstagram } from "@/lib/instagram-model";
 import { readPlanningContext, weekdayOf } from "@/lib/calendar/planning";
 import type { Post } from "@/lib/types";
+import type { ContentType } from "@/lib/instagram-model";
 import "@/app/post-wizard.css";
 
 // The social editor (Instagram and Facebook, post and story) in Content
@@ -32,7 +33,9 @@ function Editor() {
   const settings = data.instagram || defaultInstagram;
   const planning = readPlanningContext(new URLSearchParams(search.toString()), (d) => settings.times?.[weekdayOf(d)] || "18:00");
   const facebook = search.get("platform") === "facebook";
-  const story = (editPost?.contentType || search.get("type")) === "Story";
+  // The type can change in the editor; the title follows.
+  const [chosen, setChosen] = useState<ContentType>();
+  const story = (editPost?.contentType || (advanced && chosen) || search.get("type")) === "Story";
   const video = editPost?.videoMode === "Video Studio";
   const title = video ? "Video" : editPost ? "Bewerken" : (facebook ? "Facebook-" : "Instagram-") + (story ? "story" : "post");
 
@@ -66,6 +69,7 @@ function Editor() {
             editPost={editPost}
             initialDate={planning.dateTime || undefined}
             initialType={search.get("type") || undefined}
+            onType={setChosen}
             platform={facebook ? "facebook" : undefined}
             fromCalendar={planning.fromCalendar}
             returnDate={planning.returnDate}

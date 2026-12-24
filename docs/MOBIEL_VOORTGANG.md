@@ -112,23 +112,28 @@ Video Studio staat sinds eerder niet meer in het menu en `/media` stuurt door na
 - Grafiek Google Ads: datums vallen over elkaar.
 - "Choose File" in het Engels bij je profielfoto.
 
-## Gevonden fouten buiten de opdracht (niet aangepast)
+## Gevonden fouten buiten de opdracht
+
+Op verzoek van de eigenaar hersteld op 24 december 2026, ook op de computer (tests: `specs/computerfouten`):
+
+- Studio, post maken: een code in plaats van een apostrof in "Voeg eerst 1 tot 3 foto's".
+- "Alles in één keer", voorbeeld van een story: naam, tekst en onderste regel zijn leesbaar en de profielfoto is rond.
+- Carrousel: de gekozen kleur geldt ook voor de kop.
+- Donker thema: vensters zijn ook donker.
+- "Beantwoord met Mafix": de drie stappen hebben een nummer.
+- Studio: de paginatitel volgt de keuze tussen story en post.
+- Zoeken op "factuur", "opzeggen", "btw" en andere gewone woorden vindt de juiste instelling.
+- Tabbladen: het actieve tabblad heeft weer een lijn bij Studio, Reviews, E-mail, Ads en Inzichten.
+- E-mail: "Nieuwe e-mail" begint opnieuw, ook als je al in de stappen zit. De vorige blijft als concept bewaard.
+- AI-tegoed: het balkje in Instellingen toont wat over is, net als in het menu.
+
+Geen fout: "Week -11-18" bij Inzichten kwam door verkeerde testgegevens. Google levert jaar en weeknummer; de testgegevens zijn aangepast.
+
+Nog open, omdat dit nieuwe functies of keuzes zijn:
 
 - Marketingsite, `/privacy`: twee onderdelen steken op 390 pixels net buiten beeld.
-- Studio, post maken: de tekst "Voeg eerst 1 tot 3 foto&apos;s" toont een code in plaats van een apostrof, ook op de computer.
-- Inzichten, website: weken heten "Week -11-18" (datum verkeerd afgekapt als de bron streepjes gebruikt; nagaan met echte gegevens).
-- Computer, "Alles in één keer", voorbeeld van een story: witte tekst op een wit label en een donkere naam op een donkere achtergrond. Op de telefoon gemaakt.
-- Computer, carrousel: de gekozen kleur van de kop is niet te zien in het voorbeeld. Op de telefoon gemaakt.
-- Computer, donker thema: vensters blijven wit. Op de telefoon gemaakt.
-- Computer, "Beantwoord met Mafix": de drie stappen hebben geen nummer. Op de telefoon gemaakt.
-- Studio: wissel je in de bewerker van story naar post, dan blijft de paginatitel "Instagram-story" (ook op de computer).
-- Zoeken op "factuur" vindt niets; "facturatie" wel (ook op de computer).
-
-- Tabbladen: de lijn onder het actieve tabblad is op de computer onzichtbaar bij Studio, Reviews, E-mail, Ads en Inzichten (een regel in `polish.css` maakt hem doorzichtig). Op de telefoon gemaakt.
-- E-mail maken: de grote knop "Nieuwe e-mail" doet niets als je al in de stappen zit. Op de telefoon verborgen tijdens de stappen.
 - Openingstijden kun je na het eerste merkprofiel nergens meer aanpassen.
 - "Een gepland item heeft aandacht nodig" zegt niet wat er mis is.
-- AI-tegoed: het balkje in het menu toont wat over is, dat in Instellingen wat gebruikt is.
 - Foutmeldingen zien er per scherm anders uit en hebben niet overal een knop "Opnieuw proberen".
 
 ## Fase 5: controlerondes
@@ -160,4 +165,4 @@ Niet getest: echt inloggen (er is geen testaccount), het echte toetsenbord en de
 
 ## Volgende stap
 
-Alles staat in commits op `feature/mobiel`. Er is niets gepusht. Wachten op "push" van de eigenaar.
+De telefoonversie staat sinds 24 december 2026 live (`3034a87`). De eigenaar loopt `docs/MOBIEL_TESTLIJST.md` door op een echte telefoon. De herstelde computerfouten staan op `feature/mobiel` en gaan live na "push".

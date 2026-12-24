@@ -1666,6 +1666,19 @@ a.st2-channel:hover,
   color: #1f1a2e;
   overflow-wrap: anywhere;
 }
+/* Dark picture, light label: do not take over the text colours of the page. */
+.app-shell .main-shell .cp-story .cp-ig-head strong {
+  color: #fff;
+}
+.app-shell .main-shell .cp-story .cp-story-text {
+  color: #1f1a2e;
+}
+:root:has(#mafix-theme) .app-shell .main-shell .cp-story .cp-story-note {
+  color: rgba(255, 255, 255, 0.78);
+}
+.cp-ig-avatar {
+  flex: none;
+}
 .cp-story-brief {
   display: flex;
   gap: 6px;

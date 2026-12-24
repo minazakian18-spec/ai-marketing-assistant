@@ -79,6 +79,14 @@ function Workspace() {
       },
     });
   }
+  /** A new, empty e-mail; the current one stays saved as a draft. */
+  function startOver() {
+    fromPageStart(() => {
+      router.replace("/email?tab=assist", { scroll: false });
+      setRound((r) => r + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
   function navigate(next: string, c?: EmailCampaign) {
     fromPageStart(() =>
       router.replace(
@@ -174,7 +182,14 @@ function Workspace() {
       actions={
         <>
           <HeaderLink href="/account/integraties" label="Integraties" icon={<Plug size={15} />} />
-          <Link className={"button primary" + (tab === "assist" ? " mb-hide" : "")} href="/email?tab=assist">
+          <Link className={"button primary" + (tab === "assist" ? " mb-hide" : "")}
+            href="/email?tab=assist"
+            onClick={(e) => {
+              if (tab !== "assist" || e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              startOver();
+            }}
+          >
             <Plus size={15} />
             Nieuwe e-mail
           </Link>
@@ -282,13 +297,7 @@ function Workspace() {
               initialBrief={search.get("brief")?.slice(0, 1500) || ""}
               manualStart={search.get("start") === "manual"}
               onSave={persist}
-              onRestart={() =>
-                fromPageStart(() => {
-                  router.replace("/email?tab=assist", { scroll: false });
-                  setRound((r) => r + 1);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                })
-              }
+              onRestart={startOver}
             />
             </NeedPhotos>
             <SettingsGroup

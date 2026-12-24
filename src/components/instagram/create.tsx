@@ -97,11 +97,14 @@ export function CreateStudio({
   initialBrief = "",
   start,
   onPersist: persistPost,
+  onType,
 }: {
   profile: Profile;
   editPost?: Post;
   initialDate?: string;
   initialType?: string;
+  /** The chosen type, for the page title. */
+  onType?: (type: ContentType) => void;
   /** Started from "Facebook-post": only changes the labels; the post records platforms. */
   platform?: "facebook";
   fromCalendar?: boolean;
@@ -120,6 +123,7 @@ export function CreateStudio({
   const known = KINDS.some((f) => f.id === POST_TYPE(initialType as ContentType));
   const mobile = useMobile();
   const [type, setType] = useState<ContentType>(POST_TYPE(editPost?.contentType) || (known ? (POST_TYPE(initialType as ContentType) as ContentType) : "Post"));
+  useEffect(() => onType?.(type), [type, onType]);
   const [notice, setNotice] = useState(initialType && UPCOMING[initialType] ? UPCOMING[initialType] : "");
   const [prompt, setPrompt] = useState(editPost?.prompt || initialBrief);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -732,7 +736,7 @@ export function CreateStudio({
     <div className="cs-brand-nudge">
       <Camera size={18} aria-hidden="true" />
       <div>
-        <strong>{locationIds.length ? "Kies hieronder een locatie of voeg foto's van je zaak toe" : "Voeg eerst 1 tot 3 foto&apos;s van je zaak toe"}</strong>
+        <strong>{locationIds.length ? "Kies hieronder een locatie of voeg foto's van je zaak toe" : "Voeg eerst 1 tot 3 foto's van je zaak toe"}</strong>
         <span>Mafix maakt alleen beelden voor jouw bedrijf. Kies een opgeslagen foto van je gevel of interieur als echte locatie, of voeg foto&apos;s van je producten en sfeer toe als referentie.</span>
       </div>
       <div className="cs-brand-actions">
