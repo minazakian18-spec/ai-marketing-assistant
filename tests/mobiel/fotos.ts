@@ -24,6 +24,8 @@ for (const maat of (process.env.MAAT || "390x844").split(",")) {
         await afschermen(context, base);
         if (s.demo) await testmodus(context, base);
         if (s.demo && process.env.ECHT) await echtAccount(context, base);
+        // Bijvoorbeeld COOKIES="mafix-theme=donker;mafix-sidebar=collapsed".
+        for (const c of (process.env.COOKIES || "").split(";").filter(Boolean)) await context.addCookies([{ name: c.split("=")[0], value: c.split("=")[1], url: base }]);
         const page = await context.newPage();
         const fouten: string[] = [];
         page.on("pageerror", (e) => fouten.push("pagina: " + e.message.slice(0, 160)));

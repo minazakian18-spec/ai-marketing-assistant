@@ -34,14 +34,14 @@ const Item = memo(function Item({
       href={item.href}
       className={"nav-item" + (active ? " is-active" : "")}
       aria-current={active ? "page" : undefined}
-      aria-label={item.label}
+      aria-label={item.label + (badge > 0 ? ` ${badge > 99 ? "99+" : badge} ongelezen gesprekken` : "")}
       data-label={item.label}
       onClick={onNavigate}
     >
       <Icon size={17} />
-      <span>{item.label}</span>
+      <span>{item.label}</span>{" "}
       {badge > 0 && (
-        <span className="nav-badge" aria-label={badge + " ongelezen gesprekken"}>
+        <span className="nav-badge">
           {badge > 99 ? "99+" : badge}
         </span>
       )}

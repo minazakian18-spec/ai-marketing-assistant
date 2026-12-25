@@ -20,6 +20,7 @@ import { AreaChart, Bars, Donut, HBars, Sparkline } from "./charts";
 import { useSource, type AdsReport, type EmailStats, type GaReport, type Load } from "./sources";
 import type { SocialInsights } from "@/lib/social-analysis";
 import { AgentComposer } from "@/components/agent-composer";
+import { useMobile } from "@/components/mobile/use-mobile";
 import { useAgent } from "@/components/agent/agent-provider";
 
 // ---------- Shared context ----------
@@ -92,7 +93,7 @@ function Tip({ text }: { text: string }) {
   );
 }
 
-export function Frame({ title, source, period, href, action, children, className = "" }: { title: string; source?: string; period?: string; href?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Frame({ title, source, period, href, action, children, className = "" }: { title: string; source?: string; period?: ReactNode; href?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={"dv-card " + className} aria-label={title}>
       <header className="dv-head">
@@ -411,6 +412,7 @@ export function ReviewsWidget() {
 
 // ---------- Google Ads ----------
 export function AdsWidget() {
+  const mobile = useMobile();
   const c = useDash();
   const ads = useAds();
   return (
@@ -432,7 +434,7 @@ export function AdsWidget() {
               <Stat label="CPC" value={cpc} previous={prev.clicks ? prev.cost / prev.clicks : null} display={cpc == null ? undefined : money(cpc, 2)} higherIsBetter={false} />
               <Stat label="Kosten/conversie" value={cpa} previous={prev.conversions ? prev.cost / prev.conversions : null} display={cpa == null ? undefined : money(cpa, 2)} higherIsBetter={false} />
             </div>
-            {d.weeks.length > 1 && <AreaChart name="Kosten per periode" labels={d.weeks.map((w) => (d.unit === "date" ? w.week.slice(8, 10) + "-" + w.week.slice(5, 7) : w.week.slice(5)))} series={[{ label: "Kosten", values: d.weeks.map((w) => w.cost) }]} format={(n) => money(n)} height={150} />}
+            {d.weeks.length > 1 && <AreaChart name="Kosten per periode" labels={d.weeks.map((w) => (d.unit === "date" || (!mobile && w.week.length === 10) ? w.week.slice(8, 10) + "-" + w.week.slice(5, 7) : w.week.slice(5)))} series={[{ label: "Kosten", values: d.weeks.map((w) => w.cost) }]} format={(n) => money(n)} height={150} />}
             {d.campaigns.length > 0 && (
               <table className="dv-table">
                 <thead><tr><th>Campagne</th><th>Kosten</th><th>Klikken</th><th>Conv.</th></tr></thead>
@@ -538,7 +540,7 @@ export function ContentWidget() {
 // ---------- Planning ----------
 export function PlanningWidget({ items }: { items: { id: string; title: string; at: string; source: string; href: string }[] }) {
   return (
-    <Frame title="Aankomende planning" source="Mafix-contentkalender" period="Komende 7 dagen" href="/calendar">
+    <Frame title="Aankomende planning" source="Mafix-contentkalender" period={<><span className="mb-only">Komende </span>7 dagen</>} href="/calendar">
       {items.length ? (
         <ul className="dv-list">
           {items.slice(0, 6).map((i) => (

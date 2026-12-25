@@ -34,10 +34,10 @@ export function EntryChip({
       style={{ ["--chip" as string]: entry.color }}
       onClick={onClick}
       title={[entry.title, status].filter(Boolean).join(" · ")}
-      aria-label={[time, entry.title, status].filter(Boolean).join(", ")}
+      aria-label={[[time, entry.title].filter(Boolean).join(" "), status].filter(Boolean).join(", ")}
     >
       <EntryIcon entry={entry} />
-      {time && <time>{time}</time>}
+      {time && <time>{time}</time>}{" "}
       <span>{entry.title}</span>
       {entry.item?.automated && <Sparkles size={11} className="cal-chip-ai" aria-hidden="true" />}
     </button>

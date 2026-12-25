@@ -41,7 +41,7 @@ export function MiniMonth({
           </button>
         </div>
       </div>
-      <div className="mini-month-grid" role="grid" aria-label={label}>
+      <div className="mini-month-grid" role="group" aria-label={label}>
         {WEEKDAYS.map((d) => (
           <span key={d} className="mini-month-wd" aria-hidden="true">
             {d}

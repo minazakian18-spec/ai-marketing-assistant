@@ -56,7 +56,7 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   const ja = (d: unknown) => ({ inhoud: d });
   const m = (re: RegExp) => re.exec(pad);
   if (pad === "/api/workspace") return methode === "PUT" ? ja({ version: 2 }) : ja({ data: werkruimte, draftScope: "test", version: 1, role: "OWNER" });
-  if (pad === "/api/integrations") return ja({ scope: "test", connections: ["instagram", "facebook", "google", "google_business", "google_calendar", "google_search_console", "gmail"].map((p) => verbinding(p)) });
+  if (pad === "/api/integrations") return ja({ scope: "test", connections: ["instagram", "facebook", "google", "google_business", "google_calendar", "google_search_console", "gmail", "google_analytics", "google_ads"].map((p) => verbinding(p)) });
   if (pad === "/api/integrations/health") return ja({ items: [], checks: [], services: [] });
   if (pad === "/api/integrations/facebook/status") return ja({ configured: true, approved: true, status: "connected", page: { id: "1", name: "Ristorante Da Giovanni" } });
   if (pad === "/api/integrations/google/status") return ja(google);
@@ -152,6 +152,9 @@ export async function echtAccount(context: BrowserContext, base: string, aanpass
     const eigen = aanpassing?.(u.pathname, methode);
     if (eigen?.wacht) await new Promise((ok) => setTimeout(ok, eigen.wacht));
     const a = eigen || antwoord(u.pathname, u.searchParams, methode, inhoud);
+    // Net als de echte server: de koppelingen horen bij de gevraagde werkruimte.
+    const scope = r.request().headers()["x-mafix-scope"];
+    if (u.pathname === "/api/integrations" && scope && !eigen) (a.inhoud as { scope: string }).scope = scope;
     await r.fulfill({ status: a.status || 200, contentType: "application/json", body: JSON.stringify(a.inhoud) }).catch(() => {});
   });
   return verzonden;

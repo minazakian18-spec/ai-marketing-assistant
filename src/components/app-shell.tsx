@@ -137,12 +137,12 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             <Link
               href="/dashboard"
               className="brand sidebar-head"
-              aria-label={(workspaceName || "Mafix") + ", naar het dashboard"}
+              aria-label={(workspaceName ? shortName(workspaceName) + " Mafix" : "Mafix") + ", naar het dashboard"}
             >
               <img className="mafix-mark" src="/mafix-mark.svg" width={28} height={28} alt="" aria-hidden="true" />
               {!folded && (
                 <span className="sidebar-head-text">
-                  <strong title={workspaceName || undefined}>{workspaceName ? shortName(workspaceName) : "Mafix"}</strong>
+                  <strong title={workspaceName || undefined}>{workspaceName ? shortName(workspaceName) : "Mafix"}</strong>{" "}
                   {workspaceName && <small>Mafix</small>}
                 </span>
               )}
