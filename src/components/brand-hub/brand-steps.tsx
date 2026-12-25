@@ -35,6 +35,7 @@ import {
   type BrandStrategy,
 } from "@/lib/brand-strategy";
 import { prepareImage } from "@/lib/image-prep";
+import { storeBrandPhotos } from "@/lib/brand-upload";
 import { BrandPreview, type PreviewText } from "./brand-preview";
 import { WebsiteImport } from "./website-import";
 
@@ -569,7 +570,7 @@ function ImageList({
                 const out: string[] = [];
                 for (const f of files)
                   out.push(await prepareImage(f, { maxSide }));
-                onChange([...images, ...out]);
+                onChange([...images, ...(await storeBrandPhotos(out))]);
               } catch (err) {
                 setError(
                   err instanceof Error
@@ -630,12 +631,8 @@ export function StepVisual({
                   if (!f) return;
                   setLogoError("");
                   try {
-                    setProfile({
-                      logo: await prepareImage(f, {
-                        maxSide: 512,
-                        keepPng: true,
-                      }),
-                    });
+                    const image = await prepareImage(f, { maxSide: 512, keepPng: true });
+                    setProfile({ logo: (await storeBrandPhotos([image], "Logo"))[0] });
                   } catch (err) {
                     setLogoError(
                       err instanceof Error

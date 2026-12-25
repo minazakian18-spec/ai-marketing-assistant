@@ -1,6 +1,8 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { isDataImage } from "@/lib/media-ref";
+import { brandPhotosOf } from "@/lib/brand-photos";
+import { IMAGE_MARK } from "@/lib/workspace-images";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import {
   Download,
@@ -226,6 +228,25 @@ export default function LibraryPage() {
       setUploading("");
     }
   }
+  // The same for Brand Hub photos (a mark stands for a large photo that is still loading).
+  const brandPhotos = brandPhotosOf(workspace.profile).filter((p) => isDataImage(p.src) || IMAGE_MARK.test(p.src)).length;
+  const [movedBrand, setMovedBrand] = useState(false);
+  async function brandPhotoAction(action: "move" | "restore") {
+    setUploading(action === "move" ? "Merkfoto's verplaatsen…" : "Merkfoto's terugzetten…");
+    try {
+      const d = await api<{ moved?: number; full?: boolean; restored?: number; left?: number }>("/api/library/brand-photos", { method: "POST", body: JSON.stringify({ action }) });
+      if (d.full) return setMessage("Je Bibliotheek heeft te weinig ruimte voor deze foto's. Er is niets veranderd: je merkfoto's blijven gewoon werken.");
+      setMovedBrand(action === "move" && !!d.moved);
+      const n = (action === "move" ? d.moved : d.restored) || 0;
+      setMessage(`${n} ${n === 1 ? "merkfoto" : "merkfoto's"} ${action === "move" ? "in de Bibliotheek gezet." : "teruggezet."}` + (d.left ? ` ${d.left} ${d.left === 1 ? "blijft" : "blijven"} in de Bibliotheek staan.` : ""));
+      window.dispatchEvent(new Event("mafix:workspace-reload"));
+      await load();
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Dat is niet gelukt. Er is niets veranderd.");
+    } finally {
+      setUploading("");
+    }
+  }
   async function importLegacy() {
     const imported: string[] = [];
     setUploading("Importeren…");
@@ -368,6 +389,17 @@ export default function LibraryPage() {
               {postImages} {postImages === 1 ? "foto in je posts staat" : "foto's in je posts staan"} nog in je werkruimte zelf. Zet ze veilig in je Bibliotheek; je posts blijven hetzelfde.
               <button type="button" className="button secondary" onClick={() => void migratePostImages()} disabled={!!uploading}>
                 Naar Bibliotheek
+              </button>
+            </p>
+          )}
+
+          {(movedBrand || brandPhotos > 0) && canEdit && (
+            <p className="lb-legacy" role="status">
+              {movedBrand
+                ? "Je merkfoto's staan nu in de Bibliotheek. In je Brand Hub zie je ze gewoon terug."
+                : `${brandPhotos} ${brandPhotos === 1 ? "foto uit je Brand Hub staat" : "foto's uit je Brand Hub staan"} nog in je werkruimte zelf. Zet ze in je Bibliotheek, dan laadt Mafix sneller; je Brand Hub blijft hetzelfde.`}
+              <button type="button" className="button secondary" onClick={() => void brandPhotoAction(movedBrand ? "restore" : "move")} disabled={!!uploading}>
+                {movedBrand ? "Ongedaan maken" : "Naar Bibliotheek"}
               </button>
             </p>
           )}

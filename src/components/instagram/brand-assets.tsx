@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { readImages } from "@/lib/local-images";
+import { storeBrandPhotos } from "@/lib/brand-upload";
 export function BrandAssets() {
   const { data, ready, save } = useWorkspace();
   const [message, setMessage] = useState("");
@@ -92,7 +93,7 @@ export function BrandAssets() {
                     if (!files.length) return;
                     setBusy(true);
                     try {
-                      const [logo] = await readImages(files, 1);
+                      const [logo] = await storeBrandPhotos(await readImages(files, 1), "Logo");
                       if (await save({ ...data, profile: { ...data.profile, logo } }))
                         setMessage("Logo opgeslagen.");
                     } catch (error) {
@@ -131,7 +132,7 @@ export function BrandAssets() {
                     if (!files.length) return;
                     setBusy(true);
                     try {
-                      const media = await readImages(files);
+                      const media = await storeBrandPhotos(await readImages(files));
                       if (
                         await save({ ...data, profile: { ...data.profile, media } })
                       )

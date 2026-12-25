@@ -1,4 +1,5 @@
 import type { Profile } from "./types";
+import { isMediaRef } from "./media-ref.ts";
 import { defaultBrandVoice, type BrandVoice, type EmojiUsage, type Formality } from "./brand-model.ts";
 
 // Brand Hub setup: the extra brand fields (stored as profile.strategy next to
@@ -181,7 +182,7 @@ export function strategyValid(v: unknown): boolean {
     str(t.body, 40) &&
     Array.isArray(s.referenceImages) &&
     s.referenceImages.length <= 6 &&
-    s.referenceImages.every((x) => typeof x === "string" && DATA_IMAGE.test(x) && x.length <= 400_000) &&
+    s.referenceImages.every((x) => typeof x === "string" && (isMediaRef(x) || (DATA_IMAGE.test(x) && x.length <= 400_000))) &&
     (s.objective === "" || OBJECTIVES.some((o) => o.id === s.objective)) &&
     strArr(s.channels, 10, 40) &&
     str(s.businessGoals, 2000) &&

@@ -10,6 +10,7 @@ import {
 } from "./review-model.ts";
 import { sampleLibraryAssets, libraryAssetValid } from "./library-model.ts";
 import { segmentValid, productValid, brandVoiceValid } from "./brand-model.ts";
+import { isMediaRef } from "./media-ref.ts";
 import type { Workspace } from "./types";
 import { localEventValid } from "./calendar/local.ts";
 export const STORAGE_KEY = "marketing-ai.workspace.v1";
@@ -172,7 +173,7 @@ export function readWorkspace(): Workspace {
     throw new Error("Ongeldige reviewgegevens");
   const imageValid = (v: unknown) =>
     typeof v === "string" &&
-    /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+    (isMediaRef(v) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
   if (
     (merged.profile.logo && !imageValid(merged.profile.logo)) ||
     (merged.profile.media &&

@@ -92,6 +92,6 @@ export function brandAssetsValid(
     { referenceImages?: unknown[] } | undefined;
   return (
     !strategy?.referenceImages ||
-    strategy.referenceImages.every((v) => rasterImageValid(v, 400_000))
+    strategy.referenceImages.every((v) => libraryRef(v) || rasterImageValid(v, 400_000))
   );
 }

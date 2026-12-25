@@ -3,6 +3,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { adminClient } from "./supabase";
 import { HttpError } from "./access";
 import { workspacePlan } from "./plan";
+import { readWorkspace } from "./workspace-store";
+import { brandFileIds } from "../brand-photos";
 import {
   cleanName,
   LIBRARY_MAX_BYTES,
@@ -59,7 +61,7 @@ async function ensureSystemAlbums(workspaceId: string) {
   setupCheck(error, "table library_albums");
 }
 
-async function usage(workspaceId: string) {
+export async function usedBytes(workspaceId: string) {
   const { data, error } = await db().rpc("library_usage", { p_workspace: workspaceId });
   setupCheck(error, "function library_usage");
   return Number(data) || 0;
@@ -75,7 +77,7 @@ export async function listLibrary(workspaceId: string, canEdit: boolean): Promis
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
       .limit(2000),
-    usage(workspaceId),
+    usedBytes(workspaceId),
     quotaFor(workspaceId),
   ]);
   let { data: albums, error: aErr } = firstAlbums;
@@ -146,7 +148,7 @@ export async function uploadFiles(
   const quota = await quotaFor(ctx.workspaceId);
   {
     const total = files.reduce((n, f) => n + f.size, 0);
-    if ((await usage(ctx.workspaceId)) + total > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar voor deze bestanden.");
+    if ((await usedBytes(ctx.workspaceId)) + total > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar voor deze bestanden.");
   }
   const created: string[] = [];
   for (const f of files) {
@@ -209,11 +211,23 @@ export async function deleteFiles(workspaceId: string, ids: string[]) {
   const { data: rows, error } = await db().from("library_files").select("id,storage_path").eq("workspace_id", workspaceId).in("id", ids);
   if (error) throw error;
   if (!rows?.length) return 0;
+  // The Brand Hub only holds a reference: without the file its photo would be gone.
+  const inUse = brandFileIds((await readWorkspace(workspaceId)).profile);
+  const blocked = rows.filter((r) => inUse.has(String(r.id).toLowerCase())).length;
+  if (blocked)
+    throw new HttpError(409, blocked === 1 ? "Een van deze foto's staat in je Brand Hub. Haal hem daar eerst weg; daarna kun je hem verwijderen." : `${blocked} van deze foto's staan in je Brand Hub. Haal ze daar eerst weg; daarna kun je ze verwijderen.`);
   const { error: rmErr } = await db().storage.from(BUCKET).remove(rows.map((r) => r.storage_path as string));
   if (rmErr) throw new HttpError(502, "Verwijderen uit de opslag is niet gelukt.");
   const { error: delErr } = await db().from("library_files").delete().eq("workspace_id", workspaceId).in("id", rows.map((r) => r.id));
   if (delErr) throw delErr;
   return rows.length;
+}
+
+/** An image that is already stored, by its name (with fingerprint) and size. */
+export async function findImage(workspaceId: string, name: string, size: number): Promise<string | null> {
+  const { data, error } = await db().from("library_files").select("id").eq("workspace_id", workspaceId).eq("name", name).eq("size_bytes", size).limit(1);
+  setupCheck(error, "library_files");
+  return (data?.[0]?.id as string) || null;
 }
 
 /**
@@ -222,22 +236,31 @@ export async function deleteFiles(workspaceId: string, ids: string[]) {
  * hash is part of the name, and an existing file with that name and size is
  * reused instead of uploading a copy. Returns the library file id.
  */
-export async function storeImage(ctx: { workspaceId: string; userId: string | null }, bytes: Buffer, o: { kind: "ai" | "image"; mime: string; name?: string }) {
+export async function storeImage(
+  ctx: { workspaceId: string; userId: string | null },
+  bytes: Buffer,
+  o: { kind: "ai" | "image" | "logo"; mime: string; name?: string; /** Full name with its own fingerprint. */ exactName?: string; /** Built-in album. */ album?: string },
+) {
   if (!["image/jpeg", "image/png", "image/webp"].includes(o.mime)) throw new HttpError(415, "Dit afbeeldingstype wordt niet ondersteund.");
   const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
-  const name = (o.name ? o.name.slice(0, 150) + " " : o.kind === "ai" ? "AI-afbeelding " : "Foto ") + hash;
-  const { data: existing, error: findError } = await db().from("library_files").select("id").eq("workspace_id", ctx.workspaceId).eq("name", name).eq("size_bytes", bytes.length).limit(1);
-  setupCheck(findError, "library_files");
-  if (existing?.[0]) return existing[0].id as string;
+  const name = o.exactName || (o.name ? o.name.slice(0, 150) + " " : o.kind === "ai" ? "AI-afbeelding " : "Foto ") + hash;
+  const existing = await findImage(ctx.workspaceId, name, bytes.length);
+  if (existing) return existing;
   const quota = await quotaFor(ctx.workspaceId);
-  if ((await usage(ctx.workspaceId)) + bytes.length > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar in je Bibliotheek.");
+  if ((await usedBytes(ctx.workspaceId)) + bytes.length > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar in je Bibliotheek.");
+  let albumId: string | null = null;
+  if (o.album) {
+    await ensureSystemAlbums(ctx.workspaceId);
+    const { data } = await db().from("library_albums").select("id").eq("workspace_id", ctx.workspaceId).eq("system_key", o.album).maybeSingle();
+    albumId = (data?.id as string) || null;
+  }
   const path = `${ctx.workspaceId}/${randomUUID()}.${o.mime.split("/")[1] === "jpeg" ? "jpg" : o.mime.split("/")[1]}`;
   const { error: upErr } = await db().storage.from(BUCKET).upload(path, bytes, { contentType: o.mime, upsert: false });
   if (upErr && /bucket/i.test(upErr.message)) setupCheck(upErr, "storage bucket library");
   if (upErr) throw new HttpError(502, "De afbeelding kon niet worden opgeslagen.");
   const { data, error } = await db()
     .from("library_files")
-    .insert({ workspace_id: ctx.workspaceId, album_id: null, name, kind: o.kind, mime_type: o.mime, size_bytes: bytes.length, storage_path: path, created_by: ctx.userId })
+    .insert({ workspace_id: ctx.workspaceId, album_id: albumId, name, kind: o.kind, mime_type: o.mime, size_bytes: bytes.length, storage_path: path, created_by: ctx.userId })
     .select("id")
     .single();
   if (error || !data) {
@@ -254,7 +277,7 @@ export async function storeImage(ctx: { workspaceId: string; userId: string | nu
 export async function storeGenerated(ctx: { workspaceId: string; userId: string | null }, bytes: Buffer, o: { kind: "video" | "audio"; mime: "video/mp4" | "audio/mpeg"; name: string }) {
   if (bytes.length > LIBRARY_MAX_BYTES) throw new HttpError(413, "Het bestand is groter dan 50 MB en past niet in de Bibliotheek.");
   const quota = await quotaFor(ctx.workspaceId);
-  if ((await usage(ctx.workspaceId)) + bytes.length > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar in je Bibliotheek.");
+  if ((await usedBytes(ctx.workspaceId)) + bytes.length > quota) throw new HttpError(413, "Er is niet genoeg opslag beschikbaar in je Bibliotheek.");
   const path = `${ctx.workspaceId}/${randomUUID()}.${o.mime === "video/mp4" ? "mp4" : "mp3"}`;
   const { error: upErr } = await db().storage.from(BUCKET).upload(path, bytes, { contentType: o.mime, upsert: false });
   if (upErr && /bucket/i.test(upErr.message)) setupCheck(upErr, "storage bucket library");

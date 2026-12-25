@@ -1,3 +1,4 @@
+import { isMediaRef } from "./media-ref.ts";
 export type AudienceType = "B2C" | "B2B" | "Beide";
 
 export type AudienceSegment = {
@@ -115,7 +116,7 @@ const productStringFields = [
 
 const imageValid = (v: unknown) =>
   typeof v === "string" &&
-  /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+  (isMediaRef(v) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
 
 export function productValid(p: Record<string, unknown>): boolean {
   return !!(

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { readImages } from "@/lib/local-images";
+import { storeBrandPhotos } from "@/lib/brand-upload";
 import type { Product } from "@/lib/brand-model";
 
 export function ProductFormDialog({
@@ -160,7 +161,7 @@ export function ProductFormDialog({
             if (!files.length) return;
             setBusy(true);
             try {
-              const [next] = await readImages(files, 1);
+              const [next] = await storeBrandPhotos(await readImages(files, 1));
               setPhoto(next);
             } catch (err) {
               setError(err instanceof Error ? err.message : "Foto uploaden is niet gelukt.");

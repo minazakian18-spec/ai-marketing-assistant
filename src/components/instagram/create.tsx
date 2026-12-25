@@ -41,6 +41,7 @@ import { FacebookPublishBar, InstagramPublishPanel, PublishButton, usePublishCap
 import { AUTO_IMAGE_TYPES, generateWithImage, linkedImage, regenerateImage } from "@/lib/post-image";
 import { isBrowserDemo } from "@/lib/demo";
 import { mediaRef } from "@/lib/media-ref";
+import { storeBrandPhotos } from "@/lib/brand-upload";
 import { usePlan } from "@/components/plan-gate";
 import { CarouselStudio } from "./carousel-studio";
 import { instagramGoals, normalizeGoal, plannedGoal, weekdayOfDate, type InstagramGoal } from "@/lib/ai/instagram-instruction";
@@ -414,7 +415,7 @@ export function CreateStudio({
     setBusy("brand");
     setError("");
     try {
-      await saveBrandPhotos(await readImages(files, BRAND_REFERENCE_MAX));
+      await saveBrandPhotos(await storeBrandPhotos(await readImages(files, BRAND_REFERENCE_MAX)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Foto's toevoegen is niet gelukt.");
     } finally {

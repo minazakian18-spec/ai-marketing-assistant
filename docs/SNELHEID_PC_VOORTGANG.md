@@ -130,7 +130,7 @@ Na deze meting is het menu nog iets lichter gemaakt. In de laatste drie herhalin
 
 ## Voorstellen voor de eigenaar
 
-- **Merkfoto's naar de Bibliotheek.** Ze staan nu als tekst in de werkruimte. Dat maakt opstarten en opslaan zwaarder. Nu opgevangen door ze later te laden; verplaatsen is de echte oplossing en verandert opgeslagen gegevens, dus niet gedaan.
+- **Merkfoto's naar de Bibliotheek.** Op verzoek van de eigenaar gebouwd en getest. Bestaande foto's verhuizen pas als een klant op de knop klikt. Plan en weg terug: `docs/MERKFOTOS_VERPLAATSEN.md`.
 - **Database dichter bij de server.** De server staat in Duitsland, de database in Ierland. Elke vraag reist heen en weer. Niets aan veranderd.
 
 ## Volgende stap
