@@ -1,6 +1,6 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
@@ -14,18 +14,18 @@ import {
 import { useInboxUnread } from "@/lib/use-inbox-unread";
 import { useMenuLink, useMenuPath } from "@/components/menu-speed";
 
-function Item({
+// Only the item left and the item chosen draw again on a click.
+const Item = memo(function Item({
   item,
-  path,
+  active,
   onNavigate,
   badge = 0,
 }: {
   item: NavItem;
-  path: string;
+  active: boolean;
   onNavigate?: () => void;
   badge?: number;
 }) {
-  const active = isActive(item.href, path);
   const Icon = item.icon;
   const quick = useMenuLink(item.href);
   return (
@@ -47,7 +47,7 @@ function Item({
       )}
     </Link>
   );
-}
+});
 
 export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const path = useMenuPath();
@@ -96,7 +96,7 @@ export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
             <Item
               key={item.href}
               item={item}
-              path={path}
+              active={isActive(item.href, path)}
               onNavigate={onNavigate}
               badge={item.href === "/inbox" ? unread : 0}
             />
@@ -135,7 +135,7 @@ export function SystemNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="side-nav side-nav-system" aria-label="Systeem">
       {items.map((item) => (
-        <Item key={item.href} item={item} path={path} onNavigate={onNavigate} />
+        <Item key={item.href} item={item} active={isActive(item.href, path)} onNavigate={onNavigate} />
       ))}
     </nav>
   );

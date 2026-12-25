@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ArrowLeft, Building2, Ellipsis, Inbox, LayoutDashboard, LogOut, PenLine, ReceiptText, Search, Star, X } from "lucide-react";
 import { accountLinks } from "@/components/account/account-nav";
 import { CreditsLink } from "@/components/account/credits-link";
@@ -105,7 +105,7 @@ export function MobileBottomBar() {
   );
 }
 
-function BarItem({ item, active, unread }: { item: NavItem; active: boolean; unread: number }) {
+const BarItem = memo(function BarItem({ item, active, unread }: { item: NavItem; active: boolean; unread: number }) {
   const quick = useMenuLink(item.href);
   const Icon = item.icon;
   return (
@@ -122,7 +122,7 @@ function BarItem({ item, active, unread }: { item: NavItem; active: boolean; unr
       {item.label}
     </Link>
   );
-}
+});
 function MoreItem({ item, current, onClick }: { item: NavItem; current: boolean; onClick: (e: MouseEvent) => void }) {
   const quick = useMenuLink(item.href);
   const Icon = item.icon;
