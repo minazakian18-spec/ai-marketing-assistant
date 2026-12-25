@@ -16,6 +16,7 @@ import { SearchConsole } from "./seo-search-console";
 import { History, type ScanSummary } from "./seo-history";
 import { Pages } from "./seo-pages";
 import { usePanel } from "@/components/mobile/use-panel";
+import { Retry } from "@/components/retry";
 
 // SEO Intelligence: websites, analyses (crawler + Google PageSpeed Insights),
 // recommendations, history and the optional private Search Console data.
@@ -154,6 +155,7 @@ export function SeoDashboard() {
     if (isDemo) return;
     loadOverview().catch((e) => setError(e.message));
   }, [loadOverview]);
+  const retry = () => loadOverview().then(() => setError(""), (e) => setError(e.message));
 
   // When the website changes: its analyses, the latest completed report and the action plan statuses.
   useEffect(() => {
@@ -329,7 +331,7 @@ export function SeoDashboard() {
       )}
       {error && (
         <p className="seo-error seo-page-error" role="alert">
-          {error}
+          {error} {!overview && <Retry onRetry={retry} />}
         </p>
       )}
 

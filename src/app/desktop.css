@@ -696,3 +696,48 @@
     transition: none !important;
   }
 }
+
+/* Foutmelding bij het laden: overal hetzelfde blok met "Opnieuw proberen".
+   Alles met een knop `.err-retry` erin krijgt deze vorm. */
+@media (min-width: 1024px) {
+  #app .main-shell :is(:is(p, div):has(> .err-retry), .ib-page-error) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 820px;
+    min-height: 56px;
+    margin: 0 0 16px;
+    padding: 8px 10px 8px 14px;
+    text-wrap: wrap;
+    border: 1px solid var(--app-danger-line);
+    border-radius: var(--app-radius);
+    background: var(--app-danger-bg);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--app-text);
+  }
+  #app .main-shell :is(p, div).mb-only:has(> .err-retry) {
+    display: none;
+  }
+  #app .main-shell .err-retry {
+    flex: none;
+  }
+  /* In een rij van een lijst: compact, zonder blok om de tekst. */
+  #app .main-shell .int-inline-error:has(> .err-retry) {
+    justify-content: flex-start;
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    color: var(--app-danger);
+  }
+  #app .main-shell .ib-list-empty {
+    padding: 16px;
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+}

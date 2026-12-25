@@ -11,6 +11,7 @@ import { GoogleAccountCard } from "@/components/account/google-account-card";
 import { FacebookPageCard } from "@/components/account/facebook-page-card";
 import { isBrowserDemo } from "@/lib/demo";
 import { usePanel } from "@/components/mobile/use-panel";
+import { Loading, Retry } from "@/components/retry";
 
 type Connection = {
   provider: string;
@@ -170,11 +171,13 @@ export default function IntegrationsPage() {
   const [igAccounts, setIgAccounts] = useState<{ id: string; username: string; name: string; pageName: string }[] | null>(null);
   const [test, setTest] = useState({ to: "", subject: "", body: "", result: "" });
 
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     const r = await apiFetch("/api/integrations");
     const d = await r.json();
     if (!r.ok) throw Error(d.error);
     setConnections(d.connections);
+    setFailed(false);
     setLoaded(true);
     return d.connections as Connection[];
   }, []);
@@ -218,6 +221,7 @@ export default function IntegrationsPage() {
       })
       .catch((e) => {
         setError(e.message);
+        setFailed(true);
         setLoaded(true);
       });
   }, [load]);
@@ -292,7 +296,7 @@ export default function IntegrationsPage() {
       {demo && <p className="int-notice">In de testmodus kun je geen integraties koppelen. Je ziet hier welke diensten beschikbaar zijn.</p>}
       {error && !manage && (
         <p role="alert" className="int-error">
-          {error}
+          {error} {failed && <Retry onRetry={() => load().then(() => setError(""), (e) => setError(e.message))} />}
         </p>
       )}
       <ul className="int-list int-one ui-card">
@@ -324,7 +328,7 @@ export default function IntegrationsPage() {
                   </small>
                 )}
               </div>
-              <span className={"int-state is-" + (state || "loading")}>{state ? STATE_TEXT[state] : "Laden…"}</span>
+              <span className={"int-state is-" + (state || "loading")}>{failed && !item.href && !item.planned ? <Loading failed phone={STATE_TEXT.disconnected} /> : state ? STATE_TEXT[state] : "Laden…"}</span>
               {item.href ? (
                 <Link href={item.href} className="button secondary">
                   {pageLinked ? "Beheren" : demo ? "Bekijken" : "Koppelen"}

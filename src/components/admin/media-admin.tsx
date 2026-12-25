@@ -10,6 +10,7 @@ import { DEFAULT_MEDIA_SETTINGS, MEDIA_PLAN_LABEL, settingsError, type MediaSett
 import { VIDEO_MODELS, VOICE_MODELS } from "@/lib/media-models";
 import "@/app/ads-module.css";
 import "@/app/media-studio.css";
+import { Retry } from "@/components/retry";
 
 // Beheer → Video & Voice: provisional settings, provider keys (set or not,
 // never the value), costs per provider / model / customer, credits, open
@@ -61,6 +62,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
       setError(body.error || "Laden is niet gelukt.");
       return;
     }
+    setError("");
     setData(body);
     // Refreshed behind a form that is already on screen: never over what was typed.
     if (!typed.current) setForm(settingsOf(body));
@@ -98,7 +100,9 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
     return (
       <section className="ui-card admin-card">
         <h2>Video &amp; Voice</h2>
-        <p className="form-error">{error}</p>
+        <p className="form-error">
+          {error} <Retry onRetry={load} />
+        </p>
       </section>
     );
   if (!data) return <div className="admin-skeleton" aria-busy="true" aria-label="Video & Voice laden" />;

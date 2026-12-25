@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import type { ReviewAutoReplySettings } from "@/lib/review-model";
 import type { WorkflowStatus } from "@/lib/automation";
 import { RatingRulesEditor, directSummary } from "./rating-rules";
+import { Loading, Retry } from "@/components/retry";
 
 // Automatic replies on real Google reviews. One switch (the server-side
 // permission in automation_permissions, confirmed here) plus rules per star
@@ -29,10 +30,10 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
     if (!r.ok) throw new Error(d.error || "De status kon niet worden geladen.");
     setStatus((d.workflows as WorkflowStatus[]).find((w) => w.id === WORKFLOW) || null);
     setRole(d.role);
+    setError("");
   }
-  useEffect(() => {
-    load().catch((e) => setError((e as Error).message));
-  }, []);
+  const reload = () => load().catch((e) => setError((e as Error).message));
+  useEffect(() => void reload(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function toggle() {
     setConfirm(false);
@@ -62,7 +63,7 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
             <h2 id="rvl-auto-title">Reviews automatisch beantwoorden</h2>
             <p>Mafix beantwoordt nieuwe reviews in jouw toon. Per sterrenaantal kies je of het antwoord direct op Google komt of eerst bij jou ter goedkeuring klaarstaat.</p>
           </div>
-          <span className={"rvl-auto-state" + (running ? " is-on" : on ? " is-waiting" : "")}>{!status ? "Laden…" : running ? "Actief" : on ? "Wacht op koppeling" : "Uit"}</span>
+          <span className={"rvl-auto-state" + (running ? " is-on" : on ? " is-waiting" : "")}>{!status ? <Loading failed={!!error} /> : running ? "Actief" : on ? "Wacht op koppeling" : "Uit"}</span>
         </div>
 
         <div className="rvl-auto-rules">
@@ -95,7 +96,7 @@ export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAu
         )}
         {error && (
           <p role="alert" className="rvl-error">
-            {error}
+            {error} {!status && <Retry onRetry={reload} />}
           </p>
         )}
         <div className="rvl-auto-bar">

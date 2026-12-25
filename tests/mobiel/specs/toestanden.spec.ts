@@ -7,8 +7,10 @@ import { antwoord, type Aanpassing } from "../nabootsing.ts";
 import { appSchermen } from "../schermen.ts";
 
 // Elk scherm als er nog niets is, terwijl het laadt en als de server een fout
-// geeft. Met FOTOS=/pad komt van elk scherm een foto in die map.
-test.use({ viewport: { width: 390, height: 844 } });
+// geeft. Met FOTOS=/pad komt van elk scherm een foto in die map, en met
+// MAAT=1440x900 kijkt hij op een computerscherm.
+const [width, height] = (process.env.MAAT || "390x844").split("x").map(Number);
+test.use({ viewport: { width, height } });
 const map = process.env.FOTOS;
 if (map) mkdirSync(map, { recursive: true });
 

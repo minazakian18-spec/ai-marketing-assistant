@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui";
 import type { AccessState } from "@/lib/access-state";
 import { ACCESS_LABEL } from "./access-label";
 import { ACTION_LABEL, PAYMENT_LABEL, STATUS_LABEL, allowedActions, type AdminAction, type ApplicationStatus, type PaymentStatus } from "@/lib/applications";
+import { Retry } from "@/components/retry";
 
 // Demo requests and account applications for Mafix staff. Shows only the
 // actions the server will accept (src/lib/applications.ts); the server checks
@@ -69,6 +70,7 @@ export function ApplicationsAdmin({ onOpenAccount, refresh }: { onOpenAccount: (
       setRows([]);
       return;
     }
+    setError("");
     setRows(body.applications);
   }, []);
   useEffect(() => {
@@ -149,7 +151,7 @@ export function ApplicationsAdmin({ onOpenAccount, refresh }: { onOpenAccount: (
       )}
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {error} {!rows.length && <Retry onRetry={load} />}
         </p>
       )}
       {!rows.length ? (

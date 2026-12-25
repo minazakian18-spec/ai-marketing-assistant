@@ -10,6 +10,7 @@ import { answerFromReport, buildReport, nextEligibleAt, periodLabel, researchPer
 import { businessKindOf, contentFacts, emailFacts, profileFacts } from "@/lib/research/extract";
 import { RESEARCH_STAGES, type ResearchReport } from "@/lib/research/types";
 import { ResearchReportView } from "./research-report";
+import { Retry } from "@/components/retry";
 
 type State = {
   period: string;
@@ -132,7 +133,7 @@ export function ResearchSection() {
       </div>
       {error && (
         <p className="rs-error" role="alert">
-          {error}
+          {error} {!state && <Retry onRetry={load} />}
         </p>
       )}
 

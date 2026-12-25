@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, CreditCard, Gauge, Receipt } from "lucide-react";
 import { SubpageHeader } from "@/components/page-layout";
@@ -9,6 +9,7 @@ import { isBrowserDemo } from "@/lib/demo";
 import { BILLING_LABEL, type BillingState } from "@/lib/billing-state";
 import { PLAN_IDS, PLANS, euro, yearlyPrice, type PlanId } from "@/lib/plans";
 import { AdviceCall } from "@/components/account/advice-call";
+import { Retry } from "@/components/retry";
 
 // Subscription and invoices. Mafix is in a private beta: unless the owner has
 // opened paid plans, this page says plainly that nothing is charged. Paid
@@ -25,17 +26,19 @@ export default function BillingPage() {
   const [busy, setBusy] = useState(false);
   const demo = isBrowserDemo();
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (demo) return;
-    apiFetch("/api/billing")
+    return apiFetch("/api/billing")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (r.status === 403) return; // members: billing is for owners
         if (!r.ok) throw new Error(d.error || "De facturatie kon niet worden geladen.");
         setB(d);
+        setError("");
       })
       .catch((e) => setError((e as Error).message));
   }, [demo]);
+  useEffect(() => void load(), [load]);
 
   async function go(body: object) {
     setBusy(true);
@@ -52,12 +55,19 @@ export default function BillingPage() {
   const current = state !== "beta" && currentId && PLANS[currentId] ? PLANS[currentId] : null;
   const label = BILLING_LABEL[state];
   const returned = params.get("betaling");
+  // Computer: without an answer Mafix does not know the plan, so it does not name one.
+  const unknown = !b && !!error;
   return (
     <>
-      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" ? "Mafix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
+      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" && !unknown ? "Mafix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
       {returned === "bezig" && <p className="int-notice" role="status">Bedankt. Zodra Stripe de betaling bevestigt, zie je je abonnement hier. Dat kan een paar minuten duren.</p>}
       {returned === "geannuleerd" && <p className="int-notice" role="status">Je hebt het afrekenen afgebroken. Er is niets in rekening gebracht.</p>}
-      <section className="panel account-panel">
+      {unknown && (
+        <p className="field-error mb-hide" role="alert">
+          {error} <Retry onRetry={load} />
+        </p>
+      )}
+      <section className={"panel account-panel" + (unknown ? " mb-only" : "")}>
         <div className="section-heading">
           <div>
             <h2>

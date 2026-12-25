@@ -1,10 +1,11 @@
 "use client";
 import { apiFetch, lastAnswer, sessionChanged } from "@/lib/api-cache";
 import { invalidateConnections } from "@/lib/connections-client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Building2, MailPlus, UserCheck } from "lucide-react";
 import { SubpageHeader } from "@/components/page-layout";
+import { Retry } from "@/components/retry";
 
 type Space = { workspace_id: string; role: string; workspaces: { name: string } };
 const ROLE: Record<string, string> = { OWNER: "Eigenaar", ADMIN: "Beheerder", MEMBER: "Lid" };
@@ -16,18 +17,23 @@ export default function TeamPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const invite = useSearchParams().get("invite");
-  useEffect(() => {
-    apiFetch("/api/workspaces")
+  const [failed, setFailed] = useState("");
+  const load = useCallback(() => {
+    return apiFetch("/api/workspaces")
       .then(async (r) => {
         const b = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(b.error || "Werkruimtes konden niet worden geladen.");
         setSpaces(b.workspaces);
+        setFailed("");
+        setMessage("");
       })
       .catch((e) => {
         setMessage(e.message);
+        setFailed(e.message);
         setSpaces([]);
       });
   }, []);
+  useEffect(() => void load(), [load]);
   async function post(url: string, body: unknown) {
     setBusy(true);
     setMessage("");
@@ -82,6 +88,13 @@ export default function TeamPage() {
             <p className="field-note" role="status">
               Laden…
             </p>
+          ) : failed ? (
+            <>
+              <p className="field-note mb-only">Geen werkruimtes gevonden.</p>
+              <p className="field-note mb-hide" role="alert">
+                {failed} <Retry onRetry={load} />
+              </p>
+            </>
           ) : !spaces.length ? (
             <p className="field-note">Geen werkruimtes gevonden.</p>
           ) : (
@@ -146,7 +159,7 @@ export default function TeamPage() {
           </div>
         </div>
       </form>
-      <p role="status" className="st-feedback">
+      <p role="status" className={"st-feedback" + (failed && message === failed ? " mb-only" : "")}>
         {message}
       </p>
     </>

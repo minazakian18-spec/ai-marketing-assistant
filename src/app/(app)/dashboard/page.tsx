@@ -8,7 +8,7 @@ import { useMobile } from "@/components/mobile/use-mobile";
 import { useWorkspace } from "@/components/workspace-provider";
 import { completion } from "@/lib/brand-strategy";
 import { useConnections } from "@/lib/use-connections";
-import { useInboxUnread } from "@/lib/use-inbox-unread";
+import { useInboxUnreadState } from "@/lib/use-inbox-unread";
 import { isBrowserDemo } from "@/lib/demo";
 import { dashboardGreeting, emailDashboardItems, localDashboardItems } from "@/lib/dashboard-data";
 import { buildTodos } from "@/lib/dashboard-todos";
@@ -45,15 +45,15 @@ function usePeriod() {
 
 export default function Dashboard() {
   const { data, ready } = useWorkspace();
-  const { status, loaded, connections } = useConnections();
+  const { status, loaded, connections, error: connectionsError } = useConnections();
   const [layout, setLayout] = useDashboardLayout();
   const mobile = useMobile();
   const [customizing, setCustomizing] = useState(false);
   const [period, setPeriod] = usePeriod();
   const [dragKpi, setDragKpi] = useState<KpiCard | null>(null);
-  const unreadCount = useInboxUnread();
-  // The badge hook reports 0 until its first answer; in demo mode it never fetches.
-  const unread = isBrowserDemo() ? null : unreadCount;
+  const inbox = useInboxUnreadState();
+  // The phone shows 0 until the first answer; in demo mode the hook never fetches.
+  const unread = isBrowserDemo() ? null : (inbox.count ?? (mobile ? 0 : null));
   // One shared, measured read for KPIs, SEO, reviews and e-mail (Codex's /api/dashboard).
   const insights = useSource<InsightsData>("/api/dashboard");
   const blocks = visibleBlocks(layout);
@@ -96,6 +96,8 @@ export default function Dashboard() {
     insights,
     status: (p) => (isBrowserDemo() ? "disconnected" : loaded ? status(p) : "unknown"),
     unread,
+    unreadState: isBrowserDemo() ? "demo" : unread !== null ? "ok" : inbox.failed ? "error" : "loading",
+    unreachable: !mobile && !loaded && !!connectionsError,
     todos,
     visible,
   };

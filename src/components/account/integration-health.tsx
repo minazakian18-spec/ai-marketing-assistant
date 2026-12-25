@@ -1,10 +1,11 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Plug , Loader2 } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import type { Health } from "@/lib/integration-health";
+import { Retry } from "@/components/retry";
 
 // One line per provider: the real state, who has to act, and one next step.
 const ICON: Record<Health["status"], typeof Clock> = { connected: CheckCircle2, checking: Loader2, limited: AlertTriangle, action: AlertTriangle, reconnect: AlertTriangle, waiting: Clock, temporary: Clock, not_configured: Clock, coming_soon: Clock, not_connected: Plug };
@@ -13,18 +14,20 @@ const ATTENTION: Health["status"][] = ["limited", "action", "reconnect"];
 export function IntegrationHealth() {
   const [list, setList] = useState<Health[] | null>(() => lastAnswer<{ health: Health[] }>("/api/integrations/health")?.health ?? null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() => {
     if (isBrowserDemo()) return;
-    apiFetch("/api/integrations/health")
+    return apiFetch("/api/integrations/health")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De status kon niet worden geladen.");
         setList(d.health);
+        setError("");
       })
       .catch((e) => setError((e as Error).message));
   }, []);
+  useEffect(() => void load(), [load]);
   if (isBrowserDemo()) return null;
-  if (error) return <p className="int-hint" role="alert">{error}</p>;
+  if (error) return <p className="int-hint" role="alert">{error} <Retry onRetry={load} /></p>;
   if (!list) return null;
   const attention = list.filter((h) => ATTENTION.includes(h.status));
   return (

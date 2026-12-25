@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Target } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { isBrowserDemo } from "@/lib/demo";
@@ -9,6 +9,7 @@ import { completion } from "@/lib/brand-strategy";
 import { GOALS, change, goalProgress, nextActions, type Goal, type GoalKind, type SourceBlock } from "@/lib/insights";
 import { PlatformLogo, sourceBrand } from "@/components/platform-logo";
 import type { Brand } from "@/components/brand-icon";
+import { Retry } from "@/components/retry";
 
 // Measured results per source, the next three actions (rules over measured
 // facts, labelled as suggestions) and simple monthly goals. Business research
@@ -48,26 +49,28 @@ export function useInsightBlocks() {
   const [blocks, setBlocks] = useState<SourceBlock[] | null>(() => lastAnswer<{ blocks: SourceBlock[] }>("/api/insights")?.blocks ?? null);
   const [generatedAt, setGeneratedAt] = useState(() => lastAnswer<{ generatedAt?: string }>("/api/insights")?.generatedAt || "");
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() => {
     if (demo) {
       setBlocks([{ id: "demo", source: "Testmodus", title: "Marketingresultaten", available: false, reason: "In de testmodus haalt Mafix geen gegevens op bij Google, Instagram of de e-mailprovider. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties" }]);
       return;
     }
-    apiFetch("/api/insights")
+    return apiFetch("/api/insights")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De resultaten konden niet worden geladen.");
         setBlocks(d.blocks);
         setGeneratedAt(d.generatedAt || new Date().toISOString());
+        setError("");
       })
       .catch((e) => setError((e as Error).message));
   }, [demo]);
-  return { blocks, error, generatedAt };
+  useEffect(() => void load(), [load]);
+  return { blocks, error, generatedAt, retry: load };
 }
 
-type Props = { blocks: SourceBlock[] | null; error: string; generatedAt?: string };
+type Props = { blocks: SourceBlock[] | null; error: string; generatedAt?: string; retry?: () => unknown };
 
-export function NextActions({ blocks }: Props) {
+export function NextActions({ blocks, error }: Props) {
   const { data } = useWorkspace();
 
   const now = new Date();
@@ -85,8 +88,9 @@ export function NextActions({ blocks }: Props) {
       <section className="ins-section" aria-labelledby="ins-next">
         <h2 id="ins-next">Wat nu?</h2>
         <p className="ins-sub">Suggesties van Mafix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
+        {!blocks && error && <p className="ins-sub mb-hide">Geen suggesties: de cijfers konden niet worden geladen.</p>}
         {!blocks ? (
-          <div className="ins-actions" aria-busy="true" aria-label="Laden">
+          <div className={"ins-actions" + (error ? " mb-only" : "")} aria-busy="true" aria-label="Laden">
             {[0, 1, 2].map((i) => <span key={i} className="ui-skeleton ins-action-skeleton" />)}
           </div>
         ) : actions.length ? (
@@ -111,7 +115,7 @@ export function NextActions({ blocks }: Props) {
 }
 
 /** Measured results; `only` limits them to the blocks of one tab. */
-export function ResultBlocks({ blocks, error, generatedAt, only, title = "Marketingresultaten", brand = null }: Props & { only?: string[]; title?: string; brand?: Brand | null }) {
+export function ResultBlocks({ blocks, error, retry, generatedAt, only, title = "Marketingresultaten", brand = null }: Props & { only?: string[]; title?: string; brand?: Brand | null }) {
   const list = blocks && (only ? blocks.filter((b) => only.includes(b.id)) : blocks);
   const fetched = generatedAt ? new Date(generatedAt).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   return (
@@ -126,7 +130,7 @@ export function ResultBlocks({ blocks, error, generatedAt, only, title = "Market
         </p>
         {error && !blocks ? (
           <p className="ins-error" role="alert">
-            {error}
+            {error} {retry && <Retry onRetry={retry} />}
           </p>
         ) : !list ? (
           <div className="ins-blocks" aria-busy="true" aria-label="Laden">

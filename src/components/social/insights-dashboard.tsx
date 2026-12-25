@@ -8,6 +8,7 @@ import { isBrowserDemo } from "@/lib/demo";
 import { FORMAT_LABEL, interactions, opportunities, rankPosts, trend, weekly, type ChannelInsights, type RankedPost, type SocialInsights, type SocialPlatform } from "@/lib/social-analysis";
 import { MafixResult } from "./mafix-result";
 import "@/app/social-insights.css";
+import { Retry } from "@/components/retry";
 
 // Social media = results. Live numbers from Meta per channel, the best and
 // weakest posts with what stands out, growth per week and what to make next;
@@ -79,7 +80,7 @@ export function SocialInsightsDashboard() {
       </div>
       {error && (
         <p className="si-error" role="alert">
-          {error}
+          {error} {!data && <Retry onRetry={() => load()} />}
         </p>
       )}
       {!data && !error ? (

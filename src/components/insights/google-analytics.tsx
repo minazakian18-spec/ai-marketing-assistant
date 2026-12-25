@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, Plug } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import { PlatformLogo } from "@/components/platform-logo";
+import { Retry } from "@/components/retry";
 
 // "Websitebezoekers" on /inzichten: connect Google Analytics 4, choose the
 // property, then show the last 28 days next to the 28 before.
@@ -52,6 +53,7 @@ export function GoogleAnalytics() {
 
   const load = useCallback(async () => {
     if (demo) return;
+    setError("");
     const r = await apiFetch(BASE + "status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De status kon niet worden geladen.");
@@ -116,7 +118,7 @@ export function GoogleAnalytics() {
       {demo ? (
         <p className="ads-connect-note">In de testmodus kun je Google Analytics niet koppelen. Met een echt account zie je hier je websitebezoekers.</p>
       ) : !status ? (
-        <p className="ads-connect-note">Laden…</p>
+        <p className={"ads-connect-note" + (error ? " mb-only" : "")}>Laden…</p>
       ) : !status.connected || status.status === "reconnect_required" ? (
         <div className="ads-connect">
           <p className="ads-connect-note">Zie hoeveel mensen je website bezoeken, waar ze vandaan komen (Google, Instagram, e-mail, Google Ads) en welke pagina&apos;s ze bekijken.</p>
@@ -231,7 +233,7 @@ export function GoogleAnalytics() {
       )}
       {error && (
         <p role="alert" className="ads-connect-error">
-          {error}
+          {error} {!status && <Retry onRetry={load} />}
         </p>
       )}
     </section>

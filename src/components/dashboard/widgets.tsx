@@ -32,6 +32,9 @@ export type DashContext = {
   /** Connection status per provider ("unknown" while loading). */
   status: (provider: string) => string;
   unread: number | null;
+  unreadState: "demo" | "loading" | "ok" | "error";
+  /** The list of connections did not load: no endless loading blocks. */
+  unreachable: boolean;
   todos: Todo[];
   /** Widget ids on the dashboard; providers are only read for visible widgets. */
   visible: Set<string>;
@@ -45,11 +48,15 @@ const block = (c: DashContext, id: string) => (c.insights.state === "ok" ? c.ins
 const metricOf = (b: SourceBlock | undefined, label: string) => (b?.available ? b.metrics?.find((m) => m.label === label) : undefined);
 
 // ---------- Provider reads (shared, cached) ----------
+/** Without the list of connections nothing can be read: say so instead of loading on. */
+function reachable<T>(read: { load: Load<T>; connected: boolean; known: boolean }, unreachable: boolean) {
+  return unreachable ? { load: { state: "error", status: 0, message: "" } as Load<T>, connected: true, known: true } : read;
+}
 function useGa() {
   const c = useDash();
   const need = ["website", "sources", "pages", "overview"].some((id) => c.visible.has(id));
   const connected = c.status("google_analytics") === "connected";
-  return { load: useSource<GaReport>("/api/integrations/google_analytics/report", need && connected), connected, known: c.status("google_analytics") !== "unknown" };
+  return reachable({ load: useSource<GaReport>("/api/integrations/google_analytics/report", need && connected), connected, known: c.status("google_analytics") !== "unknown" }, c.unreachable);
 }
 function useAds() {
   const c = useDash();
@@ -57,13 +64,13 @@ function useAds() {
   const need = c.visible.has("ads") || c.visible.has("overview");
   const connected = c.status("google_ads") === "connected";
   const url = `/api/integrations/google_ads/report?from=${isoDay(r.start)}&to=${isoDay(r.end)}`;
-  return { load: useSource<AdsReport>(url, need && connected), connected, known: c.status("google_ads") !== "unknown" };
+  return reachable({ load: useSource<AdsReport>(url, need && connected), connected, known: c.status("google_ads") !== "unknown" }, c.unreachable);
 }
 function useSocial() {
   const c = useDash();
   const need = c.visible.has("channels") || c.visible.has("overview");
   const connected = c.status("instagram") === "connected" || c.status("facebook") === "connected";
-  return { load: useSource<SocialInsights>("/api/social/insights", need && connected), connected, known: c.status("instagram") !== "unknown" };
+  return reachable({ load: useSource<SocialInsights>("/api/social/insights", need && connected), connected, known: c.status("instagram") !== "unknown" }, c.unreachable);
 }
 
 // ---------- Building blocks ----------
@@ -185,7 +192,7 @@ function useKpis(): Record<KpiCard, Kpi> {
     }, "/inzichten"),
     reach: !social.known ? { state: "loading", href: "/social" } : !social.connected ? { state: "connect", href: "/account/integraties" } : social.load.state === "ok" ? (socialReach == null ? { state: "none", note: "Meta-toestemming nodig", href: "/social" } : { state: "ok", value: socialReach, previous: null, href: "/social" }) : social.load.state === "error" ? { state: "unavailable", href: "/social" } : { state: "loading", href: "/social" },
     rating: blockKpi(reviews, rating, { display: rating?.value != null ? fmt1(rating.value) : undefined, note: "van 5" }, "/reviews"),
-    unread: c.unread == null ? { state: "unavailable", href: "/inbox" } : { state: "ok", value: c.unread, previous: null, higherIsBetter: false, href: "/inbox" },
+    unread: c.unreadState === "loading" ? { state: "loading", href: "/inbox" } : c.unread == null ? { state: "unavailable", href: "/inbox" } : { state: "ok", value: c.unread, previous: null, higherIsBetter: false, href: "/inbox" },
     published: { state: "ok", value: published.value, previous: published.previous, series: dailyBuckets(publishedTimes, range), href: "/calendar" },
     campaigns: { state: "ok", value: active, previous: null, href: "/studio" },
     clicks: blockKpi(search, clicks, { note: "28 dagen" }, "/seo"),
@@ -554,7 +561,7 @@ export function InboxWidget() {
   const c = useDash();
   return (
     <Frame title="Inbox" source="Gesprekken met ongelezen berichten" href="/inbox">
-      {c.unread == null ? <DemoEmpty /> : (
+      {c.unreadState === "loading" ? <Skeleton /> : c.unreadState === "error" ? <Failed status={0} /> : c.unread == null ? <DemoEmpty /> : (
         <div className="dv-big">
           <strong>{fmt(c.unread)}</strong>
           <span>{c.unread === 1 ? "ongelezen gesprek" : "ongelezen gesprekken"}</span>

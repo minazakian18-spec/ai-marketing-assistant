@@ -49,6 +49,7 @@ import {
   type Period,
 } from "./ads-data";
 import "@/app/ads-module.css";
+import { Retry } from "@/components/retry";
 
 // Google Ads as one module with four tabs: Overzicht (with Historie behind a
 // link), Advertentie-ideeën, Campagnes and Optimalisaties. Numbers come from
@@ -116,12 +117,13 @@ function Module() {
       {statusError && (
         <p role="alert" className="ads-connect-error">
           {statusError}{" "}
-          <button type="button" className="rvl-link" onClick={() => void reloadStatus()}>
+          <button type="button" className="rvl-link mb-only" onClick={() => void reloadStatus()}>
             Opnieuw proberen
           </button>
+          <Retry onRetry={reloadStatus} />
         </p>
       )}
-      <div className="workspace-tab-enter" key={tab}>
+      <div className={"workspace-tab-enter" + (statusError && !status && tab !== "ideas" ? " mb-only" : "")} key={tab}>
         {tab === "overview" && (connected ? <Overview data={mainReport} period={main} setPeriod={setMain} /> : <Connect state={state} onLinked={reloadStatus} />)}
         {tab === "overview" && connected && (
           <p className="adx-history-link">

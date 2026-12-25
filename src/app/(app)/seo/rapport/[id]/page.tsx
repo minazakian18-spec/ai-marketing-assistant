@@ -1,5 +1,5 @@
 "use client";
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { CardTable } from "@/components/mobile/card-table";
 import { Printer } from "lucide-react";
 import { CATEGORY_LABEL, CATEGORY_WEIGHT } from "@/lib/seo/checks";
@@ -7,6 +7,7 @@ import type { Category, ScanReport } from "@/lib/seo/types";
 import { analysisCompleteness } from "@/lib/seo/completeness";
 import { TONE_LABEL, dateTime, pathOf, tone } from "@/components/seo/seo-parts";
 import "../../../../seo.css";
+import { Retry } from "@/components/retry";
 
 // Readable SEO report of one completed analysis, made for printing or saving
 // as PDF (browser print dialog).
@@ -19,7 +20,7 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
   const [report, setReport] = useState<ScanReport | null>(null);
   const [completed, setCompleted] = useState<string | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() =>
     fetch("/api/seo/scans/" + id)
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
@@ -27,15 +28,16 @@ export default function SeoReport({ params }: { params: Promise<{ id: string }> 
         if (!d.scan?.report) throw new Error("Deze analyse is nog niet afgerond.");
         setReport(d.scan.report);
         setCompleted(d.scan.completed_at);
+        setError("");
       })
-      .catch((e) => setError(e.message));
-  }, [id]);
+      .catch((e) => setError(e.message)), [id]);
+  useEffect(() => void load(), [load]);
 
   if (error)
     return (
       <div className="seo seo-report">
         <p className="seo-error seo-page-error" role="alert">
-          {error}
+          {error} <Retry onRetry={load} />
         </p>
       </div>
     );

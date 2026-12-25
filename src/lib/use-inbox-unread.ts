@@ -22,14 +22,22 @@ function unreadCount(): Promise<number | null> {
 // Polls once a minute while the tab is visible; the Inbox page pushes fresh
 // counts through a window event. Not shown in demo mode.
 export function useInboxUnread() {
-  const [count, setCount] = useState(0);
+  return useInboxUnreadState().count ?? 0;
+}
+
+/** null while nothing is known yet; `failed` when the last try did not work. */
+export function useInboxUnreadState() {
+  const [count, setCount] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (isBrowserDemo()) return;
     let cancelled = false;
     const load = () => {
       if (document.visibilityState !== "visible") return;
       void unreadCount().then((n) => {
-        if (!cancelled && n !== null) setCount(n);
+        if (cancelled) return;
+        setFailed(n === null);
+        if (n !== null) setCount(n);
       });
     };
     const pushed = (e: Event) => {
@@ -47,5 +55,5 @@ export function useInboxUnread() {
       document.removeEventListener("visibilitychange", load);
     };
   }, []);
-  return count;
+  return { count, failed };
 }

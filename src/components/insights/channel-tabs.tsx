@@ -1,12 +1,13 @@
 "use client";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import type { GoogleReview } from "@/lib/reviews/google";
 import { ReviewStatsView } from "@/components/review/review-stats";
 import { PlatformLogo } from "@/components/platform-logo";
+import { Retry } from "@/components/retry";
 
 // Insights tabs that read one source each. They load only when their tab is
 // open, show measured figures only and explain what is missing otherwise.
@@ -42,22 +43,23 @@ export function AdsInsights() {
   const [state, setState] = useState<"loading" | "disconnected" | "ready" | "error">(() => (lastAnswer("/api/integrations/google_ads/report") ? "ready" : "loading"));
   const [report, setReport] = useState<Report | null>(() => lastAnswer<Report>("/api/integrations/google_ads/report") ?? null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() => {
     if (demo) return;
-    get<{ connected: boolean; status: string; customerId: string | null }>("/api/integrations/google_ads/status")
+    return get<{ connected: boolean; status: string; customerId: string | null }>("/api/integrations/google_ads/status")
       .then((s) => {
         if (!s.connected || s.status !== "connected" || !s.customerId) return setState("disconnected");
         return get<Report>("/api/integrations/google_ads/report").then((r) => (setReport(r), setState("ready")));
       })
       .catch((e) => (setError((e as Error).message), setState("error")));
   }, [demo]);
+  useEffect(() => void load(), [load]);
 
   if (demo) return <Empty m={DEMO} />;
   if (state === "disconnected") return <Empty m={{ title: "Google Ads is niet gekoppeld", text: "Koppel je Google Ads-account en kies een advertentieaccount om kosten, klikken en conversies te zien.", href: "/ads", cta: "Google Ads koppelen" }} />;
   if (state === "error")
     return (
       <p className="ins-error" role="alert">
-        {error}
+        {error} <Retry onRetry={load} />
       </p>
     );
   if (!report)
@@ -117,22 +119,23 @@ export function ReviewInsights() {
   const [state, setState] = useState<"loading" | "disconnected" | "ready" | "error">("loading");
   const [data, setData] = useState<AllReviews | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() => {
     if (demo) return;
-    get<{ connected: boolean }>("/api/integrations/google_business/status")
+    return get<{ connected: boolean }>("/api/integrations/google_business/status")
       .then((s) => {
         if (!s.connected) return setState("disconnected");
         return get<AllReviews>("/api/reviews/all").then((d) => (setData(d), setState("ready")));
       })
       .catch((e) => (setError((e as Error).message), setState("error")));
   }, [demo]);
+  useEffect(() => void load(), [load]);
 
   if (demo) return <Empty m={DEMO} />;
   if (state === "disconnected") return <Empty m={{ title: "Google Bedrijfsprofiel is niet gekoppeld", text: "Koppel je bedrijfsprofiel om je score, reviews en reactietijd te volgen.", href: "/account/integraties", cta: "Koppelen" }} />;
   if (state === "error")
     return (
       <p className="ins-error" role="alert">
-        {error}
+        {error} <Retry onRetry={load} />
       </p>
     );
   if (!data)

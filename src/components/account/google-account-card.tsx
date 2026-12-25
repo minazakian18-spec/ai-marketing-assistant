@@ -8,6 +8,7 @@ import { CheckCircle2, Circle, AlertTriangle, Loader2, RefreshCw } from "lucide-
 import { BrandIcon } from "@/components/brand-icon";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
+import { Loading, Retry } from "@/components/retry";
 
 // One Google account for all of Mafix: one consent screen (minimal scopes),
 // per service a tick and its status, one disconnect that also revokes the
@@ -38,6 +39,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
     const r = await apiFetch("/api/integrations/google/status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De Google-koppeling kon niet worden geladen.");
+    setError("");
     setStatus(d);
   }, [demo]);
   useEffect(() => {
@@ -132,12 +134,12 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
         )}
         {error && (
           <p role="alert" className="int-error int-inline-error">
-            {error}
+            {error} {!status && <Retry onRetry={load} />}
           </p>
         )}
       </div>
       <span className={"int-state is-" + (!status ? "loading" : status.connected ? (needsAttention ? "reconnect" : "connected") : "disconnected")}>
-        {!status ? "Laden…" : status.connected ? (needsAttention ? "Actie vereist" : "Verbonden") : "Niet verbonden"}
+        {!status ? <Loading failed={!!error} /> : status.connected ? (needsAttention ? "Actie vereist" : "Verbonden") : "Niet verbonden"}
       </span>
       {status?.connected ? (
         <button type="button" className="button secondary" aria-expanded={manage} disabled={demo} onClick={() => setManage((m) => !m)}>

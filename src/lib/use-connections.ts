@@ -26,7 +26,7 @@ export function useConnections() {
       if (reset) setView(undefined);
       void connectionsCache.load(draftScope).then(
         (list) => { if (active && request === id) setView({ scope: draftScope, list }); },
-        (error: Error) => { if (active && request === id) setView({ scope: draftScope, error: error.message }); },
+        (error: Error) => { if (active && request === id) setView((v) => ({ scope: draftScope, list: v?.scope === draftScope ? v.list : undefined, error: error.message })); },
       );
     };
     const invalidate = () => refresh(true);

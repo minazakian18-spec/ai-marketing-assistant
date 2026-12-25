@@ -11,6 +11,7 @@ import { DEFAULT_QUERY, filterReviews, isDefaultQuery, type BusinessLocation, ty
 import { LiveReviewCard } from "./live-card";
 import { ReviewStatsView } from "./review-stats";
 import { BulkReply } from "./bulk-reply";
+import { Retry } from "@/components/retry";
 
 type Status = {
   status: string;
@@ -219,11 +220,11 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
   const refresh = useCallback(() => {
     if (isDemo) return;
     void load();
-    get<Status>(STATUS_URL)
-      .then(setStatus)
+    return get<Status>(STATUS_URL)
+      .then((s) => (setStatus(s), setStatusError("")))
       .catch((e) => setStatusError((e as Error).message));
   }, [load, isDemo]);
-  useEffect(() => refresh(), [refresh]);
+  useEffect(() => void refresh(), [refresh]);
   // The server refreshes its copy in the background after answering; ask again
   // a few times (5 s apart) until the copy is fresh.
   useEffect(() => {
@@ -264,7 +265,7 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
   if (statusError)
     return (
       <p role="alert" className="rvl-error rvl-page-error">
-        {statusError}
+        {statusError} <Retry onRetry={refresh} />
       </p>
     );
   if (!status) return <ReviewsSkeleton tab={tab} />;

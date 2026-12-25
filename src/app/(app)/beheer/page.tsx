@@ -10,6 +10,7 @@ import { MediaAdmin } from "@/components/admin/media-admin";
 import { PLANS } from "@/lib/plans";
 import type { AccessState } from "@/lib/access-state";
 import { ACCESS_LABEL, ACCESS_TONE } from "@/components/admin/access-label";
+import { Retry } from "@/components/retry";
 
 // Mafix administration (public.platform_admins only; the server refuses
 // everyone else). Overview first; details of a customer (subscription,
@@ -40,6 +41,7 @@ const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR"
 export default function AdminPage() {
   const [rows, setRows] = useState<Row[] | null>(() => lastAnswer<{ workspaces: Row[] }>("/api/admin/workspaces")?.workspaces ?? null);
   const [error, setError] = useState("");
+  const [denied, setDenied] = useState(false);
   const [diagnostics, setDiagnostics] = useState<{ event: string; at: string }[]>(() => lastAnswer<{ webhookDiagnostics?: { event: string; at: string }[] }>("/api/admin/workspaces")?.webhookDiagnostics || []);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -49,9 +51,11 @@ export default function AdminPage() {
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
       setError(r.status === 403 ? "Deze pagina is alleen voor Mafix-beheerders." : body.error || "Laden is niet gelukt.");
+      setDenied(r.status === 403);
       setRows([]);
       return;
     }
+    setError("");
     setRows(body.workspaces);
     setDiagnostics(body.webhookDiagnostics || []);
   }, []);
@@ -83,7 +87,7 @@ export default function AdminPage() {
     <PageLayout title="Beheer" subtitle="Aanvragen, toegang, abonnementen en facturen op één plek." className="admin-page adm">
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {error} {!denied && <Retry onRetry={load} />}
         </p>
       )}
 

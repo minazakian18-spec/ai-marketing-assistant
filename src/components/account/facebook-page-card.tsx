@@ -5,6 +5,7 @@ import { Clock, Loader2, RefreshCw } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { isBrowserDemo } from "@/lib/demo";
+import { Loading, Retry } from "@/components/retry";
 
 // Facebook Page for Social media: connect via the Meta app (Facebook Login),
 // choose which Page, see the status. Until Meta approved the Page permissions
@@ -55,6 +56,7 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
     const r = await apiFetch("/api/integrations/facebook/status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De Facebook-koppeling kon niet worden geladen.");
+    setError("");
     setStatus(d);
     if (d.status === "selection_required" && openPicker) void loadPages();
   }, [demo, openPicker, loadPages]);
@@ -157,11 +159,11 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
         )}
         {error && (
           <p role="alert" className="int-error int-inline-error">
-            {error}
+            {error} {!status && <Retry onRetry={load} />}
           </p>
         )}
       </div>
-      <span className={"int-state is-" + (st ? st.className : "loading")}>{st ? st.label : "Laden…"}</span>
+      <span className={"int-state is-" + (st ? st.className : "loading")}>{st ? st.label : <Loading failed={!!error} />}</span>
       {s === "connected" ? (
         <button type="button" className="button secondary" aria-expanded={manage} disabled={demo} onClick={() => setManage((m) => !m)}>
           Beheren
