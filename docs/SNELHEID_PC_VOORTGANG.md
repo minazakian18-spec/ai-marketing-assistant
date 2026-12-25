@@ -104,7 +104,7 @@ Na deze meting is het menu nog iets lichter gemaakt. In de laatste drie herhalin
 | Doel (p75) | Uitkomst |
 |---|---|
 | Zichtbare reactie binnen 100 ms | gehaald op de pc (15 ms) en op de telefoon (68 tot 87 ms; als de testcomputer druk is 102 tot 112 ms) |
-| Terug naar een geopende pagina binnen 300 ms | gehaald: pc 45 ms, telefoon 256 ms |
+| Terug naar een geopende pagina binnen 300 ms | gehaald: pc 45 ms, telefoon 256 ms. Eén pagina niet: Kalender vanuit een volle Inbox op een trage telefoon, 511 ms (was 449). Los gemeten vanaf een andere pagina is Kalender wel sneller; de tijd zit in het sluiten van "Meer" boven een lange lijst |
 | Eerste keer openen op de pc binnen 1 seconde | gehaald: 223 ms |
 | Eerste keer openen op 4G binnen 1,5 seconde | gehaald: 468 ms |
 | Verspringen onder 0,1 | gehaald: 0 |
