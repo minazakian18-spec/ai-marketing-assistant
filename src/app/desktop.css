@@ -507,8 +507,7 @@
   }
 
   /* ---------- Instellingen ---------- */
-  /* Abonnement: facturen als een lijst met kolommen, pakketten in twee rijen
-     van drie (per maand boven, per jaar onder). */
+  /* Abonnement: facturen als een lijst met kolommen. */
   #app .main-shell .st-billing .st-channel > span:has(> .bl-invoices) {
     flex: 1;
   }
@@ -532,21 +531,23 @@
   #app .main-shell .st-billing > .button {
     margin-block: 4px 18px;
   }
+  /* Links per maand, rechts per jaar: elk pakket op één regel. */
   #app .main-shell .bl-plans {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template: auto repeat(3, auto) / minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-auto-flow: column;
     gap: 10px;
+    max-width: 640px;
     padding-top: 18px;
     border-top: 1px solid var(--app-border);
   }
   #app .main-shell .bl-plans > .field-note {
     grid-column: 1 / -1;
-    max-width: 90ch;
     margin: 0 0 6px;
   }
   #app .main-shell .bl-plans > .button {
     padding-inline: 8px;
-    font-size: 13px;
+    font-size: 13.5px;
   }
   #app .main-shell .account-panel-body .account-save {
     margin-block: 4px 0;
