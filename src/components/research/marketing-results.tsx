@@ -16,17 +16,31 @@ import type { Brand } from "@/components/brand-icon";
 
 const fmt = (v: number | null) => (v === null ? "—" : v.toLocaleString("nl-NL", { maximumFractionDigits: 1 }));
 
-function Change({ value, previous }: { value: number | null; previous: number | null }) {
+function Change({ value, previous, lowerIsBetter }: { value: number | null; previous: number | null; lowerIsBetter?: boolean }) {
   const c = change({ label: "", value, previous });
   if (!c.direction) return <small className="ins-chg">geen vergelijking</small>;
   const Icon = c.direction === "up" ? ArrowUpRight : c.direction === "down" ? ArrowDownRight : Minus;
-  return (
-    <small className={"ins-chg is-" + c.direction}>
+  const plain = (
+    <small className={"ins-chg is-" + c.direction + (lowerIsBetter ? " mb-only" : "")}>
       <Icon size={13} aria-hidden="true" />
       {c.pct === null ? "nieuw" : (c.pct > 0 ? "+" : "") + c.pct + "%"} <span>(was {fmt(previous)})</span>
     </small>
   );
+  if (!lowerIsBetter) return plain;
+  // A lower position in Google is better: say so instead of an arrow down.
+  const better = c.direction === "down";
+  return (
+    <>
+      {plain}
+      <small className={"ins-chg mb-hide is-" + (c.direction === "same" ? "same" : better ? "up" : "down")}>
+        {c.direction === "same" ? "gelijk" : better ? "beter" : "minder goed"} <span>(was {fmt(previous)})</span>
+      </small>
+    </>
+  );
 }
+
+/** Desktop: the link says where it goes. */
+const MODULE_LINK: Record<string, string> = { "/seo": "Naar SEO", "/reviews": "Naar Reviews", "/email": "Naar E-mail", "/social": "Naar Social media", "/ads": "Naar Google Ads", "/calendar": "Naar de kalender", "/studio": "Naar Content Studio", "/inzichten": "Naar Website" };
 
 /** Measured blocks from /api/insights, loaded once per Insights page. */
 export function useInsightBlocks() {
@@ -138,7 +152,7 @@ export function ResultBlocks({ blocks, error, generatedAt, only, title = "Market
                         <div key={m.label}>
                           <dt>{m.label}</dt>
                           <dd>{fmt(m.value)}</dd>
-                          {m.previous !== null && <Change value={m.value} previous={m.previous} />}
+                          {m.previous !== null && <Change value={m.value} previous={m.previous} lowerIsBetter={/positie/i.test(m.label)} />}
                         </div>
                       ))}
                     </dl>
@@ -153,7 +167,7 @@ export function ResultBlocks({ blocks, error, generatedAt, only, title = "Market
                   <p className="ins-reason">{b.reason}</p>
                 )}
                 <Link href={b.href} className="text-link">
-                  {b.available ? "Naar de module" : "Oplossen"} <ArrowRight size={13} aria-hidden="true" />
+                  {b.available ? <><span className="mb-only">Naar de module</span><span className="mb-hide">{MODULE_LINK[b.href.split("?")[0]] || "Bekijken"}</span></> : "Oplossen"} <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </article>
             ))}

@@ -255,7 +255,7 @@ function Workspace() {
         ) : tab === "assist" ? (
           <>
             <div className="channel-assist-intro">
-              <p>
+              <p className={settings.mode === "assist" ? "mb-only" : undefined}>
                 AI doet alleen iets wanneer jij een opdracht geeft. Automatische
                 instellingen vind je bij Auto Create.
               </p>

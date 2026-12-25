@@ -233,7 +233,6 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
               <>
                 <h2>
                   Hallo{firstName ? " " + firstName : ""}
-                  <span className="mb-hide"> 👋</span>
                 </h2>
                 <p>Waar kan ik je vandaag mee helpen?</p>
                 <div className="mx-agent-chips">

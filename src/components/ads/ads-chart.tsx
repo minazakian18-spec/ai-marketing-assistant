@@ -51,7 +51,7 @@ export function ColumnChart({ points, format, axisFormat, height = 240, label }:
   // A few x labels: first, middle, last (never one per column).
   const labelAt = new Set(points.length <= 6 ? points.map((_, i) => i) : [0, Math.floor((points.length - 1) / 2), points.length - 1]);
   // On a phone only the first and last label, so they never lie on each other.
-  const few = mobile && points.length > 2 && width < 420;
+  const few = points.length > 2 && width < (mobile ? 420 : 560);
   if (few) for (let i = 1; i < points.length - 1; i++) labelAt.delete(i);
   const atEdge = few || points.length > 6;
   const a = active !== null ? points[active] : null;

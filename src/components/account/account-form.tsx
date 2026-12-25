@@ -44,6 +44,17 @@ export function AccountForm() {
       setLoadingPhoto(false);
     }
   }
+  const saveRow = (
+    <>
+      <p role="status" className="success-message">
+        {message}
+      </p>
+      <button disabled={loadingPhoto} className="button primary">
+        <Save size={17} />
+        {loadingPhoto ? "Foto laden…" : "Gegevens opslaan"}
+      </button>
+    </>
+  );
   return (
     <>
       <SubpageHeader title="Account en profiel" subtitle="Je naam, foto en contactgegevens in Mafix." />
@@ -124,6 +135,8 @@ export function AccountForm() {
                 </label>
               ))}
             </div>
+            {/* On a computer the button is with the fields it saves; on a phone it is at the end. */}
+            <div className="account-save mb-hide">{saveRow}</div>
           </div>
         </section>
         <section className="panel account-panel" aria-labelledby="theme-title">
@@ -145,15 +158,7 @@ export function AccountForm() {
           </span>
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
-        <div className="account-save">
-          <p role="status" className="success-message">
-            {message}
-          </p>
-          <button disabled={loadingPhoto} className="button primary">
-            <Save size={17} />
-            {loadingPhoto ? "Foto laden…" : "Gegevens opslaan"}
-          </button>
-        </div>
+        <div className="account-save mb-only">{saveRow}</div>
       </form>
     </>
   );

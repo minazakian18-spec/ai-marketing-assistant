@@ -1,0 +1,650 @@
+/* Mafix op de computer. Alles staat achter 1024 pixels: de telefoon en tablet
+   houden hun eigen opmaak (mobile.css). Volgorde: eerst regels die overal
+   gelden, daarna per scherm. */
+@media (min-width: 1024px) {
+  /* ---------- Overal ---------- */
+  /* De algemene formulierregel geeft elk veld ruimte boven en onder. In een
+     balk met knoppen staat het veld daardoor scheef. */
+  #app :is(.page-header-actions, .st2-head, .rvl-filterbar, .rvl-toolbar, .ads-range, .ads-head-actions, .adx-sort, .adx-tablebar, .sx-toolbar, .cs-quick, .lb-tools, .adm-filters, .ct-toolbar, .seo-sitebar, .cal-bar) :is(input, select) {
+    margin: 0;
+  }
+  /* Opsommingen zonder teken stonden los ingesprongen. */
+  #app .main-shell :is(.page-body, .seo-report) ul:not([class]):not(:has(> li > :is(a, button, label, div, svg))),
+  #app .main-shell .si-why {
+    list-style: disc;
+  }
+  /* Cijferstroken: rechte vakken met een dunne lijn ertussen. */
+  #app .main-shell :is(.channel-kpis > *, .adx-kpis > div, .ga-stats > div) {
+    border-radius: 0;
+  }
+  #app .main-shell :is(.channel-kpis, .adx-kpis, .ga-stats) {
+    overflow: hidden;
+  }
+  /* Tabellen: getallen en hun kop staan rechts onder elkaar. */
+  #app .main-shell .ads-live-table thead th:not(:first-child, :nth-child(2)),
+  #app .main-shell .ads-live-table thead th.is-num {
+    text-align: right;
+  }
+
+  /* ---------- Dashboard ---------- */
+  #app .main-shell .dv-cell .dv-list,
+  #app .main-shell .dv-cell .dv-list li {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .main-shell .dv-cell .dv-list a > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #app .main-shell .channel-kpis > .panel {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #app .main-shell .channel-kpis > .panel + .panel {
+    border-left: 1px solid var(--app-line);
+  }
+  /* Losse grote cijfers: gewone cijfers, geen brede tabelcijfers. */
+  #app .main-shell :is(.channel-kpis, .motion-kpis, .rvs-kpis, .seo-kpis, .ins-kpis, .ads-kpis-live, .metric-group, .ov-grid, .ga-stats, .si-kpis, .adm-stats, .ins-block) :is(strong, dd) {
+    font-variant-numeric: normal;
+  }
+
+  /* ---------- Contacten: vaste koppen, smalle kolommen ---------- */
+  #app .main-shell .ct-scroll {
+    max-height: max(360px, calc(100dvh - 384px));
+    overflow: auto;
+    overscroll-behavior-x: contain;
+  }
+  #app .main-shell .ct-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--card, #fff);
+    box-shadow: inset 0 -1px 0 var(--app-border);
+  }
+  #app .main-shell .ct-table :is(th, td):not(.ct-check-col, .ct-menu-col) {
+    padding-inline: 7px;
+  }
+  #app .main-shell .ct-table .ct-name-btn {
+    max-width: 172px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #app .main-shell .ct-table td.ct-email {
+    max-width: 164px;
+  }
+  #app .main-shell .ct-table tbody td:nth-child(6) {
+    max-width: 106px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* Het menu met acties blijft altijd rechts in beeld. */
+  #app .main-shell .ct-table .ct-menu-col {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--card, #fff);
+  }
+  /* Schuift de tabel opzij, dan blijft de naam staan. */
+  #app .main-shell .ct-table .ct-check-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--card, #fff);
+  }
+  #app .main-shell .ct-table :is(td.ct-name, thead th:nth-child(2)) {
+    position: sticky;
+    left: 32px;
+    z-index: 1;
+    background: var(--card, #fff);
+  }
+  #app .main-shell .ct-table thead :is(.ct-check-col, .ct-menu-col, th:nth-child(2)) {
+    z-index: 3;
+  }
+  #app .main-shell .ct-table .ct-tags {
+    flex-wrap: nowrap;
+  }
+  #app .main-shell .ct-table tbody td {
+    padding-block: 6px;
+  }
+
+  @media (min-width: 1600px) {
+    #app .main-shell .ct-table .ct-name-btn,
+    #app .main-shell .ct-table :is(td.ct-email, tbody td:nth-child(6)) {
+      max-width: 260px;
+    }
+  }
+
+  /* ---------- Kalender: past in beeld, zonder dat de pagina schuift ---------- */
+  #app .cal-page .cal-shell {
+    height: max(540px, calc(100dvh - 206px));
+    min-height: 0;
+  }
+  #app .cal-page :is(.cal-sidebar, .cal-main) {
+    min-height: 0;
+  }
+  #app .cal-page .cal-sidebar h2 {
+    font-size: 13px !important;
+  }
+  #app .cal-page .mini-month-day:not(.is-today) {
+    background: none;
+  }
+  #app .cal-page .mini-month-day:not(.is-today):hover {
+    background: var(--app-hover);
+  }
+  #app .cal-page .cal-filterbar {
+    padding-block: 7px;
+  }
+  #app .cal-page .cal-legend-chip {
+    padding-inline: 7px;
+  }
+  #app .cal-page .cal-view {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  #app .cal-page .cal-view > .mg {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+  #app .cal-page .mg-weekdays {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--card, #fff);
+  }
+  #app .cal-page .mg-cells {
+    flex: 1;
+    grid-auto-rows: auto;
+    align-content: stretch;
+  }
+  #app .cal-page .mg-cell {
+    min-height: 72px;
+  }
+  #app .cal-page .cal-view > .tg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #app .cal-page .cal-view .tg-body {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  #app .cal-page .cal-foot {
+    padding-block: 6px 8px;
+  }
+
+  /* ---------- Inbox: lijst en gesprek ook op 1024 naast elkaar ---------- */
+  @container inbox (min-width: 680px) and (max-width: 763.98px) {
+    #app .main-shell .ib-layout {
+      grid-template-columns: 286px minmax(0, 1fr);
+    }
+    #app .main-shell .ib-rail {
+      grid-column: 1 / -1;
+    }
+    #app .main-shell .ib-list {
+      grid-row: 2;
+      grid-column: 1;
+    }
+    #app .main-shell .ib-thread {
+      grid-row: 2;
+      grid-column: 2;
+    }
+    #app .main-shell .ib[data-view="list"] .ib-thread,
+    #app .main-shell .ib[data-view="thread"] .ib-thread {
+      display: flex;
+    }
+    #app .main-shell .ib[data-view="thread"] .ib-rail {
+      display: flex;
+    }
+    #app .main-shell .ib[data-view="thread"] .ib-list {
+      display: flex;
+    }
+    #app .main-shell .ib-list {
+      border-right: 1px solid var(--app-border);
+    }
+    #app .main-shell .ib-back {
+      display: none;
+    }
+    #app .main-shell .ib[data-empty="yes"] .ib-list {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+    #app .main-shell .ib[data-empty="yes"] .ib-thread {
+      display: none;
+    }
+    #app .main-shell .ib[data-details="open"] .ib-thread:not(.ib-thread-empty) {
+      visibility: visible;
+    }
+    #app .main-shell .ib-context {
+      grid-row: 2;
+      grid-column: 2;
+      width: min(340px, 100%);
+    }
+  }
+
+  /* ---------- Bibliotheek ---------- */
+  #app .main-shell .lb-tools {
+    align-items: center;
+  }
+  #app .main-shell .lb-search input {
+    height: 34px;
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #app .main-shell .lb-card-body > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  #app .main-shell .lb-card-body > .ui-menu {
+    flex: none;
+  }
+  #app .main-shell .lb-storage {
+    display: grid;
+    grid-template-columns: auto minmax(160px, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding-block: 10px;
+  }
+  #app .main-shell .lb-storage > * {
+    margin: 0;
+  }
+  #app .main-shell .lb-storage-head > span {
+    display: none;
+  }
+
+  /* ---------- Beheer ---------- */
+  #app .main-shell .adm-list-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #app .main-shell .adm-filters {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  #app .main-shell .adm-filters select {
+    width: 190px;
+  }
+  #app .main-shell .adm-search {
+    width: 260px;
+  }
+  #app .main-shell .adm-search input {
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* Gelijke kolommen op elke regel, hoe lang de status ook is. */
+  #app .main-shell .adm-customers li > button {
+    grid-template-columns: 40px minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr) 18px;
+  }
+  #app .main-shell .adm-badges {
+    justify-content: flex-end;
+  }
+  #app .main-shell .admin-row small {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  #app .main-shell .admin-actions > .button:not(.primary, .secondary, .danger, .danger-text) {
+    border: 1px solid var(--app-border-strong);
+  }
+
+  #app .main-shell .adm-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* ---------- Vraag Mafix ---------- */
+  #app .main-shell .mx-recents ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .main-shell .mx-recents li > button > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #app .main-shell .mx-recents-new {
+    flex: none;
+  }
+
+  /* ---------- SEO ---------- */
+  #app .main-shell .seo-cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app .main-shell .seo-cat-label {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  #app .main-shell .seo-tabs {
+    margin-bottom: 0;
+  }
+  #app .main-shell .seo-note {
+    margin-block: 10px 12px;
+  }
+  #app .main-shell .seo-steps,
+  #app .main-shell .seo-report ol:not([class]) {
+    list-style: decimal;
+  }
+  #app .main-shell .seo-report table :is(th, td) {
+    vertical-align: middle;
+  }
+
+  /* ---------- Inzichten ---------- */
+  #app .main-shell .page-body.ins > .workspace-tab-enter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  #app .main-shell .ga-pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .main-shell .ga-pages li > :first-child {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #app .main-shell .ins-blocks:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .main-shell .ins-blocks:has(> :only-child) dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .main-shell .ins-section + .ins-section {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  /* Acht cijfers: twee rijen van vier, met een lijn ertussen. */
+  #app .main-shell .ins-kpis:has(> :nth-child(7)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .main-shell .ins-kpis:has(> :nth-child(7)) > :nth-child(4n + 1) {
+    border-left: 0;
+  }
+  #app .main-shell .ins-kpis:has(> :nth-child(7)) > :nth-child(n + 5) {
+    border-top: 1px solid var(--app-line);
+  }
+  #app .main-shell .ins-actions small {
+    font-size: 12.5px;
+  }
+
+  /* ---------- Reviews: alle filters op één regel ---------- */
+  #app .main-shell .rvl-filterbar .rvl-select select {
+    width: auto;
+    max-width: 172px;
+    padding-inline: 8px 4px;
+    field-sizing: content;
+    font-size: 13px;
+  }
+  #app .main-shell .rvl-quick {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  #app .main-shell .rvl-filterbar {
+    gap: 6px;
+  }
+  #app .main-shell .rvl-trend {
+    gap: 28px;
+  }
+  #app .main-shell .rvl-trend small {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  /* Tekst van een review: goed leesbare regels op een breed scherm. */
+  #app .main-shell .rvl-card :is(.rvl-text, .rvl-draft p, .rvl-reply p) {
+    max-width: 88ch;
+  }
+
+  /* ---------- Google Ads ---------- */
+  #app .main-shell .ads-section-head {
+    align-items: flex-start;
+  }
+  #app .main-shell .ads-section-head > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  #app .main-shell .ads-head-actions {
+    flex: none;
+    align-items: center;
+  }
+
+  /* ---------- E-mail en post: de stappen op pc-maat ---------- */
+  #app .main-shell :is(.pw-next, .pw-back, .pw-secondary) {
+    min-height: 40px;
+    height: 40px;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  #app .main-shell .pw-link {
+    font-size: 14px;
+  }
+  #app .main-shell .pw-chip {
+    min-height: 34px;
+    padding-block: 5px;
+    font-size: 13.5px;
+  }
+  #app .main-shell .ew-send .pw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  #app .main-shell .ew-send .pw-actions > .pw-next {
+    order: 5;
+    flex: none;
+    min-width: 170px;
+    margin-left: auto;
+  }
+  #app .main-shell .ew-send .pw-schedule {
+    grid-template-columns: 240px auto;
+    align-items: end;
+  }
+  #app .main-shell .ew-send .pw-schedule input {
+    margin: 0;
+    height: 40px;
+  }
+  #app .main-shell .ew-send .ew-suggest {
+    order: 6;
+    flex-basis: 100%;
+  }
+  #app .main-shell .ew-send .pw-link {
+    order: 4;
+  }
+
+  /* ---------- Post maken ---------- */
+  #app .main-shell .cs-goals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .main-shell .cs-kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app .main-shell .pw-advanced-top {
+    max-width: none;
+    margin: 0 0 12px;
+  }
+  #app .main-shell .cs-studio > .ig-pubbar {
+    margin: 12px 24px 0;
+  }
+
+  #app .main-shell .cs-grid-ig textarea.cs-caption,
+  #app .main-shell .cs-grid .cs-body {
+    min-height: 180px;
+  }
+
+  /* ---------- Alle content ---------- */
+  #app .main-shell .st2-step + .st2-step {
+    margin-top: 12px;
+  }
+  #app .main-shell .page-body.sx > .ws-tabs {
+    margin-bottom: 0;
+  }
+  #app .main-shell .sx-toolbar {
+    align-items: center;
+  }
+
+  /* ---------- Brand Hub ---------- */
+  #app .main-shell .bh-actions {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  /* ---------- Instellingen ---------- */
+  /* Abonnement: facturen als een lijst met kolommen, pakketten in twee rijen
+     van drie (per maand boven, per jaar onder). */
+  #app .main-shell .st-billing .st-channel > span:has(> .bl-invoices) {
+    flex: 1;
+  }
+  #app .main-shell .bl-invoices {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 6px;
+  }
+  #app .main-shell .bl-invoices li {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  #app .main-shell .bl-invoices li:last-child {
+    border-bottom: 0;
+  }
+  #app .main-shell .st-billing > .button {
+    margin-block: 4px 18px;
+  }
+  #app .main-shell .bl-plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--app-border);
+  }
+  #app .main-shell .bl-plans > .field-note {
+    grid-column: 1 / -1;
+    max-width: 90ch;
+    margin: 0 0 6px;
+  }
+  #app .main-shell .bl-plans > .button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #app .main-shell .account-panel-body .account-save {
+    margin-block: 4px 0;
+  }
+  #app .main-shell .st-confirm {
+    display: block;
+  }
+  #app .main-shell .st-confirm input {
+    display: block;
+  }
+
+  #app .main-shell .st-link {
+    padding-block: 7px;
+  }
+  #app .main-shell .st-link small {
+    display: none;
+  }
+}
+
+/* Smal computerscherm: de instellingen houden hun menu links. */
+@media (min-width: 1024px) and (max-width: 1050px) {
+  #app .main-shell .st {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 24px;
+  }
+  #app .main-shell .st-nav {
+    position: sticky;
+    display: block;
+    overflow: visible;
+    padding: 8px 12px 16px 0;
+    border-right: 1px solid var(--app-border);
+    border-bottom: 0;
+  }
+  #app .main-shell .st-group {
+    display: block;
+  }
+  #app .main-shell .st-group + .st-group {
+    margin-top: 26px;
+  }
+  #app .main-shell .st-group-label {
+    display: block;
+  }
+  #app .main-shell .st-logout {
+    display: flex;
+  }
+  #app .main-shell .st-link {
+    white-space: normal;
+  }
+}
+@media (min-width: 1051px) and (max-width: 1239px) {
+  #app .main-shell .st {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* Smal computerscherm: twee nette rijen van drie cijfers op het dashboard. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  #app .main-shell .dv-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Smal computerscherm: het zijpaneel van de kalender schuift erover, zodat de
+   dagen breed genoeg zijn om titels te lezen. */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  #app .cal-page .cal-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .cal-page .cal-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70;
+    width: 290px;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+  #app .cal-page .cal-shell[data-panel="open"] .cal-sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: 8px 0 32px rgba(20, 18, 30, 0.12);
+    transition: transform 0.2s ease, visibility 0s;
+  }
+  #app .cal-page .cal-sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 69;
+    background: rgba(20, 18, 30, 0.2);
+  }
+  #app .cal-page :is(.cal-sidebar-close, .cal-sidebar-open) {
+    display: inline-grid;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  #app .cal-page .cal-sidebar {
+    transition: none !important;
+  }
+}

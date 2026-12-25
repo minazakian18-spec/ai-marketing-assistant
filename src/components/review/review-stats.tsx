@@ -82,7 +82,8 @@ export function ReviewStatsView({ reviews, googleAverage, googleTotal, complete 
                   <span className="sr-only">
                     {m.count} reviews{m.average !== null ? `, gemiddeld ${m.average}` : ""}
                   </span>
-                  <small aria-hidden="true">{m.count ? `${m.count} · ${m.average ?? "—"}★` : "0"}</small>
+                  <small aria-hidden="true" className="mb-only">{m.count ? `${m.count} · ${m.average ?? "—"}★` : "0"}</small>
+                  <small aria-hidden="true" className="mb-hide">{m.count ? `${m.count} ${m.count === 1 ? "review" : "reviews"} · ${m.average === null ? "—" : nl(m.average)} ★` : "geen"}</small>
                 </div>
               ))}
             </div>

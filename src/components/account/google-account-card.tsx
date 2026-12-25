@@ -103,7 +103,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
                   <span>
                     <strong>{s.label}</strong> <small>{s.purpose}</small>
                   </span>
-                  <span className="int-google-state">{LABEL[s.status] || s.status}</span>
+                  <span className={"int-google-state" + (["reconnect_required", "permission_missing"].includes(s.status) ? " mb-only" : "")}>{LABEL[s.status] || s.status}</span>
                   {s.status === "selection_required" || s.status === "api_access_required" ? (
                     <Link href={s.href} className="text-link">
                       {s.status === "selection_required" ? "Locatie kiezen" : "Bekijken"}

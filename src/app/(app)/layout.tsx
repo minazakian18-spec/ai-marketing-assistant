@@ -27,6 +27,7 @@ import "../mobile-pages.css";
 import "../loading.css";
 import "../app-theme.css";
 import "../mafix-theme.css";
+import "../desktop.css";
 import { START_SCRIPT } from "@/lib/api-cache";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
