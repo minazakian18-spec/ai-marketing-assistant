@@ -23,6 +23,116 @@ Alleen tijden en groottes uit de logboeken van Supabase, geen klantgegevens. De 
 | Eén klein verzoek van de app, zoals "aantal ongelezen" | 6 stappen na elkaar, samen ongeveer 350 tot 620 ms: 2 keer login, lidmaatschap, werkruimte, koppeling, telling |
 | Grootste werkruimte | 1,53 miljoen tekens, waarvan 1,50 miljoen merkfoto's als tekst |
 
+## Deel A: snelheid
+
+### Zo is er gemeten
+
+- Een echte productieversie met een echte database en inlogdienst op de testcomputer, gevuld met verzonnen gegevens (`tests/snelheid`). Vaste wachttijden: logincontrole 80 ms, elke databasevraag 70 ms. Dat past bij wat de logboeken van de echte omgeving laten zien.
+- De test klikt in het menu van pagina naar pagina, 10 rondes per pagina. Op de pc staat de muis eerst 80 ms op de knop, zoals bij een mens. Telefoon: 4G en een vier keer tragere processor.
+- "Klaar" = alles op de pagina staat er en laadt niet meer. In de tabellen staat steeds mediaan / p75 in milliseconden (p75: drie van de vier keer is het sneller).
+- Oud (`main` `3034a87`) en nieuw zijn op dezelfde computer met dezelfde gegevens gemeten.
+- **De echte site is niet gemeten**: daarvoor moet de eigenaar zelf inloggen.
+
+### Waar de tijd bleef (oude versie, pc, gemiddelde wissel)
+
+| Deel | Tijd | Wat er gebeurde |
+|---|---|---|
+| Server en logincontrole voor de lege pagina | ongeveer 160 ms | twee keer dezelfde logincontrole na elkaar; tot die tijd gebeurde er niets op het scherm |
+| Logincontrole, lidmaatschap en werkruimte per verzoek | ongeveer 300 ms | vier stappen na elkaar, bij elk verzoek opnieuw |
+| Eigen vragen van de pagina | 70 tot 700 ms | vaak na elkaar, en pas na het openen |
+| Browser | 10 tot 40 ms op de pc, 100 tot 400 ms op de telefoon | tekenen |
+| Netwerk | bijna niets op de pc, ongeveer 75 ms per verzoek op 4G | |
+
+### Pc: voor en na
+
+| Pagina | Eerste keer: was | nu | Terugkeren: was | nu | Verzoeken eerste keer: was | nu |
+|---|---|---|---|---|---|---|
+| Dashboard | — | — | 591 / 605 | 45 / 49 | — | — |
+| Inbox | 808 / 835 | 225 / 236 | 712 / 719 | 38 / 40 | 1 | 1 |
+| Contacten | 223 / 232 | 49 / 55 | 135 / 141 | 45 / 55 | 0 | 0 |
+| Content Studio | 198 / 210 | 30 / 32 | 113 / 116 | 30 / 30 | 0 | 0 |
+| Social media | 1111 / 1136 | 236 / 269 | 1021 / 1038 | 64 / 73 | 2 | 2 |
+| E-mail | 247 / 265 | 63 / 84 | 141 / 151 | 59 / 62 | 0 | 0 |
+| Kalender | 767 / 794 | 142 / 148 | 663 / 670 | 50 / 56 | 1 | 1 |
+| Reviews | 708 / 711 | 148 / 155 | 123 / 137 | 33 / 33 | 3 | 4 |
+| Google Ads | 695 / 703 | 149 / 153 | 603 / 618 | 31 / 32 | 2 | 2 |
+| SEO | 769 / 787 | 217 / 221 | 684 / 686 | 31 / 32 | 3 | 3 |
+| Inzichten | 792 / 833 | 229 / 236 | 704 / 715 | 31 / 33 | 1 | 1 |
+| Brand Hub | 217 / 227 | 39 / 41 | 122 / 126 | 33 / 40 | 0 | 0 |
+| Bibliotheek | 910 / 932 | 223 / 242 | 837 / 852 | 43 / 52 | 1 | 1 |
+| Integraties | 734 / 739 | 210 / 343 | 634 / 651 | 31 / 32 | 5 | 5 |
+| Instellingen | 193 / 203 | 31 / 32 | 118 / 120 | 30 / 32 | 0 | 0 |
+| Vraag Mafix | 184 / 189 | 29 / 33 | 116 / 118 | 32 / 32 | 1 | 1 |
+| Beheer | 1445 / 1479 | 390 / 415 | 1355 / 1364 | 33 / 35 | 4 | 4 |
+| **Alles** | **710 / 808** | **148 / 223** | **605 / 706** | **33 / 45** | | |
+| Zichtbare reactie | 206 / 232 | 14 / 15 | 125 / 142 | 14 / 15 | | |
+| Reactie op tikken (INP) | 16 / 16 | 16 / 16 | 16 / 16 | 16 / 16 | | |
+| Grootste verspringing | 0.186 | 0 | 0.186 | 0 | | |
+| Mafix opstarten | 1633 / 1710 | 309 / 350 | | | | |
+
+### Telefoon (4G): voor en na
+
+| Pagina | Eerste keer: was | nu | Terugkeren: was | nu | Verzoeken eerste keer: was | nu |
+|---|---|---|---|---|---|---|
+| Dashboard | — | — | 1154 / 1305 | 246 / 283 | — | — |
+| Inbox | 1397 / 1434 | 424 / 443 | 1020 / 1041 | 199 / 269 | 1 | 1 |
+| Contacten | 635 / 761 | 269 / 309 | 432 / 459 | 231 / 245 | 1 | 0 |
+| Content Studio | 543 / 563 | 136 / 189 | 269 / 283 | 115 / 134 | 0 | 0 |
+| Social media | 1674 / 1741 | 416 / 467 | 1312 / 1357 | 264 / 278 | 3 | 2 |
+| E-mail | 848 / 896 | 346 / 359 | 459 / 497 | 255 / 279 | 1 | 0 |
+| Kalender | 881 / 1076 | 390 / 468 | 426 / 449 | 359 / 511 | 2 | 1 |
+| Reviews | 1155 / 1238 | 311 / 322 | 301 / 329 | 138 / 151 | 3 | 4 |
+| Google Ads | 1106 / 1117 | 315 / 329 | 836 / 865 | 155 / 204 | 3 | 2 |
+| SEO | 1248 / 1311 | 383 / 396 | 883 / 897 | 156 / 173 | 4 | 3 |
+| Inzichten | 1323 / 1360 | 439 / 480 | 960 / 997 | 203 / 216 | 2 | 1 |
+| Brand Hub | 652 / 668 | 249 / 295 | 392 / 424 | 220 / 236 | 1 | 0 |
+| Bibliotheek | 1443 / 1509 | 492 / 522 | 1195 / 1204 | 263 / 279 | 2 | 1 |
+| Integraties | 1173 / 1191 | 548 / 559 | 924 / 945 | 195 / 218 | 6 | 5 |
+| Instellingen | 559 / 592 | 187 / 218 | 302 / 309 | 196 / 214 | 1 | 0 |
+| Vraag Mafix | 479 / 516 | 150 / 173 | 277 / 289 | 112 / 130 | 1 | 1 |
+| Beheer | 2024 / 2051 | 838 / 876 | 1643 / 1663 | 212 / 235 | 5 | 4 |
+| **Alles** | **1112 / 1392** | **359 / 468** | **836 / 1041** | **212 / 256** | | |
+| Zichtbare reactie | 647 / 792 | 74 / 102 | 330 / 448 | 73 / 102 | | |
+| Reactie op tikken (INP) | 136 / 152 | 96 / 112 | 128 / 152 | 96 / 112 | | |
+| Grootste verspringing | 0.568 | 0 | 0.568 | 0 | | |
+| Mafix opstarten | 3496 / 3533 | 827 / 881 | | | | |
+
+Na deze meting is het menu nog iets lichter gemaakt. In de laatste drie herhalingen van de blijvende test was de zichtbare reactie op de telefoon 68, 83 en 87 ms (p75).
+
+### Doelen
+
+| Doel (p75) | Uitkomst |
+|---|---|
+| Zichtbare reactie binnen 100 ms | gehaald op de pc (15 ms) en op de telefoon (68 tot 87 ms; als de testcomputer druk is 102 tot 112 ms) |
+| Terug naar een geopende pagina binnen 300 ms | gehaald: pc 45 ms, telefoon 256 ms |
+| Eerste keer openen op de pc binnen 1 seconde | gehaald: 223 ms |
+| Eerste keer openen op 4G binnen 1,5 seconde | gehaald: 468 ms |
+| Verspringen onder 0,1 | gehaald: 0 |
+| Reactie op tikken onder 200 ms | gehaald: pc 16 ms, telefoon 112 ms. Alleen Kalender kiezen vanuit een volle Inbox kost op een trage telefoon 224 tot 256 ms |
+
+### Wat er is veranderd
+
+1. **Meteen reactie:** de gekozen knop kleurt direct en na een oogwenk staat er een laadscherm in de vorm van de nieuwe pagina.
+2. **Vooraf laden:** na het opstarten haalt Mafix rustig de lege pagina's op. Wijs je een menuknop aan, dan worden de gegevens van die pagina alvast gehaald. Niet bij databesparing of een heel trage verbinding.
+3. **Terugkeren:** wat al bekend is, staat er meteen; daarna wordt het op de achtergrond ververst (`src/lib/api-cache.ts`). Dit staat alleen in het geheugen van dat ene tabblad, is gekoppeld aan persoon en werkruimte, en wordt gewist bij uitloggen, wisselen van werkruimte en ingetrokken toegang.
+4. **Server:** de controles zijn dezelfde, maar lopen naast elkaar en in minder vragen. Elke API vraagt nog altijd aan Supabase of de sessie geldig is. Alleen voor het openen van een lege pagina wordt het toegangsbewijs ter plekke gecontroleerd.
+5. **Opstarten:** de merkfoto's (tot 1,5 miljoen tekens) komen na de rest, en alleen als ze nodig zijn.
+6. **Lichter:** lange lijsten tekenen alleen wat in beeld is, Kalender en Brand Hub tekenen niet meer eerst een ander scherm, en de regels voor de thema's kosten de browser minder.
+7. **Niet veranderd:** CSS-bestanden samenvoegen of weghalen, en vensters apart laden. Uit de meting bleek dat ze bijna geen tijd kosten.
+
+### Fout gevonden en opgelost tijdens het testen
+
+- Als de sleutels voor de logincontrole even niet te lezen waren, kon de browser blijven springen tussen inloggen en dashboard. Beide sloten gebruiken nu dezelfde controle.
+
+### Blijvende tests
+
+`npm run test:snelheid` (zie `tests/snelheid/LEESMIJ.md`): 9 tests voor veiligheid, 4 voor wisselen en 2 voor de doelen. De telefoonversie en marketingsite zijn vergeleken met `main`: 146 van 146 gelijk (`specs/gelijk`; in de app mag een regel door afronding één beeldpunt verschuiven).
+
+## Voorstellen voor de eigenaar
+
+- **Merkfoto's naar de Bibliotheek.** Ze staan nu als tekst in de werkruimte. Dat maakt opstarten en opslaan zwaarder. Nu opgevangen door ze later te laden; verplaatsen is de echte oplossing en verandert opgeslagen gegevens, dus niet gedaan.
+- **Database dichter bij de server.** De server staat in Duitsland, de database in Ierland. Elke vraag reist heen en weer. Niets aan veranderd.
+
 ## Volgende stap
 
-Meetopstelling bouwen (echte server met een nagebootste database).
+Deel B: de pc-versie.

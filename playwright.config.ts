@@ -14,7 +14,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { browserName: "chromium", baseURL: "http://localhost:3131" } },
     // WebKit is de motor van Safari. Die heeft https nodig (zie https.ts).
-    { name: "webkit", testIgnore: /computer|snelheid/, use: { browserName: "webkit", baseURL: "https://localhost:3441", userAgent: devices["iPhone 14"].userAgent } },
+    { name: "webkit", testIgnore: /gelijk|snelheid/, use: { browserName: "webkit", baseURL: "https://localhost:3441", userAgent: devices["iPhone 14"].userAgent } },
   ],
   webServer: [
     { command: "npx next start -p 3131", url: "http://localhost:3131/login", reuseExistingServer: true, timeout: 60_000 },

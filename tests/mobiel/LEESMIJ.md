@@ -21,12 +21,12 @@ Heb je nog geen testbrowsers, installeer die dan één keer met `npx playwright 
 | `specs/terugknop` | de terugknop bij menu's, vensters, stappen en formulieren met getypte tekst |
 | `specs/toegankelijk` | WCAG A en AA met axe |
 | `specs/snelheid` | traag netwerk en trage processor (alleen Chromium) |
-| `specs/computer` | computerversie en marketingsite zijn gelijk aan een andere versie |
+| `specs/gelijk` | telefoonversie en marketingsite zijn gelijk aan een andere versie |
 
-De vergelijking van de computerversie draait alleen als je een tweede versie start, bijvoorbeeld `main` in een eigen map op poort 3132:
+De vergelijking draait alleen als je een tweede versie start, bijvoorbeeld `main` in een eigen map op poort 3132:
 
 ```bash
-BASIS=http://localhost:3132 npm run test:mobiel -- computer --project chromium
+BASIS=http://localhost:3132 npm run test:mobiel -- gelijk --project chromium
 ```
 
 - `schermen.ts` is de lijst van alle schermen. Zet een nieuw scherm hierin, dan wordt het overal meegenomen.
