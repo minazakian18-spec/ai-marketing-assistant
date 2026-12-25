@@ -56,6 +56,8 @@ export function useWarmMenu(ready: boolean) {
 // ---------- The page that was just chosen ----------
 let pending: { path: string; from: string; show: boolean } | null = null;
 let timers: number[] = [];
+/** Pages opened before in this tab: their data is known, so they are mostly there before a loading screen could help. */
+const visited = new Set<string>();
 const listeners = new Set<() => void>();
 function change(next: typeof pending) {
   pending = next;
@@ -68,7 +70,7 @@ export function setPending(href: string) {
   if (path === from) return change(null);
   change({ path, from, show: false });
   timers = [
-    window.setTimeout(() => pending && change({ ...pending, show: true }), 60),
+    window.setTimeout(() => pending && change({ ...pending, show: true }), visited.has(path) ? 250 : 60),
     // Never stay on a loading screen when the page does not come.
     window.setTimeout(() => change(null), 15_000),
   ];
@@ -95,6 +97,7 @@ export function useLoadingPath() {
   const p = useSyncExternalStore(subscribe, () => pending, none);
   // Arrived, or Back / Forward was used meanwhile.
   useEffect(() => {
+    visited.add(path);
     done();
   }, [path]);
   useEffect(() => {

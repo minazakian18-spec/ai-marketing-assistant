@@ -64,8 +64,8 @@ function kijker() {
   (window as unknown as { __opnieuw: () => void }).__opnieuw = () => { w.__m = { ...nieuw(), aan: true }; };
 }
 
-export async function klik(page: Page, route: string) {
-  if (SOORT === "pc") {
+export async function klik(page: Page, route: string, soort: keyof typeof NET = SOORT) {
+  if (soort === "pc") {
     const l = page.locator(`#main-sidebar a[href="${route}"]`).last();
     await l.scrollIntoViewIfNeeded();
     await l.hover();
@@ -94,8 +94,8 @@ export async function openen(browser: Awaited<ReturnType<typeof chromium.launch>
   return { context, page, cdp };
 }
 
-async function ronde(browser: Awaited<ReturnType<typeof chromium.launch>>, nr: number) {
-  const { context, page, cdp } = await openen(browser);
+export async function ronde(browser: Awaited<ReturnType<typeof chromium.launch>>, nr: number, apparaat: keyof typeof NET = SOORT) {
+  const { context, page, cdp } = await openen(browser, apparaat);
   const uit: Wissel[] = [];
   let net: { url: string; type: string; bytes: number }[] = [];
   const open = new Map<string, { url: string; type: string; bytes: number }>();
@@ -109,19 +109,19 @@ async function ronde(browser: Awaited<ReturnType<typeof chromium.launch>>, nr: n
   await page.waitForTimeout(3500);
   const beheer = await page.locator('a[href="/beheer"]').count();
   // Andere volgorde per ronde, zodat geen route altijd vooraan staat.
-  const rest = ROUTES.filter((r) => r !== "/dashboard" && (r !== "/beheer" || beheer || SOORT === "telefoon"));
+  const rest = ROUTES.filter((r) => r !== "/dashboard" && (r !== "/beheer" || beheer || apparaat === "telefoon"));
   const volgorde = rest.map((_, i) => rest[(i * 5 + nr * 3) % rest.length]);
   for (const [soort, lijst] of [["eerste", volgorde], ["terug", [...volgorde, "/dashboard"]]] as const)
     for (const route of lijst) {
       // Vraag Mafix heeft op een telefoon geen onderbalk: eerst sluiten, dat telt niet mee.
-      if (SOORT === "telefoon" && page.url().endsWith("/agent")) {
+      if (apparaat === "telefoon" && page.url().endsWith("/agent")) {
         await page.getByRole("button", { name: "Vraag Mafix sluiten" }).tap();
         await page.waitForURL((u) => u.pathname !== "/agent");
         await page.waitForTimeout(1500);
       }
       await page.evaluate(() => (window as unknown as { __opnieuw: () => void }).__opnieuw());
       net = [];
-      await klik(page, route);
+      await klik(page, route, apparaat);
       // Klaar als er 1,2 seconde niets meer laadt.
       await page.waitForFunction(() => { const m = (window as unknown as { __m: { klik: number; punten: [number, boolean, boolean][] } }).__m; const l = m.punten.at(-1); return m.klik && l && l[1] && performance.now() - l[0] > 1200; }, undefined, { timeout: 20_000, polling: 100 }).catch(() => console.log("nooit klaar", route, soort));
       const m = await page.evaluate(() => (window as unknown as { __m: { klik: number; reactie: number; punten: [number, boolean, boolean][]; blok: number; cls: number; inp: number } }).__m);
@@ -137,7 +137,7 @@ async function ronde(browser: Awaited<ReturnType<typeof chromium.launch>>, nr: n
   return { start, uit };
 }
 
-const kwart = (a: number[], q: number) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil(s.length * q) - 1)]; };
+export const kwart = (a: number[], q: number) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil(s.length * q) - 1)]; };
 if (process.argv[1]?.endsWith("wissels.ts")) {
   const browser = await chromium.launch();
   const nrs = Array.from({ length: RONDES }, (_, i) => i), alles: Wissel[] = [], starts: number[] = [];

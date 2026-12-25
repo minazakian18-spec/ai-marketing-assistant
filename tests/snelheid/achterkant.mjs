@@ -4,7 +4,7 @@
 // gemeten op de echte omgeving. Alles staat op deze computer en is verzonnen.
 //
 //   POSTGREST=/pad/naar/postgrest node --experimental-strip-types tests/snelheid/achterkant.mjs
-import { createHmac, generateKeyPairSync, sign } from "node:crypto";
+import { createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, chmodSync, chownSync } from "node:fs";
 import { request, createServer } from "node:http";
@@ -38,7 +38,7 @@ const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-1", alg: "ES256", use: "sig", key_ops: ["verify"] };
 const geheim = randomBytes(32);
 const b64 = (v) => Buffer.from(typeof v === "string" ? v : JSON.stringify(v)).toString("base64url");
-const es = (payload) => { const s = b64({ alg: "ES256", typ: "JWT", kid: jwk.kid }) + "." + b64(payload); return s + "." + sign("sha256", Buffer.from(s), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url"); };
+const es = (payload, kid = jwk.kid) => { const s = b64({ alg: "ES256", typ: "JWT", kid }) + "." + b64(payload); return s + "." + sign("sha256", Buffer.from(s), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url"); };
 const hs = (payload) => { const s = b64({ alg: "HS256", typ: "JWT", kid: "hs" }) + "." + b64(payload); return s + "." + createHmac("sha256", geheim).update(s).digest("base64url"); };
 const nu = () => Math.floor(Date.now() / 1000);
 const service = hs({ role: "service_role", exp: nu() + 864000 });
@@ -46,11 +46,11 @@ const sessies = new Map(); // refresh_token -> { user, id }
 const ingetrokken = new Set();
 const gebruikers = new Map([["een", { id: "00000000-0000-4000-8000-0000000000a1", email: "giovanni@voorbeeld.test" }], ["twee", { id: "00000000-0000-4000-8000-0000000000b2", email: "roos@voorbeeld.test" }]]);
 const volledig = (g) => ({ id: g.id, aud: "authenticated", role: "authenticated", email: g.email, email_confirmed_at: "2026-10-01T00:00:00Z", app_metadata: {}, user_metadata: {}, identities: [], created_at: "2026-10-01T00:00:00Z" });
-function sessie(g, duur = 3600, id = crypto.randomUUID()) {
+function sessie(g, duur = 3600, id = crypto.randomUUID(), kid = undefined) {
   const refresh = randomBytes(9).toString("base64url");
   sessies.set(refresh, { g, id });
   const exp = nu() + duur;
-  return { access_token: es({ iss: URL_BASIS + "/auth/v1", sub: g.id, aud: "authenticated", exp, iat: nu(), email: g.email, role: "authenticated", aal: "aal1", session_id: id, is_anonymous: false, app_metadata: {}, user_metadata: {}, amr: [{ method: "password", timestamp: nu() }] }), token_type: "bearer", expires_in: duur, expires_at: exp, refresh_token: refresh, user: volledig(g) };
+  return { access_token: es({ iss: URL_BASIS + "/auth/v1", sub: g.id, aud: "authenticated", exp, iat: nu(), email: g.email, role: "authenticated", aal: "aal1", session_id: id, is_anonymous: false, app_metadata: {}, user_metadata: {}, amr: [{ method: "password", timestamp: nu() }] }, kid), token_type: "bearer", expires_in: duur, expires_at: exp, refresh_token: refresh, user: volledig(g) };
 }
 
 // ---------- PostgREST ----------
@@ -67,7 +67,7 @@ const server = createServer(async (req, res) => {
   // Alleen voor de tests: sessie maken, intrekken, sql uitvoeren, tellen.
   if (u.pathname.startsWith("/test/")) {
     const q = u.searchParams;
-    if (u.pathname === "/test/sessie") return json(200, sessie(gebruikers.get(q.get("wie") || "een"), Number(q.get("duur") || 3600)));
+    if (u.pathname === "/test/sessie") return json(200, sessie(gebruikers.get(q.get("wie") || "een"), Number(q.get("duur") || 3600), undefined, q.get("sleutel") || undefined));
     if (u.pathname === "/test/intrekken") { ingetrokken.add(q.get("sessie")); return json(200, {}); }
     if (u.pathname === "/test/sql") { psql(inhoud.toString()); return json(200, {}); }
     if (u.pathname === "/test/wacht") { Object.assign(wacht, JSON.parse(inhoud.toString())); return json(200, wacht); }
@@ -86,7 +86,13 @@ const server = createServer(async (req, res) => {
       if (!s || ingetrokken.has(s.id)) return json(400, { code: "refresh_token_not_found", message: "Invalid Refresh Token" });
       return json(200, sessie(s.g, 3600, s.id));
     }
-    const claims = (() => { try { return JSON.parse(Buffer.from((req.headers.authorization || "").split(" ")[1].split(".")[1], "base64url")); } catch { return null; } })();
+    // Net als de echte dienst: een bewijs met een verkeerde handtekening telt niet.
+    const claims = (() => {
+      try {
+        const [kop, inh, hand] = (req.headers.authorization || "").split(" ")[1].split(".");
+        return verify("sha256", Buffer.from(kop + "." + inh), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(hand, "base64url")) ? JSON.parse(Buffer.from(inh, "base64url")) : null;
+      } catch { return null; }
+    })();
     if (!claims || claims.exp < nu()) return json(401, { code: "bad_jwt", message: "invalid JWT" });
     if (u.pathname === "/auth/v1/logout") { ingetrokken.add(claims.session_id); res.writeHead(204); return res.end(); }
     if (ingetrokken.has(claims.session_id)) return json(403, { code: "session_not_found", message: "Session from session_id claim in JWT does not exist" });

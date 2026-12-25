@@ -141,7 +141,7 @@ function inputFrom(e: ClientEvent, start: number, end: number): EventInput {
 export default function CalendarPage() {
   const { data, ready, save } = useWorkspace();
   const router = useRouter();
-  const [view, setView] = useState<View>("month");
+  const [view, setView] = useState<View>(() => (window.matchMedia("(max-width: 760px)").matches ? "agenda" : "month"));
   const [anchor, setAnchor] = useState(() => new Date());
   const [now, setNow] = useState(() => new Date());
   const [conn, setConn] = useState<Conn>(() => {
@@ -185,7 +185,6 @@ export default function CalendarPage() {
 
   /* ---------- setup ---------- */
   useEffect(() => {
-    if (window.matchMedia("(max-width: 760px)").matches) setView("agenda");
     try {
       setHidden(JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]"));
       setShowMafix(localStorage.getItem(HIDDEN_KEY + ".mafix") !== "0");

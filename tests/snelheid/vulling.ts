@@ -39,6 +39,8 @@ export function vullen() {
     s += rij("inbox_conversations", { id: uid(1, i), workspace_id: W, provider: "instagram", provider_account_id: "17840001", provider_thread_id: "t" + i, external_contact: { name: ["Sanne de Vries", "Mohammed-Amine van den Oosterkamp", "Peter Smit"][i % 3], handle: "gast" + i + "@voorbeeld.test" }, subject: "Reservering voor zaterdag " + i, last_message_at: dag(-i, 9), last_message_preview: "Hoi! We willen zaterdag met acht personen komen eten.", last_message_direction: i % 2 ? "outbound" : "inbound", unread_count: i < 3 ? 1 : 0 });
     if (i < 12) for (let j = 0; j < 8; j++) s += rij("inbox_messages", { workspace_id: W, conversation_id: uid(1, i), provider: "instagram", provider_account_id: "17840001", provider_message_id: `m${i}-${j}`, direction: j % 3 === 1 ? "outbound" : "inbound", body: "Hoi! We willen zaterdag met acht personen komen eten. Kan dat?", provider_created_at: dag(-i, j) });
   }
+  // Op de eerste twee gesprekken mag nu geantwoord worden (binnen 24 uur).
+  s += `update public.inbox_conversations set last_inbound_at=now()-interval '2 hours' where id in ('${uid(1, 0)}','${uid(1, 1)}');\n`;
   s += rij("library_albums", { id: uid(2, 1), workspace_id: W, name: "Kerst 2026" });
   for (let i = 0; i < 40; i++) s += rij("library_files", { id: uid(3, i), workspace_id: W, album_id: i % 4 ? null : uid(2, 1), name: `Foto van de grote tafel ${i}.jpg`, kind: "image", mime_type: "image/jpeg", size_bytes: 240000, storage_path: `${W}/${uid(3, i)}.jpg`, created_at: dag(-i) });
   s += rij("seo_sites", { id: uid(4, 1), workspace_id: W, url: "https://www.voorbeeld.test/", host: "www.voorbeeld.test", focus_keyword: "restaurant utrecht", verification_token: "test", verified_at: dag(-30), verification_method: "meta" });

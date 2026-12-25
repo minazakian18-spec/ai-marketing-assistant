@@ -301,8 +301,8 @@ export default function IntegrationsPage() {
           if (item.id === "facebook") return <FacebookPageCard key="facebook" onNotice={(t) => (setNoticeError(false), setNotice(t))} openPicker={fbPicker} />;
           const c = conn(item);
           const pageLinked = item.href ? linkedPages[item.id] : null;
-          const state: State | null = item.href ? (pageLinked == null ? null : pageLinked ? "connected" : "disconnected") : loaded ? stateOf(item, c) : item.planned ? "planned" : "disconnected";
-          const linked = !item.planned && !item.href && state !== "disconnected";
+          const state: State | null = item.href ? (pageLinked == null ? null : pageLinked ? "connected" : "disconnected") : loaded || item.planned ? stateOf(item, c) : null;
+          const linked = !item.planned && !item.href && !!state && state !== "disconnected";
           return (
             <li key={item.id} className="int-row">
               <span className="int-logo">
@@ -324,7 +324,7 @@ export default function IntegrationsPage() {
                   </small>
                 )}
               </div>
-              {state && <span className={"int-state is-" + state}>{STATE_TEXT[state]}</span>}
+              <span className={"int-state is-" + (state || "loading")}>{state ? STATE_TEXT[state] : "Laden…"}</span>
               {item.href ? (
                 <Link href={item.href} className="button secondary">
                   {pageLinked ? "Beheren" : demo ? "Bekijken" : "Koppelen"}
@@ -338,7 +338,7 @@ export default function IntegrationsPage() {
                   Beheren
                 </button>
               ) : (
-                <button type="button" className="button secondary" disabled={demo || busy} onClick={() => void call(item.provider!, "connect")}>
+                <button type="button" className="button secondary" disabled={demo || busy || !state} onClick={() => void call(item.provider!, "connect")}>
                   Koppelen
                 </button>
               )}

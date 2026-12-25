@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch, lastAnswer } from "@/lib/api-cache";
+import { apiFetch, keepAnswer, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MessagesSquare, PenLine, Plug } from "lucide-react";
@@ -34,6 +34,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   if (!r.ok && !(d && d.status === "failed")) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
 }
+const DRAFTS = "inbox:drafts";
 const uuid = () => crypto.randomUUID();
 const CONNECT_TEXT: Partial<Record<Channel, string>> = {
   instagram: "Koppel je professionele Instagram-account om Direct-berichten hier te ontvangen en te beantwoorden.",
@@ -95,7 +96,9 @@ export function InboxView() {
   const [view, setView] = useState<"list" | "thread">("list");
   const [error, setError] = useState("");
   const [listFailed, setListFailed] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  // Typed answers stay while someone looks at another page (memory of this tab only).
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => lastAnswer(DRAFTS) ?? {});
+  useEffect(() => keepAnswer(DRAFTS, drafts), [drafts]);
   const [outbox, setOutbox] = useState<Record<string, Outgoing>>({});
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const root = useRef<HTMLDivElement>(null);

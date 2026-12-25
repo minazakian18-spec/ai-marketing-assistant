@@ -2,7 +2,9 @@
    grey. Colours come from .ui-skeleton, so every theme works. */
 .pl { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .pl.is-agent { padding: 24px; }
-.pl .ui-skeleton { display: block; }
+/* Still: a moving shimmer costs a phone the very time the page needs. */
+.app-shell .pl .ui-skeleton { display: block; animation: none; }
+.app-shell .pl .ui-skeleton::after { content: none; }
 .pl-bar { height: 12px; border-radius: 6px; max-width: 100%; }
 .pl-kpis { height: 104px; }
 .pl-cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
@@ -37,4 +39,13 @@
   .pl-cols.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pl-settings { grid-template-columns: minmax(0, 1fr); }
   .pl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Long lists: what is not on the screen is not drawn. Opening a page, a panel
+   or a window then no longer works through the whole list. The heights are the
+   real ones, so nothing moves while scrolling. */
+.ib-items .ib-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+@media (max-width: 1023px) {
+  .lb-card { content-visibility: auto; contain-intrinsic-size: auto 207px; }
+  .ct-table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 204px; }
 }

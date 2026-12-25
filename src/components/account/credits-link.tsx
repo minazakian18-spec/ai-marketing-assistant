@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch, lastAnswer } from "@/lib/api-cache";
+import { apiFetch, isFresh, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Sparkles } from "lucide-react";
@@ -10,6 +10,8 @@ export type Credits = { total: number; used: number; remaining: number } | null;
 export function CreditsLink({ onClick, replace, memory }: { onClick: (e: MouseEvent) => void; replace?: boolean; /** The last answer, so the block is there at once the next time. */ memory?: { current: Credits } }) {
   const [credits, setCredits] = useState<Credits>(memory?.current ?? lastAnswer<{ credits?: Credits }>("/api/ai-usage")?.credits ?? null);
   useEffect(() => {
+    // Opening "Meer" again and again asks once a minute; using credits asks right away.
+    if (isFresh("/api/ai-usage", 60_000)) return;
     void apiFetch("/api/ai-usage")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.credits ?? null)

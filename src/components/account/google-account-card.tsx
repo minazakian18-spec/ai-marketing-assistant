@@ -88,7 +88,7 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
         {status?.email && <small>{status.email}</small>}
         {!status && !demo && !error && (
           <div className="int-google-services" aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => <span key={i} className="ui-skeleton int-google-skeleton" />)}
+            {[0, 1, 2, 3].map((i) => <span key={i} className="ui-skeleton int-google-skeleton" />)}
           </div>
         )}
         {status && status.services.length > 0 && (

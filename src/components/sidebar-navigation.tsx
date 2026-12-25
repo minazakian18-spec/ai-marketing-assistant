@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch } from "@/lib/api-cache";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
@@ -111,7 +111,8 @@ export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
 // "Meer" on a phone) and kept across client-side navigation.
 let adminCheck: Promise<boolean> | null = null;
 export function usePlatformAdmin() {
-  const [admin, setAdmin] = useState(false);
+  // Known from before: "Meer" on a phone is complete at once.
+  const [admin, setAdmin] = useState(() => lastAnswer<{ admin?: boolean }>("/api/admin/me")?.admin === true);
   useEffect(() => {
     if (isBrowserDemo()) return;
     let live = true;

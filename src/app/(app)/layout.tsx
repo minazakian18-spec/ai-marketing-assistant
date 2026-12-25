@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import { cookies } from "next/headers";
 import { DEMO_COOKIE, demoSession } from "@/lib/demo";
 import { redirect } from "next/navigation";
+import { sessionUser } from "@/lib/session-user";
 import { authClient, configured } from "@/lib/server/supabase";
 import type { Metadata, Viewport } from "next";
 import { WorkspaceProvider } from "@/components/workspace-provider";
@@ -53,8 +54,7 @@ export default async function AppGroupLayout({
     // The proxy already checked the session; this is the second lock. The page
     // itself holds no customer data, so checking the token here is enough:
     // every API asks Supabase whether the session is still valid.
-    const { data } = await db.auth.getClaims();
-    if (!data) redirect("/login?session=expired");
+    if (!(await sessionUser(db))) redirect("/login?session=expired");
   }
   const jar = await cookies();
   const saved = jar.get("mafix-theme")?.value;
@@ -65,7 +65,9 @@ export default async function AppGroupLayout({
     {/* Asks for the workspace while the app's own code is still on its way. */}
     {!demo && <script dangerouslySetInnerHTML={{ __html: START_SCRIPT }} />}
     <WorkspaceProvider demo={demo}>
-      {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
+      {/* Theme flag: theme.css styles the whole page from it, also before hydration.
+          It must stay next to .app-shell: the styles look from the one to the other
+          (much lighter for the browser than html:has(...) for every element). */}
       <span hidden id="mafix-theme" data-theme-flag={theme} />
       <AppShell initialCollapsed={sidebarCollapsed}>{children}</AppShell>
     </WorkspaceProvider>

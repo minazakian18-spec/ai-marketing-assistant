@@ -206,7 +206,7 @@ export function BrandHub() {
   const draftKey = `${DRAFT_KEY}:${draftScope}`;
   const [draftStatus, setDraftStatus] = useState("");
   const [draft, setDraft] = useState<Profile>(data.profile);
-  const [mode, setMode] = useState<"wizard" | "overview">("overview");
+  const [mode, setMode] = useState<"wizard" | "overview">("wizard");
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [restored, setRestored] = useState(false);

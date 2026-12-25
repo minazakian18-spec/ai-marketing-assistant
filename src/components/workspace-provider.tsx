@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -242,45 +243,43 @@ export function WorkspaceProvider({
       busy.current = false;
     }
   }
-  const stopped = noAccess ? (
-    <NoAccess />
-  ) : !ready && error ? (
-    <div className="ws-boot" role="status" aria-live="polite">
-      <strong>Je werkruimte is even niet bereikbaar</strong>
-      <p>Controleer je verbinding en probeer het opnieuw.</p>
-      <button type="button" className="button secondary" onClick={() => window.location.reload()}>
-        Opnieuw proberen
-      </button>
-    </div>
-  ) : null;
+  const latestSave = useRef(save);
+  useEffect(() => {
+    latestSave.current = save;
+  });
+  const failed = !ready && !!error;
+  // One value until something in it changes: a message that appears or goes
+  // does not draw every part of the page again.
+  const value = useMemo(
+    () => ({
+      data,
+      ready,
+      draftScope,
+      imagesPending,
+      needImages,
+      stopped: noAccess ? <NoAccess /> : failed ? <Unreachable /> : null,
+      saveState,
+      savedAt,
+      save: (next: Workspace, message?: string) => latestSave.current(next, message),
+      signedOut: false,
+      logout: () => {
+        if (demo) {
+          stopDemo();
+          return;
+        }
+        void authRequest("logout").catch((e) => setError(e.message));
+      },
+      resume: () => window.location.assign("/login"),
+      deleteAccount: () => {
+        setError("Gebruik de beveiligde verwijderprocedure. Er zijn geen gegevens verwijderd.");
+        return false;
+      },
+    }),
+    [data, ready, draftScope, imagesPending, needImages, noAccess, failed, saveState, savedAt, demo],
+  );
   return (
     <Context.Provider
-      value={{
-        data,
-        ready,
-        draftScope,
-        imagesPending,
-        needImages,
-        stopped,
-        saveState,
-        savedAt,
-        save,
-        signedOut: false,
-        logout: () => {
-          if (demo) {
-            stopDemo();
-            return;
-          }
-          void authRequest("logout").catch((e) => setError(e.message));
-        },
-        resume: () => window.location.assign("/login"),
-        deleteAccount: () => {
-          setError(
-            "Gebruik de beveiligde verwijderprocedure. Er zijn geen gegevens verwijderd.",
-          );
-          return false;
-        },
-      }}
+      value={value}
     >
       {demo && (
         <div className="demo-banner" role="status">
@@ -316,6 +315,17 @@ export function WorkspaceProvider({
       {children}
       {toast && <Toast message={toast} onClose={close} />}
     </Context.Provider>
+  );
+}
+function Unreachable() {
+  return (
+    <div className="ws-boot" role="status" aria-live="polite">
+      <strong>Je werkruimte is even niet bereikbaar</strong>
+      <p>Controleer je verbinding en probeer het opnieuw.</p>
+      <button type="button" className="button secondary" onClick={() => window.location.reload()}>
+        Opnieuw proberen
+      </button>
+    </div>
   );
 }
 /** New photos that were just saved: next time only their mark is sent. */

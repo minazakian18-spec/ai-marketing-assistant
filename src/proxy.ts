@@ -3,6 +3,7 @@ import {supabaseUrl,supabasePublicKey} from '@/lib/supabase-config';
 import {requiresAuthentication} from '@/lib/security';
 import {siteUrl} from '@/lib/site';
 import {cookieMoves} from '@/lib/legacy-names';
+import {sessionUser} from '@/lib/session-user';
 import {OWNER_HEADER} from '@/lib/api-cache';
 import {createHash} from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -59,11 +60,5 @@ async function route(request:NextRequest) {
  // this tab was opened for (src/lib/api-cache.ts). Says nothing about who that is.
  if(userId&&path.startsWith('/api/'))response.headers.set(OWNER_HEADER,createHash('sha256').update(userId+':'+(request.cookies.get('mafix-workspace')?.value||'')).digest('hex').slice(0,24));
  response.headers.set('Cache-Control','private, no-store');return response;
-}
-async function sessionUser(db:ReturnType<typeof createServerClient>){
- const {data,error}=await db.auth.getClaims().catch(()=>({data:null,error:true}));
- if(data?.claims.sub)return data.claims.sub;
- // The keys could not be read or the token does not match: Supabase decides.
- return error?(await db.auth.getUser()).data.user?.id:undefined;
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|.*\\.(?:svg|png|jpg|webp|ico)$).*)']};
