@@ -128,6 +128,47 @@ Na deze meting is het menu nog iets lichter gemaakt. In de laatste drie herhalin
 
 `npm run test:snelheid` (zie `tests/snelheid/LEESMIJ.md`): 9 tests voor veiligheid, 4 voor wisselen en 2 voor de doelen. De telefoonversie en marketingsite zijn vergeleken met `main`: 146 van 146 gelijk (`specs/gelijk`; in de app mag een regel door afronding één beeldpunt verschuiven).
 
+## Deel B: de pc-versie
+
+Alles staat achter 1024 pixels in `src/app/desktop.css`. De telefoon en tablet krijgen die regels nooit. Elk scherm is bekeken op 1024 (menu open en dicht), 1280, 1440 en 1920, in licht, donker en paars.
+
+### Per scherm
+
+| Scherm | Wat er niet goed was | Nu |
+|---|---|---|
+| Overal | gekozen knop met het toetsenbord vaak onzichtbaar; lichtgrijze kleine tekst; losse foutmeldingen en eindeloos "Laden…" | duidelijke rand om de gekozen knop; donkerder grijs; één foutblok met "Opnieuw proberen" |
+| Dashboard (indeling goedgekeurd, dus gelijk) | mislukt item werd niet genoemd; bij een fout stond er "0 ongelezen"; titel afgekapt | noemt het item en opent het; zegt eerlijk dat iets niet geladen is |
+| Inbox | lijst en gesprek niet naast elkaar op 1024 | naast elkaar op elk computerscherm |
+| Contacten | kop verdween bij scrollen, kolommen te breed, menu buiten beeld | vaste kop, vaste naam en menu, smallere kolommen |
+| Content Studio, Post maken | stappen te groot voor een pc, formulieren te breed | rustige breedte, stappen op pc-maat |
+| Social media | losse foutmeldingen | hetzelfde foutblok |
+| E-mail | keuzekaarten zonder zichtbare selectie met het toetsenbord, stappen te groot | zichtbaar en compacter |
+| Kalender | hele pagina schoof, zijpaneel kneep de maand op 1024 | past in beeld, paneel schuift erover; goed te lezen voor schermlezers |
+| Reviews | filters over meer regels, heel lange tekstregels | filters op één regel, leesbare regellengte |
+| Google Ads | getallen niet onder elkaar | getallen en kop rechts onder elkaar |
+| SEO, Inzichten | ongelijke vakken, "daling" bij een betere positie, knop zonder doel | rechte cijferstroken, "beter" of "minder goed", knop zegt waar hij heen gaat |
+| Brand Hub | knoppen onderaan niet in lijn met de rest | in lijn |
+| Bibliotheek | dubbele rand om het zoekveld, opslag nam veel hoogte in, menu bij lange namen verschoven | één rand, opslag op één regel, menu op vaste plek |
+| Integraties | statussen verspringen | vaste kolommen |
+| Instellingen | menu viel weg op 1024; openingstijden niet aan te passen; abonnementsknoppen door elkaar; geen waarschuwing bij half ingevuld werk | menu blijft links; openingstijden aanpasbaar; per pakket één regel; Mafix vraagt eerst |
+| Beheer | ongelijke kolommen | gelijke kolommen, vaste volgorde |
+| Vraag Mafix | te brede tekst | leesbare breedte |
+| Vensters | knoppen verdwenen onder de rand | knoppen altijd in beeld, inhoud schuift |
+
+### Fouten gevonden en opgelost tijdens het testen
+
+- **Safari zette je terug.** Klik je snel door, dan breekt Safari bestanden af. Het vangnet voor oude bestanden dacht dat er iets stuk was en laadde de vorige pagina opnieuw. Dat gebeurt niet meer. Het vangnet zelf werkt nog (eigen test).
+- De telefoon had bij foutmeldingen op Inzichten en Abonnement kleine verschillen gekregen. Weer gelijk aan `main`.
+
+### Bewust zo gelaten
+
+- Contacten is op 1024 en 1280 breder dan het scherm. De tabel schuift zelf, met naam en menu vast. Kolommen weghalen zou een functie weghalen.
+- Telefoon: bij een fout staat er op enkele plekken nog "Laden…" of "0 ongelezen", en vier grijze percentages bij Verkeersbronnen zijn iets te licht. De telefoon mocht niet veranderen.
+
+### Blijvende tests
+
+`npm run test:computer` (zie `tests/computer/LEESMIJ.md`).
+
 ## Voorstellen voor de eigenaar
 
 - **Merkfoto's naar de Bibliotheek.** Op verzoek van de eigenaar gebouwd en getest. Bestaande foto's verhuizen pas als een klant op de knop klikt. Plan en weg terug: `docs/MERKFOTOS_VERPLAATSEN.md`.
@@ -135,4 +176,4 @@ Na deze meting is het menu nog iets lichter gemaakt. In de laatste drie herhalin
 
 ## Volgende stap
 
-Deel B: de pc-versie.
+De vier kritische rondes, opnieuw meten op de laatste versie, en de testlijst voor de eigenaar.
