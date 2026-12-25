@@ -45,11 +45,13 @@ export async function GET() {
     const unpaid = (wsId: string) => ((invoiceRows as { data: { workspace_id: string }[] | null }).data || []).filter((i) => i.workspace_id === wsId).length;
     const owners = (members || []).filter((m) => m.role === "OWNER");
     const emails = new Map<string, string>();
-    for (const o of owners) {
-      if (emails.has(o.workspace_id as string)) continue;
-      const { data } = await db.auth.admin.getUserById(o.user_id as string);
-      if (data?.user?.email) emails.set(o.workspace_id as string, data.user.email);
-    }
+    // One owner per workspace, ten questions at a time.
+    const first = owners.filter((o, i) => owners.findIndex((x) => x.workspace_id === o.workspace_id) === i);
+    for (let i = 0; i < first.length; i += 10)
+      await Promise.all(first.slice(i, i + 10).map(async (o) => {
+        const { data } = await db.auth.admin.getUserById(o.user_id as string);
+        if (data?.user?.email) emails.set(o.workspace_id as string, data.user.email);
+      }));
     const tokens = new Map<string, number>();
     const costs = new Map<string, number>();
     for (const u of usage || []) costs.set(u.workspace_id as string, (costs.get(u.workspace_id as string) || 0) + Number(u.cost_micro_usd || 0));

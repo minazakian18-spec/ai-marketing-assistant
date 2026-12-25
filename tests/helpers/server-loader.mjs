@@ -84,11 +84,13 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
       options,
       returning = false,
       countMode = false,
-      head = false;
+      head = false,
+      embed = null;
     const predicates = [];
     const sorters = [];
     const q = {
-      select(_columns, opts) {
+      select(columns, opts) {
+        embed = typeof columns === "string" ? /(\w+)(?:!\w+_fkey)?(!inner)?\(/.exec(columns) : null;
         returning = true;
         countMode = !!opts?.count;
         head = !!opts?.head;
@@ -245,6 +247,13 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
           }
           return 0;
         });
+      // PostgREST: "workspaces!inner(...)" adds the row that <name>_id points to.
+      if (operation === "read" && embed && embed[1] !== "count") {
+        const [, name, inner] = embed;
+        if (tables.failTable === name) return { data: null, error: { message: "simulated DB outage" } };
+        if (name === "workspaces") for (const row of tables.workspaces || []) row.access_status ??= "approved";
+        selected = selected.map((row) => ({ ...row, [name]: (tables[name] || []).find((r) => r.id === row[name.replace(/s$/, "") + "_id"]) || null })).filter((row) => !inner || row[name]);
+      }
       return {
         data:
           head ? null : operation === "read" || returning ? structuredClone(selected.slice(0, maxRows)) : null,

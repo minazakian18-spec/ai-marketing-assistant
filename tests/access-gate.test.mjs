@@ -248,7 +248,9 @@ test("aanmeldformulier van een klant zonder toegang neemt niets meer aan", async
 test("lukt de toegangscontrole niet, dan is niets open", async (t) => {
   const env = setup(t, { workspace: { access_status: "approved" } });
   const from = env.db.from;
-  env.db.from = (table) => (table === "workspaces" ? { select: () => ({ in: () => ({ is: async () => ({ data: null, error: { code: "42703" } }) }) }) } : from(table));
+  // De app vraagt lidmaatschap en werkruimte in één keer; de databasefout is dezelfde.
+  const failed = { eq: () => ({ order: async () => ({ data: null, error: { code: "42703" } }) }) };
+  env.db.from = (table) => (table === "workspace_members" ? { select: () => failed } : table === "workspaces" ? { select: () => ({ in: () => ({ is: async () => ({ data: null, error: { code: "42703" } }) }) }) } : from(table));
   assert.equal(await env.load("src/lib/server/workspace-access.ts").hasAccess(W), false);
   assert.equal((await env.app()).status, 503);
 });

@@ -1055,20 +1055,20 @@ export async function listConversations(
   const q = (p.q || "").trim().slice(0, 100);
   if (q) {
     // Server-side search: contact/subject/preview, plus message bodies.
-    const { data: hits } = await db()
+    const [{ data: hits }, { data: byMeta }] = await Promise.all([db()
       .from("inbox_messages")
       .select("conversation_id")
       .eq("workspace_id", workspaceId)
       .neq("direction", "note")
       .ilike("body", like(q))
       .order("provider_created_at", { ascending: false })
-      .limit(200);
-    const { data: byMeta } = await db()
+      .limit(200),
+    db()
       .from("inbox_conversations")
       .select("id")
       .eq("workspace_id", workspaceId)
       .ilike("search_text", like(q.toLowerCase()))
-      .limit(200);
+      .limit(200)]);
     const ids = [
       ...new Set([
         ...(hits || []).map((h) => h.conversation_id),

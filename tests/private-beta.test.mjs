@@ -61,7 +61,7 @@ test("private beta: missing access columns fail closed (no silent access)", asyn
   const from = db.from;
   db.from = (t) => {
     const q = from(t);
-    if (t !== "workspaces") return q;
+    if (t !== "workspaces" && t !== "workspace_members") return q; // both are read in one question
     const then = q.then;
     q.then = (res, rej) => Promise.resolve({ data: null, error: { code: "42703", message: "column workspaces.access_status does not exist" } }).then(res, rej);
     void then;

@@ -3,6 +3,8 @@ import {supabaseUrl,supabasePublicKey} from '@/lib/supabase-config';
 import {requiresAuthentication} from '@/lib/security';
 import {siteUrl} from '@/lib/site';
 import {cookieMoves} from '@/lib/legacy-names';
+import {OWNER_HEADER} from '@/lib/api-cache';
+import {createHash} from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 // Public marketing pages need no session work: skipping the Supabase call
@@ -44,9 +46,24 @@ async function route(request:NextRequest) {
  }
  if(!supabaseUrl()||!supabasePublicKey()){if(requiresAuthentication(request.nextUrl.pathname))return NextResponse.redirect(new URL('/login?setup=required',request.url));return response;}
  const db=createServerClient(supabaseUrl(),supabasePublicKey(),{cookieOptions:{httpOnly:true,secure:process.env.APP_URL?.startsWith('https:'),sameSite:'lax',path:'/'},cookies:{getAll:()=>request.cookies.getAll(),setAll:values=>{for(const c of values)request.cookies.set(c.name,c.value);response=NextResponse.next({request});for(const c of values)response.cookies.set(c.name,c.value,c.options);}}});
- const {data}=await db.auth.getUser();
- if(!data.user&&requiresAuthentication(request.nextUrl.pathname)){const redirect=NextResponse.redirect(new URL('/login',request.url));for(const c of response.cookies.getAll())redirect.cookies.set(c);return redirect;}
- if(data.user && ['/login','/register'].includes(request.nextUrl.pathname)){const redirect=NextResponse.redirect(new URL('/dashboard',request.url));for(const c of response.cookies.getAll())redirect.cookies.set(c);return redirect;}
+ // The session token is checked here with the public keys of the project (ES256),
+ // so a page does not wait for a round trip to Supabase; getClaims also renews an
+ // expired session. Pages hold no customer data: every API asks Supabase itself
+ // whether the session is still valid. The login pages do that here, so a session
+ // that was ended elsewhere is cleared instead of sending someone back and forth.
+ const path=request.nextUrl.pathname;const login=['/login','/register'].includes(path);
+ const userId=login?(await db.auth.getUser()).data.user?.id:await sessionUser(db);
+ if(!userId&&requiresAuthentication(path)){const redirect=NextResponse.redirect(new URL('/login',request.url));for(const c of response.cookies.getAll())redirect.cookies.set(c);return redirect;}
+ if(userId&&login){const redirect=NextResponse.redirect(new URL('/dashboard',request.url));for(const c of response.cookies.getAll())redirect.cookies.set(c);return redirect;}
+ // Lets the browser notice that another person or workspace answered than the one
+ // this tab was opened for (src/lib/api-cache.ts). Says nothing about who that is.
+ if(userId&&path.startsWith('/api/'))response.headers.set(OWNER_HEADER,createHash('sha256').update(userId+':'+(request.cookies.get('mafix-workspace')?.value||'')).digest('hex').slice(0,24));
  response.headers.set('Cache-Control','private, no-store');return response;
+}
+async function sessionUser(db:ReturnType<typeof createServerClient>){
+ const {data,error}=await db.auth.getClaims().catch(()=>({data:null,error:true}));
+ if(data?.claims.sub)return data.claims.sub;
+ // The keys could not be read or the token does not match: Supabase decides.
+ return error?(await db.auth.getUser()).data.user?.id:undefined;
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|.*\\.(?:svg|png|jpg|webp|ico)$).*)']};

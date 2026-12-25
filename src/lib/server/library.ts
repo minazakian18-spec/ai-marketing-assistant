@@ -66,9 +66,9 @@ async function usage(workspaceId: string) {
 }
 
 export async function listLibrary(workspaceId: string, canEdit: boolean): Promise<LibraryData> {
-  await ensureSystemAlbums(workspaceId);
-  const [{ data: albums, error: aErr }, { data: files, error: fErr }, used] = await Promise.all([
-    db().from("library_albums").select("id,name,description,system_key,created_at").eq("workspace_id", workspaceId).order("created_at"),
+  const readAlbums = () => db().from("library_albums").select("id,name,description,system_key,created_at").eq("workspace_id", workspaceId).order("created_at");
+  const [firstAlbums, { data: files, error: fErr }, used, quota] = await Promise.all([
+    readAlbums(),
     db()
       .from("library_files")
       .select("id,name,kind,mime_type,size_bytes,album_id,storage_path,created_at")
@@ -76,7 +76,14 @@ export async function listLibrary(workspaceId: string, canEdit: boolean): Promis
       .order("created_at", { ascending: false })
       .limit(2000),
     usage(workspaceId),
+    quotaFor(workspaceId),
   ]);
+  let { data: albums, error: aErr } = firstAlbums;
+  // First visit (or a new system album): make them, then read again.
+  if (!aErr && SYSTEM_ALBUMS.some((s) => !albums?.some((a) => a.system_key === s.key))) {
+    await ensureSystemAlbums(workspaceId);
+    ({ data: albums, error: aErr } = await readAlbums());
+  }
   setupCheck(aErr || fErr, "table library_files");
   const paths = (files || []).map((f) => f.storage_path as string);
   const signed = new Map<string, string>();
@@ -111,7 +118,7 @@ export async function listLibrary(workspaceId: string, canEdit: boolean): Promis
       createdAt: f.created_at as string,
       url: signed.get(f.storage_path as string) || "",
     })),
-    usage: { used, quota: await quotaFor(workspaceId) },
+    usage: { used, quota },
     canEdit,
   };
 }

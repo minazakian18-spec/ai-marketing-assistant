@@ -85,70 +85,83 @@ export async function insights(workspaceId: string, now = Date.now()) {
   });
 
   // Search Console via the property linked in SEO Intelligence.
-  const property = (sites?.[0]?.gsc_property as string) || "";
-  if (!connected("google_search_console")) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: issue("google_search_console") ?? "unavailable", reason: reason("google_search_console", "Koppel Google Search Console om klikken en vertoningen te zien."), href: "/account/integraties" });
-  else if (!property) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: sitesError ? "temporary" : "selection_required", reason: sitesError ? "Websitegegevens konden niet worden geladen." : "Kies in SEO Intelligence welke Search Console-property bij je website hoort.", href: "/seo" });
-  else
-    try {
-      const perf = await searchDaily(workspaceId, property, now);
-      blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: true, period: "28 dagen vs. de 28 dagen ervoor (Google loopt ~3 dagen achter)", href: "/seo", syncedAt: new Date().toISOString(), ...searchWindows(perf) });
-    } catch (e) {
-      blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: errorIssue(e), reason: "Search Console gaf nu geen gegevens terug. Probeer het later opnieuw of controleer de koppeling.", href: "/account/integraties" });
-    }
+  const search = async (blocks: SourceBlock[]) => {
+    const property = (sites?.[0]?.gsc_property as string) || "";
+    if (!connected("google_search_console")) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: issue("google_search_console") ?? "unavailable", reason: reason("google_search_console", "Koppel Google Search Console om klikken en vertoningen te zien."), href: "/account/integraties" });
+    else if (!property) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: sitesError ? "temporary" : "selection_required", reason: sitesError ? "Websitegegevens konden niet worden geladen." : "Kies in SEO Intelligence welke Search Console-property bij je website hoort.", href: "/seo" });
+    else
+      try {
+        const perf = await searchDaily(workspaceId, property, now);
+        blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: true, period: "28 dagen vs. de 28 dagen ervoor (Google loopt ~3 dagen achter)", href: "/seo", syncedAt: new Date().toISOString(), ...searchWindows(perf) });
+      } catch (e) {
+        blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: errorIssue(e), reason: "Search Console gaf nu geen gegevens terug. Probeer het later opnieuw of controleer de koppeling.", href: "/account/integraties" });
+      }
+  };
 
   // Google reviews.
-  if (!connected("google_business")) blocks.push({ id: "reviews", source: "Google Bedrijfsprofiel", title: "Google-reviews", available: false, reasonCode: issue("google_business") ?? "unavailable", reason: reason("google_business", "Koppel Google Bedrijfsprofiel om je reviews en score te volgen."), href: "/account/integraties" });
-  else
-    try {
-      const page = await listGoogleReviews(workspaceId, { pageSize: 50 });
-      const times = page.reviews.map((r) => Date.parse(r.createTime));
-      blocks.push({
-        id: "reviews",
-        source: "Google Bedrijfsprofiel",
-        title: "Google-reviews",
-        available: true,
-        syncedAt: new Date().toISOString(),
-        period: "Score en totaal volgens Google; aantallen over de laatste 50 reviews",
-        href: "/reviews",
-        metrics: [
-          { label: "Gemiddelde score", value: (page.totalReviewCount ?? 0) > 0 ? page.averageRating : null, previous: null },
-          { label: "Reviews in totaal", value: page.totalReviewCount, previous: null },
-          periodCompare("Nieuwe reviews", times, now),
-          { label: "Onbeantwoord", value: page.reviews.filter((r) => !r.reply).length, previous: null },
-        ],
-      });
-    } catch (e) {
-      blocks.push({ id: "reviews", source: "Google Bedrijfsprofiel", title: "Google-reviews", available: false, reasonCode: errorIssue(e), reason: "Google gaf nu geen reviews terug. Bekijk de status bij Integraties.", href: "/account/integraties" });
-    }
+  const reviews = async (blocks: SourceBlock[]) => {
+    if (!connected("google_business")) blocks.push({ id: "reviews", source: "Google Bedrijfsprofiel", title: "Google-reviews", available: false, reasonCode: issue("google_business") ?? "unavailable", reason: reason("google_business", "Koppel Google Bedrijfsprofiel om je reviews en score te volgen."), href: "/account/integraties" });
+    else
+      try {
+        const page = await listGoogleReviews(workspaceId, { pageSize: 50 });
+        const times = page.reviews.map((r) => Date.parse(r.createTime));
+        blocks.push({
+          id: "reviews",
+          source: "Google Bedrijfsprofiel",
+          title: "Google-reviews",
+          available: true,
+          syncedAt: new Date().toISOString(),
+          period: "Score en totaal volgens Google; aantallen over de laatste 50 reviews",
+          href: "/reviews",
+          metrics: [
+            { label: "Gemiddelde score", value: (page.totalReviewCount ?? 0) > 0 ? page.averageRating : null, previous: null },
+            { label: "Reviews in totaal", value: page.totalReviewCount, previous: null },
+            periodCompare("Nieuwe reviews", times, now),
+            { label: "Onbeantwoord", value: page.reviews.filter((r) => !r.reply).length, previous: null },
+          ],
+        });
+      } catch (e) {
+        blocks.push({ id: "reviews", source: "Google Bedrijfsprofiel", title: "Google-reviews", available: false, reasonCode: errorIssue(e), reason: "Google gaf nu geen reviews terug. Bekijk de status bij Integraties.", href: "/account/integraties" });
+      }
+  };
 
   // E-mail delivery (provider events of real sends).
-  const since = new Date(now - 30 * DAY).toISOString();
-  const { data: runs, count, error: runsError } = await db().from("email_campaign_runs").select("id,sent,created_at", { count: "exact" }).eq("workspace_id", workspaceId).eq("kind", "send").gte("created_at", since);
-  const emailUnavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mafix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : "Nog geen campagne verstuurd via Mafix in de afgelopen 30 dagen.", href: "/email" });
-  if (runsError || (count ?? 0) > (runs?.length ?? 0)) emailUnavailable(true);
-  else if (!runs?.some((run) => run.sent > 0)) emailUnavailable(false);
-  else {
-    const { data: rows, count: deliveries, error } = await db().from("email_deliveries").select("status,opened_at,clicked_at,updated_at", { count: "exact" }).eq("workspace_id", workspaceId).in("run_id", runs.map((r) => r.id)).limit(20000);
-    const d = rows || [];
-    const sent = runs.reduce((s, r) => s + (r.sent || 0), 0);
-    if (error || (deliveries ?? 0) > d.length) emailUnavailable(true);
-    else blocks.push({
-      id: "email",
-      source: "E-mail via Mafix",
-      title: "E-mailresultaten",
-      available: true,
-      syncedAt: d.reduce<string | undefined>((latest, item) => item.updated_at && (!latest || item.updated_at > latest) ? item.updated_at : latest, undefined),
-      period: "Laatste 30 dagen, volgens de e-mailprovider",
-      href: "/email",
-      metrics: [
-        { label: "Verstuurd", value: sent, previous: null },
-        { label: "Afgeleverd", value: d.filter((x) => x.status === "delivered").length, previous: null },
-        { label: "Geopend (indicatie)", value: d.filter((x) => x.opened_at).length, previous: null },
-        { label: "Geklikt", value: d.filter((x) => x.clicked_at).length, previous: null },
-        { label: "Bounces en klachten", value: d.filter((x) => x.status === "bounced" || x.status === "complained").length, previous: null },
-      ],
-    });
-  }
+  const email = async (blocks: SourceBlock[]) => {
+    const since = new Date(now - 30 * DAY).toISOString();
+    const { data: runs, count, error: runsError } = await db().from("email_campaign_runs").select("id,sent,created_at", { count: "exact" }).eq("workspace_id", workspaceId).eq("kind", "send").gte("created_at", since);
+    const emailUnavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mafix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : "Nog geen campagne verstuurd via Mafix in de afgelopen 30 dagen.", href: "/email" });
+    if (runsError || (count ?? 0) > (runs?.length ?? 0)) emailUnavailable(true);
+    else if (!runs?.some((run) => run.sent > 0)) emailUnavailable(false);
+    else {
+      const { data: rows, count: deliveries, error } = await db().from("email_deliveries").select("status,opened_at,clicked_at,updated_at", { count: "exact" }).eq("workspace_id", workspaceId).in("run_id", runs.map((r) => r.id)).limit(20000);
+      const d = rows || [];
+      const sent = runs.reduce((s, r) => s + (r.sent || 0), 0);
+      if (error || (deliveries ?? 0) > d.length) emailUnavailable(true);
+      else blocks.push({
+        id: "email",
+        source: "E-mail via Mafix",
+        title: "E-mailresultaten",
+        available: true,
+        syncedAt: d.reduce<string | undefined>((latest, item) => item.updated_at && (!latest || item.updated_at > latest) ? item.updated_at : latest, undefined),
+        period: "Laatste 30 dagen, volgens de e-mailprovider",
+        href: "/email",
+        metrics: [
+          { label: "Verstuurd", value: sent, previous: null },
+          { label: "Afgeleverd", value: d.filter((x) => x.status === "delivered").length, previous: null },
+          { label: "Geopend (indicatie)", value: d.filter((x) => x.opened_at).length, previous: null },
+          { label: "Geklikt", value: d.filter((x) => x.clicked_at).length, previous: null },
+          { label: "Bounces en klachten", value: d.filter((x) => x.status === "bounced" || x.status === "complained").length, previous: null },
+        ],
+      });
+    }
+  };
+
+  // Three separate sources: ask them at the same time, show them in this order.
+  for (const found of await Promise.all([search, reviews, email].map(async (source) => {
+    const own: SourceBlock[] = [];
+    await source(own);
+    return own;
+  }))) blocks.push(...found);
 
   // Instagram: Mafix knows its own publications; reach needs instagram_manage_insights.
   blocks.push({
