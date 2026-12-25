@@ -18,6 +18,8 @@ import type { Workspace } from "@/lib/types";
 import { NO_ACCESS_TEXT } from "@/lib/access-state";
 import { useSearchParams } from "next/navigation";
 import { moveBrowserStorage } from "@/lib/legacy-names";
+import { ACCESS_EVENT, firstWorkspace, isMine, sessionChanged, watchApi } from "@/lib/api-cache";
+import { isLargeImage, mapStrings, marksOutsideProfile, unpackImages } from "@/lib/workspace-images";
 
 // Before any component reads storage: move settings saved under the old
 // Mavix names (see src/lib/legacy-names.ts).
@@ -27,6 +29,12 @@ const Context = createContext<{
   data: Workspace;
   ready: boolean;
   draftScope: string;
+  /** Large photos inside the workspace arrive after the rest: "brand" = only the Brand Hub waits for them. */
+  imagesPending: false | "brand" | "all";
+  /** Fetch those photos now (a page that shows them is open). */
+  needImages: () => void;
+  /** No access, or the workspace could not be loaded: this takes the place of the page. */
+  stopped: ReactNode;
   /** Server-confirmed save status ("saved" only after the server accepted it). */
   saveState: SaveState;
   savedAt: number;
@@ -39,6 +47,9 @@ const Context = createContext<{
   data: emptyWorkspace,
   ready: false,
   draftScope: "",
+  imagesPending: false,
+  needImages: () => {},
+  stopped: null,
   saveState: "idle",
   savedAt: 0,
   save: async () => false,
@@ -65,6 +76,7 @@ export function WorkspaceProvider({
     [toast, setToast] = useState("");
   const [draftScope, setDraftScope] = useState("");
   const [noAccess, setNoAccess] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [savedAt, setSavedAt] = useState(0);
   const [conflict, setConflict] = useState(false);
@@ -72,6 +84,10 @@ export function WorkspaceProvider({
     busy = useRef(false),
     scope = useRef(""),
     role = useRef("MEMBER");
+  const [imagesPending, setImagesPending] = useState<false | "brand" | "all">(false);
+  // Photo → mark, for saving without sending the same photos again.
+  const marks = useRef(new Map<string, string>()),
+    images = useRef<Promise<void> | null>(null);
   const close = useCallback(() => setToast(""), []);
   syncContacts(data.contacts);
   useEffect(() => {
@@ -93,8 +109,12 @@ export function WorkspaceProvider({
       return;
     }
     let active = true;
-    fetch("/api/workspace", { cache: "no-store" })
+    watchApi();
+    void firstWorkspace()
       .then(async (r) => {
+        if (!isMine(r)) return;
+        // The session ended (signed out elsewhere, or blocked).
+        if (r.status === 401) return window.location.replace("/login?session=expired");
         const result = await r.json();
         if (!r.ok && result.access) {
           if (active) setNoAccess(true);
@@ -102,37 +122,75 @@ export function WorkspaceProvider({
         }
         if (!r.ok) throw new Error(result.error || "Laden mislukt.");
         if (active) {
-          setData(result.data);
+          show(result);
           setDraftScope(result.draftScope);
           scope.current = result.draftScope;
-          version.current = result.version;
-          role.current = result.role;
           setReady(true);
         }
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) setError(e instanceof TypeError ? "Geen verbinding met Mafix." : e.message);
       });
+    function show(result: { data: Workspace; version: number; role: string }) {
+      const known = new Map([...marks.current].map(([photo, mark]) => [mark, photo]));
+      const { data: full, missing } = unpackImages(result.data, Object.fromEntries(known));
+      setData(full);
+      version.current = result.version;
+      role.current = result.role;
+      images.current = null;
+      setImagesPending(!missing.length ? false : marksOutsideProfile(full) ? "all" : "brand");
+    }
     // A server-side change (a Mavi proposal the user confirmed) asks for a
     // fresh copy, so the new drafts show up and the next save has the new version.
     const reload = () => {
       if (busy.current) return;
-      fetch("/api/workspace", { cache: "no-store" })
+      fetch("/api/workspace?deel=tekst", { cache: "no-store" })
         .then(async (r) => {
+          if (!isMine(r)) return;
           const result = await r.json();
           if (!r.ok || !active || busy.current || result.draftScope !== scope.current || result.version < version.current) return;
-          setData(result.data);
-          version.current = result.version;
-          role.current = result.role;
+          show(result);
         })
         .catch(() => {});
     };
+    // Any answer of the API can tell that the session ended or access was
+    // withdrawn. Signed out: a message, so typed text can still be copied.
+    const access = (e: Event) => {
+      if ((e as CustomEvent<number>).detail === 403) setNoAccess(true);
+      else setSessionEnded(true);
+    };
+    window.addEventListener(ACCESS_EVENT, access);
     window.addEventListener("mafix:workspace-reload", reload);
     return () => {
       active = false;
+      window.removeEventListener(ACCESS_EVENT, access);
       window.removeEventListener("mafix:workspace-reload", reload);
     };
   }, [demo]);
+  const needImages = useCallback(() => {
+    if (images.current) return;
+    images.current = fetch("/api/workspace?deel=beelden", { cache: "no-store" })
+      .then(async (r) => {
+        if (!isMine(r)) return;
+        const result = await r.json();
+        if (!r.ok) throw new Error(result.error || "Je foto's konden niet worden geladen.");
+        for (const [mark, photo] of Object.entries(result.images as Record<string, string>)) marks.current.set(photo, mark);
+        setData((d) => unpackImages(d, result.images).data);
+        setImagesPending(false);
+      })
+      .catch(() => {
+        images.current = null;
+        setError("Je foto's konden niet worden geladen. Controleer je verbinding en laad de pagina opnieuw.");
+      });
+  }, []);
+  // Otherwise in a quiet moment, so opening the Brand Hub later is instant.
+  useEffect(() => {
+    if (!imagesPending) return;
+    if (imagesPending === "all") return needImages();
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const t = window.setTimeout(needImages, 4000);
+    return () => window.clearTimeout(t);
+  }, [imagesPending, needImages]);
   async function save(next: Workspace, message = "Wijzigingen opgeslagen") {
     if (!ready || busy.current) {
       setError("Wacht tot de vorige wijziging is opgeslagen.");
@@ -157,8 +215,9 @@ export function WorkspaceProvider({
       const response = await fetch("/api/workspace", {
         method: "PUT",
         headers: { "Content-Type": "application/json", "X-Mafix-Scope": draftScope },
-        body: JSON.stringify({ data: next, version: version.current }),
+        body: JSON.stringify({ data: mapStrings(next, (s) => (isLargeImage(s) && marks.current.get(s)) || s), version: version.current }),
       });
+      if (!isMine(response)) return false;
       const result = await response.json().catch(() => ({}));
       // Another device or tab saved first: never overwrite their work. Other
       // 409s are rules (e.g. an unsubscribed contact): reloading would only
@@ -168,6 +227,7 @@ export function WorkspaceProvider({
       if (!response.ok) throw new Error(result.error || "Opslaan mislukt.");
       version.current = result.version;
       setData(next);
+      void rememberPhotos(next, marks.current);
       setToast(message);
       setSaveState("saved");
       setSavedAt(Date.now());
@@ -182,12 +242,26 @@ export function WorkspaceProvider({
       busy.current = false;
     }
   }
+  const stopped = noAccess ? (
+    <NoAccess />
+  ) : !ready && error ? (
+    <div className="ws-boot" role="status" aria-live="polite">
+      <strong>Je werkruimte is even niet bereikbaar</strong>
+      <p>Controleer je verbinding en probeer het opnieuw.</p>
+      <button type="button" className="button secondary" onClick={() => window.location.reload()}>
+        Opnieuw proberen
+      </button>
+    </div>
+  ) : null;
   return (
     <Context.Provider
       value={{
         data,
         ready,
         draftScope,
+        imagesPending,
+        needImages,
+        stopped,
         saveState,
         savedAt,
         save,
@@ -231,31 +305,28 @@ export function WorkspaceProvider({
           )}
         </div>
       )}
-      {noAccess ? (
-        <NoAccess />
-      ) : ready ? (
-        children
-      ) : (
-        <div className="ws-boot" role="status" aria-live="polite">
-          {error ? (
-            <>
-              <strong>Je werkruimte is even niet bereikbaar</strong>
-              <p>Controleer je verbinding en probeer het opnieuw.</p>
-              <button type="button" className="button secondary" onClick={() => window.location.reload()}>
-                Opnieuw proberen
-              </button>
-            </>
-          ) : (
-            <>
-              <MaviAvatar size={48} state="thinking" />
-              <p>Je werkruimte wordt geladen…</p>
-            </>
-          )}
+      {sessionEnded && (
+        <div className="storage-error" role="alert">
+          Je bent uitgelogd. Log opnieuw in om verder te gaan.
+          <a href="/login?session=expired" className="button secondary small">
+            Inloggen
+          </a>
         </div>
       )}
+      {children}
       {toast && <Toast message={toast} onClose={close} />}
     </Context.Provider>
   );
+}
+/** New photos that were just saved: next time only their mark is sent. */
+async function rememberPhotos(data: Workspace, known: Map<string, string>) {
+  const fresh = new Set<string>();
+  mapStrings(data, (s) => (isLargeImage(s) && !known.has(s) && fresh.add(s), s));
+  for (const photo of fresh) {
+    const hash = await window.crypto?.subtle?.digest("SHA-256", new TextEncoder().encode(photo));
+    if (!hash) return;
+    known.set(photo, "beeld:" + [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join(""));
+  }
 }
 /** Everything someone without access sees. An invitation link can still be accepted here; that also waits for approval. */
 function NoAccess() {

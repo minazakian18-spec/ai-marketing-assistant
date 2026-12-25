@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isBrowserDemo } from "@/lib/demo";
 import { ArrowDown, ArrowUp, EyeOff, GripVertical, Plus, RotateCcw } from "lucide-react";
@@ -23,7 +24,10 @@ import {
 
 /** Local fallback and migration for older layouts; signed-in choices sync to the account. */
 export function useDashboardLayout() {
-  const [layout, setLayout] = useState<DashboardLayout>(DEFAULT_LAYOUT);
+  const [layout, setLayout] = useState<DashboardLayout>(() => {
+    const known = lastAnswer<{ layout?: unknown }>("/api/dashboard/preferences")?.layout;
+    return known ? normalizeLayout(known) : DEFAULT_LAYOUT;
+  });
   const changed = useRef(false);
   const pending = useRef<Promise<unknown>>(Promise.resolve());
   function saveLayout(next: DashboardLayout) {
@@ -38,13 +42,13 @@ export function useDashboardLayout() {
     let local = DEFAULT_LAYOUT;
     try {
       const raw = localStorage.getItem(DASHBOARD_LAYOUT_KEY);
-      if (raw) { local = normalizeLayout(JSON.parse(raw)); setLayout(local); }
+      if (raw) { local = normalizeLayout(JSON.parse(raw)); if (!lastAnswer("/api/dashboard/preferences")) setLayout(local); }
     } catch {
       // Unreadable or blocked storage: the default layout.
     }
     if (isBrowserDemo()) return;
     const controller = new AbortController();
-    fetch("/api/dashboard/preferences", { cache: "no-store", signal: controller.signal })
+    apiFetch("/api/dashboard/preferences")
       .then((r) => r.ok ? r.json() : null)
       .then((result) => {
         if (!result || changed.current || controller.signal.aborted) return;

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { isDataImage } from "@/lib/media-ref";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import {
@@ -62,7 +63,7 @@ const SORTS: [Sort, string][] = [
 const VIEW_KEY = "mafix.library.view";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init?.body && typeof init.body === "string" ? { ...init, headers: { "Content-Type": "application/json" } } : init);
+  const r = init ? await fetch(url, init.body && typeof init.body === "string" ? { ...init, headers: { "Content-Type": "application/json" } } : init) : await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error || "Er ging iets mis. Probeer het opnieuw."), { setup: !!d.setup });
   return d as T;
@@ -71,7 +72,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export default function LibraryPage() {
   const { data: workspace, save } = useWorkspace();
   const [demo, setDemo] = useState(false);
-  const [lib, setLib] = useState<LibraryData | null>(null);
+  const [lib, setLib] = useState<LibraryData | null>(() => lastAnswer<LibraryData>("/api/library") ?? null);
   const [loadError, setLoadError] = useState("");
   const [setupPending, setSetupPending] = useState(false);
   const [message, setMessage] = useState("");

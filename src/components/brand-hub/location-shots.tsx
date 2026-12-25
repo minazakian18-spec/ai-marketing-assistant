@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import { useState } from "react";
 import { Camera, Check, Loader2, X } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
@@ -11,7 +12,7 @@ import type { Profile } from "@/lib/types";
 // "Locatiefoto's", named after the perspective); the profile keeps the refs.
 
 async function albumId(): Promise<string | null> {
-  const r = await fetch("/api/library", { cache: "no-store" });
+  const r = await apiFetch("/api/library");
   const d = await r.json().catch(() => ({}));
   const found = (d.albums || []).find((a: { id: string; name: string }) => a.name === LOCATION_ALBUM);
   if (found) return found.id;

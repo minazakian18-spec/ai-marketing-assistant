@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, Lock, RotateCcw } from "lucide-react";
 import { MaviAvatar } from "@/components/mavi";
@@ -19,7 +20,7 @@ type State = {
 };
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init?.body ? { ...init, headers: { "Content-Type": "application/json" } } : init);
+  const r = init ? await fetch(url, init.body ? { ...init, headers: { "Content-Type": "application/json" } } : init) : await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
@@ -30,7 +31,7 @@ const dateLong = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { da
 export function ResearchSection() {
   const { data } = useWorkspace();
   const [demo, setDemo] = useState(false);
-  const [state, setState] = useState<State | null>(null);
+  const [state, setState] = useState<State | null>(() => lastAnswer<State>("/api/research") ?? null);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
   const [viewing, setViewing] = useState<{ id: string; report: ResearchReport } | null>(null);

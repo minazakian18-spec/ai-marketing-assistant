@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { CardTable } from "@/components/mobile/card-table";
 import { ExternalLink, Lock } from "lucide-react";
@@ -56,15 +57,16 @@ const SERIES_BLUE = "#2a78d6";
 
 export function SearchConsole({ siteId, canManage, report }: { siteId: string; canManage: boolean; report?: ScanReport | null }) {
   const [days, setDays] = useState("28");
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => lastAnswer<Data>(`/api/seo/sites/${siteId}/search-console?days=28`) ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
-    setData(null);
+    const url = `/api/seo/sites/${siteId}/search-console?days=${days}`;
+    setData(lastAnswer<Data>(url) ?? null);
     try {
-      const r = await fetch(`/api/seo/sites/${siteId}/search-console?days=${days}`);
+      const r = await apiFetch(url);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Search Console-gegevens konden niet worden geladen.");
       setData(d);

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { SubpageHeader } from "@/components/page-layout";
@@ -54,14 +55,15 @@ const GROUPS: { title: string; description: string; events: [string, string][] }
 const CHANNEL_LABEL: Record<string, string> = { IN_APP: "In Mafix", EMAIL: "E-mail", WHATSAPP: "WhatsApp", SMS: "Sms" };
 
 export default function NotificationsPage() {
-  const [preferences, setPreferences] = useState<Preference[]>([]);
-  const [notices, setNotices] = useState<Notice[]>([]);
-  const [channels, setChannels] = useState<Record<string, string>>({});
-  const [loaded, setLoaded] = useState(false);
+  const [known] = useState(() => lastAnswer<{ preferences: Preference[]; notifications: Notice[]; channels: Record<string, string> }>("/api/notifications"));
+  const [preferences, setPreferences] = useState<Preference[]>(known?.preferences || []);
+  const [notices, setNotices] = useState<Notice[]>(known?.notifications || []);
+  const [channels, setChannels] = useState<Record<string, string>>(known?.channels || {});
+  const [loaded, setLoaded] = useState(!!known);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
   const load = useCallback(async () => {
-    const r = await fetch("/api/notifications", { cache: "no-store" });
+    const r = await apiFetch("/api/notifications");
     const b = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(b.error || "Meldingen konden niet worden geladen.");
     setPreferences(b.preferences);

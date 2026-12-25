@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, Zap } from "lucide-react";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
@@ -20,15 +21,15 @@ const STATE: Record<WorkflowStatus["state"], string> = {
 
 export function AutomationPanel({ module }: { module: "social" | "email" | "reviews" }) {
   const demo = isBrowserDemo();
-  const [list, setList] = useState<WorkflowStatus[] | null>(null);
-  const [role, setRole] = useState("MEMBER");
+  const [list, setList] = useState<WorkflowStatus[] | null>(() => lastAnswer<{ workflows: WorkflowStatus[] }>("/api/automation")?.workflows ?? null);
+  const [role, setRole] = useState(() => lastAnswer<{ role: string }>("/api/automation")?.role || "MEMBER");
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<WorkflowStatus | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (demo) return;
-    fetch("/api/automation", { cache: "no-store" })
+    apiFetch("/api/automation")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De automatiseringen konden niet worden geladen.");

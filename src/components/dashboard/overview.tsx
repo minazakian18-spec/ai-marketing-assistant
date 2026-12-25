@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Workspace } from "@/lib/types";
@@ -78,7 +79,7 @@ export function Overview({ workspace }: { workspace: OverviewWorkspace }) {
   useEffect(() => {
     let live = true;
     if (isBrowserDemo()) { setBlocks([]); return; }
-    fetch("/api/dashboard", { cache: "no-store" })
+    apiFetch("/api/dashboard")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return;

@@ -1402,6 +1402,7 @@ details.int-section summary {
 .int-google-services li.is-warn > svg { color: #b45309; }
 .int-google-services strong { font-weight: 600; color: var(--ink); }
 .int-google-services small { color: var(--color-text-muted); }
+.int-google-skeleton { height: 20px; border-radius: 6px; }
 .int-google-state { font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 .int-google-fix { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .int-google-fix:disabled { cursor: default; opacity: 0.6; }

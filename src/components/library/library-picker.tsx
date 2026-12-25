@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ImageOff, X } from "lucide-react";
@@ -35,7 +36,7 @@ export function LibraryPicker({ open, max, onClose, onPick, accept = "image" }: 
       return;
     }
     setFiles(null);
-    fetch("/api/library", { cache: "no-store" })
+    apiFetch("/api/library")
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.error || "De Bibliotheek kon niet worden geladen.");

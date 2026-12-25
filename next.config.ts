@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
     // more threads than the host allows ("can't spawn worker thread"). Two
     // workers build reliably there; the build output is the same.
     cpus: 2,
+    // The pages of the app hold no customer data (that always comes from the
+    // API), so a page that was opened or fetched ahead stays usable in this tab.
+    staleTimes: { dynamic: 1800, static: 1800 },
   },
   async redirects() {
     return [

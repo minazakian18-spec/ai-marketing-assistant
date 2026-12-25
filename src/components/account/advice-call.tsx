@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { MOBILE } from "@/components/mobile/use-panel";
 import { useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
@@ -8,11 +9,11 @@ import { CalendarCheck } from "lucide-react";
 type Status = { entitled: boolean; used: boolean; bookingOpen: boolean; periodEnd: string };
 
 export function AdviceCall() {
-  const [s, setS] = useState<Status | null>(null);
+  const [s, setS] = useState<Status | null>(() => lastAnswer<Status>("/api/advice") ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    fetch("/api/advice", { cache: "no-store" })
+    apiFetch("/api/advice")
       .then(async (r) => (r.ok ? setS(await r.json()) : null))
       .catch(() => {});
   }, []);

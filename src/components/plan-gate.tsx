@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
@@ -10,10 +11,10 @@ type PlanInfo = { state: string; planId: string | null; name: string; entitlemen
 let cached: Promise<PlanInfo | null> | null = null;
 
 export function usePlan() {
-  const [plan, setPlan] = useState<PlanInfo | null | undefined>(undefined);
+  const [plan, setPlan] = useState<PlanInfo | null | undefined>(() => lastAnswer<PlanInfo>("/api/plan"));
   useEffect(() => {
     if (isBrowserDemo()) return setPlan(null);
-    cached ??= fetch("/api/plan", { cache: "no-store" })
+    cached ??= apiFetch("/api/plan")
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
     let live = true;

@@ -9,7 +9,10 @@ export type { Connection } from "./connection-cache";
 
 export function useConnections() {
   const { draftScope, ready } = useWorkspace();
-  const [view, setView] = useState<{ scope: string; list?: Connection[]; error?: string }>();
+  const [view, setView] = useState<{ scope: string; list?: Connection[]; error?: string } | undefined>(() => {
+    const list = draftScope ? connectionsCache.known(draftScope) : undefined;
+    return list && { scope: draftScope, list };
+  });
   useEffect(() => {
     if (!ready || !draftScope) return;
     if (isBrowserDemo()) {

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, keepAnswer, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { FilterBar } from "@/components/mobile/filter-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -36,24 +37,10 @@ async function withRetry(send: () => Promise<Response>) {
   }
   return r;
 }
-const CACHE = "mafix.reviews.";
-function cached<T>(key: string): T | null {
-  try {
-    const raw = window.sessionStorage.getItem(CACHE + key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
-function remember(key: string, value: unknown) {
-  try {
-    window.sessionStorage.setItem(CACHE + key, JSON.stringify(value));
-  } catch {
-    /* storage full or blocked: no cache */
-  }
-}
+const ALL_URL = "/api/reviews/all";
+const STATUS_URL = "/api/integrations/google_business/status";
 async function get<T>(url: string): Promise<T> {
-  const r = await withRetry(() => fetch(url, { cache: "no-store" }));
+  const r = await withRetry(() => apiFetch(url));
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
@@ -192,9 +179,9 @@ function Gate({ status, onConnected }: { status: Status; onConnected: () => void
 // filters. All reviews come in one request (/api/reviews/all, server cache).
 export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: DemoReviews }) {
   // The last list (this browser tab) shows instantly; fresh data replaces it.
-  const [liveStatus, setStatus] = useState<Status | null>(() => (demo ? null : cached<Status>("status")));
+  const [liveStatus, setStatus] = useState<Status | null>(() => (demo ? null : lastAnswer<Status>(STATUS_URL) ?? null));
   const [statusError, setStatusError] = useState("");
-  const [liveData, setData] = useState<AllData | null>(() => (demo ? null : cached<AllData>("all")));
+  const [liveData, setData] = useState<AllData | null>(() => (demo ? null : lastAnswer<AllData>(ALL_URL) ?? null));
   const [draftsOnly, setDraftsOnly] = useState(false);
   const polls = useRef(0);
   const demoReviews = demo?.reviews;
@@ -216,13 +203,13 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
     setLoading(true);
     setError("");
     try {
-      const d = await get<AllData>("/api/reviews/all" + (force ? "?refresh=1" : ""));
+      const d = await get<AllData>(ALL_URL + (force ? "?refresh=1" : ""));
       setData(d);
-      remember("all", d);
+      if (force) keepAnswer(ALL_URL, d);
       if (force) polls.current = 0;
     } catch (e) {
       setError((e as Error).message);
-      get<Status>("/api/integrations/google_business/status").then(setStatus, () => {});
+      get<Status>(STATUS_URL).then(setStatus, () => {});
     } finally {
       setLoading(false);
     }
@@ -232,11 +219,8 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
   const refresh = useCallback(() => {
     if (isDemo) return;
     void load();
-    get<Status>("/api/integrations/google_business/status")
-      .then((s) => {
-        setStatus(s);
-        remember("status", s);
-      })
+    get<Status>(STATUS_URL)
+      .then(setStatus)
       .catch((e) => setStatusError((e as Error).message));
   }, [load, isDemo]);
   useEffect(() => refresh(), [refresh]);
@@ -268,7 +252,7 @@ export function LiveReviews({ tab, demo }: { tab: "overview" | "inbox"; demo?: D
   const update = useCallback((next: GoogleReview) => {
     setData((d) => {
       const out = d ? { ...d, reviews: d.reviews.map((r) => (r.id === next.id ? next : r)) } : d;
-      if (out) remember("all", out);
+      if (out) keepAnswer(ALL_URL, out);
       return out;
     });
   }, []);

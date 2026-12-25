@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { invalidateConnections } from "@/lib/connections-client";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -130,16 +131,21 @@ function stateOf(item: Integration, c?: Connection): State {
 const dateTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 
+const linked = (id: string) => {
+  const d = lastAnswer<{ connected?: boolean; status?: string }>("/api/integrations/" + id + "/status");
+  return d ? !!d.connected && d.status === "connected" : null;
+};
+
 export default function IntegrationsPage() {
   const [demo, setDemo] = useState(false);
-  const [connections, setConnections] = useState<Connection[]>([]);
+  const [connections, setConnections] = useState<Connection[]>(() => lastAnswer<{ connections: Connection[] }>("/api/integrations")?.connections || []);
   // Google Ads and Analytics have their own connect flow on their own page;
   // here only their status, to show Beheren or Koppelen like the other rows.
-  const [linkedPages, setLinkedPages] = useState<Record<string, boolean | null>>({ google_ads: null, google_analytics: null });
+  const [linkedPages, setLinkedPages] = useState<Record<string, boolean | null>>(() => ({ google_ads: linked("google_ads"), google_analytics: linked("google_analytics") }));
   useEffect(() => {
     let live = true;
     for (const id of ["google_ads", "google_analytics"])
-      fetch("/api/integrations/" + id + "/status", { cache: "no-store" })
+      apiFetch("/api/integrations/" + id + "/status")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => live && setLinkedPages((m) => ({ ...m, [id]: !!d?.connected && d?.status === "connected" })))
         .catch(() => live && setLinkedPages((m) => ({ ...m, [id]: false })));
@@ -147,7 +153,7 @@ export default function IntegrationsPage() {
       live = false;
     };
   }, []);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => !!lastAnswer("/api/integrations"));
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
@@ -165,7 +171,7 @@ export default function IntegrationsPage() {
   const [test, setTest] = useState({ to: "", subject: "", body: "", result: "" });
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/integrations");
+    const r = await apiFetch("/api/integrations");
     const d = await r.json();
     if (!r.ok) throw Error(d.error);
     setConnections(d.connections);

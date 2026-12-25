@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { ArrowRight, Code2, FileInput, Globe, Pause, Play, Plus, RefreshCw, Sheet, Unplug } from "lucide-react";
 import { Menu } from "@/components/menu";
@@ -35,7 +36,7 @@ const KIND: Record<SourceView["kind"], string> = { google_sheet: "Google Sheet",
 const when = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
+  const r = !init ? await apiFetch(url) : await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
@@ -72,8 +73,8 @@ const webhookCode = (intake: string, key: string) => `fetch("${intake}", {
 });`;
 
 export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: boolean; business: string; onSynced: () => void; onMessage: (m: string) => void }) {
-  const [sources, setSources] = useState<SourceView[] | null>(null);
-  const [intake, setIntake] = useState("");
+  const [sources, setSources] = useState<SourceView[] | null>(() => lastAnswer<{ sources: SourceView[] }>("/api/contacts/sources")?.sources ?? null);
+  const [intake, setIntake] = useState(() => lastAnswer<{ intake: string }>("/api/contacts/sources")?.intake || "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [adding, setAdding] = useState<"google_sheet" | "webform" | null>(null);
@@ -119,7 +120,7 @@ export function SourcesPanel({ demo, business, onSynced, onMessage }: { demo: bo
   }, [load]);
   useEffect(() => {
     if (demo) return;
-    fetch("/api/newsletter/forms")
+    apiFetch("/api/newsletter/forms")
       .then((r) => (r.ok ? r.json() : { forms: [] }))
       .then((d) => setForms((d.forms || []) as Form[]))
       .catch(() => {});

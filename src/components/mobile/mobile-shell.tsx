@@ -12,6 +12,7 @@ import { usePlatformAdmin } from "@/components/sidebar-navigation";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ADMIN_ITEM, isActive, navigationGroups, navigationPath, pageLabel, systemNavigation, type NavGroup, type NavItem } from "@/lib/navigation";
 import { useInboxUnread } from "@/lib/use-inbox-unread";
+import { useMenuLink, useMenuPath } from "@/components/menu-speed";
 import { useKeyboard } from "./use-keyboard";
 import { usePageTitle } from "./page-title";
 import { countPage } from "./came-from-app";
@@ -42,8 +43,11 @@ const OTHER_WORDS: [RegExp, string][] = [
 
 export function MobileTopBar() {
   const pathname = usePathname();
-  const path = navigationPath(pathname);
-  const page = usePageTitle();
+  const path = useMenuPath();
+  // The title of the page just chosen; the page that is still open says its own.
+  const named = usePageTitle();
+  const page = path === navigationPath(pathname) ? named : null;
+  const quick = useMenuLink("/agent");
   const agent = path === "/agent";
   const title = agent ? "Vraag Mafix" : page?.title || pageLabel(path, accountLinks.map(([href, label]) => [href, label] as const));
   const back = page?.back;
@@ -61,7 +65,7 @@ export function MobileTopBar() {
       {/* The agent page puts its own buttons here (chats, close). */}
       <div className="mb-top-actions" id="mb-top-actions" />
       {!agent && (
-        <Link href="/agent" className="mb-top-agent" aria-label="Vraag Mafix">
+        <Link {...quick} href="/agent" className="mb-top-agent" aria-label="Vraag Mafix">
           <MafixBlobIcon />
         </Link>
       )}
@@ -70,7 +74,7 @@ export function MobileTopBar() {
 }
 
 export function MobileBottomBar() {
-  const path = navigationPath(usePathname());
+  const path = useMenuPath();
   const unread = useInboxUnread();
   const [more, setMore] = useState(false);
   useKeyboard();
@@ -88,24 +92,7 @@ export function MobileBottomBar() {
         <PanelHistory />
       </Suspense>
       <nav className="mb-bar" aria-label="Snelmenu">
-        {DAILY.map((item) => {
-          const active = isActive(item.href, path);
-          const Icon = item.icon;
-          return (
-            <Link key={item.href} href={item.href} className="mb-bar-item" aria-current={active ? "page" : undefined}>
-              <span className="mb-bar-icon">
-                <Icon size={22} />
-                {item.href === "/inbox" && unread > 0 && (
-                  <span className="mb-bar-badge">
-                    {unread > 99 ? "99+" : unread}
-                    <span className="sr-only"> ongelezen</span>
-                  </span>
-                )}
-              </span>
-              {item.label}
-            </Link>
-          );
-        })}
+        {DAILY.map((item) => <BarItem key={item.href} item={item} active={isActive(item.href, path)} unread={item.href === "/inbox" ? unread : 0} />)}
         <button type="button" className={"mb-bar-item" + (daily ? "" : " is-active")} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}>
           <span className="mb-bar-icon">
             <Ellipsis size={22} aria-hidden="true" />
@@ -115,6 +102,35 @@ export function MobileBottomBar() {
       </nav>
       {more && <MorePanel path={path} onClose={() => setMore(false)} />}
     </>
+  );
+}
+
+function BarItem({ item, active, unread }: { item: NavItem; active: boolean; unread: number }) {
+  const quick = useMenuLink(item.href);
+  const Icon = item.icon;
+  return (
+    <Link {...quick} href={item.href} className="mb-bar-item" aria-current={active ? "page" : undefined}>
+      <span className="mb-bar-icon">
+        <Icon size={22} />
+        {unread > 0 && (
+          <span className="mb-bar-badge">
+            {unread > 99 ? "99+" : unread}
+            <span className="sr-only"> ongelezen</span>
+          </span>
+        )}
+      </span>
+      {item.label}
+    </Link>
+  );
+}
+function MoreItem({ item, current, onClick }: { item: NavItem; current: boolean; onClick: (e: MouseEvent) => void }) {
+  const quick = useMenuLink(item.href);
+  const Icon = item.icon;
+  return (
+    <Link {...quick} replace href={item.href} aria-current={current ? "page" : undefined} onClick={onClick}>
+      <Icon size={20} />
+      {item.label}
+    </Link>
   );
 }
 
@@ -190,15 +206,7 @@ function MorePanel({ path, onClose }: { path: string; onClose: () => void }) {
                   <section key={g.label || i} className="mb-more-group">
                     {g.label && <h3>{g.label}</h3>}
                     <div className="mb-more-links">
-                      {g.items.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <Link key={item.href} replace href={item.href} aria-current={isActive(item.href, path) && !(item.href === "/account" && SETTINGS.some((s) => s.href === path)) ? "page" : undefined} onClick={(e) => leave(e, item.href)}>
-                            <Icon size={20} />
-                            {item.label}
-                          </Link>
-                        );
-                      })}
+                      {g.items.map((item) => <MoreItem key={item.href} item={item} current={isActive(item.href, path) && !(item.href === "/account" && SETTINGS.some((s) => s.href === path))} onClick={(e) => leave(e, item.href)} />)}
                       {g.label === "Account" && (
                         <button
                           type="button"

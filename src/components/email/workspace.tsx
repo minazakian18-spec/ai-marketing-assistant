@@ -24,6 +24,7 @@ import {
   Sparkles,
   Plus,
 } from "lucide-react";
+import { NeedPhotos } from "@/components/need-photos";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import {
@@ -270,6 +271,7 @@ function Workspace() {
                 maken.
               </p>
             )}
+            <NeedPhotos>
             <EmailWizard
               key={(initial?.id || "new") + ":" + round}
               initial={initial}
@@ -288,6 +290,7 @@ function Workspace() {
                 })
               }
             />
+            </NeedPhotos>
             <SettingsGroup
               title="Wacht op goedkeuring"
               description="Je handmatige en automatische concepten."

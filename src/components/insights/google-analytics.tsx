@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, Plug } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
@@ -42,16 +43,16 @@ function Delta({ m }: { m: Metric }) {
 
 export function GoogleAnalytics() {
   const demo = isBrowserDemo();
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState<Status | null>(() => lastAnswer<Status>(BASE + "status") ?? null);
   const [props, setProps] = useState<Property[] | null>(null);
   const [choice, setChoice] = useState("");
-  const [report, setReport] = useState<Report | null>(null);
+  const [report, setReport] = useState<Report | null>(() => lastAnswer<Report>(BASE + "report") ?? null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     if (demo) return;
-    const r = await fetch(BASE + "status", { cache: "no-store" });
+    const r = await apiFetch(BASE + "status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De status kon niet worden geladen.");
     setStatus(d);
@@ -65,7 +66,7 @@ export function GoogleAnalytics() {
     if (status.status === "connected") {
       if (report) return;
       void (async () => {
-        const r = await fetch(BASE + "report", { cache: "no-store" });
+        const r = await apiFetch(BASE + "report");
         const d = await r.json().catch(() => ({}));
         if (!r.ok) return setError(d.error || "De bezoekerscijfers konden niet worden geladen.");
         setReport(d);

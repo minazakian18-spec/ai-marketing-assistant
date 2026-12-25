@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { CONTENT_GOALS, type ContentGoal, type MemoryView } from "@/lib/content-memory";
@@ -12,14 +13,14 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "n
 const NAME = { instagram: "Instagram", facebook: "Facebook" } as const;
 
 export function MafixResult({ refreshKey }: { refreshKey: string }) {
-  const [view, setView] = useState<MemoryView | null>(null);
+  const [view, setView] = useState<MemoryView | null>(() => lastAnswer<MemoryView>("/api/social/memory") ?? null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
 
   useEffect(() => {
     let live = true;
-    fetch("/api/social/memory", { cache: "no-store" })
+    apiFetch("/api/social/memory")
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "Resultaat met Mafix kon niet worden geladen.");

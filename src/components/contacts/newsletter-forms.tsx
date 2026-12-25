@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { useFormPanel, usePanel } from "@/components/mobile/use-panel";
@@ -84,7 +85,7 @@ export function NewsletterForms({ business, canEdit, onClose }: { business: stri
   useFormPanel(!!editing, () => setEditing(null), busy);
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/newsletter/forms");
+    const r = await apiFetch("/api/newsletter/forms");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || "De formulieren konden niet worden geladen.");
     setMeta(d);

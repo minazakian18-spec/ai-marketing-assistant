@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Target } from "lucide-react";
@@ -30,15 +31,15 @@ function Change({ value, previous }: { value: number | null; previous: number | 
 /** Measured blocks from /api/insights, loaded once per Insights page. */
 export function useInsightBlocks() {
   const demo = isBrowserDemo();
-  const [blocks, setBlocks] = useState<SourceBlock[] | null>(null);
-  const [generatedAt, setGeneratedAt] = useState("");
+  const [blocks, setBlocks] = useState<SourceBlock[] | null>(() => lastAnswer<{ blocks: SourceBlock[] }>("/api/insights")?.blocks ?? null);
+  const [generatedAt, setGeneratedAt] = useState(() => lastAnswer<{ generatedAt?: string }>("/api/insights")?.generatedAt || "");
   const [error, setError] = useState("");
   useEffect(() => {
     if (demo) {
       setBlocks([{ id: "demo", source: "Testmodus", title: "Marketingresultaten", available: false, reason: "In de testmodus haalt Mafix geen gegevens op bij Google, Instagram of de e-mailprovider. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties" }]);
       return;
     }
-    fetch("/api/insights", { cache: "no-store" })
+    apiFetch("/api/insights")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De resultaten konden niet worden geladen.");
@@ -70,7 +71,11 @@ export function NextActions({ blocks }: Props) {
       <section className="ins-section" aria-labelledby="ins-next">
         <h2 id="ins-next">Wat nu?</h2>
         <p className="ins-sub">Suggesties van Mafix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
-        {actions.length ? (
+        {!blocks ? (
+          <div className="ins-actions" aria-busy="true" aria-label="Laden">
+            {[0, 1, 2].map((i) => <span key={i} className="ui-skeleton ins-action-skeleton" />)}
+          </div>
+        ) : actions.length ? (
           <ol className="ins-actions">
             {actions.map((a) => (
               <li key={a.title}>
@@ -85,7 +90,7 @@ export function NextActions({ blocks }: Props) {
             ))}
           </ol>
         ) : (
-          <p className="ins-sub">{blocks ? "Niets dringends. Goed bezig!" : "Laden…"}</p>
+          <p className="ins-sub">Niets dringends. Goed bezig!</p>
         )}
       </section>
   );
@@ -110,9 +115,8 @@ export function ResultBlocks({ blocks, error, generatedAt, only, title = "Market
             {error}
           </p>
         ) : !list ? (
-          <div className="ins-skeleton" aria-busy="true" aria-label="Laden">
-            <span />
-            <span />
+          <div className="ins-blocks" aria-busy="true" aria-label="Laden">
+            {Array.from({ length: only ? only.length : 5 }, (_, i) => <span key={i} className="ui-skeleton ins-block-skeleton" />)}
           </div>
         ) : !list.length ? (
           <p className="ins-sub">Voor dit onderdeel zijn nog geen gemeten gegevens.</p>

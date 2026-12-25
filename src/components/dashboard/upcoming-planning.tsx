@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, CalendarClock } from "lucide-react";
@@ -42,7 +43,7 @@ export function UpcomingPlanning({ content, calendarConnected }: { content: Plan
     let cancelled = false;
     (async () => {
       try {
-        const status = await fetch("/api/calendar").then((r) => (r.ok ? r.json() : null));
+        const status = await apiFetch("/api/calendar").then((r) => (r.ok ? r.json() : null));
         if (!status || status.status !== "connected" || !status.calendars?.length) return;
         let hidden: string[] = [];
         try {
@@ -55,7 +56,7 @@ export function UpcomingPlanning({ content, calendarConnected }: { content: Plan
         const start = new Date();
         const end = new Date(start.getTime() + DAYS * 86400000);
         const q = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), calendars: ids.join(",") });
-        const r = await fetch("/api/calendar/events?" + q);
+        const r = await apiFetch("/api/calendar/events?" + q);
         if (!r.ok) throw new Error();
         const data = (await r.json()) as { events: { id: string; calendarId: string; title: string; start: string; allDay: boolean }[] };
         if (!cancelled)

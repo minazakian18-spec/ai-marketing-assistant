@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CardTable } from "@/components/mobile/card-table";
 import { AlertTriangle, Check, Clapperboard, X } from "lucide-react";
 import { Badge } from "@/components/ui";
@@ -32,27 +33,37 @@ const usd = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "USD",
 const num = new Intl.NumberFormat("nl-NL");
 const MODEL = Object.fromEntries([...VIDEO_MODELS.map((m) => [m.id, m.label + " (" + m.mode.replace(/-/g, " ") + ")"]), ...VOICE_MODELS.map((m) => [m.id, "ElevenLabs " + m.label])]);
 
+const settingsOf = (d: Overview): MediaSettings => {
+  const { ready: _ready, ...settings } = d.settings;
+  void _ready;
+  return settings;
+};
+
 export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: string }[] }) {
-  const [data, setData] = useState<Overview | null>(null);
+  const [data, setData] = useState<Overview | null>(() => lastAnswer<Overview>("/api/admin/media") ?? null);
   const [error, setError] = useState("");
-  const [form, setForm] = useState<MediaSettings>(DEFAULT_MEDIA_SETTINGS);
+  const [form, setForm] = useState<MediaSettings>(() => (data ? settingsOf(data) : DEFAULT_MEDIA_SETTINGS));
+  const typed = useRef(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState("");
   const [confirmOn, setConfirmOn] = useState(false);
   const [adj, setAdj] = useState({ workspaceId: "", amount: "", note: "" });
   const [adjMsg, setAdjMsg] = useState("");
 
+  const edit = (next: MediaSettings) => {
+    typed.current = true;
+    setForm(next);
+  };
   const load = useCallback(async () => {
-    const r = await fetch("/api/admin/media", { cache: "no-store" });
+    const r = await apiFetch("/api/admin/media");
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
       setError(body.error || "Laden is niet gelukt.");
       return;
     }
     setData(body);
-    const settings = { ...(body.settings as MediaSettings & { ready?: boolean }) };
-    delete settings.ready;
-    setForm(settings);
+    // Refreshed behind a form that is already on screen: never over what was typed.
+    if (!typed.current) setForm(settingsOf(body));
   }, []);
   useEffect(() => {
     void load();
@@ -70,7 +81,9 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
     const body = await r.json().catch(() => ({}));
     setSaving(false);
     setSaved(r.ok ? "Opgeslagen." : body.error || "Opslaan is niet gelukt.");
-    if (r.ok) void load();
+    if (!r.ok) return;
+    typed.current = false;
+    void load();
   }
   async function adjust() {
     setAdjMsg("");
@@ -79,7 +92,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
     setAdjMsg(r.ok ? `Aangepast. Nieuw saldo: ${body.balance} credits.` : body.error || "Aanpassen is niet gelukt.");
     if (r.ok) setAdj({ workspaceId: adj.workspaceId, amount: "", note: "" });
   }
-  const num2 = (k: keyof MediaSettings) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value === "" ? NaN : Number(e.target.value.replace(",", ".")) });
+  const num2 = (k: keyof MediaSettings) => (e: React.ChangeEvent<HTMLInputElement>) => edit({ ...form, [k]: e.target.value === "" ? NaN : Number(e.target.value.replace(",", ".")) });
 
   if (error)
     return (
@@ -290,7 +303,7 @@ export function MediaAdmin({ workspaces }: { workspaces: { id: string; name: str
           {(["starter", "growth", "autopilot"] as const).map((p) => (
             <label key={p}>
               Credits per maand · {MEDIA_PLAN_LABEL[p]}
-              <input type="number" min={0} step={1} value={Number.isNaN(form.planCredits[p]) ? "" : form.planCredits[p]} onChange={(e) => setForm({ ...form, planCredits: { ...form.planCredits, [p]: Number(e.target.value) } })} />
+              <input type="number" min={0} step={1} value={Number.isNaN(form.planCredits[p]) ? "" : form.planCredits[p]} onChange={(e) => edit({ ...form, planCredits: { ...form.planCredits, [p]: Number(e.target.value) } })} />
             </label>
           ))}
           <label>

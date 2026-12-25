@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MailOpen, MousePointerClick } from "lucide-react";
@@ -16,7 +17,7 @@ const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) + "%
 
 export function SentEmails({ campaigns }: { campaigns: EmailCampaign[] }) {
   const demo = isBrowserDemo();
-  const [stats, setStats] = useState<Stat[] | null>(null);
+  const [stats, setStats] = useState<Stat[] | null>(() => lastAnswer<{ items?: Stat[] }>("/api/email/stats")?.items ?? null);
   const [error, setError] = useState("");
   const sent = campaigns.filter((c) => c.status === "sent").sort((a, b) => (b.delivery?.sentAt || b.updatedAt || b.date).localeCompare(a.delivery?.sentAt || a.updatedAt || a.date));
   const real = sent.filter((c) => c.delivery).length;
@@ -24,7 +25,7 @@ export function SentEmails({ campaigns }: { campaigns: EmailCampaign[] }) {
   useEffect(() => {
     if (demo || !real) return;
     let active = true;
-    fetch("/api/email/stats", { cache: "no-store" })
+    apiFetch("/api/email/stats")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!active) return;

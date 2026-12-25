@@ -23,8 +23,10 @@ import "../soft.css";
 import "../theme.css";
 import "../mobile.css";
 import "../mobile-pages.css";
+import "../loading.css";
 import "../app-theme.css";
 import "../mafix-theme.css";
+import { START_SCRIPT } from "@/lib/api-cache";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 // Plus Jakarta Sans alleen voor de ingelogde app (eigen Mafix-stijl).
@@ -48,10 +50,11 @@ export default async function AppGroupLayout({
   if (!demo) {
     if (!configured()) redirect("/login?setup=required");
     const db = await authClient();
-    const {
-      data: { user },
-    } = await db.auth.getUser();
-    if (!user) redirect("/login?session=expired");
+    // The proxy already checked the session; this is the second lock. The page
+    // itself holds no customer data, so checking the token here is enough:
+    // every API asks Supabase whether the session is still valid.
+    const { data } = await db.auth.getClaims();
+    if (!data) redirect("/login?session=expired");
   }
   const jar = await cookies();
   const saved = jar.get("mafix-theme")?.value;
@@ -59,6 +62,8 @@ export default async function AppGroupLayout({
   const theme = saved === "donker" || saved === "paars" ? saved : "licht";
   return (
     <div id="app" className={jakarta.variable} style={{ display: "contents" }}>
+    {/* Asks for the workspace while the app's own code is still on its way. */}
+    {!demo && <script dangerouslySetInnerHTML={{ __html: START_SCRIPT }} />}
     <WorkspaceProvider demo={demo}>
       {/* Theme flag: theme.css styles the whole page from it, also before hydration. */}
       <span hidden id="mafix-theme" data-theme-flag={theme} />

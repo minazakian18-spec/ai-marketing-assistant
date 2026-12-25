@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MessagesSquare, PenLine, Plug } from "lucide-react";
@@ -16,7 +17,7 @@ import { Thread, type ConversationPatch, type Detail, type RewriteStyle, type Se
 import { ContextPanel } from "@/components/inbox/context-panel";
 import { useInboxFrame } from "@/components/inbox/use-inbox-frame";
 import { DEMO_MEMBERS, demoDetail, demoText, demoThreads } from "@/lib/inbox/demo";
-import { availableFolder, CHANNEL_ORDER, folderToRemember, INBOX_VIEW_KEY, isChannelFolder, startFolder, type Folder } from "@/lib/inbox/channel-default";
+import { availableFolder, CHANNEL_ORDER, folderToRemember, INBOX_VIEW_KEY, isChannelFolder, listUrl, startFolder, type Folder } from "@/lib/inbox/channel-default";
 import { PageLayout } from "@/components/page-layout";
 import "@/app/inbox.css";
 
@@ -28,7 +29,7 @@ const PROBLEM: Partial<Record<ChannelState["state"], string>> = {
 };
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init?.body ? { ...init, headers: { "Content-Type": "application/json", ...init.headers } } : init);
+  const r = init ? await fetch(url, init.body ? { ...init, headers: { "Content-Type": "application/json", ...init.headers } } : init) : await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok && !(d && d.status === "failed")) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
@@ -48,6 +49,16 @@ const EMPTY_TEXT: Partial<Record<Folder, [string, string]>> = {
   unread: ["Alles gelezen", "Er wachten geen ongelezen berichten op je."],
 };
 
+type ListAnswer = {
+  conversations: ConversationView[];
+  nextCursor: string | null;
+  channels: ChannelState[];
+  unread: number;
+  unreadByChannel: Record<Channel, number>;
+  needsReply: number;
+  userId: string;
+};
+
 type Outgoing = { conversationId: string; payload: SendPayload; message: MessageView };
 
 /**
@@ -56,20 +67,28 @@ type Outgoing = { conversationId: string; payload: SendPayload; message: Message
  * inbox.css, from the width of the Inbox itself.
  */
 export function InboxView() {
-  const [demo, setDemo] = useState(false);
-  // null until the saved choice is read; nothing is loaded before that.
-  const [folder, setFolder] = useState<Folder | null>(null);
+  const [demo] = useState(isBrowserDemo);
+  // Opens on the channel chosen last time.
+  const [folder, setFolder] = useState<Folder | null>(() => {
+    try {
+      return startFolder(window.localStorage.getItem(INBOX_VIEW_KEY));
+    } catch {
+      return startFolder(null); // storage unavailable
+    }
+  });
+  // What this tab already knows is on screen at once; loadList asks again.
+  const [known] = useState(() => (folder ? lastAnswer<ListAnswer>(listUrl(folder, "newest")) : undefined));
   const [sort, setSort] = useState<SortOrder>("newest");
-  const [replies, setReplies] = useState(0);
-  const [unreadByChannel, setUnreadByChannel] = useState<Partial<Record<Channel, number>>>({});
+  const [replies, setReplies] = useState(known?.needsReply || 0);
+  const [unreadByChannel, setUnreadByChannel] = useState<Partial<Record<Channel, number>>>(known?.unreadByChannel || {});
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [conversations, setConversations] = useState<ConversationView[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [channels, setChannels] = useState<ChannelState[] | null>(null);
-  const [gmailChannel, setGmailChannel] = useState<ChannelState | undefined>(undefined);
-  const [userId, setUserId] = useState("");
+  const [conversations, setConversations] = useState<ConversationView[]>(known?.conversations || []);
+  const [cursor, setCursor] = useState<string | null>(known?.nextCursor || null);
+  const [loading, setLoading] = useState(!known);
+  const [channels, setChannels] = useState<ChannelState[] | null>(known?.channels.filter((c) => c.channel !== "gmail") || null);
+  const [gmailChannel, setGmailChannel] = useState<ChannelState | undefined>(known?.channels.find((c) => c.channel === "gmail"));
+  const [userId, setUserId] = useState(known?.userId || "");
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   // Narrow Inbox: which single column is shown.
@@ -92,21 +111,11 @@ export function InboxView() {
   const [demoData, setDemoData] = useState<ReturnType<typeof demoThreads>>([]);
   // Closed at first; the contact panel opens from the conversation.
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [unreadTotal, setUnreadTotal] = useState(0);
+  const [unreadTotal, setUnreadTotal] = useState(known?.unread || 0);
   const [composing, setComposing] = useState(false);
   const [notice, setNotice] = useState("");
   useInboxFrame(root);
 
-  useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(INBOX_VIEW_KEY);
-    } catch {
-      /* storage unavailable */
-    }
-    setDemo(isBrowserDemo());
-    setFolder(startFolder(saved));
-  }, []);
   useEffect(() => {
     const t = window.setTimeout(() => setDebounced(query.trim()), 300);
     return () => window.clearTimeout(t);
@@ -117,24 +126,12 @@ export function InboxView() {
       if (demo || !folder) return;
       const key = [folder, debounced, sort].join("|");
       if (!silent) {
-        setLoading(true);
+        setLoading(more || !lastAnswer(listUrl(folder, sort, debounced)));
         listKey.current = key;
       }
       let moved = false;
       try {
-        const params = new URLSearchParams({ filter: isChannelFolder(folder) ? "all" : folder, sort });
-        if (isChannelFolder(folder)) params.set("channel", folder);
-        if (debounced) params.set("q", debounced);
-        if (more && cursor) params.set("cursor", cursor);
-        const d = await api<{
-          conversations: ConversationView[];
-          nextCursor: string | null;
-          channels: ChannelState[];
-          unread: number;
-          unreadByChannel: Record<Channel, number>;
-          needsReply: number;
-          userId: string;
-        }>("/api/inbox?" + params);
+        const d = await api<ListAnswer>(listUrl(folder, sort, debounced, more ? cursor : null));
         if (listKey.current !== key) return;
         // Gmail is not read into the Inbox (only gmail.send is requested); its
         // status is kept apart for "Nieuwe e-mail" (sending via Gmail).
@@ -244,11 +241,13 @@ export function InboxView() {
     close();
     if (f === folder) return;
     setFolder(f);
-    // Never the previous view's conversations under the new title.
+    // Never the previous view's conversations under the new title: what this
+    // tab knows of the new view, or nothing yet.
     if (!demo) {
-      setConversations([]);
-      setCursor(null);
-      setLoading(true);
+      const next = lastAnswer<ListAnswer>(listUrl(f, sort, debounced));
+      setConversations(next?.conversations || []);
+      setCursor(next?.nextCursor || null);
+      setLoading(!next);
     }
   }
 
@@ -279,7 +278,7 @@ export function InboxView() {
     setSelected(id);
     setView("thread");
     setTemplates(null);
-    if (detail?.conversation.id !== id) setDetail(null);
+    if (detail?.conversation.id !== id) setDetail((!demo && lastAnswer<Detail>("/api/inbox/" + id)) || null);
     void loadDetail(id);
   }
 

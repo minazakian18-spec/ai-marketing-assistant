@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle, Loader2, ShieldCheck, Sparkles, Zap } from "lucide-react";
@@ -16,14 +17,14 @@ type Run = { at: string; status: "ok" | "failed" | "skipped"; detail?: string };
 const WORKFLOW = "review_auto_reply";
 
 export function ReviewAutoReplyLive({ settings, onChange }: { settings: ReviewAutoReplySettings; onChange: (s: ReviewAutoReplySettings) => Promise<void> | void }) {
-  const [status, setStatus] = useState<WorkflowStatus | null>(null);
-  const [role, setRole] = useState("MEMBER");
+  const [status, setStatus] = useState<WorkflowStatus | null>(() => lastAnswer<{ workflows: WorkflowStatus[] }>("/api/automation")?.workflows.find((w) => w.id === WORKFLOW) || null);
+  const [role, setRole] = useState(() => lastAnswer<{ role: string }>("/api/automation")?.role || "MEMBER");
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function load() {
-    const r = await fetch("/api/automation", { cache: "no-store" });
+    const r = await apiFetch("/api/automation");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || "De status kon niet worden geladen.");
     setStatus((d.workflows as WorkflowStatus[]).find((w) => w.id === WORKFLOW) || null);

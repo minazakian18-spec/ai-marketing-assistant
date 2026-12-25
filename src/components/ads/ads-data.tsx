@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Shared Google Ads data for the tabs of /ads: connection status, the report
@@ -60,15 +61,16 @@ export const PRESETS: { id: string; label: string; range: () => Range }[] = [
 export type Period = { preset: string; range: Range };
 export const period = (preset: string): Period => ({ preset, range: PRESETS.find((p) => p.id === preset)!.range() });
 
+const reportUrl = (from: string, to: string) => ADS_BASE + "report?" + new URLSearchParams({ from, to });
 /** Connection status; null while loading. Test mode is never connected. */
 export function useAdsStatus(demo: boolean | null) {
-  const [status, setStatus] = useState<AdsStatus | null>(null);
+  const [status, setStatus] = useState<AdsStatus | null>(() => lastAnswer<AdsStatus>(ADS_BASE + "status") ?? null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
     if (demo === null) return;
     if (demo) return setStatus({ connected: false, status: "disconnected", email: null, customerId: null });
     setError("");
-    const r = await fetch(ADS_BASE + "status", { cache: "no-store" }).catch(() => null);
+    const r = await apiFetch(ADS_BASE + "status").catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     if (!r?.ok) return setError(d.error || "De status van Google Ads kon niet worden geladen.");
     setStatus(d);
@@ -96,7 +98,10 @@ export function adsState(demo: boolean | null, s: AdsStatus | null): AdsState {
 export function useAdsReport(range: Range, enabled: boolean) {
   const cache = useRef(new Map<string, AdsReport>());
   const key = range.from + "_" + range.to;
-  const [shown, setShown] = useState<{ key: string; report: AdsReport } | null>(null);
+  const [shown, setShown] = useState<{ key: string; report: AdsReport } | null>(() => {
+    const report = lastAnswer<AdsReport>(reportUrl(range.from, range.to));
+    return report ? { key, report } : null;
+  });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const load = useCallback(
@@ -109,9 +114,11 @@ export function useAdsReport(range: Range, enabled: boolean) {
         setError("");
         return;
       }
+      const known = lastAnswer<AdsReport>(reportUrl(from, to));
+      if (known) setShown({ key, report: known });
       setLoading(true);
       setError("");
-      const r = await fetch(ADS_BASE + "report?" + new URLSearchParams({ from, to }), { cache: "no-store" }).catch(() => null);
+      const r = await apiFetch(reportUrl(from, to)).catch(() => null);
       const d = r ? await r.json().catch(() => ({})) : {};
       setLoading(false);
       if (!r?.ok) return setError(d.error || "De cijfers uit Google Ads konden niet worden geladen.");

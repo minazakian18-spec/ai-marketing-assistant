@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, BadgeCheck, CalendarClock, Download, FileText, Globe, Loader2, Plus, RefreshCw, Search, ShieldQuestion, Trash2, X } from "lucide-react";
@@ -65,7 +66,7 @@ const CAT_HELP: Record<Category, string> = {
 };
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init?.body ? { ...init, headers: { "Content-Type": "application/json" } } : init);
+  const r = init ? await fetch(url, init.body ? { ...init, headers: { "Content-Type": "application/json" } } : init) : await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
   return d as T;
@@ -79,12 +80,25 @@ function csv(report: ScanReport) {
   return "﻿" + rows.join("\r\n");
 }
 
+const currentScan = (list: ScanSummary[]) => list.find((s) => s.status === "queued" || s.status === "running") || list.find((s) => s.status === "completed") || list[0];
+/** What this tab already knows of a website: shown at once, while it is asked again. */
+function knownSite(id: string | null) {
+  const scans = (id && lastAnswer<{ scans: ScanSummary[] }>(`/api/seo/sites/${id}/scans`)?.scans) || [];
+  const current = currentScan(scans);
+  return {
+    scans,
+    scan: (current && lastAnswer<{ scan: Scan }>(`/api/seo/scans/${current.id}`)?.scan) || null,
+    tasks: (id && lastAnswer<Tasks>(`/api/seo/sites/${id}/tasks`)) || null,
+  };
+}
+
 export function SeoDashboard() {
   const [demo, setDemo] = useState(false);
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [siteId, setSiteId] = useState<string | null>(null);
-  const [scans, setScans] = useState<ScanSummary[]>([]);
-  const [scan, setScan] = useState<Scan | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(() => lastAnswer<Overview>("/api/seo/sites") ?? null);
+  const [siteId, setSiteId] = useState<string | null>(() => overview?.sites[0]?.id || null);
+  const [known] = useState(() => knownSite(siteId));
+  const [scans, setScans] = useState<ScanSummary[]>(known.scans);
+  const [scan, setScan] = useState<Scan | null>(known.scan);
   const [tab, setTab] = useState<Tab>("recs");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -94,7 +108,7 @@ export function SeoDashboard() {
   usePanel(verifyOpen, () => setVerifyOpen(false));
   const [howOpen, setHowOpen] = useState(false);
   const [form, setForm] = useState({ url: "", keyword: "" });
-  const [tasks, setTasks] = useState<Tasks | null>(null);
+  const [tasks, setTasks] = useState<Tasks | null>(known.tasks);
   const [previous, setPrevious] = useState<ScanReport | null>(null);
 
   const site = overview?.sites.find((s) => s.id === siteId) || null;
@@ -144,14 +158,15 @@ export function SeoDashboard() {
   // When the website changes: its analyses, the latest completed report and the action plan statuses.
   useEffect(() => {
     if (!siteId) return;
-    setScan(null);
-    setTasks(null);
+    const now = knownSite(siteId);
+    setScan(now.scan);
+    setTasks(now.tasks);
     api<Tasks>(`/api/seo/sites/${siteId}/tasks`)
       .then(setTasks)
       .catch(() => setTasks({ available: false, tasks: {} }));
     loadScans(siteId)
       .then((list) => {
-        const current = list.find((s) => s.status === "queued" || s.status === "running") || list.find((s) => s.status === "completed") || list[0];
+        const current = currentScan(list);
         if (current) void openScan(current.id);
       })
       .catch((e) => setError(e.message));
@@ -264,7 +279,7 @@ export function SeoDashboard() {
     return done.sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""))[0]?.id || null;
   }, [scan, scans]);
   useEffect(() => {
-    setPrevious(null);
+    setPrevious((previousId && lastAnswer<{ scan: Scan }>(`/api/seo/scans/${previousId}`)?.scan.report) || null);
     if (!previousId) return;
     api<{ scan: Scan }>(`/api/seo/scans/${previousId}`)
       .then((d) => setPrevious(d.scan.report || null))

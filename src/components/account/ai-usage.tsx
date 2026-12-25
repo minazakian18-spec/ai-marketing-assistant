@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Gauge } from "lucide-react";
@@ -29,11 +30,11 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 }
 
 export function AiUsage() {
-  const [usage, setUsage] = useState<Usage | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(() => lastAnswer<Usage>("/api/ai-usage") ?? null);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    fetch("/api/ai-usage", { cache: "no-store" })
+    apiFetch("/api/ai-usage")
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(r.status === 403 && !body.access ? "AI-tegoed is zichtbaar voor eigenaren en beheerders met een echt account." : body.error || "AI-tegoed kon niet worden geladen.");

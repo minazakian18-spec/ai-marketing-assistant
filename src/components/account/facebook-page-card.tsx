@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Clock, Loader2, RefreshCw } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
@@ -33,7 +34,7 @@ const STATE: Record<Status["status"], { label: string; className: string }> = {
 
 export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message: string) => void; openPicker?: boolean }) {
   const demo = isBrowserDemo();
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState<Status | null>(() => lastAnswer<Status>("/api/integrations/facebook/status") ?? null);
   const [pages, setPages] = useState<Page[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"" | "connect" | "disconnect" | "select" | "pages">("");
@@ -51,7 +52,7 @@ export function FacebookPageCard({ onNotice, openPicker }: { onNotice: (message:
 
   const load = useCallback(async () => {
     if (demo) return setStatus({ configured: true, approved: false, status: "disconnected" });
-    const r = await fetch("/api/integrations/facebook/status", { cache: "no-store" });
+    const r = await apiFetch("/api/integrations/facebook/status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De Facebook-koppeling kon niet worden geladen.");
     setStatus(d);

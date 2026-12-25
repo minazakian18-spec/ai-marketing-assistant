@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Plus, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui";
@@ -73,7 +74,7 @@ export function WorkspaceDetail({ id, onClose, onChanged }: { id: string; onClos
   const [invoice, setInvoice] = useState({ period: thisMonth(), amount: "" });
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/admin/workspaces/" + id, { cache: "no-store" });
+    const r = await apiFetch("/api/admin/workspaces/" + id);
     const b = await r.json().catch(() => ({}));
     if (!r.ok) return setError(b.error || "Laden is niet gelukt.");
     setD(b);

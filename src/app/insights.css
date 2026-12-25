@@ -202,3 +202,7 @@
   display: inline-flex;
   flex-shrink: 0;
 }
+/* Laadvormen zo hoog als de inhoud, zodat er niets verspringt. */
+.ins-action-skeleton { height: 66px; border-radius: 12px; }
+.ins-block-skeleton { height: 210px; border-radius: 14px; }
+@media (max-width: 760px) { .ins-action-skeleton { height: 118px; } }

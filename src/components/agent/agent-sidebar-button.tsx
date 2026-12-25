@@ -1,14 +1,16 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useMenuLink, useMenuPath } from "@/components/menu-speed";
 import { MafixBlobIcon } from "./agent-fullscreen";
 
 // "Vraag Mafix"-knop bovenaan de zijbalk: opent de pagina Vraag Mafix (/agent).
 export function AgentSidebarButton({ onOpen }: { onOpen?: () => void }) {
-  const active = usePathname() === "/agent";
+  const active = useMenuPath() === "/agent";
+  const quick = useMenuLink("/agent");
   return (
     <div className="mx-ask-wrap">
       <Link
+        {...quick}
         href="/agent"
         className={"mx-ask-button" + (active ? " is-active" : "")}
         aria-current={active ? "page" : undefined}

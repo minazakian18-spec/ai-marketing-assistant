@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { NeedPhotos } from "@/components/need-photos";
 import { PageLayout } from "@/components/page-layout";
 import { useWorkspace } from "@/components/workspace-provider";
 import { CreateStudio } from "@/components/instagram/create";
@@ -23,7 +24,7 @@ import "@/app/post-wizard.css";
 const ADVANCED = ["start", "brief", "type", "date", "time", "source", "back", "view", "platform"];
 
 function Editor() {
-  const { data, ready, save } = useWorkspace();
+  const { data, save } = useWorkspace();
   const search = useSearchParams();
   const editPost = data.posts.find((p) => p.id === search.get("post"));
   const advanced = search.get("mode") === "geavanceerd" || ADVANCED.some((k) => search.has(k));
@@ -44,9 +45,8 @@ function Editor() {
 
   return (
     <PageLayout title={title} back={{ href: "/studio", label: "Content Studio" }} className="instagram-workspace st2-make">
-      {!ready ? (
-        <p role="status">Laden…</p>
-      ) : video && editPost ? (
+      <NeedPhotos>
+      {video && editPost ? (
         <VideoConcept key={editPost.id} post={editPost} />
       ) : wizard ? (
         <>
@@ -78,6 +78,7 @@ function Editor() {
           />
         </>
       )}
+      </NeedPhotos>
     </PageLayout>
   );
 }

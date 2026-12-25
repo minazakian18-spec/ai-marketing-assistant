@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer, sessionChanged } from "@/lib/api-cache";
 import { invalidateConnections } from "@/lib/connections-client";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -9,14 +10,14 @@ type Space = { workspace_id: string; role: string; workspaces: { name: string } 
 const ROLE: Record<string, string> = { OWNER: "Eigenaar", ADMIN: "Beheerder", MEMBER: "Lid" };
 
 export default function TeamPage() {
-  const [spaces, setSpaces] = useState<Space[] | null>(null);
+  const [spaces, setSpaces] = useState<Space[] | null>(() => lastAnswer<{ workspaces: Space[] }>("/api/workspaces")?.workspaces ?? null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("MEMBER");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const invite = useSearchParams().get("invite");
   useEffect(() => {
-    fetch("/api/workspaces")
+    apiFetch("/api/workspaces")
       .then(async (r) => {
         const b = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(b.error || "Werkruimtes konden niet worden geladen.");
@@ -59,7 +60,7 @@ export default function TeamPage() {
               disabled={busy}
               className="button primary"
               onClick={async () => {
-                if (await post("/api/team", { action: "accept", token: invite })) window.location.replace("/account/team");
+                if (await post("/api/team", { action: "accept", token: invite })) { sessionChanged(); window.location.replace("/account/team"); }
               }}
             >
               Accepteren
@@ -95,7 +96,7 @@ export default function TeamPage() {
                   disabled={busy}
                   className="button secondary"
                   onClick={async () => {
-                    if (await post("/api/workspaces", { workspaceId: s.workspace_id })) { invalidateConnections(); window.location.replace("/dashboard"); }
+                    if (await post("/api/workspaces", { workspaceId: s.workspace_id })) { sessionChanged(); invalidateConnections(); window.location.replace("/dashboard"); }
                   }}
                 >
                   Openen

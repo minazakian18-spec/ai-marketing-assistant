@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Plug , Loader2 } from "lucide-react";
@@ -10,11 +11,11 @@ const ICON: Record<Health["status"], typeof Clock> = { connected: CheckCircle2, 
 const ATTENTION: Health["status"][] = ["limited", "action", "reconnect"];
 
 export function IntegrationHealth() {
-  const [list, setList] = useState<Health[] | null>(null);
+  const [list, setList] = useState<Health[] | null>(() => lastAnswer<{ health: Health[] }>("/api/integrations/health")?.health ?? null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (isBrowserDemo()) return;
-    fetch("/api/integrations/health", { cache: "no-store" })
+    apiFetch("/api/integrations/health")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "De status kon niet worden geladen.");

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { PLAN_IDS, PLANS } from "@/lib/plans";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui";
@@ -55,13 +56,13 @@ const CONFIRM: Partial<Record<AdminAction, string>> = {
 // Access is never given here: anyone can send an application with someone
 // else's address. The administrator gives it on the account itself.
 export function ApplicationsAdmin({ onOpenAccount, refresh }: { onOpenAccount: (workspaceId: string) => void; refresh?: unknown }) {
-  const [rows, setRows] = useState<Application[] | null>(null);
+  const [rows, setRows] = useState<Application[] | null>(() => lastAnswer<{ applications: Application[] }>("/api/admin/applications")?.applications ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [plan, setPlan] = useState<{ at: string; note: string }>({ at: "", note: "" });
   const load = useCallback(async () => {
-    const r = await fetch("/api/admin/applications", { cache: "no-store" });
+    const r = await apiFetch("/api/admin/applications");
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
       setError(r.status === 403 ? "" : body.error || "Aanvragen konden niet worden geladen.");

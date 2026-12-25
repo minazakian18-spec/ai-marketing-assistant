@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronRight, Search, ShieldCheck } from "lucide-react";
 import { EmptyState, Badge } from "@/components/ui";
@@ -37,14 +38,14 @@ const fmt = new Intl.NumberFormat("nl-NL");
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 export default function AdminPage() {
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(() => lastAnswer<{ workspaces: Row[] }>("/api/admin/workspaces")?.workspaces ?? null);
   const [error, setError] = useState("");
-  const [diagnostics, setDiagnostics] = useState<{ event: string; at: string }[]>([]);
+  const [diagnostics, setDiagnostics] = useState<{ event: string; at: string }[]>(() => lastAnswer<{ webhookDiagnostics?: { event: string; at: string }[] }>("/api/admin/workspaces")?.webhookDiagnostics || []);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "waiting" | "attention" | "unpaid">("all");
   const load = useCallback(async () => {
-    const r = await fetch("/api/admin/workspaces", { cache: "no-store" });
+    const r = await apiFetch("/api/admin/workspaces");
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
       setError(r.status === 403 ? "Deze pagina is alleen voor Mafix-beheerders." : body.error || "Laden is niet gelukt.");
@@ -86,23 +87,23 @@ export default function AdminPage() {
         </p>
       )}
 
-      {!error && rows && (
+      {!error && (
         <ul className="adm-stats">
           <li>
             <span>Actieve klanten</span>
-            <strong>{stats.customers}</strong>
+            <strong>{rows ? stats.customers : <span className="ui-skeleton adm-stat-skeleton" />}</strong>
           </li>
           <li>
             <span>Wacht op goedkeuring</span>
-            <strong>{stats.pending}</strong>
+            <strong>{rows ? stats.pending : <span className="ui-skeleton adm-stat-skeleton" />}</strong>
           </li>
           <li className={stats.unpaid ? "is-warn" : ""}>
             <span>Openstaande facturen</span>
-            <strong>{stats.unpaid}</strong>
+            <strong>{rows ? stats.unpaid : <span className="ui-skeleton adm-stat-skeleton" />}</strong>
           </li>
           <li>
             <span>Omzet per maand</span>
-            <strong>{euro.format(stats.mrr)}</strong>
+            <strong>{rows ? euro.format(stats.mrr) : <span className="ui-skeleton adm-stat-skeleton" />}</strong>
           </li>
         </ul>
       )}

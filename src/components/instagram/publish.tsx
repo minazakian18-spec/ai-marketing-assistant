@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { BrandIcon } from "@/components/brand-icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -23,13 +24,16 @@ type Both = { instagram: Capability; facebook: Capability };
 let cached: Promise<Both> | null = null;
 /** Whether this workspace can publish to Instagram and to Facebook (one request, shared). */
 export function usePublishCapabilities(): Both | null {
-  const [cap, setCap] = useState<Both | null>(null);
+  const [cap, setCap] = useState<Both | null>(() => {
+    const d = lastAnswer<{ capability?: Capability; facebook?: Capability }>("/api/social/publish");
+    return d ? { instagram: d.capability || FAILED, facebook: d.facebook || FAILED } : null;
+  });
   useEffect(() => {
     if (isBrowserDemo()) {
       setCap({ instagram: DEMO, facebook: DEMO_FB });
       return;
     }
-    cached ??= fetch("/api/social/publish", { cache: "no-store" })
+    cached ??= apiFetch("/api/social/publish")
       .then(async (r) => {
         if (!r.ok) return { instagram: FAILED, facebook: FAILED };
         const d = await r.json();
@@ -65,7 +69,7 @@ export function InstagramPublishPanel({ capability }: { capability: Capability |
   useEffect(() => {
     if (!capability?.ready) return;
     let live = true;
-    fetch("/api/automation", { cache: "no-store" })
+    apiFetch("/api/automation")
       .then(async (r) => (r.ok ? (await r.json()).workflows : []))
       .then((list: { id: string; configured: boolean; state: string }[]) => {
         const w = list.find((x) => x.id === "instagram_publish_scheduled");

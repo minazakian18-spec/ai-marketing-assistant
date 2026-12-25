@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Sparkles } from "lucide-react";
@@ -7,9 +8,9 @@ export type Credits = { total: number; used: number; remaining: number } | null;
 
 /** AI credits of this period (owners and admins; others simply see nothing). Loads when shown: the account menu and "Meer" only mount it while open. */
 export function CreditsLink({ onClick, replace, memory }: { onClick: (e: MouseEvent) => void; replace?: boolean; /** The last answer, so the block is there at once the next time. */ memory?: { current: Credits } }) {
-  const [credits, setCredits] = useState<Credits>(memory?.current ?? null);
+  const [credits, setCredits] = useState<Credits>(memory?.current ?? lastAnswer<{ credits?: Credits }>("/api/ai-usage")?.credits ?? null);
   useEffect(() => {
-    void fetch("/api/ai-usage", { cache: "no-store" })
+    void apiFetch("/api/ai-usage")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.credits ?? null)
       .catch(() => null)

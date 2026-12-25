@@ -3,6 +3,7 @@
 // five minutes and shared by every widget that needs it, so reordering,
 // resizing or hiding widgets never triggers new requests. Nothing here calls
 // an AI model or spends credits. Demo mode never fetches.
+import { apiFetch, isFresh, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import { isBrowserDemo } from "@/lib/demo";
 
@@ -14,27 +15,35 @@ export type Load<T> =
   | { state: "error"; status: number; message: string };
 
 const TTL = 5 * 60_000;
-const cache = new Map<string, { at: number; promise: Promise<Load<unknown>> }>();
+// Requests that are still on their way, shared by the widgets.
+const busy = new Map<string, Promise<Load<unknown>>>();
 
 function read<T>(url: string): Promise<Load<T>> {
-  const hit = cache.get(url);
-  if (hit && Date.now() - hit.at < TTL) return hit.promise as Promise<Load<T>>;
-  const promise = fetch(url, { cache: "no-store" })
+  const last = isFresh(url, TTL) ? lastAnswer<T>(url) : undefined;
+  if (last !== undefined) return Promise.resolve({ state: "ok", data: last });
+  const hit = busy.get(url);
+  if (hit) return hit as Promise<Load<T>>;
+  const promise = apiFetch(url)
     .then(async (r) => {
       const body = await r.json().catch(() => ({}));
       if (!r.ok) return { state: "error", status: r.status, message: (body as { error?: string }).error || "Niet beschikbaar" } as Load<T>;
       return { state: "ok", data: body as T } as Load<T>;
     })
     .catch(() => ({ state: "error", status: 0, message: "Geen verbinding" }) as Load<T>);
-  cache.set(url, { at: Date.now(), promise });
-  // Failed reads are retried on the next mount instead of being cached.
-  void promise.then((r) => { if (r.state === "error") cache.delete(url); });
+  busy.set(url, promise);
+  void promise.then(() => busy.delete(url));
   return promise;
+}
+
+/** What this tab already knows: shown at once, while `read` asks again. */
+function shown<T>(url: string): Load<T> | undefined {
+  const data = lastAnswer<T>(url);
+  return data === undefined ? undefined : { state: "ok", data };
 }
 
 /** Fetch `url` when `enabled`; null url or disabled means idle. */
 export function useSource<T>(url: string | null, enabled = true): Load<T> {
-  const [load, setLoad] = useState<Load<T>>({ state: "idle" });
+  const [load, setLoad] = useState<Load<T>>(() => (url && enabled ? shown<T>(url) : undefined) ?? { state: "idle" });
   useEffect(() => {
     if (url && isBrowserDemo()) {
       setLoad({ state: "demo" });
@@ -45,7 +54,7 @@ export function useSource<T>(url: string | null, enabled = true): Load<T> {
       return;
     }
     let live = true;
-    setLoad({ state: "loading" });
+    setLoad(shown<T>(url) ?? { state: "loading" });
     void read<T>(url).then((r) => live && setLoad(r));
     return () => {
       live = false;

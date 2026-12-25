@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui";
 import { ChannelHead } from "@/components/dashboard/channel-head";
@@ -8,12 +9,12 @@ import { loadedStats, meanRating, type ReviewsPage } from "@/lib/reviews/google"
 // unanswered and "new" are counted over the most recent reviews only, and the
 // card says so.
 export function ReviewsSnapshot() {
-  const [page, setPage] = useState<ReviewsPage | null>(null);
+  const [page, setPage] = useState<ReviewsPage | null>(() => lastAnswer<ReviewsPage>("/api/reviews?pageSize=50") ?? null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/reviews?pageSize=50", { cache: "no-store" })
+    apiFetch("/api/reviews?pageSize=50")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "Reviews konden niet worden geladen.");

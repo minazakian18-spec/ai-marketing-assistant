@@ -1,18 +1,18 @@
 "use client";
+import { apiFetch } from "@/lib/api-cache";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
 import {
   ADMIN_ITEM,
   isActive,
   navigationGroups,
-  navigationPath,
   systemNavigation,
   type NavItem,
 } from "@/lib/navigation";
 import { useInboxUnread } from "@/lib/use-inbox-unread";
+import { useMenuLink, useMenuPath } from "@/components/menu-speed";
 
 function Item({
   item,
@@ -27,8 +27,10 @@ function Item({
 }) {
   const active = isActive(item.href, path);
   const Icon = item.icon;
+  const quick = useMenuLink(item.href);
   return (
     <Link
+      {...quick}
       href={item.href}
       className={"nav-item" + (active ? " is-active" : "")}
       aria-current={active ? "page" : undefined}
@@ -48,7 +50,7 @@ function Item({
 }
 
 export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
-  const path = navigationPath(usePathname());
+  const path = useMenuPath();
   const unread = useInboxUnread();
   // Groepen in- en uitklappen; onthouden in deze browser.
   const [closed, setClosed] = useState<string[]>([]);
@@ -113,7 +115,7 @@ export function usePlatformAdmin() {
   useEffect(() => {
     if (isBrowserDemo()) return;
     let live = true;
-    adminCheck ??= fetch("/api/admin/me", { cache: "no-store" })
+    adminCheck ??= apiFetch("/api/admin/me")
       .then((r) => (r.ok ? r.json() : { admin: false }))
       .then((d) => d.admin === true)
       .catch(() => false);
@@ -126,7 +128,7 @@ export function usePlatformAdmin() {
 }
 
 export function SystemNavigation({ onNavigate }: { onNavigate?: () => void }) {
-  const path = navigationPath(usePathname());
+  const path = useMenuPath();
   const admin = usePlatformAdmin();
   const items = admin ? systemNavigation.flatMap((item) => (item.href === "/account" ? [ADMIN_ITEM, item] : [item])) : systemNavigation;
   return (

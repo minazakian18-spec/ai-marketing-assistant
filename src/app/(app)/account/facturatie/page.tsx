@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -19,14 +20,14 @@ const PLAN = Object.fromEntries(PLAN_IDS.map((id) => [id, PLANS[id].name])) as R
 
 export default function BillingPage() {
   const params = useSearchParams();
-  const [b, setB] = useState<Billing | null>(null);
+  const [b, setB] = useState<Billing | null>(() => lastAnswer<Billing>("/api/billing") ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const demo = isBrowserDemo();
 
   useEffect(() => {
     if (demo) return;
-    fetch("/api/billing", { cache: "no-store" })
+    apiFetch("/api/billing")
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (r.status === 403) return; // members: billing is for owners

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -25,7 +26,7 @@ function Empty({ m }: { m: Missing }) {
 const DEMO: Missing = { title: "Testmodus", text: "In de testmodus haalt Mafix geen gegevens op bij Google. Met een echt account zie je hier alleen gemeten cijfers.", href: "/account/integraties", cta: "Integraties bekijken" };
 
 async function get<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: "no-store" });
+  const r = await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "De gegevens konden niet worden geladen.");
   return d as T;
@@ -38,8 +39,8 @@ type Report = { account: { name: string; currency: string }; period: { from: str
 
 export function AdsInsights() {
   const demo = isBrowserDemo();
-  const [state, setState] = useState<"loading" | "disconnected" | "ready" | "error">("loading");
-  const [report, setReport] = useState<Report | null>(null);
+  const [state, setState] = useState<"loading" | "disconnected" | "ready" | "error">(() => (lastAnswer("/api/integrations/google_ads/report") ? "ready" : "loading"));
+  const [report, setReport] = useState<Report | null>(() => lastAnswer<Report>("/api/integrations/google_ads/report") ?? null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (demo) return;

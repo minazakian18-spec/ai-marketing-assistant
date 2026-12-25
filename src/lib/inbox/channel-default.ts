@@ -29,3 +29,12 @@ export function availableFolder(f: Folder, channels: { channel: Channel; state: 
   if (!isChannelFolder(f)) return f;
   return channels.find((c) => c.channel === f)?.state === "connected" ? f : "all";
 }
+
+/** Address of one page of the conversation list. */
+export function listUrl(folder: Folder, sort: "newest" | "oldest", q = "", cursor: string | null = null) {
+  const params = new URLSearchParams({ filter: isChannelFolder(folder) ? "all" : folder, sort });
+  if (isChannelFolder(folder)) params.set("channel", folder);
+  if (q) params.set("q", q);
+  if (cursor) params.set("cursor", cursor);
+  return "/api/inbox?" + params;
+}

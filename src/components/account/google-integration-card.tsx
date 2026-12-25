@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Loader2, MapPin, RefreshCw, X } from "lucide-react";
@@ -166,7 +167,10 @@ export function GoogleIntegrationCard({
   openPicker?: boolean;
 }) {
   const base = "/api/integrations/" + config.provider + "/";
-  const [view, setView] = useState<View>({ kind: "loading" });
+  const [view, setView] = useState<View>(() => {
+    const known = lastAnswer<Status>(base + "status");
+    return known ? viewOf(known) : { kind: "loading" };
+  });
   const [connecting, setConnecting] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -179,7 +183,7 @@ export function GoogleIntegrationCard({
 
   const request = useCallback(
     async <T,>(path: string, method: "GET" | "POST" = "GET", body: unknown = {}): Promise<T> => {
-      const r = await fetch(base + path, method === "POST" ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+      const r = method === "POST" ? await fetch(base + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) : await apiFetch(base + path);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Er ging iets mis. Probeer het opnieuw.");
       return d as T;

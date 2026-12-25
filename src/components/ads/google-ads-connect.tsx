@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, Plug } from "lucide-react";
 import { isBrowserDemo } from "@/lib/demo";
@@ -12,7 +13,7 @@ const BASE = "/api/integrations/google_ads/";
 
 export function GoogleAdsConnect({ onChange }: { onChange?: (connected: boolean) => void }) {
   const demo = isBrowserDemo();
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState<Status | null>(() => lastAnswer<Status>(BASE + "status") ?? null);
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [choice, setChoice] = useState("");
   const [busy, setBusy] = useState("");
@@ -20,7 +21,7 @@ export function GoogleAdsConnect({ onChange }: { onChange?: (connected: boolean)
 
   const load = useCallback(async () => {
     if (demo) return setStatus({ connected: false, status: "disconnected", email: null, customerId: null });
-    const r = await fetch(BASE + "status", { cache: "no-store" });
+    const r = await apiFetch(BASE + "status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De status kon niet worden geladen.");
     setStatus(d);

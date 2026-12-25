@@ -1040,3 +1040,4 @@ button:focus-visible > .cs-chip, .cs-chip:focus-visible { outline: none; box-sha
 .cs-fb-text .cs-label { display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex: 1; margin: 0; }
 .cs-fb-text .cs-label small { margin-left: auto; }
 .cs-fb-text .cs-chip-small { height: 26px; padding: 0 10px; border: 1px solid var(--min-line-strong, #d9dae4); border-radius: 999px; background: #fff; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.adm-stat-skeleton { display: inline-block; width: 56px; height: 1em; border-radius: 6px; vertical-align: middle; }

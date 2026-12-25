@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, forgetAnswers, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FilterBar } from "@/components/mobile/filter-bar";
 import { useMobile } from "@/components/mobile/use-mobile";
@@ -83,10 +84,9 @@ type Conn =
     };
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, {
-    ...init,
-    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
-  });
+  const r = init
+    ? await fetch(url, { ...init, headers: init.body ? { "Content-Type": "application/json" } : undefined })
+    : await apiFetch(url);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error || "Er ging iets mis. Probeer het opnieuw."), { status: r.status });
   return d as T;
@@ -144,7 +144,10 @@ export default function CalendarPage() {
   const [view, setView] = useState<View>("month");
   const [anchor, setAnchor] = useState(() => new Date());
   const [now, setNow] = useState(() => new Date());
-  const [conn, setConn] = useState<Conn>({ state: "loading" });
+  const [conn, setConn] = useState<Conn>(() => {
+    const known = lastAnswer<Omit<Extract<Conn, { state: "ready" }>, "state">>("/api/calendar");
+    return known ? { state: "ready", ...known } : { state: "loading" };
+  });
   const [hidden, setHidden] = useState<string[]>([]);
   const [showMafix, setShowMafix] = useState(true);
   const [channel, setChannel] = useState<ChannelFilter>("all");
@@ -247,10 +250,12 @@ export default function CalendarPage() {
         setEventsError("");
         return setEvents(cached);
       }
-      setLoadingEvents(true);
+      const url = "/api/calendar/events?" + new URLSearchParams({ start: range.start.toISOString(), end: range.end.toISOString(), calendars: visibleIds.join(",") });
+      const known = lastAnswer<{ events: ClientEvent[] }>(url);
+      if (known) setEvents(known.events);
+      else setLoadingEvents(true);
       try {
-        const q = new URLSearchParams({ start: range.start.toISOString(), end: range.end.toISOString(), calendars: visibleIds.join(",") });
-        const d = await api<{ events: ClientEvent[] }>("/api/calendar/events?" + q);
+        const d = await api<{ events: ClientEvent[] }>(url);
         cache.current.set(rangeKey, d.events);
         setEvents(d.events);
         setEventsError("");
@@ -280,6 +285,7 @@ export default function CalendarPage() {
         setSyncInfo({ at: new Date(), mode: r.mode });
         if (r.changed || manual) {
           cache.current.clear();
+          forgetAnswers("/api/calendar/events");
           await loadEvents(true);
         }
         if (manual) setToast("Kalender gesynchroniseerd.");

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { invalidateConnections } from "@/lib/connections-client";
 import { GoogleMark } from "@/components/auth/google-button";
 import Link from "next/link";
@@ -27,14 +28,14 @@ const LABEL: Record<string, string> = {
 
 export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: (message: string) => void; openManage?: boolean }) {
   const demo = isBrowserDemo();
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState<Status | null>(() => lastAnswer<Status>("/api/integrations/google/status") ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"" | "connect" | "disconnect">("");
   const [confirm, setConfirm] = useState(false);
 
   const load = useCallback(async () => {
     if (demo) return setStatus({ connected: false, email: null, services: [] });
-    const r = await fetch("/api/integrations/google/status", { cache: "no-store" });
+    const r = await apiFetch("/api/integrations/google/status");
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(d.error || "De Google-koppeling kon niet worden geladen.");
     setStatus(d);
@@ -85,6 +86,11 @@ export function GoogleAccountCard({ onNotice, openManage = false }: { onNotice: 
         <strong>Google-account</strong>
         <p>Eén koppeling voor je Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen. Mafix leest je e-mail niet.</p>
         {status?.email && <small>{status.email}</small>}
+        {!status && !demo && !error && (
+          <div className="int-google-services" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => <span key={i} className="ui-skeleton int-google-skeleton" />)}
+          </div>
+        )}
         {status && status.services.length > 0 && (
           <ul className="int-google-services" aria-label="Google-diensten">
             {status.services.map((s) => {

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, keepAnswer, lastAnswer } from "@/lib/api-cache";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, ExternalLink, Lightbulb, Plug, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
@@ -18,9 +19,10 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day
 const NAME: Record<SocialPlatform, string> = { instagram: "Instagram", facebook: "Facebook" };
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
+const INSIGHTS_URL = "/api/social/insights";
 export function SocialInsightsDashboard() {
-  const [demo, setDemo] = useState<boolean | null>(null);
-  const [data, setData] = useState<SocialInsights | null>(null);
+  const [demo, setDemo] = useState<boolean | null>(() => (lastAnswer(INSIGHTS_URL) ? false : null));
+  const [data, setData] = useState<SocialInsights | null>(() => lastAnswer<SocialInsights>(INSIGHTS_URL) ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [channel, setChannel] = useState<SocialPlatform | null>(null);
@@ -29,8 +31,9 @@ export function SocialInsightsDashboard() {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch("/api/social/insights" + (fresh ? "?vernieuwen=1" : ""), { cache: "no-store" });
+      const r = await apiFetch(INSIGHTS_URL + (fresh ? "?vernieuwen=1" : ""));
       const body = await r.json().catch(() => ({}));
+      if (fresh && r.ok) keepAnswer(INSIGHTS_URL, body);
       if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "De cijfers konden niet worden geladen.");
       setData(body as SocialInsights);
     } catch (e) {

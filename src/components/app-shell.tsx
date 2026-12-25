@@ -15,6 +15,8 @@ import { AgentProvider } from "@/components/agent/agent-provider";
 import { AgentSidebarButton } from "@/components/agent/agent-sidebar-button";
 import { navigationPath, SIDEBAR_COOKIE } from "@/lib/navigation";
 import { MobileBottomBar, MobileTopBar } from "@/components/mobile/mobile-shell";
+import { PageLoading } from "@/components/page-loading";
+import { useLoadingPath, useWarmMenu } from "@/components/menu-speed";
 import { GlobalSearch } from "@/components/global-search";
 import {
   SidebarNavigation,
@@ -80,7 +82,9 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
-  const { signedOut, resume, data } = useWorkspace();
+  const { signedOut, resume, data, ready, stopped } = useWorkspace();
+  const loading = useLoadingPath();
+  useWarmMenu(ready);
   const workspaceName = data.profile.name?.trim() || "";
   const fullName = [data.account.firstName, data.account.lastName]
     .filter(Boolean)
@@ -101,6 +105,7 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
         </section>
       </div>
     );
+  if (stopped) return stopped;
   return (
     <AgentProvider>
       <div
@@ -177,8 +182,11 @@ export function AppShell({ children, initialCollapsed = false }: { children: Rea
             </div>
           </div>
           <main>
-            <div className="page-content-enter" key={path}>
-              {children}
+            {/* The page just chosen is on its way: its loading screen. The old page
+                stays underneath, so typed text is still there if it does not come. */}
+            {loading && <PageLoading key={loading} path={loading} />}
+            <div className="page-content-enter" key={path} hidden={!!loading}>
+              {ready ? children : <PageLoading />}
             </div>
           </main>
         </div>

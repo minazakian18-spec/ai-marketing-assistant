@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TopActions } from "@/components/mobile/top-actions";
 import { createPortal } from "react-dom";
@@ -80,7 +81,7 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
-  const [recents, setRecents] = useState<Recent[] | null>(null);
+  const [recents, setRecents] = useState<Recent[] | null>(() => lastAnswer<{ conversations?: Recent[] }>("/api/agent/conversations")?.conversations?.slice(0, 30) ?? null);
   // Telefoon: de recente chats zijn een paneel, geopend vanuit de bovenbalk.
   const [listOpen, setListOpen] = useState(false);
   const closeList = useCallback(() => setListOpen(false), []);
@@ -104,7 +105,7 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
 
   const loadRecents = useCallback(async () => {
     try {
-      const r = await fetch("/api/agent/conversations", { cache: "no-store" });
+      const r = await apiFetch("/api/agent/conversations");
       const b = await r.json().catch(() => ({}));
       setRecents(r.ok && Array.isArray(b.conversations) ? b.conversations.slice(0, 30) : []);
     } catch {
@@ -119,12 +120,13 @@ export function AgentFullscreen({ mode = "page" }: { mode?: "page" | "overlay" }
     if (sending) return;
     setListOpen(false);
     setConversationId(id);
-    setMessages([]);
+    type Stored = { messages?: { id: string; role: "user" | "assistant"; content: string; status?: string }[] };
+    const show = (b?: Stored) => setMessages((b?.messages || []).map((m) => ({ id: m.id, role: m.role, content: m.content, failed: m.status === "failed" })));
+    show(lastAnswer<Stored>("/api/agent/conversations/" + id));
     try {
-      const r = await fetch("/api/agent/conversations/" + id, { cache: "no-store" });
+      const r = await apiFetch("/api/agent/conversations/" + id);
       const b = await r.json().catch(() => ({}));
-      const rows: { id: string; role: "user" | "assistant"; content: string; status?: string }[] = Array.isArray(b.messages) ? b.messages : [];
-      setMessages(rows.map((m) => ({ id: m.id, role: m.role, content: m.content, failed: m.status === "failed" })));
+      show(Array.isArray(b.messages) ? b : undefined);
     } catch {
       setMessages([{ id: "err", role: "assistant", content: "Dit gesprek kon niet worden geladen.", failed: true }]);
     }
