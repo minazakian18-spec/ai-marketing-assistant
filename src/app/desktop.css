@@ -777,7 +777,7 @@
     color: #716983;
   }
   /* Een link midden in een zin is niet alleen aan de kleur te zien. */
-  #app .main-shell :is(p, .cs-hint, .rvl-foot, span) > a:not([class]) {
+  #app .main-shell :is(p:not(.bh-used), .cs-hint, .rvl-foot, span) > a:not([class]) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
@@ -789,5 +789,11 @@
 @media (min-width: 1024px) {
   #app .mb-keep {
     display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  #app .main-shell .cpb-step-2 {
+    margin-top: 28px;
   }
 }
