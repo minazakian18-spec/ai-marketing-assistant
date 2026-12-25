@@ -608,7 +608,16 @@ export function AttentionWidget() {
             <li key={t.id} className={t.urgent ? "is-urgent" : ""}>
               <Link href={t.href}>
                 {t.urgent ? <AlertTriangle size={14} aria-hidden="true" /> : <span className="dv-dot" aria-hidden="true" />}
-                <span title={t.detail}>{t.title}</span>
+                {t.wide ? (
+                  <>
+                    <span className="mb-only">{t.title}</span>
+                    <span className="mb-hide" title={t.wide + ". " + t.detail}>
+                      {t.wide}
+                    </span>
+                  </>
+                ) : (
+                  <span title={t.detail}>{t.title}</span>
+                )}
                 <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </li>

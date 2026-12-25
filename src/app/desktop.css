@@ -27,6 +27,16 @@
   }
 
   /* ---------- Dashboard ---------- */
+  /* Aandacht nodig: een lange naam mag twee regels, nooit buiten het kader. */
+  #app .main-shell .dv-cell .dv-attn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .main-shell .dv-cell .dv-attn .is-urgent a > .mb-hide {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
   #app .main-shell .dv-cell .dv-list,
   #app .main-shell .dv-cell .dv-list li {
     min-width: 0;
@@ -504,6 +514,43 @@
   #app .main-shell .bh-actions {
     margin-inline: 0;
     padding-inline: 0;
+  }
+
+  /* ---------- Vensters ---------- */
+  /* Kalender: de knoppen blijven altijd in beeld, de inhoud schuift. */
+  #app .cal-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+  }
+  #app .cal-panel-media {
+    max-height: 34vh;
+    object-fit: cover;
+  }
+  #app .cal-panel-actions {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #app .cal-panel-actions > .button {
+    width: 100%;
+    margin: 0;
+  }
+  #app .cal-panel-actions > .button.primary,
+  #app .cal-panel-actions > .button:last-child:nth-child(odd):not(.primary) {
+    grid-column: 1 / -1;
+  }
+  #app .cal-panel-move {
+    flex: none;
+  }
+  #app .adm-drawer .adm-fields label {
+    align-content: start;
+  }
+  #app :is(.ct-dialog, .account-dialog) .field-note {
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   /* ---------- Instellingen ---------- */

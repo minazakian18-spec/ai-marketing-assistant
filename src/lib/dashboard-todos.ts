@@ -5,6 +5,8 @@
 export type Todo = {
   id: string;
   title: string;
+  /** Longer title for a computer: names the item itself. */
+  wide?: string;
   detail: string;
   href: string;
   cta?: string;
@@ -17,7 +19,7 @@ export type Todo = {
 export type TodoInput = {
   brandScore: number;
   review: { count: number; href: string };
-  failed: { count: number; href: string };
+  failed: { count: number; href: string; name?: string };
   campaigns: number;
   plannedThisWeek: number;
   /** Connection status per provider; undefined while still loading. */
@@ -70,6 +72,7 @@ export function buildTodos(i: TodoInput): Todo[] {
     urgent.push({
       id: "failed",
       title: i.failed.count === 1 ? "Een gepland item heeft aandacht nodig" : `${i.failed.count} geplande items hebben aandacht nodig`,
+      wide: i.failed.name && `Niet geplaatst: ${i.failed.name}${i.failed.count > 1 ? ` en nog ${i.failed.count - 1}` : ""}`,
       detail: "Bekijk wat er misging en plan opnieuw in.",
       href: i.failed.href,
       cta: "Bekijken",

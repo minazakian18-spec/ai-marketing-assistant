@@ -3,6 +3,7 @@ import { ThemePicker } from "./theme-picker";
 import { useState, type ChangeEvent } from "react";
 import { Save, Camera, Building2, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useLeaveGuard } from "@/components/mobile/use-panel";
 import { useWorkspace } from "@/components/workspace-provider";
 import { SubpageHeader } from "@/components/page-layout";
 export function AccountForm() {
@@ -44,6 +45,8 @@ export function AccountForm() {
       setLoadingPhoto(false);
     }
   }
+  const saved = data.account;
+  useLeaveGuard((["firstName", "lastName", "phone", "photo"] as const).some((k) => (account[k] || "") !== (saved[k] || "")));
   const saveRow = (
     <>
       <p role="status" className="success-message">

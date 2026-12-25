@@ -20,6 +20,7 @@ const FIELDS: [keyof Profile, string, string, string?][] = [
   ["city", "Plaats", "text", "address-level2"],
   ["country", "Land", "text", "country-name"],
   ["vatNumber", "Btw-nummer", "text"],
+  ["openingHours", "Openingstijden (optioneel)", "text"],
 ];
 
 function errorsOf(p: Profile) {
@@ -36,7 +37,7 @@ export function BusinessForm() {
   const [profile, setProfile] = useState(data.profile);
   const [errors, setErrors] = useState<Partial<Record<keyof Profile, string>>>({});
   const [saved, setSaved] = useState(false);
-  const dirty = FIELDS.some(([k]) => profile[k] !== data.profile[k]);
+  const dirty = FIELDS.some(([k]) => (profile[k] || "") !== (data.profile[k] || ""));
   useUnsaved(dirty);
   return (
     <>
@@ -61,15 +62,15 @@ export function BusinessForm() {
           </div>
           <div className="account-panel-body account-fields">
             {FIELDS.map(([key, label, type, auto]) => (
-              <label key={key} className={errors[key] ? "st-invalid" : undefined}>
+              <label key={key} className={errors[key] ? "st-invalid" : key === "openingHours" ? "mb-hide" : undefined}>
                 {label}
                 <input
                   type={type}
                   autoComplete={auto}
                   autoCapitalize={key === "website" ? "none" : key === "vatNumber" || key === "postalCode" ? "characters" : undefined}
-                  maxLength={300}
+                  maxLength={key === "openingHours" ? 200 : 300}
                   aria-invalid={!!errors[key]}
-                  placeholder={key === "website" ? "https://jouwbedrijf.nl" : undefined}
+                  placeholder={key === "website" ? "https://jouwbedrijf.nl" : key === "openingHours" ? "Bijvoorbeeld: di t/m zo 16:00-22:00" : undefined}
                   value={String(profile[key] || "")}
                   onChange={(e) => {
                     setProfile({ ...profile, [key]: e.target.value });

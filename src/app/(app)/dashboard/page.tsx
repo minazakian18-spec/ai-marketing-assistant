@@ -84,7 +84,7 @@ export default function Dashboard() {
   const todos = buildTodos({
     brandScore: completion(data.profile).percent,
     review: { count: review.length, href: review[0]?.href || "/studio/maken" },
-    failed: { count: failed.length, href: failed[0]?.href || "/calendar" },
+    failed: { count: failed.length, href: failed[0]?.href || "/calendar", name: failed[0]?.title },
     campaigns: campaigns.length,
     plannedThisWeek: upcoming.filter((i) => new Date(i.date).getTime() <= week).length,
     status: loaded ? status : undefined,

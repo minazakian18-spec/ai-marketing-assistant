@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMobile } from "./use-mobile";
+import { MOBILE, useMobile } from "./use-mobile";
 
 export { MOBILE } from "./use-mobile";
 
@@ -232,7 +232,35 @@ export function useFormPanel(open: boolean, onClose: () => unknown, busy = false
   return close;
 }
 
-/** A form on the page itself: Back asks first while there are unsaved changes. */
+/**
+ * On a computer: a link to another page, or closing the tab, asks first while
+ * there are unsaved changes. (On a phone Back already asks, see below.)
+ */
+export function useLeaveGuard(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty || window.matchMedia(MOBILE).matches) return;
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || a.hasAttribute("download")) return;
+      const to = new URL(a.href, window.location.href);
+      // Another website closes the page: beforeunload asks then.
+      if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return;
+      if (window.confirm(ASK)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const unload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("click", click, true);
+    window.addEventListener("beforeunload", unload);
+    return () => {
+      window.removeEventListener("click", click, true);
+      window.removeEventListener("beforeunload", unload);
+    };
+  }, [dirty]);
+}
+
+/** A form on the page itself: leaving asks first while there are unsaved changes. */
 export function useUnsaved(dirty: boolean) {
+  useLeaveGuard(dirty);
   usePanel(dirty, () => (window.confirm(ASK) ? "leave" : false), false);
 }
