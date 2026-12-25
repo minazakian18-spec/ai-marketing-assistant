@@ -143,3 +143,10 @@ test("server even weg: duidelijke melding, daarna werkt het weer", async ({ page
   await page.locator("main").getByRole("button", { name: "Opnieuw proberen" }).first().click();
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
 });
+
+test("bestand van een oude versie weg: Mafix herlaadt één keer zelf", async ({ page, naar }) => {
+  await naar("/dashboard");
+  await page.evaluate(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/_next/static/css/bestaat-niet.css"; document.head.append(l); });
+  await expect(page).toHaveURL(/dashboard\?v=/);
+  await expect(page.locator("main")).toBeVisible();
+});

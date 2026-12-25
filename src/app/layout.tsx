@@ -25,7 +25,9 @@ export const dynamic = "force-dynamic";
 
 // Vangnet: laadt een /_next/-bestand niet (oude pagina na een update), dan
 // één keer automatisch herladen met een verse URL in plaats van een kale pagina.
-const STALE_GUARD = `(function(){var k="mafix-stale-reload";addEventListener("error",function(e){var t=e.target;if(!t||!t.tagName)return;var u=t.href||t.src||"";if(u.indexOf("/_next/")<0)return;try{var l=+sessionStorage.getItem(k)||0;if(Date.now()-l<60000)return;sessionStorage.setItem(k,String(Date.now()))}catch(_){}var q=new URL(location.href);q.searchParams.set("v",Date.now().toString(36));location.replace(q.toString())},true)})();`;
+// Ben je al onderweg naar een andere pagina, dan breekt Safari bestanden zelf af:
+// dat is geen fout, en herladen zou je juist terugzetten.
+const STALE_GUARD = `(function(){var k="mafix-stale-reload",weg=0;addEventListener("beforeunload",function(){weg=Date.now()});addEventListener("error",function(e){if(Date.now()-weg<4000)return;var t=e.target;if(!t||!t.tagName)return;var u=t.href||t.src||"";if(u.indexOf("/_next/")<0)return;try{var l=+sessionStorage.getItem(k)||0;if(Date.now()-l<60000)return;sessionStorage.setItem(k,String(Date.now()))}catch(_){}var q=new URL(location.href);q.searchParams.set("v",Date.now().toString(36));location.replace(q.toString())},true)})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
