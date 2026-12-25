@@ -719,9 +719,6 @@
     line-height: 1.45;
     color: var(--app-text);
   }
-  #app .main-shell :is(p, div).mb-only:has(> .err-retry) {
-    display: none;
-  }
   #app .main-shell .err-retry {
     flex: none;
   }
@@ -784,5 +781,13 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+  }
+}
+
+/* `.mb-keep` hoort alleen bij de telefoon, en verandert daar niets aan de
+   opmaak (`.mb-only` maakt er op de telefoon ook een blok van). */
+@media (min-width: 1024px) {
+  #app .mb-keep {
+    display: none !important;
   }
 }

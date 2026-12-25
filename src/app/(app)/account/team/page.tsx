@@ -90,7 +90,7 @@ export default function TeamPage() {
             </p>
           ) : failed ? (
             <>
-              <p className="field-note mb-only">Geen werkruimtes gevonden.</p>
+              <p className="field-note mb-keep">Geen werkruimtes gevonden.</p>
               <p className="field-note mb-hide" role="alert">
                 {failed} <Retry onRetry={load} />
               </p>
@@ -159,7 +159,7 @@ export default function TeamPage() {
           </div>
         </div>
       </form>
-      <p role="status" className={"st-feedback" + (failed && message === failed ? " mb-only" : "")}>
+      <p role="status" className={"st-feedback" + (failed && message === failed ? " mb-keep" : "")}>
         {message}
       </p>
     </>

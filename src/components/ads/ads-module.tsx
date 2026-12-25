@@ -117,13 +117,13 @@ function Module() {
       {statusError && (
         <p role="alert" className="ads-connect-error">
           {statusError}{" "}
-          <button type="button" className="rvl-link mb-only" onClick={() => void reloadStatus()}>
+          <button type="button" className="rvl-link mb-keep" onClick={() => void reloadStatus()}>
             Opnieuw proberen
           </button>
           <Retry onRetry={reloadStatus} />
         </p>
       )}
-      <div className={"workspace-tab-enter" + (statusError && !status && tab !== "ideas" ? " mb-only" : "")} key={tab}>
+      <div className={"workspace-tab-enter" + (statusError && !status && tab !== "ideas" ? " mb-keep" : "")} key={tab}>
         {tab === "overview" && (connected ? <Overview data={mainReport} period={main} setPeriod={setMain} /> : <Connect state={state} onLinked={reloadStatus} />)}
         {tab === "overview" && connected && (
           <p className="adx-history-link">

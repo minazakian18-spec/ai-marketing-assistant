@@ -540,7 +540,7 @@ export function ContentWidget() {
 // ---------- Planning ----------
 export function PlanningWidget({ items }: { items: { id: string; title: string; at: string; source: string; href: string }[] }) {
   return (
-    <Frame title="Aankomende planning" source="Mafix-contentkalender" period={<><span className="mb-only">Komende </span>7 dagen</>} href="/calendar">
+    <Frame title="Aankomende planning" source="Mafix-contentkalender" period={<><span className="mb-keep">Komende </span>7 dagen</>} href="/calendar">
       {items.length ? (
         <ul className="dv-list">
           {items.slice(0, 6).map((i) => (

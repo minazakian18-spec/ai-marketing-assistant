@@ -31,7 +31,7 @@ export function Loading({ failed, phone = "Laden…" }: { failed: boolean; phone
   if (!failed) return "Laden…";
   return (
     <>
-      <span className="mb-only">{phone}</span>
+      <span className="mb-keep">{phone}</span>
       <span className="mb-hide">Niet geladen</span>
     </>
   );

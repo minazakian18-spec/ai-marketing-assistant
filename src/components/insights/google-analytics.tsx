@@ -118,7 +118,7 @@ export function GoogleAnalytics() {
       {demo ? (
         <p className="ads-connect-note">In de testmodus kun je Google Analytics niet koppelen. Met een echt account zie je hier je websitebezoekers.</p>
       ) : !status ? (
-        <p className={"ads-connect-note" + (error ? " mb-only" : "")}>Laden…</p>
+        <p className={"ads-connect-note" + (error ? " mb-keep" : "")}>Laden…</p>
       ) : !status.connected || status.status === "reconnect_required" ? (
         <div className="ads-connect">
           <p className="ads-connect-note">Zie hoeveel mensen je website bezoeken, waar ze vandaan komen (Google, Instagram, e-mail, Google Ads) en welke pagina&apos;s ze bekijken.</p>

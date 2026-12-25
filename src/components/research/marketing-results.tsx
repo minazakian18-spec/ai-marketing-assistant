@@ -22,7 +22,7 @@ function Change({ value, previous, lowerIsBetter }: { value: number | null; prev
   if (!c.direction) return <small className="ins-chg">geen vergelijking</small>;
   const Icon = c.direction === "up" ? ArrowUpRight : c.direction === "down" ? ArrowDownRight : Minus;
   const plain = (
-    <small className={"ins-chg is-" + c.direction + (lowerIsBetter ? " mb-only" : "")}>
+    <small className={"ins-chg is-" + c.direction + (lowerIsBetter ? " mb-keep" : "")}>
       <Icon size={13} aria-hidden="true" />
       {c.pct === null ? "nieuw" : (c.pct > 0 ? "+" : "") + c.pct + "%"} <span>(was {fmt(previous)})</span>
     </small>
@@ -88,9 +88,13 @@ export function NextActions({ blocks, error }: Props) {
       <section className="ins-section" aria-labelledby="ins-next">
         <h2 id="ins-next">Wat nu?</h2>
         <p className="ins-sub">Suggesties van Mafix, gebaseerd op gemeten gegevens uit je werkruimte en koppelingen.</p>
-        {!blocks && error && <p className="ins-sub mb-hide">Geen suggesties: de cijfers konden niet worden geladen.</p>}
-        {!blocks ? (
-          <div className={"ins-actions" + (error ? " mb-only" : "")} aria-busy="true" aria-label="Laden">
+        {!blocks && error ? (
+          <p className="ins-sub">
+            <span className="mb-keep">Laden…</span>
+            <span className="mb-hide">Geen suggesties: de cijfers konden niet worden geladen.</span>
+          </p>
+        ) : !blocks ? (
+          <div className="ins-actions" aria-busy="true" aria-label="Laden">
             {[0, 1, 2].map((i) => <span key={i} className="ui-skeleton ins-action-skeleton" />)}
           </div>
         ) : actions.length ? (

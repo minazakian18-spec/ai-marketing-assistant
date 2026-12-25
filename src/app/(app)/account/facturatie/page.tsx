@@ -19,6 +19,9 @@ type Invoice = { number: string | null; date: number; amount: number; currency: 
 type Billing = { state: BillingState; subscription: { plan: string | null; billing_interval: string | null; current_period_end: string | null } | null; invoices: Invoice[]; invoiceError: boolean; checkout: boolean; portal: boolean; yearly: boolean };
 const PLAN = Object.fromEntries(PLAN_IDS.map((id) => [id, PLANS[id].name])) as Record<string, string>;
 
+const BETA = "Mafix is in besloten beta. Je betaalt nu niets.";
+const BILLING = "Je abonnement, facturen en betaalmethode.";
+
 export default function BillingPage() {
   const params = useSearchParams();
   const [b, setB] = useState<Billing | null>(() => lastAnswer<Billing>("/api/billing") ?? null);
@@ -59,7 +62,7 @@ export default function BillingPage() {
   const unknown = !b && !!error;
   return (
     <>
-      <SubpageHeader title="Abonnement en facturatie" subtitle={state === "beta" && !unknown ? "Mafix is in besloten beta. Je betaalt nu niets." : "Je abonnement, facturen en betaalmethode."} />
+      <SubpageHeader title="Abonnement en facturatie" subtitle={unknown ? <><span className="mb-keep">{BETA}</span><span className="mb-hide">{BILLING}</span></> : state === "beta" ? BETA : BILLING} />
       {returned === "bezig" && <p className="int-notice" role="status">Bedankt. Zodra Stripe de betaling bevestigt, zie je je abonnement hier. Dat kan een paar minuten duren.</p>}
       {returned === "geannuleerd" && <p className="int-notice" role="status">Je hebt het afrekenen afgebroken. Er is niets in rekening gebracht.</p>}
       {unknown && (
@@ -67,7 +70,7 @@ export default function BillingPage() {
           {error} <Retry onRetry={load} />
         </p>
       )}
-      <section className={"panel account-panel" + (unknown ? " mb-only" : "")}>
+      <section className={"panel account-panel" + (unknown ? " mb-keep" : "")}>
         <div className="section-heading">
           <div>
             <h2>
