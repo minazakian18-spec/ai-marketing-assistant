@@ -1,3 +1,4 @@
+import { extraOff } from "@/lib/google-extras";
 import { handleCalendarIntegration } from "@/lib/server/calendar-oauth";
 import { handleBusinessIntegration } from "@/lib/server/google-business-oauth";
 import { handleSearchConsoleIntegration } from "@/lib/server/search-console-oauth";
@@ -113,6 +114,8 @@ async function newState(provider: string, workspaceId: string, userId: string) {
 export async function POST(request: Request, { params }: Context) {
   try {
     const route = await params;
+    // Status and disconnect keep working for connections made earlier.
+    if (extraOff(route.provider) && !["status", "disconnect"].includes(route.action)) return NextResponse.json({ error: "Deze koppeling is nog niet beschikbaar." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
     if (
       route.provider === "google_calendar" ||
       route.provider === "google-calendar"
@@ -347,6 +350,8 @@ export async function GET(request: Request, { params }: Context) {
     const route = await params;
     gmailCallback = route.provider === "gmail" && route.action === "callback";
     if (route.provider === "instagram" && route.action === "callback") metaCallbackProvider = route.provider;
+    // Status and disconnect keep working for connections made earlier.
+    if (extraOff(route.provider) && !["status", "disconnect"].includes(route.action)) return NextResponse.json({ error: "Deze koppeling is nog niet beschikbaar." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
     if (
       route.provider === "google_calendar" ||
       route.provider === "google-calendar"

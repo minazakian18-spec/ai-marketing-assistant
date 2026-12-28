@@ -1,3 +1,4 @@
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Controller, LegalDocument, Pending, type LegalSection } from "@/components/marketing/legal-document";
@@ -162,20 +163,24 @@ const sections: LegalSection[] = [
                 <td>Alleen het versturen van e-mail</td>
                 <td>E-mails en antwoorden versturen vanaf je eigen adres, als jij op Versturen klikt. Mafix leest, wijzigt of verwijdert je e-mail niet.</td>
               </tr>
-              <tr>
-                <td>
-                  <code>analytics.readonly</code>
-                </td>
-                <td>Bezoekerscijfers van je website uit Google Analytics</td>
-                <td>Laten zien hoeveel mensen je website bezoeken. Alleen lezen; we wijzigen niets.</td>
-              </tr>
-              <tr>
-                <td>
-                  <code>adwords</code>
-                </td>
-                <td>Je Google Ads-accounts, campagnes en hun resultaten</td>
-                <td>Je campagnes en resultaten tonen. Mafix leest alleen; het maakt of wijzigt geen campagnes of budgetten.</td>
-              </tr>
+              {GOOGLE_EXTRAS && (
+                <>
+                  <tr>
+                    <td>
+                      <code>analytics.readonly</code>
+                    </td>
+                    <td>Bezoekerscijfers van je website uit Google Analytics</td>
+                    <td>Laten zien hoeveel mensen je website bezoeken. Alleen lezen; we wijzigen niets.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>adwords</code>
+                    </td>
+                    <td>Je Google Ads-accounts, campagnes en hun resultaten</td>
+                    <td>Je campagnes en resultaten tonen. Mafix leest alleen; het maakt of wijzigt geen campagnes of budgetten.</td>
+                  </tr>
+                </>
+              )}
             </tbody>
           </table>
         </div>

@@ -2,6 +2,8 @@
 
 Controle van Mafix voor de verificatie van de Google OAuth-app. Bronnen (officiële Google-pagina's, gelezen op 13 december 2026): Verification requirements (support.google.com/cloud/answer/13464321), Restricted scopes (13464325), Demo video (13804565), Google API Services User Data Policy, OAuth 2.0 "Refresh token expiration" (developers.google.com/identity/protocols/oauth2#expiration).
 
+> **Bijgewerkt 28 december 2026:** Google Ads (`adwords`) en Google Analytics (`analytics.readonly`) doen niet mee aan de eerste aanvraag. Ze staan uit met `GOOGLE_EXTRAS = false` in `src/lib/google-extras.ts`: verborgen in de app, niet te koppelen en niet op de privacypagina's. Vraag in Google Cloud alleen de overige toestemmingen aan en sla stap 8 en 9 van de demovideo over. Trek vóór de opname oude toegang in via myaccount.google.com/permissions, anders kan het toestemmingsscherm eerder gegeven toestemmingen meenemen. Terugzetten: de waarde op `true` zetten en beide toestemmingen apart bij Google aanvragen.
+
 ## 1. Welke toestemmingen Mafix vraagt
 
 | Toestemming | Waar | Waarvoor | Restricted? |

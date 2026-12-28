@@ -1,4 +1,5 @@
 "use client";
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -45,7 +46,7 @@ function entries(): Entry[] {
     for (const i of g.items) add({ href: i.href, label: i.label, group: g.label || "Algemeen", keywords: KEYWORDS[i.href] });
   add({ href: "/studio", label: "Snel maken", group: "Acties", keywords: "post story maken schrijven nieuwe content" });
   add({ href: "/studio?tab=in-een", label: "Alles in één keer", group: "Acties", keywords: "campagne instagram facebook nieuwsbrief" });
-  add({ href: "/ads?tab=ideas", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
+  if (GOOGLE_EXTRAS) add({ href: "/ads?tab=ideas", label: "Nieuwe advertentie-ideeën", group: "Acties", keywords: "google ads voorstel" });
   add({ href: "/media?tab=video", label: "Nieuwe video maken", group: "Acties", keywords: "video reel ai film" });
   for (const g of accountGroups)
     for (const [href, label, hint] of g.links) add({ href, label, hint, group: "Instellingen", keywords: "instellingen account " + (KEYWORDS[href] || "") });

@@ -1,3 +1,4 @@
+import { extraOff } from "./google-extras.ts";
 import { INBOX_VIEW_KEY, listUrl, startFolder } from "./inbox/channel-default.ts";
 
 // What a page asks our API first, with exactly the same addresses. Pointing at
@@ -14,7 +15,7 @@ const DATA: Record<string, readonly string[]> = {
   "/seo": ["/api/seo/sites"],
   "/inzichten": ["/api/insights"],
   "/library": ["/api/library"],
-  "/account/integraties": ["/api/integrations", ...["google_ads", "google_analytics", "google", "facebook"].map(status)],
+  "/account/integraties": ["/api/integrations", ...["google_ads", "google_analytics", "google", "facebook"].filter((p) => !extraOff(p)).map(status)],
   "/agent": ["/api/agent/conversations"],
   "/beheer": ["/api/admin/workspaces", "/api/admin/applications", "/api/admin/media"],
 };

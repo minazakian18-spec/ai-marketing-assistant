@@ -6,8 +6,11 @@ import { ArrowDown, ArrowUp, EyeOff, GripVertical, Plus, RotateCcw } from "lucid
 import {
   KPI_CARDS,
   blockInfo,
-  kpisOf,
-  moveKpi,
+  blockOffered,
+  kpiOffered,
+  shownKpis,
+  visibleBlocks,
+  moveKpiTo,
   resizeBlock,
   sizeOf,
   toggleKpi,
@@ -76,10 +79,10 @@ const label = (id: DashboardBlock) => blockInfo(id).label;
 const SIZE_LABEL: Record<WidgetSize, string> = { s: "Smal", m: "Middel", l: "Breed" };
 
 export function DashboardCustomizer({ layout, onChange, onClose }: { layout: DashboardLayout; onChange: (l: DashboardLayout) => void; onClose: () => void }) {
-  const shown = layout.order.filter((id) => !layout.hidden.includes(id));
-  const hidden = layout.order.filter((id) => layout.hidden.includes(id));
-  const kpis = kpisOf(layout);
-  const offKpis = KPI_CARDS.filter((k) => !kpis.includes(k.id));
+  const shown = visibleBlocks(layout);
+  const hidden = layout.order.filter((id) => layout.hidden.includes(id) && blockOffered(id));
+  const kpis = shownKpis(layout);
+  const offKpis = KPI_CARDS.filter((k) => !kpis.includes(k.id) && kpiOffered(k.id));
   return (
     <section className="dash-custom" aria-labelledby="dash-custom-title">
       <div className="dash-custom-head">
@@ -148,10 +151,10 @@ export function DashboardCustomizer({ layout, onChange, onClose }: { layout: Das
               return (
                 <li key={id}>
                   <span className="dash-custom-name">{name}</span>
-                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar links"} disabled={i === 0} onClick={() => onChange(moveKpi(layout, id, -1))}>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar links"} disabled={i === 0} onClick={() => onChange(moveKpiTo(layout, id, kpis[i - 1]))}>
                     <ArrowUp size={15} aria-hidden="true" />
                   </button>
-                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar rechts"} disabled={i === kpis.length - 1} onClick={() => onChange(moveKpi(layout, id, 1))}>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar rechts"} disabled={i === kpis.length - 1} onClick={() => onChange(moveKpiTo(layout, id, kpis[i + 1]))}>
                     <ArrowDown size={15} aria-hidden="true" />
                   </button>
                   <button type="button" className="dash-custom-btn is-icon" aria-label={"Verberg " + name} onClick={() => onChange(toggleKpi(layout, id))}>

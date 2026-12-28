@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { DashboardCustomizer, DraggableBlock, useDashboardLayout } from "@/components/dashboard/customize";
-import { kpisOf, moveKpiTo, visibleBlocks, type DashboardBlock, type KpiCard } from "@/lib/dashboard-layout";
+import { shownKpis, moveKpiTo, visibleBlocks, type DashboardBlock, type KpiCard } from "@/lib/dashboard-layout";
 import { PageLayout } from "@/components/page-layout";
 import { useMobile } from "@/components/mobile/use-mobile";
 import { useWorkspace } from "@/components/workspace-provider";
@@ -106,7 +106,7 @@ export default function Dashboard() {
   function block(id: DashboardBlock) {
     switch (id) {
       case "overview":
-        return <KpiRow order={kpisOf(layout)} onDragStart={mobile ? undefined : setDragKpi} onDropOn={(target) => dragKpi && setLayout(moveKpiTo(layout, dragKpi, target))} />;
+        return <KpiRow order={shownKpis(layout)} onDragStart={mobile ? undefined : setDragKpi} onDropOn={(target) => dragKpi && setLayout(moveKpiTo(layout, dragKpi, target))} />;
       case "todos":
         return <AttentionWidget />;
       case "website":

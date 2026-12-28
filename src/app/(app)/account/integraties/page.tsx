@@ -1,4 +1,5 @@
 "use client";
+import { extraOff } from "@/lib/google-extras";
 import { apiFetch, lastAnswer } from "@/lib/api-cache";
 import { invalidateConnections } from "@/lib/connections-client";
 import Link from "next/link";
@@ -36,14 +37,14 @@ type Integration = {
 };
 
 // One list, in the order people need them.
-const INTEGRATIONS: Integration[] = [
+const INTEGRATIONS: Integration[] = ([
   { id: "instagram", brand: "instagram", name: "Instagram", description: "Instagram-berichten (DM's) in de Inbox. Vereist een professioneel account.", group: "recommended", provider: "instagram" },
   { id: "facebook", brand: "facebook", name: "Facebook-pagina", description: "Posts op je Facebook-pagina.", group: "recommended", provider: "facebook" },
   { id: "google", brand: "google_business", name: "Google-account", description: "Bedrijfsprofiel en reviews, Agenda, Search Console en e-mail versturen, met één koppeling.", group: "recommended", provider: "google" },
   { id: "google_ads", brand: "google_ads", name: "Google Ads", description: "Campagneresultaten, zoektermen en voorstellen van Mafix.", group: "recommended", href: "/ads" },
   { id: "google_analytics", brand: "google_business", name: "Google Analytics", description: "Websitebezoekers en waar ze vandaan komen.", group: "productivity", href: "/inzichten" },
   { id: "meta_ads", brand: "meta_ads", name: "Meta Ads", description: "Resultaten van Facebook- en Instagram-advertenties.", group: "other", planned: true },
-];
+] as Integration[]).filter((i) => !extraOff(i.id));
 const SCOPE_LABEL: Record<string, string> = {
   openid: "Je Google-account herkennen",
   email: "Je e-mailadres bekijken",
@@ -145,7 +146,7 @@ export default function IntegrationsPage() {
   const [linkedPages, setLinkedPages] = useState<Record<string, boolean | null>>(() => ({ google_ads: linked("google_ads"), google_analytics: linked("google_analytics") }));
   useEffect(() => {
     let live = true;
-    for (const id of ["google_ads", "google_analytics"])
+    for (const id of ["google_ads", "google_analytics"].filter((p) => !extraOff(p)))
       apiFetch("/api/integrations/" + id + "/status")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => live && setLinkedPages((m) => ({ ...m, [id]: !!d?.connected && d?.status === "connected" })))

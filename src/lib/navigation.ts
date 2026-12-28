@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import {
   Inbox,
   LayoutDashboard,
@@ -49,7 +50,7 @@ export const navigationGroups: NavGroup[] = [
     label: "Groei",
     items: [
       { href: "/reviews", label: "Reviews", icon: Star },
-      { href: "/ads", label: "Google Ads", icon: Megaphone },
+      ...(GOOGLE_EXTRAS ? [{ href: "/ads", label: "Google Ads", icon: Megaphone }] : []),
       { href: "/seo", label: "SEO Intelligence", icon: Search },
       { href: "/inzichten", label: "Inzichten", icon: ChartNoAxesCombined },
     ],

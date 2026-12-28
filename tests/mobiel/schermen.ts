@@ -1,6 +1,7 @@
 // Alle schermen van de app en de inlogpagina's. De code (src/app) is leidend:
 // overzicht.spec.ts controleert dat geen route ontbreekt.
 export type Scherm = { naam: string; pad: string; klaar?: string };
+// Google Ads staat uit tot Google de toestemming heeft goedgekeurd (src/lib/google-extras.ts).
 export const appSchermen: Scherm[] = [
   { naam: "dashboard", pad: "/dashboard" },
   { naam: "agent", pad: "/agent" },
@@ -25,18 +26,12 @@ export const appSchermen: Scherm[] = [
   { naam: "reviews-inbox", pad: "/reviews?tab=inbox" },
   { naam: "reviews-auto", pad: "/reviews?tab=auto-reply" },
   { naam: "reviews-instellingen", pad: "/reviews?tab=settings" },
-  { naam: "ads", pad: "/ads" },
-  { naam: "ads-ideeen", pad: "/ads?tab=ideas" },
-  { naam: "ads-campagnes", pad: "/ads?tab=campaigns" },
-  { naam: "ads-optimalisaties", pad: "/ads?tab=analysis" },
-  { naam: "ads-historie", pad: "/ads?tab=history" },
   { naam: "seo", pad: "/seo" },
   { naam: "seo-rapport", pad: "/seo/rapport/00000000-0000-4000-8000-000000000900" },
   { naam: "inzichten", pad: "/inzichten" },
   { naam: "inzichten-website", pad: "/inzichten?tab=website" },
   { naam: "inzichten-email", pad: "/inzichten?tab=email" },
   { naam: "inzichten-social", pad: "/inzichten?tab=social" },
-  { naam: "inzichten-ads", pad: "/inzichten?tab=ads" },
   { naam: "inzichten-reviews", pad: "/inzichten?tab=reviews" },
   { naam: "inzichten-ai", pad: "/inzichten?tab=ai" },
   { naam: "brand-hub", pad: "/brand-hub" },
@@ -52,7 +47,7 @@ export const appSchermen: Scherm[] = [
   { naam: "beheer", pad: "/beheer" },
 ];
 /** Oude adressen die alleen doorsturen. */
-export const doorsturen: [string, string][] = [["/media", "/studio"], ["/bedrijfsprofiel", "/brand-hub"], ["/ads/ideeen", "/ads"], ["/studio/nieuw", "/studio"]];
+export const doorsturen: [string, string][] = [["/media", "/studio"], ["/bedrijfsprofiel", "/brand-hub"], ["/ads/ideeen", "/dashboard"], ["/studio/nieuw", "/studio"]];
 export const losseSchermen: Scherm[] = [
   { naam: "inloggen", pad: "/login" },
   { naam: "registreren", pad: "/register" },

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import { workspace, failure } from "@/lib/server/access";
 import { adminClient } from "@/lib/server/supabase";
 import { metaConfigured } from "@/lib/server/meta";
@@ -10,7 +11,7 @@ import { CHECK_FRESH_MS, checkGoogleConnection, GOOGLE_PROVIDERS, lastCheck } fr
 // booleans about platform setup are returned, never names or values of keys.
 // Google connections that were not proven to work in the last 24 hours get a
 // real check first (token refresh at Google, src/lib/server/google-health.ts).
-const PROVIDERS: ProviderId[] = ["gmail", "google_calendar", "google_business", "google_search_console", "instagram", "email_sending", "google_ads"];
+const PROVIDERS: ProviderId[] = ["gmail", "google_calendar", "google_business", "google_search_console", "instagram", "email_sending", ...(GOOGLE_EXTRAS ? (["google_ads"] as const) : [])];
 
 export async function GET() {
   try {

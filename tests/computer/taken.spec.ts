@@ -120,7 +120,7 @@ for (const [pad, bron] of [["/reviews", "/api/reviews/all"], ["/beheer", "/api/a
 test("snel klikken, terug en vooruit", async ({ page, naar, fouten }) => {
   await naar("/dashboard");
   const menu = page.getByRole("navigation", { name: "Hoofdnavigatie" });
-  for (const naam of ["Contacten", "Reviews", "Google Ads", "Inzichten", "Brand Hub", "Contentkalender"]) await menu.getByRole("link", { name: naam }).click({ noWaitAfter: true });
+  for (const naam of ["Contacten", "Reviews", "SEO Intelligence", "Inzichten", "Brand Hub", "Contentkalender"]) await menu.getByRole("link", { name: naam }).click({ noWaitAfter: true });
   await expect(page).toHaveURL(/calendar/);
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText(/Contentkalender/);
   await expect(menu.getByRole("link", { name: "Contentkalender" })).toHaveAttribute("aria-current", "page");
