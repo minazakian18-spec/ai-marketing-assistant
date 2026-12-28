@@ -13,7 +13,7 @@ const SOORT = process.env.SOORT === "telefoon" ? "telefoon" : "pc";
 const RONDES = Number(process.env.RONDES || 10), WERKERS = Number(process.env.WERKERS || 2);
 // Pc: vaste verbinding thuis plus de weg via het CDN naar de server (60 ms). Telefoon: gewone 4G (9 Mbit/s, 170 ms) en een vier keer tragere processor.
 export const NET = { pc: { latency: 60, down: 40e6 / 8, up: 10e6 / 8, cpu: 1 }, telefoon: { latency: 170, down: 9e6 / 8, up: 4e6 / 8, cpu: 4 } };
-export const ROUTES = ["/dashboard", "/inbox", "/contacten", "/studio", "/social", "/email", "/calendar", "/reviews", "/ads", "/seo", "/inzichten", "/brand-hub", "/library", "/account/integraties", "/account", "/agent", "/beheer"];
+export const ROUTES = ["/dashboard", "/inbox", "/contacten", "/studio", "/social", "/email", "/calendar", "/reviews", "/seo", "/inzichten", "/brand-hub", "/library", "/account/integraties", "/account", "/agent", "/beheer"];
 const DAGELIJKS = ["/dashboard", "/inbox", "/studio", "/reviews"];
 
 export type Wissel = { route: string; soort: "eerste" | "terug"; reactie: number; klaar: number; inhoud: number; verzoeken: string[]; kb: number; js: number; blok: number; cls: number; inp: number };

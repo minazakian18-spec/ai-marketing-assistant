@@ -8,6 +8,8 @@
 // those ids are kept (overview = the KPI row, todos = "Aandacht nodig",
 // channels = social media), so saved choices carry over.
 
+import { GOOGLE_EXTRAS } from "./google-extras.ts";
+
 export const DASHBOARD_BLOCKS = [
   { id: "overview", label: "Kerncijfers", group: "Algemeen", sizes: ["l"] },
   { id: "website", label: "Websitebezoekers", group: "Website", sizes: ["m", "l"] },
@@ -68,6 +70,16 @@ const DEFAULT_SIZES: Partial<Record<DashboardBlock, WidgetSize>> = { website: "m
 export const defaultSize = (id: DashboardBlock): WidgetSize => DEFAULT_SIZES[id] ?? (blockInfo(id).sizes[blockInfo(id).sizes.length > 1 ? 1 : 0] as WidgetSize);
 export const sizeOf = (l: DashboardLayout, id: DashboardBlock): WidgetSize => l.sizes?.[id] ?? defaultSize(id);
 export const kpisOf = (l: DashboardLayout): KpiCard[] => l.kpis ?? DEFAULT_KPIS;
+
+// Blocks and cards that only read Google Analytics or Google Ads. While those
+// are switched off (google-extras.ts) they are not shown or offered; a saved
+// layout keeps its choices for when they return.
+const EXTRA_BLOCKS: DashboardBlock[] = ["website", "sources", "pages", "ads"];
+const EXTRA_KPIS: KpiCard[] = ["visitors", "adspend"];
+export const blockOffered = (id: DashboardBlock) => GOOGLE_EXTRAS || !EXTRA_BLOCKS.includes(id);
+export const kpiOffered = (id: KpiCard) => GOOGLE_EXTRAS || !EXTRA_KPIS.includes(id);
+/** The KPI cards on screen, in order. */
+export const shownKpis = (l: DashboardLayout): KpiCard[] => kpisOf(l).filter(kpiOffered);
 
 /** A usable layout from whatever was stored (or nothing). */
 const LEGACY_DEFAULT_ORDER: DashboardBlock[] = ["agent", "overview", "todos", "channels", "planning"];
@@ -159,7 +171,7 @@ export function moveKpiTo(l: DashboardLayout, id: KpiCard, target: KpiCard): Das
   return withKpis(l, list);
 }
 
-export const visibleBlocks = (l: DashboardLayout) => l.order.filter((id) => !l.hidden.includes(id));
+export const visibleBlocks = (l: DashboardLayout) => l.order.filter((id) => !l.hidden.includes(id) && blockOffered(id));
 export const isDefaultLayout = (l: DashboardLayout) =>
   !l.sizes && !l.kpis &&
   l.hidden.length === DEFAULT_LAYOUT.hidden.length && l.hidden.every((id) => DEFAULT_LAYOUT.hidden.includes(id)) &&

@@ -1,4 +1,5 @@
 "use client";
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, Check, ImageIcon, LayoutGrid, Megaphone, Palette, Pencil, Target, Package, Users, Camera } from "lucide-react";
@@ -140,7 +141,7 @@ const FIELD_WHY: Record<string, string> = {
 
 function UsedIn({ step, compact = false }: { step: number; compact?: boolean }) {
   const { openPanel } = useAgent();
-  const mods = (USED_IN[step] || []).map((k) => MODULE[k]).filter(Boolean);
+  const mods = (USED_IN[step] || []).filter((k) => GOOGLE_EXTRAS || k !== "ads").map((k) => MODULE[k]).filter(Boolean);
   if (!mods.length) return null;
   return (
     <p className={"bh-used" + (compact ? " is-compact" : "")}>

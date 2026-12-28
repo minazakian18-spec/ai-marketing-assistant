@@ -27,7 +27,7 @@ test("zoekresultaat in Meer opent de pagina en terug gaat naar waar je was", asy
   await naar("/reviews");
   await balk(page).getByRole("link", { name: /Dashboard/ }).tap();
   await expect(page).toHaveURL(/dashboard/);
-  for (const [woord, adres] of [["advertentie-ideeën", /ads\?tab=ideas/], ["Alles in één keer", /studio\?tab=in-een/], ["factuur", /facturatie/]] as const) {
+  for (const [woord, adres] of [["Alles in één keer", /studio\?tab=in-een/], ["factuur", /facturatie/]] as const) {
     await meer(page).tap();
     await page.getByPlaceholder("Zoek een pagina of instelling").fill(woord);
     await page.locator(".mb-more-results a").first().tap();

@@ -11,7 +11,7 @@ const helder = (kleur: string) => {
 };
 
 test("het actieve tabblad heeft een zichtbare lijn", async ({ page, naar }) => {
-  for (const pad of ["/studio?tab=alles", "/reviews?tab=inbox", "/email", "/ads", "/inzichten"]) {
+  for (const pad of ["/studio?tab=alles", "/reviews?tab=inbox", "/email", "/inzichten"]) {
     await naar(pad);
     const [actief, ander] = ['.ws-tabs a[aria-current="page"]', ".ws-tabs a:not([aria-current])"];
     expect(await stijl(page, actief, "border-bottom-color"), pad).not.toMatch(/, 0\)$|transparent/);

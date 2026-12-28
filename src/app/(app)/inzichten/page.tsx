@@ -8,6 +8,7 @@ import { useWorkspace } from "@/components/workspace-provider";
 import { PageLayout } from "@/components/page-layout";
 import { GoogleAnalytics } from "@/components/insights/google-analytics";
 import { AdsInsights, ReviewInsights } from "@/components/insights/channel-tabs";
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import "../../research.css";
 import "../../insights.css";
 
@@ -25,11 +26,12 @@ const TABS = [
   ["ai", "AI-inzichten"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
+const SHOWN = TABS.filter(([id]) => GOOGLE_EXTRAS || id !== "ads");
 
 function InsightsPage() {
   const { ready } = useWorkspace();
   const raw = useSearchParams().get("tab");
-  const tab: Tab = (TABS.find(([id]) => id === raw)?.[0] || "algemeen") as Tab;
+  const tab: Tab = (SHOWN.find(([id]) => id === raw)?.[0] || "algemeen") as Tab;
   const { blocks, error, generatedAt, retry } = useInsightBlocks();
   if (!ready)
     return (
@@ -41,7 +43,7 @@ function InsightsPage() {
   return (
     <PageLayout title="Inzichten" subtitle="Ontdek hoe je marketing presteert en waar je kunt groeien." className="ins">
       <nav className="ws-tabs ins-tabs" aria-label="Inzichten onderdelen">
-        {TABS.map(([id, label]) => (
+        {SHOWN.map(([id, label]) => (
           <Link key={id} href={"/inzichten?tab=" + id} aria-current={tab === id ? "page" : undefined} scroll={false}>
             {label}
           </Link>
@@ -57,7 +59,7 @@ function InsightsPage() {
         )}
         {tab === "website" && (
           <>
-            <GoogleAnalytics />
+            {GOOGLE_EXTRAS && <GoogleAnalytics />}
             <ResultBlocks {...props} only={["search"]} title="Zoekresultaten in Google" brand="search_console" />
           </>
         )}
@@ -68,7 +70,7 @@ function InsightsPage() {
           </>
         )}
         {tab === "social" && <ResultBlocks {...props} only={["instagram", "activity"]} title="Social media" />}
-        {tab === "ads" && <AdsInsights />}
+        {GOOGLE_EXTRAS && tab === "ads" && <AdsInsights />}
         {tab === "reviews" && <ReviewInsights />}
         {tab === "ai" && (
           <>

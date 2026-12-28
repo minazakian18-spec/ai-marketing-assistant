@@ -1,3 +1,4 @@
+import { GOOGLE_EXTRAS } from "@/lib/google-extras";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Controller, LegalDocument, type LegalSection } from "@/components/marketing/legal-document";
@@ -17,8 +18,8 @@ const SCOPES: [string, string, string][] = [
   ["calendar.events", "Events in your primary calendar", "Showing your marketing plan and adding the events you create in Mafix to your calendar."],
   ["webmasters.readonly", "Search performance of your website (clicks, impressions, queries)", "Showing how your website is found in Google. Read-only; we never change anything."],
   ["gmail.send", "Sending email only", "Sending emails and replies from your own address when you click Send. Mafix does not read, modify or delete your email."],
-  ["analytics.readonly", "Visitor numbers of your website from Google Analytics", "Showing how many people visit your website. Read-only; we never change anything."],
-  ["adwords", "Your Google Ads accounts, campaigns and their results", "Showing your campaigns and results. Mafix only reads; it does not create or change campaigns or budgets."],
+  ...(GOOGLE_EXTRAS ? ([["analytics.readonly", "Visitor numbers of your website from Google Analytics", "Showing how many people visit your website. Read-only; we never change anything."]] as [string, string, string][]) : []),
+  ...(GOOGLE_EXTRAS ? ([["adwords", "Your Google Ads accounts, campaigns and their results", "Showing your campaigns and results. Mafix only reads; it does not create or change campaigns or budgets."]] as [string, string, string][]) : []),
 ];
 
 const sections: LegalSection[] = [
