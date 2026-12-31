@@ -3,7 +3,7 @@
 // that the detail follows, instead of showing an invented value.
 export const LEGAL = {
   /** Legal name of the company that operates Mafix. */
-  entity: "Webbo Solutions (eenmanszaak), handelend onder de naam Mafix" as string | null,
+  entity: "Mafix (eenmanszaak)" as string | null,
   /** KvK (Chamber of Commerce) number. */
   kvk: "91819423" as string | null,
   /** Registered business address. */
@@ -11,9 +11,9 @@ export const LEGAL = {
   /** E-mail address for privacy questions and deletion requests. */
   privacyEmail: "info@mafix.nl" as string | null,
   /** Date the texts were last changed (shown on every legal page). */
-  updated: "28 december 2026",
+  updated: "31 december 2026",
   /** Same date for the English pages. */
-  updatedEn: "28 December 2026",
+  updatedEn: "31 December 2026",
 };
 
 export const LEGAL_PAGES = [

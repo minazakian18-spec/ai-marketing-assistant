@@ -28,7 +28,7 @@ const sections: LegalSection[] = [
     title: "Who we are",
     body: (
       <>
-        <p>Mafix is AI marketing software for local businesses, operated by Webbo Solutions (sole proprietorship) in the Netherlands. For the data of your own account, Mafix is the controller. For data you process in Mafix about your customers (contacts, reviews, messages), you are the controller and Mafix processes it on your behalf.</p>
+        <p>Mafix is AI marketing software for local businesses, operated by Mafix (sole proprietorship) in the Netherlands. For the data of your own account, Mafix is the controller. For data you process in Mafix about your customers (contacts, reviews, messages), you are the controller and Mafix processes it on your behalf.</p>
         <Controller lang="en" />
       </>
     ),
