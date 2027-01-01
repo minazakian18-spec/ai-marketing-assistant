@@ -22,6 +22,8 @@ Deze sectie gaat voor op oudere secties hieronder.
   - **Tests:** `tests/dashboard-v2.test.mjs`, `tests/inbox-*.test.mjs`, `tests/computer/dashboard.spec.ts`, `tests/computer/inbox.spec.ts`. Bewust aangepast: de breedtecontrole in `tests/inbox-reply.test.mjs` (de telefoonregels staan nu in `mobile-pages.css`).
   - **Niet getest:** echte accounts en een echte telefoon; de nieuwe tellingen tegen de echte database.
   - **Bestond al:** `tests/computer/taken.spec.ts` "5. afspraak verplaatsen door te slepen" faalt in WebKit, ook op `main` (`539efe2`).
+  - **Bestond ook al:** `tests/mobiel/specs/vensters.spec.ts` "vensters op beheer" faalt in WebKit: het veld "Toegang tot en met" is breder dan het telefoonscherm. Ook op `main`; niet aangepast.
+  - **Opgelost:** na een antwoord sprong de gesprekkenlijst op de telefoon soms weg van je plek (`overflow-anchor: none` op `.ib-items`).
 - **Planner voor ingeplande posts en e-mails betrouwbaar gemaakt (22 december 2026, branch `fix/planner-ingepland`; gepusht naar `main` op 22 december 2026):** geen migratie, geen nieuwe dependencies. **De planner draait pas als de eigenaar `CRON_SECRET` en de cron jobs in Hostinger instelt** (stappen in `docs/LIVEGANG-LOKAAL.md`).
   - **Was:** maximaal 5 berichten per ronde voor alle klanten samen; een fout bij één klant stopte de hele ronde; een mislukte post werd zes uur lang elke 5 minuten opnieuw geprobeerd, met telkens een melding; te late e-mails bleven "Ingepland".
   - **Nu (`runScheduled()` in `src/lib/server/automation.ts`):** maximaal 5 per klant per automatisering, elke klant staat los van de rest, posts en e-mails vóór reviews, na 4 minuten stopt de ronde en gaat de volgende verder bij een andere klant.
