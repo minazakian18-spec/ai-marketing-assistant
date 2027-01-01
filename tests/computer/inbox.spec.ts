@@ -11,6 +11,7 @@ const eerste = async (page: Page) => {
 
 test("kanaal kiezen in het filtermenu en alles weer wissen", async ({ page, naar }) => {
   await naar("/inbox");
+  await expect(page.locator(".ib-item").first()).toBeVisible();
   const alles = await page.locator(".ib-item").count();
   await page.getByRole("button", { name: /^Filter en sortering/ }).click();
   await page.getByRole("menuitemradio", { name: /Facebook/ }).click();
