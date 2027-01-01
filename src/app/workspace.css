@@ -655,6 +655,13 @@ body:has(.app-shell) {
 .ui-menu-list button[aria-checked="true"] .ui-menu-icon {
   color: var(--app-accent);
 }
+.ui-menu-hint {
+  margin-left: auto;
+  padding-left: 16px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--app-muted);
+}
 .ui-menu-heading {
   margin: 0;
   padding: 6px 8px 4px;

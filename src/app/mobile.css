@@ -476,7 +476,7 @@
     left: 12px;
     max-width: none;
   }
-  #app#app .mafix-toast > button {
+  #app#app .mafix-toast > button:last-child {
     width: 44px;
     height: 44px;
     margin: -8px -8px -8px auto;
@@ -771,10 +771,10 @@
 
   /* Stacked blocks never grow with their content: a long word or a wide row
      then breaks or scrolls inside its own block. */
-  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section, .sx-ideas, .ib-list-head) {
+  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section, .sx-ideas) {
     grid-template-columns: minmax(0, 1fr);
   }
-  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section, .ib-list-head) > * {
+  #app#app .app-shell .main-shell :is(.page-body, .si, .rvs, .ins-section) > * {
     min-width: 0;
   }
 

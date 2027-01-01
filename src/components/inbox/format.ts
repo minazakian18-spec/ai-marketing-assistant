@@ -13,10 +13,10 @@ export function listTime(iso: string) {
   return day.format(d);
 }
 
-export const messageTime = (iso: string) => {
-  const d = new Date(iso);
-  return sameDay(d, new Date()) ? time.format(d) : full.format(d);
-};
+export const fullTime = (iso: string) => full.format(new Date(iso));
+export const messageTime = (iso: string) => (sameDay(new Date(iso), new Date()) ? time.format(new Date(iso)) : fullTime(iso));
+/** Under a message: the day already stands above it. */
+export const clock = (iso: string) => time.format(new Date(iso));
 
 export function windowLabel(closesAt: string | null) {
   if (!closesAt) return "";
@@ -25,15 +25,6 @@ export function windowLabel(closesAt: string | null) {
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
   return h > 0 ? `nog ${h} u ${m} min` : `nog ${m} min`;
 }
-
-export const initials = (name: string) =>
-  name
-    .replace(/^[@+]/, "")
-    .split(/[\s._-]+/)
-    .filter((p) => /^[\p{L}\p{N}]/u.test(p))
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join("") || "?";
 
 export const dayKey = (iso: string) => new Date(iso).toDateString();
 export function dayLabel(iso: string) {

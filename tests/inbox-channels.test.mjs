@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { needsReply } from "../src/lib/inbox/shared.ts";
 import { serverLoader, memoryDb } from "./helpers/server-loader.mjs";
 
 const origin = "https://mafix.test";
@@ -91,6 +92,18 @@ test("unread counts per channel and in total; channel states for the rail", asyn
   assert.deepEqual(states, { gmail: "connected", instagram: "connected", messenger: "not_connected" });
   const other = await f.list("channel=instagram", "u2");
   assert.deepEqual(other.body.unreadByChannel, { gmail: 0, instagram: 1, messenger: 0 });
+});
+
+test("numbers behind the tabs: all channels, one channel, never another workspace", async (t) => {
+  const f = setup(t);
+  for (const query of ["", "channel=instagram", "channel=gmail", "channel=messenger"]) {
+    const { body } = await f.list(query + "&filter=all");
+    assert.equal(body.total, body.conversations.length, query || "all");
+    assert.equal(body.needsReply, body.conversations.filter(needsReply).length, query || "all");
+  }
+  const none = setup(t, { gmail: false });
+  const { body } = await none.list("filter=all");
+  assert.equal(body.total, body.conversations.length, "without the mailbox its e-mail does not count");
 });
 
 test("all channels without Gmail linked: no Gmail conversations; newest or oldest first", async (t) => {

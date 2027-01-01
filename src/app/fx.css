@@ -463,7 +463,7 @@ li:hover > .fx-avatars > span:first-child {
   background: var(--color-primary, #6d28d9);
   opacity: 0.35;
   transform-origin: left;
-  animation: fx-toast-timer 4s linear forwards;
+  animation: fx-toast-timer var(--toast-time, 4s) linear forwards;
 }
 .mafix-toast:hover::after,
 .mafix-toast:focus-within::after {

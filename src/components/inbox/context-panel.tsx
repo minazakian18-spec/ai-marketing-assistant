@@ -1,39 +1,38 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ChevronDown, Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
 import { IconButton } from "@/components/ui";
 import { capabilities } from "@/lib/inbox/shared";
-import { ChannelIcon } from "./channel-icon";
 import { messageTime, windowLabel } from "./format";
-import { ContactAvatar } from "./conversation-list";
 import type { ConversationPatch, Detail } from "./thread";
 
-// Parts without content start closed; what you open or close stays that way.
-function Section({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) {
-  const [isOpen, setOpen] = useState(open);
+// Who this customer is, as one plain list: what is unknown is left out, and a
+// part without content takes a single line.
+const STATUS_TEXT = { open: "Open", pending: "In afwachting", resolved: "Afgehandeld" };
+
+function Line({ name, children }: { name: string; children: ReactNode }) {
+  if (!children) return null;
   return (
-    <details className="ib-section" open={isOpen} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>
-        {title}
-        <ChevronDown size={14} aria-hidden="true" />
-      </summary>
-      <div className="ib-section-body">{children}</div>
-    </details>
+    <div>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }
 
-const STATUS_TEXT = { open: "Open", pending: "In afwachting", resolved: "Afgehandeld" };
-
 export function ContextPanel({
   detail,
+  account = "",
   demo = false,
   onClose,
   onUpdate,
   onSummary,
 }: {
   detail: Detail | null;
+  /** Name of the connected account or page this conversation runs through. */
+  account?: string;
   /** Test mode: the summary is a fixed example. */
   demo?: boolean;
   onClose: () => void;
@@ -58,8 +57,8 @@ export function ContextPanel({
   const lastIn = [...detail.messages].reverse().find((m) => m.direction === "inbound");
   const lastOut = [...detail.messages].reverse().find((m) => m.direction === "outbound" && m.status !== "failed");
   const first = detail.hasMore ? null : detail.messages[0];
-  const email = contact?.email || c.contact.email;
-  const phone = contact?.phone || c.contact.phone;
+  const assignee = detail.members.find((m) => m.userId === c.assignedUserId);
+  const channel = capabilities[c.channel].label;
 
   async function summarize() {
     setBusy(true);
@@ -82,72 +81,39 @@ export function ContextPanel({
 
   return (
     <aside className="ib-context" aria-label="Klantgegevens" key={c.id}>
-      <header className="ib-person">
+      <header>
+        <h2 title={c.contact.name}>{c.contact.name}</h2>
         <IconButton label="Klantgegevens sluiten" className="ib-context-close" onClick={onClose}>
           <X size={16} />
         </IconButton>
-        <ContactAvatar name={c.contact.name} channel={c.channel} size={56} />
-        <strong>{c.contact.name}</strong>
-        <span>
-          {capabilities[c.channel].label}
-          {c.contact.handle && c.contact.handle !== c.contact.name ? " · " + c.contact.handle : ""}
-        </span>
-        <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>
       </header>
+      <dl className="ib-facts">
+        <Line name="Kanaal">{channel}</Line>
+        <Line name="Account">{c.contact.handle !== c.contact.name && c.contact.handle}</Line>
+        <Line name="E-mail">{contact?.email || c.contact.email}</Line>
+        <Line name="Telefoon">{contact?.phone || c.contact.phone}</Line>
+        <Line name="Bedrijf">{contact?.company}</Line>
+        <Line name="Contact">{contact && <Link href="/contacten">{contact.name}</Link>}</Line>
+        <Line name="Via">{account}</Line>
+        <Line name="Status">{STATUS_TEXT[c.status]}</Line>
+        <Line name="Toegewezen">{assignee?.name}</Line>
+        <Line name="Antwoorden">
+          {win.applies && (win.open ? "Kan " + windowLabel(win.closesAt) : caps.templates ? "Alleen met een goedgekeurde tekst" : "Kan nu niet, de 24 uur zijn voorbij")}
+        </Line>
+        <Line name="Laatste bericht">{lastIn && messageTime(lastIn.createdAt)}</Line>
+        <Line name="Laatste antwoord">{lastOut && messageTime(lastOut.createdAt)}</Line>
+        <Line name="Gestart">{first && messageTime(first.createdAt)}</Line>
+      </dl>
 
-      {!email && !phone && !contact ? (
-        <p className="ib-muted ib-context-line">Nog geen contactgegevens bekend.</p>
-      ) : (
-        <Section title="Klant">
-          <dl className="ib-dl">
-            {email && (
-              <>
-                <dt>E-mail</dt>
-                <dd>{email}</dd>
-              </>
-            )}
-            {phone && (
-              <>
-                <dt>Telefoon</dt>
-                <dd>{phone}</dd>
-              </>
-            )}
-            {contact?.company && (
-              <>
-                <dt>Bedrijf</dt>
-                <dd>{contact.company}</dd>
-              </>
-            )}
-          </dl>
-          {contact && (
-            <p className="ib-muted">
-              Gekoppeld aan Mafix-contact <Link href="/contacten">{contact.name}</Link>
-            </p>
-          )}
-        </Section>
-      )}
-
-      <Section title="Kanalen">
-        <p className="ib-channel-line">
-          <ChannelIcon channel={c.channel} size={14} label />
-          {c.contact.handle && <span>{c.contact.handle}</span>}
-        </p>
-        {win.applies && (
-          <p className="ib-muted">
-            {win.open ? "Antwoordvenster open, " + windowLabel(win.closesAt) + "." : "Antwoordvenster gesloten."}
-            {caps.templates && !win.open ? " Alleen goedgekeurde templates mogelijk." : ""}
-          </p>
-        )}
-      </Section>
-
-      <Section title="Labels" open={c.labels.length > 0}>
+      <section>
+        <h3>Labels</h3>
         {c.labels.length > 0 && (
           <ul className="ib-labels">
             {c.labels.map((l) => (
               <li key={l}>
                 {l}
                 <button type="button" aria-label={"Label " + l + " verwijderen"} onClick={() => onUpdate({ labels: c.labels.filter((x) => x !== l) })}>
-                  <X size={11} />
+                  <X size={12} />
                 </button>
               </li>
             ))}
@@ -158,13 +124,16 @@ export function ContextPanel({
             Label toevoegen
           </label>
           <input id="ib-label" value={label} maxLength={30} placeholder="Label toevoegen" onChange={(e) => setLabel(e.target.value)} />
-          <IconButton label="Label toevoegen" type="submit" disabled={!label.trim()}>
-            <Plus size={15} />
-          </IconButton>
+          {label.trim() && (
+            <button type="submit" className="ib-link">
+              Toevoegen
+            </button>
+          )}
         </form>
-      </Section>
+      </section>
 
-      <Section title="Notities" open={notes.length > 0}>
+      <section>
+        <h3>Notities</h3>
         {notes.length ? (
           <ul className="ib-notes">
             {notes.map((n) => (
@@ -177,24 +146,20 @@ export function ContextPanel({
             ))}
           </ul>
         ) : (
-          <p className="ib-muted">Nog geen interne notities. Gebruik &ldquo;Interne notitie&rdquo; onder het gesprek.</p>
+          <p className="ib-muted">Nog geen notities</p>
         )}
-      </Section>
+      </section>
 
-      <Section title="Recente activiteit" open={false}>
-        <ul className="ib-activity">
-          {lastIn && <li>Laatste bericht van klant · {messageTime(lastIn.createdAt)}</li>}
-          {lastOut && <li>Laatste antwoord · {messageTime(lastOut.createdAt)}</li>}
-          {first && <li>Gesprek gestart via {capabilities[c.channel].label} · {messageTime(first.createdAt)}</li>}
-        </ul>
+      <section>
+        <h3>Samenvatting</h3>
         {summary ? (
           <>
-            {demo && <p className="ib-muted">Voorbeeldsamenvatting: een vaste tekst voor de testmodus.</p>}
+            {demo && <p className="ib-muted">Vaste voorbeeldtekst van de testmodus.</p>}
             <p className="ib-summary">{summary}</p>
           </>
         ) : (
-          <button type="button" className="button secondary ib-small" disabled={busy} onClick={() => void summarize()}>
-            <Mavi size={14} state={busy ? "thinking" : "idle"} />
+          <button type="button" className="ib-link ib-summarize" disabled={busy} onClick={() => void summarize()}>
+            <Mavi size={15} state={busy ? "thinking" : "idle"} />
             {busy ? "Mafix vat samen…" : "Samenvatten met Mafix"}
           </button>
         )}
@@ -203,7 +168,7 @@ export function ContextPanel({
             {error}
           </p>
         )}
-      </Section>
+      </section>
     </aside>
   );
 }

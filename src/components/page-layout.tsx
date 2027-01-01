@@ -65,11 +65,21 @@ export function PageHeader({ title, subtitle, actions, back, icon, mobileTitle }
   );
 }
 
+/** Only the title for the phone's top bar, without a header on the page. */
+function PageTitle({ title }: { title: string }) {
+  useSetPageTitle(title);
+  return null;
+}
+
 /**
  * fill: tools that use the full height below the header (Inbox, Agent,
  * Contentkalender). className goes on the body under the header: the
  * module's own inner layout (grid, gaps). It never changes the width, the
  * gutters or the header.
+ *
+ * edge: a tool that takes the whole room beside the menu, from edge to edge
+ * (Inbox). It has no page header: it shows its own <h1> in its own first bar,
+ * the phone shows the title in the top bar.
  */
 export function PageLayout({
   title,
@@ -79,6 +89,7 @@ export function PageLayout({
   back,
   icon,
   fill = false,
+  edge = false,
   className = "",
   children,
 }: {
@@ -92,12 +103,13 @@ export function PageLayout({
   /** Eigen icoon in de kop in plaats van het module-icoon (bijv. bedrijfslogo). */
   icon?: ReactNode;
   fill?: boolean;
+  edge?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={"page-layout" + (fill ? " is-fill" : "")}>
-      <PageHeader title={title} mobileTitle={mobileTitle} subtitle={subtitle} actions={actions} back={back} icon={icon} />
+    <div className={"page-layout" + (fill ? " is-fill" : "") + (edge ? " is-edge" : "")}>
+      {edge ? <PageTitle title={mobileTitle ?? title} /> : <PageHeader title={title} mobileTitle={mobileTitle} subtitle={subtitle} actions={actions} back={back} icon={icon} />}
       <div className={"page-body" + (className ? " " + className : "")}>{children}</div>
     </div>
   );

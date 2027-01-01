@@ -25,8 +25,8 @@ function Shape({ shape }: { shape: PageShape }) {
     case "gesprekken":
       return (
         <div className="pl-split">
-          <div className="pl-list">{many(9).map((i) => <Row key={i} />)}</div>
-          <div className="pl-side"><Bar w="40%" h={18} /><div className="pl-grow" /><div className="ui-skeleton pl-input" /></div>
+          <div className="pl-list"><h1>Inbox</h1><div className="ui-skeleton pl-search" />{many(9).map((i) => <div key={i} className="pl-row"><span className="pl-row-text"><Bar w="46%" /><Bar w="78%" /></span></div>)}</div>
+          <div className="pl-side" />
         </div>
       );
     case "tabel":
@@ -92,6 +92,7 @@ export function PageLoading({ path: chosen }: { path?: string }) {
       mobileTitle={page.title}
       subtitle={home ? "Je resultaten" : page.subtitle}
       actions={page.action ? <span className="ui-skeleton pl-action" aria-hidden="true" /> : undefined}
+      edge={page.shape === "gesprekken"}
       fill={page.shape === "gesprekken" || page.shape === "kalender"}
     >
       <div data-laadscherm aria-busy="true" className={"pl is-" + page.shape}>

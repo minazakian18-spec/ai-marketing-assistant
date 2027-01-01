@@ -4,7 +4,7 @@
 export type PageShape = "dashboard" | "blokken" | "lijst" | "kaarten" | "tabel" | "kalender" | "gesprekken" | "agent" | "instellingen";
 export const PAGE_HEADS: Record<string, { title: string; subtitle?: string; shape: PageShape; tabs?: boolean; action?: boolean }> = {
   "/dashboard": { title: "Dashboard", shape: "dashboard", action: true },
-  "/inbox": { title: "Inbox", subtitle: "Klantberichten uit je gekoppelde kanalen op één plek.", shape: "gesprekken" },
+  "/inbox": { title: "Inbox", shape: "gesprekken" },
   "/contacten": { title: "Contacten", subtitle: "Je klanten en e-mailcontacten, in groepen voor gerichte campagnes.", shape: "tabel" },
   "/studio": { title: "Content Studio", subtitle: "Maak, bewaar en plan al je content.", shape: "blokken", tabs: true },
   "/social": { title: "Social media", subtitle: "Resultaten van je social kanalen.", shape: "blokken", action: true },

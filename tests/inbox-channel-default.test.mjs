@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CHANNEL_ORDER, INBOX_VIEW_KEY, availableFolder, folderToRemember, startFolder } from "../src/lib/inbox/channel-default.ts";
+import { CHANNEL_ORDER, INBOX_VIEW_KEY, availableFolder, folderToRemember, listUrl, startFolder } from "../src/lib/inbox/channel-default.ts";
 
 const ch = (states) => Object.entries(states).map(([channel, state]) => ({ channel, state }));
 // One visit: what was saved, then the channels arrive.
@@ -40,4 +40,12 @@ test("old and unknown choices do not count", () => {
 
 test("Gmail is not one of the channels", () => {
   assert.deepEqual(CHANNEL_ORDER, ["instagram", "messenger"]);
+});
+
+test("the address of a tab, over every channel or one", () => {
+  assert.equal(listUrl("all", "newest"), "/api/inbox?filter=all&sort=newest");
+  assert.equal(listUrl("reply", "oldest", "", null, "instagram"), "/api/inbox?filter=reply&sort=oldest&channel=instagram");
+  assert.equal(listUrl("resolved", "newest", "vaas"), "/api/inbox?filter=resolved&sort=newest&q=vaas");
+  // Everything of one channel is the same question either way.
+  assert.equal(listUrl("messenger", "newest"), listUrl("all", "newest", "", null, "messenger"));
 });

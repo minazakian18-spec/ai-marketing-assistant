@@ -1092,7 +1092,7 @@ export async function listConversations(
   };
 }
 
-// Conversations with unread messages per channel (for the channel rail).
+// Conversations with unread messages per channel (for the filter menu).
 // Gmail counts only the mailbox that is linked right now.
 export async function unreadByChannel(workspaceId: string): Promise<Record<Channel, number>> {
   const gmailAccount = await visibleGmailAccount(workspaceId);
@@ -1115,16 +1115,35 @@ export async function unreadByChannel(workspaceId: string): Promise<Record<Chann
   return Object.fromEntries(channels.map((c, i) => [c, counts[i]])) as Record<Channel, number>;
 }
 
-// "Te beantwoorden" over all channels: the same rule as needsReply() in
-// lib/inbox/shared.ts and the "reply" filter above.
-export async function replyCount(workspaceId: string) {
-  const { count, error } = await db()
+// "Te beantwoorden", over all channels or one: the same rule as needsReply()
+// in lib/inbox/shared.ts and the "reply" filter above.
+export async function replyCount(workspaceId: string, channel?: Channel) {
+  let query = db()
     .from("inbox_conversations")
     .select("id", { count: "exact", head: true })
     .eq("workspace_id", workspaceId)
     .eq("last_message_direction", "inbound")
     .neq("status", "resolved")
     .neq("provider", "gmail");
+  if (channel) query = query.eq("provider", channel);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count || 0;
+}
+
+// All conversations the Inbox shows ("Alle"), over all channels or one.
+export async function conversationCount(workspaceId: string, channel?: Channel) {
+  const gmailAccount = await visibleGmailAccount(workspaceId);
+  if (channel === "gmail" && !gmailAccount) return 0;
+  let query = db()
+    .from("inbox_conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId);
+  if (channel) query = query.eq("provider", channel);
+  if (channel === "gmail") query = query.eq("provider_account_id", gmailAccount!);
+  else if (!gmailAccount) query = query.neq("provider", "gmail");
+  else if (!channel) query = query.or(gmailScope(gmailAccount));
+  const { count, error } = await query;
   if (error) throw error;
   return count || 0;
 }

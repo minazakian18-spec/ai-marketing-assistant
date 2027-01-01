@@ -1603,9 +1603,9 @@ html:has(.app-shell) body::before {
   font-size: 11px;
   font-weight: 500;
 }
-/* Segmented control (Bewerken / Voorbeeld, Soort bericht): a sunken track
+/* Segmented control (Bewerken / Voorbeeld): a sunken track
    with the chosen option raised in white. */
-.app-shell .main-shell :is(.cs-view-switch, .ib-composer-tabs) {
+.app-shell .main-shell .cs-view-switch {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
@@ -1613,7 +1613,7 @@ html:has(.app-shell) body::before {
   border-radius: var(--app-r-sm);
   background: #eef1f4;
 }
-.app-shell .main-shell :is(.cs-view-switch, .ib-composer-tabs) > button {
+.app-shell .main-shell .cs-view-switch > button {
   min-height: 28px;
   padding: 0 10px;
   border: 0;
@@ -1624,7 +1624,7 @@ html:has(.app-shell) body::before {
   font-weight: 500;
   color: var(--app-muted);
 }
-.app-shell .main-shell :is(.cs-view-switch, .ib-composer-tabs) > button:is([aria-selected="true"], .is-active, [aria-pressed="true"]) {
+.app-shell .main-shell .cs-view-switch > button:is([aria-selected="true"], .is-active, [aria-pressed="true"]) {
   background: #fff;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 0 0 1px rgba(16, 24, 40, 0.04);
   color: var(--app-ink);

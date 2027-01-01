@@ -1272,48 +1272,114 @@
   }
 
   /* ---------- Inbox ---------- */
-  #app#app .main-shell .page-layout.is-fill .ib {
-    --ib-gap: calc(var(--mb-bar) + 8px);
+  #app#app .app-shell > .main-shell > main:has(.ib) {
+    min-height: 0;
+    padding: 0;
   }
-  #app#app .main-shell .ib .ib-search,
-  #app#app .main-shell .ib .ib-search input {
+  #app#app .page-layout.is-edge .ib {
+    --ib-gap: var(--mb-bar);
+  }
+  /* The top bar already says "Inbox". */
+  #app#app .ib:not([data-empty="yes"]) .ib-list-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #app#app .ib[data-empty="yes"] .ib-list-head {
+    display: none;
+  }
+  #app#app .ib-list-head {
+    gap: 4px;
+    padding: 12px 16px 0;
+  }
+  #app#app .ib-search {
     height: 44px;
   }
-  #app#app .main-shell .ib .ib-search-row .ui-menu-trigger {
+  #app#app .app-shell .ib :is(.ui-icon-button, .ui-menu-trigger) {
     width: 44px;
     height: 44px;
   }
-  #app#app .main-shell .ib .composer-send,
+  #app#app .ib-tabs {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  #app#app .ib-tabs > button {
+    min-width: 44px;
+    font-size: 15px;
+  }
+  @media (max-width: 379px) {
+    #app#app .ib-tabs {
+      gap: 12px;
+    }
+    #app#app .ib-tabs > button {
+      font-size: 14px;
+    }
+  }
+  #app#app .ib-item {
+    padding-block: 13px;
+  }
+  #app#app .ib-item.is-unread::before {
+    top: 20px;
+  }
+  #app#app .ib-item-top strong {
+    font-size: 15px;
+  }
+  #app#app .ib-item-preview {
+    font-size: 14px;
+  }
+  #app#app :is(.ib-problem, .ib-filtered) {
+    padding-block: 0;
+    min-height: 44px;
+  }
+  #app#app .ib-problem a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* An open conversation takes the whole screen; it has its own way back. */
+  #app#app .app-shell:has(.ib[data-full]) :is(.mb-top, .mb-bar) {
+    display: none;
+  }
+  #app#app .page-layout.is-edge .ib[data-full] {
+    --ib-gap: 0px;
+  }
+  #app#app .ib[data-full] :is(.ib-thread-head, .ib-context > header) {
+    padding-top: calc(8px + var(--safe-top));
+  }
+  #app#app .ib[data-full] .ib-composer {
+    padding-bottom: calc(10px + var(--safe-bottom));
+  }
+  #app#app .app-shell .ib .ib-handle {
+    min-width: 44px;
+  }
+  #app#app .app-shell .ib .ib-compose-box textarea {
+    min-height: 44px;
+  }
+  #app#app .ib-modes {
+    padding-top: 2px;
+  }
+  #app#app .app-shell .ib .ib-modes button {
+    min-height: 44px;
+  }
+  /* Typing on the on-screen keyboard: what is left goes to the messages and
+     the answer. */
+  #app#app .ib[data-keyboard] .ib-modes {
+    display: none;
+  }
+  #app#app .ib[data-keyboard] .ib-composer {
+    padding-bottom: 8px;
+  }
+  #app#app .app-shell .ib[data-keyboard] .ib-compose-box textarea {
+    max-height: 96px;
+  }
+
   #app#app .mx-agent-send {
     flex: none;
     width: 44px;
     height: 44px;
-  }
-  #app#app .ib-thread-actions {
-    gap: 0;
-  }
-  #app#app .ib-thread-actions > :is(button, .ui-icon-button) {
-    border-color: transparent;
-  }
-  /* An open conversation takes the whole screen; it has its own way back. */
-  #app#app .app-shell:has(.ib[data-full]) :is(.mb-top, .mb-bar, .page-header) {
-    display: none;
-  }
-  #app#app .app-shell:has(.ib[data-full]) .main-shell > main {
-    min-height: 0;
-    padding: 0;
-  }
-  #app#app .main-shell .page-layout.is-fill .ib[data-full] {
-    --ib-gap: 0px;
-  }
-  #app#app .main-shell .ib[data-full] .ib-thread-head {
-    padding-top: calc(8px + var(--safe-top));
-  }
-  #app#app .ib[data-full] .ib-thread-title h2 {
-    font-size: 16px;
-  }
-  #app#app .ib-back {
-    border-color: transparent;
   }
 
   /* ---------- E-mail: tekst en voorbeeld om en om ---------- */
@@ -1706,10 +1772,6 @@
     order: 9;
     grid-column: 1 / -1;
     text-align: right;
-  }
-
-  #app#app .ib-list-empty {
-    padding: 16px;
   }
 
   #app#app .seo-table.seo-metrics :is(th, td) {

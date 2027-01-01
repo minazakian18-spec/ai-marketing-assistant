@@ -88,8 +88,9 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   if (pad === "/api/inbox/unread") return ja({ unread: 3 });
   if (pad === "/api/inbox") {
     const ch = q.get("channel"), f = q.get("filter");
-    const lijst = gesprekken.filter((c) => (!ch || c.channel === ch) && (f !== "reply" || c.lastDirection === "inbound") && (f !== "unread" || c.unread));
-    return ja({ conversations: lijst, nextCursor: null, channels: ["gmail", "instagram", "messenger"].map((channel) => ({ channel, state: "connected", account: "Ristorante Da Giovanni" })), unread: 3, unreadByChannel: { gmail: 0, instagram: 1, messenger: 2 }, needsReply: gesprekken.filter((c) => c.lastDirection === "inbound").length, userId: "u" });
+    const lijst = gesprekken.filter((c) => (!ch || c.channel === ch) && (f !== "reply" || c.lastDirection === "inbound") && (f !== "unread" || c.unread) && (f !== "resolved" || c.status === "resolved"));
+    const kanaal = gesprekken.filter((c) => !ch || c.channel === ch);
+    return ja({ conversations: lijst, nextCursor: null, channels: ["gmail", "instagram", "messenger"].map((channel) => ({ channel, state: "connected", account: "Ristorante Da Giovanni" })), unread: 3, unreadByChannel: { gmail: 0, instagram: 1, messenger: 2 }, needsReply: kanaal.filter((c) => c.lastDirection === "inbound").length, total: kanaal.length, userId: "u" });
   }
   const conv = m(/^\/api\/inbox\/([0-9a-f-]{36})(\/\w+)?$/);
   if (conv) {

@@ -10,8 +10,10 @@ export const CHANNEL_ORDER: Channel[] = ["instagram", "messenger"];
  *  ("mafix.inbox.channel") do not count anymore. */
 export const INBOX_VIEW_KEY = "mafix.inbox.view";
 
-/** "all", "reply" (Te beantwoorden) and "unread" cover every channel. */
-export type Folder = "all" | "reply" | "unread" | Channel;
+/** What the tabs and the filter menu show, over all channels or one. */
+export type InboxTab = "all" | "reply" | "unread" | "resolved";
+/** A tab over every channel, or everything of one channel. */
+export type Folder = InboxTab | Channel;
 
 type State = "not_connected" | "connected" | "reconsent" | "reconnect" | "selection" | "error";
 
@@ -30,10 +32,11 @@ export function availableFolder(f: Folder, channels: { channel: Channel; state: 
   return channels.find((c) => c.channel === f)?.state === "connected" ? f : "all";
 }
 
-/** Address of one page of the conversation list. */
-export function listUrl(folder: Folder, sort: "newest" | "oldest", q = "", cursor: string | null = null) {
+/** Address of one page of the conversation list; `only` keeps a tab to one channel. */
+export function listUrl(folder: Folder, sort: "newest" | "oldest", q = "", cursor: string | null = null, only: Channel | null = null) {
   const params = new URLSearchParams({ filter: isChannelFolder(folder) ? "all" : folder, sort });
-  if (isChannelFolder(folder)) params.set("channel", folder);
+  const channel = isChannelFolder(folder) ? folder : only;
+  if (channel) params.set("channel", channel);
   if (q) params.set("q", q);
   if (cursor) params.set("cursor", cursor);
   return "/api/inbox?" + params;

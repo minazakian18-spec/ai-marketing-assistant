@@ -1,8 +1,8 @@
 "use client";
 import { apiFetch, keepAnswer, lastAnswer } from "@/lib/api-cache";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { MessagesSquare, PenLine, Plug } from "lucide-react";
+import { PenLine } from "lucide-react";
 import { TopActions } from "@/components/mobile/top-actions";
 import { usePanel } from "@/components/mobile/use-panel";
 import { NewEmailDialog } from "@/components/inbox/new-email";
@@ -10,23 +10,17 @@ import { NewEmailDialog } from "@/components/inbox/new-email";
 import { BrandIcon } from "@/components/brand-icon";
 import { isBrowserDemo } from "@/lib/demo";
 import { INBOX_UNREAD_EVENT } from "@/lib/use-inbox-unread";
-import { capabilities, needsReply, type Channel, type ConversationView, type MessageView } from "@/lib/inbox/shared";
+import { needsReply, type Channel, type ConversationView, type MessageView } from "@/lib/inbox/shared";
 import { ConversationList } from "@/components/inbox/conversation-list";
-import { CHANNEL_NAME, ChannelRail, type ChannelState, type SortOrder } from "@/components/inbox/channel-rail";
+import { CHANNEL_NAME, PROBLEM, type ChannelState, type SortOrder } from "@/components/inbox/channels";
 import { Thread, type ConversationPatch, type Detail, type RewriteStyle, type SendPayload, type Template } from "@/components/inbox/thread";
 import { ContextPanel } from "@/components/inbox/context-panel";
 import { useInboxFrame } from "@/components/inbox/use-inbox-frame";
 import { DEMO_MEMBERS, demoDetail, demoText, demoThreads } from "@/lib/inbox/demo";
-import { availableFolder, CHANNEL_ORDER, folderToRemember, INBOX_VIEW_KEY, isChannelFolder, listUrl, startFolder, type Folder } from "@/lib/inbox/channel-default";
+import { availableFolder, CHANNEL_ORDER, folderToRemember, INBOX_VIEW_KEY, isChannelFolder, listUrl, startFolder, type InboxTab } from "@/lib/inbox/channel-default";
 import { PageLayout } from "@/components/page-layout";
+import { Toast } from "@/components/toast";
 import "@/app/inbox.css";
-
-const PROBLEM: Partial<Record<ChannelState["state"], string>> = {
-  reconsent: "heeft nieuwe toestemming nodig",
-  reconnect: "moet opnieuw worden verbonden",
-  selection: "wacht op een paginakeuze",
-  error: "geeft een fout",
-};
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = init ? await fetch(url, init.body ? { ...init, headers: { "Content-Type": "application/json", ...init.headers } } : init) : await apiFetch(url);
@@ -43,11 +37,27 @@ const CONNECT_TEXT: Partial<Record<Channel, string>> = {
 const byNewest = (a: ConversationView, b: ConversationView) => b.lastMessageAt.localeCompare(a.lastMessageAt) || b.id.localeCompare(a.id);
 const byOldest = (a: ConversationView, b: ConversationView) => -byNewest(a, b);
 
-const FOLDER_TITLE: Partial<Record<Folder, string>> = { all: "Alle berichten", reply: "Te beantwoorden", unread: "Ongelezen" };
-const EMPTY_TEXT: Partial<Record<Folder, [string, string]>> = {
-  all: ["Geen berichten", "Nieuwe berichten uit je gekoppelde kanalen verschijnen hier automatisch."],
-  reply: ["Alles beantwoord", "Er wachten geen klanten op je antwoord."],
-  unread: ["Alles gelezen", "Er wachten geen ongelezen berichten op je."],
+const EMPTY_TEXT: Record<InboxTab, [string, string]> = {
+  all: ["Nog geen berichten", "Nieuwe berichten van klanten verschijnen hier vanzelf."],
+  reply: ["Alles beantwoord", "Er wacht geen klant op je antwoord."],
+  unread: ["Alles gelezen", "Er zijn geen ongelezen berichten."],
+  resolved: ["Niets afgehandeld", "Gesprekken die je afhandelt, vind je hier terug."],
+};
+/** Whether the customer details stand open beside the conversation. */
+const DETAILS_KEY = "mafix.inbox.details";
+const stored = (key: string) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage unavailable
+  }
+};
+const store = (key: string, value: string) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable */
+  }
 };
 
 type ListAnswer = {
@@ -57,30 +67,35 @@ type ListAnswer = {
   unread: number;
   unreadByChannel: Record<Channel, number>;
   needsReply: number;
+  total?: number;
   userId: string;
 };
+
+/** Does this conversation belong in the tab? (The server uses the same rules.) */
+const inTab = (tab: InboxTab, c: ConversationView) => (tab === "reply" ? needsReply(c) : tab === "unread" ? c.unread > 0 : tab === "resolved" ? c.status === "resolved" : true);
 
 type Outgoing = { conversationId: string; payload: SendPayload; message: MessageView };
 
 /**
- * Customer conversations. Opens on "Alle berichten" or on the channel chosen
- * last time (lib/inbox/channel-default.ts). How many columns fit is decided in
- * inbox.css, from the width of the Inbox itself.
+ * Customer conversations: the list, the open conversation and who the customer
+ * is. Opens on every channel or on the one chosen last time
+ * (lib/inbox/channel-default.ts). How many columns fit is decided in inbox.css,
+ * from the width of the Inbox itself.
  */
 export function InboxView() {
   const [demo] = useState(isBrowserDemo);
-  // Opens on the channel chosen last time.
-  const [folder, setFolder] = useState<Folder | null>(() => {
-    try {
-      return startFolder(window.localStorage.getItem(INBOX_VIEW_KEY));
-    } catch {
-      return startFolder(null); // storage unavailable
-    }
+  const router = useRouter();
+  const [tab, setTab] = useState<InboxTab>("all");
+  // Only this channel; opens on the one chosen last time.
+  const [channel, setChannel] = useState<Channel | null>(() => {
+    const saved = startFolder(stored(INBOX_VIEW_KEY));
+    return isChannelFolder(saved) ? saved : null;
   });
   // What this tab already knows is on screen at once; loadList asks again.
-  const [known] = useState(() => (folder ? lastAnswer<ListAnswer>(listUrl(folder, "newest")) : undefined));
+  const [known] = useState(() => lastAnswer<ListAnswer>(listUrl("all", "newest", "", null, channel)));
   const [sort, setSort] = useState<SortOrder>("newest");
   const [replies, setReplies] = useState(known?.needsReply || 0);
+  const [total, setTotal] = useState(known?.total);
   const [unreadByChannel, setUnreadByChannel] = useState<Partial<Record<Channel, number>>>(known?.unreadByChannel || {});
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -92,6 +107,7 @@ export function InboxView() {
   const [userId, setUserId] = useState(known?.userId || "");
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [detailFailed, setDetailFailed] = useState(false);
   // Narrow Inbox: which single column is shown.
   const [view, setView] = useState<"list" | "thread">("list");
   const [error, setError] = useState("");
@@ -112,12 +128,28 @@ export function InboxView() {
   const listScroll = useRef(0);
   // Test mode only: labelled example threads, changed locally, never sent.
   const [demoData, setDemoData] = useState<ReturnType<typeof demoThreads>>([]);
-  // Closed at first; the contact panel opens from the conversation.
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  // With room for a column of their own the customer details stand open, until
+  // you close them (remembered). Otherwise they open over the conversation.
+  const [roomy, setRoomy] = useState(false);
+  const [column, setColumn] = useState(() => stored(DETAILS_KEY) !== "closed");
+  const [overlay, setOverlay] = useState(false);
+  const detailsOpen = roomy ? column : overlay;
+  // The conversation that was just handled, for "Ongedaan maken".
+  const [handled, setHandled] = useState<{ id: string; name: string; status: ConversationView["status"] } | null>(null);
   const [unreadTotal, setUnreadTotal] = useState(known?.unread || 0);
   const [composing, setComposing] = useState(false);
   const [notice, setNotice] = useState("");
   useInboxFrame(root);
+  // inbox.css decides whether the details fit beside the conversation.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const check = () => setRoomy(getComputedStyle(el.querySelector(".ib-layout")!).getPropertyValue("--ib-details").trim() === "column");
+    check();
+    const size = new ResizeObserver(check);
+    size.observe(el);
+    return () => size.disconnect();
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebounced(query.trim()), 300);
@@ -126,29 +158,30 @@ export function InboxView() {
 
   const loadList = useCallback(
     async (more = false, silent = false) => {
-      if (demo || !folder) return;
-      const key = [folder, debounced, sort].join("|");
+      if (demo) return;
+      const key = [tab, channel, debounced, sort].join("|");
       if (!silent) {
-        setLoading(more || !lastAnswer(listUrl(folder, sort, debounced)));
+        setLoading(more || !lastAnswer(listUrl(tab, sort, debounced, null, channel)));
         listKey.current = key;
       }
       let moved = false;
       try {
-        const d = await api<ListAnswer>(listUrl(folder, sort, debounced, more ? cursor : null));
+        const d = await api<ListAnswer>(listUrl(tab, sort, debounced, more ? cursor : null, channel));
         if (listKey.current !== key) return;
         // Gmail is not read into the Inbox (only gmail.send is requested); its
         // status is kept apart for "Nieuwe e-mail" (sending via Gmail).
         setGmailChannel(d.channels.find((c) => c.channel === "gmail"));
         setChannels(d.channels.filter((c) => c.channel !== "gmail"));
         // The remembered channel is no longer connected: open everything.
-        if (!picked.current && availableFolder(folder, d.channels) !== folder) {
+        if (!picked.current && channel && availableFolder(channel, d.channels) !== channel) {
           moved = true;
-          return setFolder("all");
+          return setChannel(null);
         }
         setUserId(d.userId);
         setUnreadTotal(d.unread);
         setUnreadByChannel(d.unreadByChannel || {});
         setReplies(d.needsReply || 0);
+        setTotal(d.total);
         window.dispatchEvent(new CustomEvent(INBOX_UNREAD_EVENT, { detail: d.unread }));
         setConversations((prev) => {
           if (more) return [...prev, ...d.conversations.filter((c) => !prev.some((p) => p.id === c.id))];
@@ -171,7 +204,7 @@ export function InboxView() {
         if (!silent && !moved && listKey.current === key) setLoading(false);
       }
     },
-    [demo, folder, debounced, cursor, sort],
+    [demo, tab, channel, debounced, cursor, sort],
   );
 
   const loadDetail = useCallback(async (id: string, silent = false) => {
@@ -187,6 +220,7 @@ export function InboxView() {
     try {
       const d = await api<Detail>("/api/inbox/" + id);
       if (selectedRef.current !== id) return;
+      setDetailFailed(false);
       setDetail((prev) => {
         if (!silent || !prev || prev.conversation.id !== id) return d;
         const first = d.messages[0]?.createdAt || "";
@@ -201,12 +235,14 @@ export function InboxView() {
         return next;
       });
     } catch (e) {
-      if (!silent) setError(e instanceof Error ? e.message : "Het gesprek kon niet worden geladen.");
+      if (!silent && selectedRef.current === id) {
+        setDetailFailed(true);
+        setError(e instanceof Error ? e.message : "Het gesprek kon niet worden geladen.");
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (!folder) return;
     if (demo) {
       setDemoData((d) => (d.length ? d : demoThreads()));
       setChannels((["instagram", "messenger"] as Channel[]).map((c) => ({ channel: c, state: "connected", account: "Voorbeeld" })));
@@ -216,12 +252,12 @@ export function InboxView() {
     }
     void loadList(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demo, folder, debounced, sort]);
+  }, [demo, tab, channel, debounced, sort]);
 
   // Live updates: refresh every 15 s while visible (messages arrive via
   // webhooks; e-mail is not read).
   useEffect(() => {
-    if (!folder || demo) return;
+    if (demo) return;
     const tick = () => {
       if (document.visibilityState !== "visible") return;
       void loadList(false, true);
@@ -233,24 +269,27 @@ export function InboxView() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [folder, demo, loadList, loadDetail, selected]);
-  function chooseFolder(f: Folder) {
+  }, [demo, loadList, loadDetail, selected]);
+
+  /** Another tab, channel or both. */
+  function show(nextTab: InboxTab, nextChannel: Channel | null) {
     picked.current = true;
-    try {
-      window.localStorage.setItem(INBOX_VIEW_KEY, folderToRemember(f));
-    } catch {
-      /* storage unavailable */
-    }
+    store(INBOX_VIEW_KEY, folderToRemember(nextChannel ?? "all"));
     close();
-    if (f === folder) return;
-    setFolder(f);
-    // Never the previous view's conversations under the new title: what this
-    // tab knows of the new view, or nothing yet.
+    if (nextTab === tab && nextChannel === channel) return;
+    setTab(nextTab);
+    setChannel(nextChannel);
+    // Never the previous view's conversations in the new one: what this tab
+    // knows of it, or nothing yet.
     if (!demo) {
-      const next = lastAnswer<ListAnswer>(listUrl(f, sort, debounced));
+      const next = lastAnswer<ListAnswer>(listUrl(nextTab, sort, debounced, null, nextChannel));
       setConversations(next?.conversations || []);
       setCursor(next?.nextCursor || null);
       setLoading(!next);
+      if (nextChannel !== channel) {
+        setReplies(next?.needsReply || 0);
+        setTotal(next?.total);
+      }
     }
   }
 
@@ -258,25 +297,15 @@ export function InboxView() {
     selectedRef.current = null;
     setSelected(null);
     setDetail(null);
+    setDetailFailed(false);
     setView("list");
   }
 
-  useEffect(() => {
-    if (!notice) return;
-    const t = window.setTimeout(() => setNotice(""), 6000);
-    return () => window.clearTimeout(t);
-  }, [notice]);
-
   const find = <T extends HTMLElement>(css: string) => root.current?.querySelector<T>(css) ?? null;
-  /** The contact panel lies over the conversation (no column of its own). */
-  const detailsOverlay = () => {
-    const panel = find(".ib-context");
-    return !!panel && getComputedStyle(panel).position === "absolute";
-  };
-
   function select(id: string) {
     if (view === "list") listScroll.current = find(".ib-items")?.scrollTop ?? 0;
-    if (detailsOpen && detailsOverlay()) setDetailsOpen(false);
+    setOverlay(false);
+    setDetailFailed(false);
     selectedRef.current = id;
     setSelected(id);
     setView("thread");
@@ -286,15 +315,28 @@ export function InboxView() {
   }
 
   function toggleDetails(open = !detailsOpen) {
-    setDetailsOpen(open);
-    // As a panel over the conversation it takes the keyboard focus, and gives
-    // it back when it closes.
+    if (roomy) {
+      setColumn(open);
+      store(DETAILS_KEY, open ? "open" : "closed");
+    } else setOverlay(open);
+    // Over the conversation the panel takes the keyboard focus, and gives it
+    // back when it closes.
     window.requestAnimationFrame(() => {
-      if (open) {
-        if (detailsOverlay()) find(".ib-context-close")?.focus();
-      } else find(".ib-details-btn")?.focus();
+      if (!open) find(".ib-details-btn")?.focus();
+      else if (!roomy) find(".ib-context-close")?.focus();
     });
   }
+
+  // From another page straight to one conversation: /inbox?gesprek=<id>.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
+    const id = new URLSearchParams(window.location.search).get("gesprek");
+    if (!id) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (demo ? demoThreads().some((t) => t.conversation.id === id) : /^[0-9a-f-]{36}$/.test(id)) select(id);
+  });
 
   // One column at a time: going back returns to the same place in the list.
   const shownView = useRef(view);
@@ -322,7 +364,7 @@ export function InboxView() {
     return () => window.removeEventListener("resize", check);
   }, [view, selected]);
   usePanel(full, () => setView("list"), false);
-  usePanel(full && detailsOpen, () => setDetailsOpen(false), false);
+  usePanel(full && overlay, () => setOverlay(false), false);
 
   // The row that opened the conversation is hidden then: the keyboard focus
   // moves to the back button.
@@ -335,7 +377,7 @@ export function InboxView() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || composing || e.defaultPrevented || (e.target as HTMLElement)?.closest?.("select,[role=menu]")) return;
-      if (detailsOpen && detail) toggleDetails(false);
+      if (overlay && detail && !roomy) toggleDetails(false);
       else setView("list");
     };
     document.addEventListener("keydown", key);
@@ -423,7 +465,7 @@ export function InboxView() {
   }
 
   async function update(patch: ConversationPatch) {
-    if (!detail) return;
+    if (!detail) return false;
     if (demo) {
       demoApply(detail.conversation.id, (t) => ({
         ...t,
@@ -436,7 +478,7 @@ export function InboxView() {
         },
       }));
       if (patch.unread || patch.status === "resolved") close();
-      return;
+      return true;
     }
     const id = detail.conversation.id;
     const before = detail;
@@ -454,10 +496,33 @@ export function InboxView() {
       if (patch.status) patchListed(id, { status: patch.status });
       if (patch.unread || patch.status === "resolved") close();
       void loadList(false, true);
+      return true;
     } catch (e) {
       setDetail(before);
       setError(e instanceof Error ? e.message : "De wijziging kon niet worden opgeslagen.");
+      return false;
     }
+  }
+
+  /** "Afhandelen", with a moment to take it back. */
+  async function handle() {
+    if (!detail) return;
+    const { id, status, contact } = detail.conversation;
+    if (await update({ status: "resolved" })) setHandled({ id, status, name: contact.name });
+  }
+  async function undoHandled() {
+    if (!handled) return;
+    const { id, status } = handled;
+    setHandled(null);
+    if (demo) demoApply(id, (t) => ({ ...t, conversation: { ...t.conversation, status } }));
+    else
+      try {
+        await api("/api/inbox/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+        void loadList(false, true);
+      } catch (e) {
+        return setError(e instanceof Error ? e.message : "De wijziging kon niet worden teruggedraaid.");
+      }
+    select(id);
   }
 
   async function ai(action: "reply" | "summary") {
@@ -484,6 +549,9 @@ export function InboxView() {
     }
   }
 
+  const clearHandled = useCallback(() => setHandled(null), []);
+  const clearNotice = useCallback(() => setNotice(""), []);
+
   // No channel uses message templates.
   const loadTemplates = useCallback(() => {
     setTemplates([]);
@@ -506,129 +574,85 @@ export function InboxView() {
     return demoData
       .filter((t) => !q || text(t).includes(q))
       .map((t) => t.conversation)
-      .filter((c) => (isChannelFolder(folder) ? c.channel === folder : folder === "reply" ? needsReply(c) : folder === "unread" ? c.unread > 0 : true))
+      .filter((c) => (!channel || c.channel === channel) && inTab(tab, c))
       .sort(sort === "oldest" ? byOldest : byNewest);
-  }, [demoData, folder, debounced, sort]);
-  const demoUnread = useMemo(() => {
-    const out: Partial<Record<Channel, number>> = {};
-    for (const t of demoData) if (t.conversation.unread > 0) out[t.conversation.channel] = (out[t.conversation.channel] || 0) + 1;
-    return out;
-  }, [demoData]);
-  const list = demo ? demoList : folder === "reply" ? conversations.filter(needsReply) : conversations;
-  const channelUnread = demo ? demoUnread : unreadByChannel;
-  const unread = demo ? demoData.filter((t) => t.conversation.unread > 0).length : unreadTotal;
-  const replyTotal = demo ? demoData.filter((t) => needsReply(t.conversation)).length : replies;
+  }, [demoData, tab, channel, debounced, sort]);
+  const list = demo ? demoList : conversations.filter((c) => (tab === "reply" || tab === "resolved" ? inTab(tab, c) : true));
+  const demoShown = demoData.map((t) => t.conversation).filter((c) => !channel || c.channel === channel);
+  const counts = demo
+    ? { all: demoShown.length, reply: demoShown.filter(needsReply).length, unread: demoShown.filter((c) => c.unread > 0).length }
+    : { all: total, reply: replies, unread: channel ? unreadByChannel[channel] : unreadTotal };
 
   const linked = (channels || []).filter((c) => c.state !== "not_connected");
-  const problems = linked.filter((c) => PROBLEM[c.state]);
   const nothingLinked = !demo && channels !== null && linked.length === 0;
   const gmailConnected = gmailChannel?.state === "connected";
-  // One message for an empty list: what is missing and what to do about it.
-  const channel = isChannelFolder(folder) ? folder : null;
   const current = channel ? channels?.find((c) => c.channel === channel) : undefined;
-  const [emptyTitle, emptyText] = (folder && EMPTY_TEXT[folder]) || ["Geen berichten", `Nieuwe berichten via ${channel ? CHANNEL_NAME[channel] : ""} verschijnen hier automatisch.`];
-  const integrations = (label: string) => (
-    <Link className="button primary" href="/account/integraties">
-      <Plug size={15} aria-hidden="true" />
-      {label}
-    </Link>
-  );
+  // One message for an empty list: what is missing and what to do about it.
+  const empty: { title: string; text?: string; action?: [string, () => void]; brands?: Channel[]; primary?: boolean } = (() => {
+    const integrations = () => router.push("/account/integraties");
+    if (listFailed) return { title: "Gesprekken niet geladen", text: error || "Controleer je internetverbinding en probeer het opnieuw.", action: ["Opnieuw proberen", () => void loadList(false)] };
+    if (debounced) return { title: "Niets gevonden", text: `Geen gesprek met “${debounced}”.`, action: ["Zoekopdracht wissen", () => setQuery("")] };
+    if (nothingLinked) return { title: "Koppel je eerste kanaal", text: "Verbind Instagram of je Facebook-pagina. Daarna lees en beantwoord je hier alle berichten van klanten.", action: ["Kanaal koppelen", integrations], brands: CHANNEL_ORDER, primary: true };
+    if (channel && channels && (!current || current.state === "not_connected")) return { title: CHANNEL_NAME[channel] + " is niet gekoppeld", text: CONNECT_TEXT[channel], action: ["Koppelen", integrations], primary: true };
+    if (channel && current && PROBLEM[current.state]) return { title: `${CHANNEL_NAME[channel]} ${PROBLEM[current.state]}`, action: [current.state === "selection" ? "Keuze maken" : "Opnieuw verbinden", integrations], primary: true };
+    const [title, text] = EMPTY_TEXT[tab];
+    return { title, text };
+  })();
+  // Nothing at all to choose from: the message gets the whole Inbox.
+  const nothingToShow = !loading && !list.length && !debounced && !selected && tab === "all" && !channel;
   const listEmpty = (
-    <div className="ib-list-connect" role="status">
-      {listFailed ? (
-        <>
-          <p className="ib-empty-title">Gesprekken niet geladen</p>
-          <button type="button" className="button secondary" onClick={() => void loadList(false)}>
-            Opnieuw proberen
-          </button>
-        </>
-      ) : debounced ? (
-        <p>Geen gesprekken gevonden.</p>
-      ) : channel && (!current || current.state === "not_connected") ? (
-        <>
-          <BrandIcon brand={channel} size={22} />
-          <p>{CONNECT_TEXT[channel]}</p>
-          {integrations("Koppel " + CHANNEL_NAME[channel])}
-        </>
-      ) : channel && current && current.state !== "connected" ? (
-        <>
-          <BrandIcon brand={channel} size={22} />
-          <p>{`${CHANNEL_NAME[channel]} ${PROBLEM[current.state]}.`}</p>
-          {integrations(current.state === "selection" ? "Keuze maken" : "Opnieuw verbinden")}
-        </>
-      ) : nothingLinked ? (
-        <>
-          <div className="ib-empty-brands" aria-hidden="true">
-            {CHANNEL_ORDER.map((c) => (
-              <BrandIcon key={c} brand={c} size={20} />
-            ))}
-          </div>
-          <p className="ib-empty-title">Koppel een kanaal</p>
-          <p>Verbind Instagram of je Facebook-pagina. Daarna beantwoord je hier alle klantberichten.</p>
-          {integrations("Kanaal koppelen")}
-        </>
-      ) : (
-        <>
-          <p className="ib-empty-title">{emptyTitle}</p>
-          <p>{emptyText}</p>
-        </>
+    <div className="ib-empty" role="status">
+      {empty.brands && (
+        <span className="ib-empty-brands" aria-hidden="true">
+          {empty.brands.map((c) => (
+            <BrandIcon key={c} brand={c} size={22} />
+          ))}
+        </span>
+      )}
+      <h2>{empty.title}</h2>
+      {empty.text && <p>{empty.text}</p>}
+      {empty.action && (
+        <button type="button" className={"button " + (empty.primary ? "primary" : "secondary")} onClick={empty.action[1]}>
+          {empty.action[0]}
+        </button>
       )}
     </div>
   );
-  const newMail = !demo && gmailConnected && (
-    <>
-      <button type="button" className="button primary ib-new-mail mb-hide" onClick={() => setComposing(true)}>
-        <PenLine size={15} aria-hidden="true" />
-        Nieuwe e-mail
-      </button>
-      <TopActions>
-        <button type="button" className="mb-top-button" aria-label="Nieuwe e-mail" onClick={() => setComposing(true)}>
-          <PenLine aria-hidden="true" />
-        </button>
-      </TopActions>
-    </>
-  );
-  // Nothing to choose from: the message gets the room of list and conversation.
-  const nothingToShow = !loading && !list.length && !debounced && !selected;
+  const canMail = !demo && gmailConnected;
   const content = (
     <div className="ib" ref={root} data-view={selected ? view : "list"} data-full={full || undefined} data-details={detailsOpen ? "open" : "closed"} data-empty={nothingToShow ? "yes" : "no"}>
-      {problems.map((p) => (
-        <p key={p.channel} className="ib-problem" role="status">
-          <BrandIcon brand={p.channel} size={14} />
-          {`${capabilities[p.channel].label} ${PROBLEM[p.state]}.`}
-          <Link href="/account/integraties">Oplossen</Link>
-        </p>
-      ))}
-      {notice && (
-        <p className="ib-notice" role="status">
-          {notice}
-          <button type="button" onClick={() => setNotice("")} aria-label="Melding sluiten">
-            ×
+      {error && !(listFailed && !list.length) && !(detailFailed && !shown) && (
+        <p className="ib-error ib-page-error" role="alert">
+          <span>{error}</span>
+          <button type="button" className="ib-link" onClick={() => setError("")}>
+            Sluiten
           </button>
         </p>
       )}
-      {error && (
-        <p className="ib-error ib-page-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <div className="ib-layout ui-card">
-        <ChannelRail channels={channels} folder={folder} replies={replyTotal} unread={unread} unreadByChannel={channelUnread} onFolder={chooseFolder} />
+      <div className="ib-layout">
         <ConversationList
           conversations={list}
-          folder={folder}
-          title={channel ? CHANNEL_NAME[channel] : (folder && FOLDER_TITLE[folder]) || "Alle berichten"}
-          unread={folder === "all" ? unread : channel ? channelUnread[channel] || 0 : 0}
+          tab={tab}
+          channel={channel}
+          counts={counts}
+          channels={channels}
           selectedId={selected}
           sort={sort}
           query={query}
           loading={loading}
+          bare={nothingToShow}
           hasMore={!demo && !!cursor}
+          onTab={(t) => show(t, channel)}
+          onChannel={(c) => show(tab, c)}
           onSort={setSort}
+          onClear={() => {
+            setSort("newest");
+            show(tab === "resolved" ? "all" : tab, null);
+          }}
           onQuery={setQuery}
           onSelect={select}
           onMore={() => void loadList(true)}
+          onNewMail={canMail ? () => setComposing(true) : undefined}
           empty={listEmpty}
         />
         {shown ? (
@@ -639,6 +663,8 @@ export function InboxView() {
             userId={userId}
             draft={drafts[shown.conversation.id] || ""}
             onDraft={(v) => setDrafts((d) => ({ ...d, [shown.conversation.id]: v }))}
+            noteDraft={drafts[shown.conversation.id + ":note"] || ""}
+            onNoteDraft={(v) => setDrafts((d) => ({ ...d, [shown.conversation.id + ":note"]: v }))}
             onSend={send}
             onNote={(b) => void note(b)}
             onRetry={(clientId) => outbox[clientId] && void deliver(clientId, outbox[clientId])}
@@ -648,36 +674,76 @@ export function InboxView() {
             onDetails={() => toggleDetails()}
             detailsOpen={detailsOpen}
             onUpdate={(p) => void update(p)}
+            onHandled={() => void handle()}
             onSuggest={() => ai("reply")}
             onRewrite={rewrite}
             templates={templates}
             onLoadTemplates={loadTemplates}
-            account={channels?.find((ch) => ch.channel === shown.conversation.channel)?.account || ""}
           />
         ) : (
-          <section className="ib-thread ib-thread-empty" aria-live="polite">
-            {selected ? (
-              <p>Gesprek laden…</p>
+          <section className="ib-thread ib-thread-none" aria-live="polite">
+            {selected && detailFailed ? (
+              <div className="ib-empty">
+                <h2>Gesprek niet geladen</h2>
+                <p>{error || "Controleer je internetverbinding en probeer het opnieuw."}</p>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => {
+                    setError("");
+                    setDetailFailed(false);
+                    void loadDetail(selected);
+                  }}
+                >
+                  Opnieuw proberen
+                </button>
+                <button type="button" className="ib-link ib-back" onClick={() => setView("list")}>
+                  Terug naar gesprekken
+                </button>
+              </div>
+            ) : selected ? (
+              <div className="ib-loading is-thread" role="status">
+                <span className="sr-only">Gesprek laden…</span>
+                {[1, 2, 3, 4].map((i) => (
+                  <span key={i} className="ui-skeleton" aria-hidden="true" />
+                ))}
+              </div>
             ) : list.length > 0 ? (
-              <>
-                <span className="ib-empty-icon" aria-hidden="true">
-                  <MessagesSquare size={20} />
-                </span>
-                <h2>Geen gesprek geopend</h2>
+              <div className="ib-empty">
+                <h2>Geen gesprek gekozen</h2>
                 <p>Kies links een gesprek om het te lezen en te beantwoorden.</p>
-              </>
+              </div>
             ) : null}
           </section>
         )}
-        <ContextPanel detail={shown} demo={demo} onClose={() => toggleDetails(false)} onUpdate={(p) => void update(p)} onSummary={() => ai("summary")} />
+        <ContextPanel
+          detail={shown}
+          account={channels?.find((ch) => ch.channel === shown?.conversation.channel)?.account}
+          demo={demo}
+          onClose={() => toggleDetails(false)}
+          onUpdate={(p) => void update(p)}
+          onSummary={() => ai("summary")}
+        />
       </div>
     </div>
   );
   return (
-    <PageLayout title="Inbox" subtitle="Klantberichten uit je gekoppelde kanalen op één plek." actions={newMail || undefined} fill>
+    <PageLayout title="Inbox" fill edge>
       {content}
+      {canMail && (
+        <TopActions>
+          <button type="button" className="mb-top-button" aria-label="Nieuwe e-mail" onClick={() => setComposing(true)}>
+            <PenLine aria-hidden="true" />
+          </button>
+        </TopActions>
+      )}
       {/* Outside .ib: that is a size container, which would hold a fixed
-          dialog inside its own box instead of covering the screen. */}
+          dialog or message inside its own box instead of the screen. */}
+      {handled ? (
+        <Toast key={handled.id} message={`Gesprek met ${handled.name} afgehandeld.`} seconds={8} action={{ label: "Ongedaan maken", onSelect: () => void undoHandled() }} onClose={clearHandled} />
+      ) : (
+        notice && <Toast message={notice} onClose={clearNotice} />
+      )}
       {composing && (
         <NewEmailDialog
           from={gmailChannel?.account || ""}

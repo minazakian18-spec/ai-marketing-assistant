@@ -171,53 +171,13 @@
     padding-block: 6px 8px;
   }
 
-  /* ---------- Inbox: lijst en gesprek ook op 1024 naast elkaar ---------- */
-  @container inbox (min-width: 680px) and (max-width: 763.98px) {
-    #app .main-shell .ib-layout {
-      grid-template-columns: 286px minmax(0, 1fr);
-    }
-    #app .main-shell .ib-rail {
-      grid-column: 1 / -1;
-    }
-    #app .main-shell .ib-list {
-      grid-row: 2;
-      grid-column: 1;
-    }
-    #app .main-shell .ib-thread {
-      grid-row: 2;
-      grid-column: 2;
-    }
-    #app .main-shell .ib[data-view="list"] .ib-thread,
-    #app .main-shell .ib[data-view="thread"] .ib-thread {
-      display: flex;
-    }
-    #app .main-shell .ib[data-view="thread"] .ib-rail {
-      display: flex;
-    }
-    #app .main-shell .ib[data-view="thread"] .ib-list {
-      display: flex;
-    }
-    #app .main-shell .ib-list {
-      border-right: 1px solid var(--app-border);
-    }
-    #app .main-shell .ib-back {
-      display: none;
-    }
-    #app .main-shell .ib[data-empty="yes"] .ib-list {
-      grid-column: 1 / -1;
-      border-right: 0;
-    }
-    #app .main-shell .ib[data-empty="yes"] .ib-thread {
-      display: none;
-    }
-    #app .main-shell .ib[data-details="open"] .ib-thread:not(.ib-thread-empty) {
-      visibility: visible;
-    }
-    #app .main-shell .ib-context {
-      grid-row: 2;
-      grid-column: 2;
-      width: min(340px, 100%);
-    }
+  /* ---------- Inbox: "Ongedaan maken" boven de lijst, nooit over het antwoord ---------- */
+  #app .app-shell:has(.ib) .mafix-toast {
+    right: auto;
+    left: 252px;
+  }
+  #app .app-shell.is-collapsed:has(.ib) .mafix-toast {
+    left: 80px;
   }
 
   /* ---------- Bibliotheek ---------- */
@@ -670,7 +630,7 @@
 /* Foutmelding bij het laden: overal hetzelfde blok met "Opnieuw proberen".
    Alles met een knop `.err-retry` erin krijgt deze vorm. */
 @media (min-width: 1024px) {
-  #app .main-shell :is(:is(p, div):has(> .err-retry), .ib-page-error) {
+  #app .main-shell :is(p, div):has(> .err-retry) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -701,11 +661,6 @@
     background: none;
     font-size: 13px;
     color: var(--app-danger);
-  }
-  #app .main-shell .ib-list-empty {
-    padding: 16px;
-    font-size: 13px;
-    color: var(--app-muted);
   }
 }
 

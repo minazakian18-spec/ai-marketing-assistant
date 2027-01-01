@@ -1,33 +1,14 @@
 "use client";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import {
-  AlertCircle,
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  ArrowUp,
-  Check,
-  CheckCheck,
-  Clock,
-  Download,
-  FileText,
-  Lock,
-  MailOpen,
-  MoreHorizontal,
-  PanelRight,
-  Paperclip,
-  RotateCcw,
-  StickyNote,
-  UserPlus,
-  Wand2,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Check, Download, FileText, Lock, MailOpen, MoreHorizontal, PanelRight, Paperclip, RotateCcw, X } from "lucide-react";
 import { Mavi } from "@/components/mavi";
 import { Menu } from "@/components/menu";
 import { IconButton } from "@/components/ui";
 import {
   ALLOWED_UPLOADS,
   MAX_UPLOAD_BYTES,
+  REPLY_SOON_HOURS,
+  capabilities,
   type Capabilities,
   type ConversationStatus,
   type ConversationView,
@@ -35,8 +16,7 @@ import {
   type Upload,
 } from "@/lib/inbox/shared";
 import { ChannelIcon } from "./channel-icon";
-import { ContactAvatar } from "./conversation-list";
-import { dayKey, dayLabel, messageTime, windowLabel } from "./format";
+import { clock, dayKey, dayLabel, fullTime, windowLabel } from "./format";
 
 export type Detail = {
   conversation: ConversationView;
@@ -56,22 +36,19 @@ export type SendPayload = {
 export type ConversationPatch = { status?: ConversationStatus; assignedUserId?: string | null; unread?: boolean; labels?: string[] };
 export type RewriteStyle = "professional" | "friendly" | "formal" | "shorter" | "longer";
 const REWRITE: [RewriteStyle, string][] = [
-  ["professional", "Professioneler"],
-  ["friendly", "Vriendelijker"],
-  ["formal", "Formeler (u)"],
   ["shorter", "Korter"],
-  ["longer", "Uitgebreider"],
+  ["longer", "Langer"],
+  ["friendly", "Vriendelijker"],
+  ["professional", "Professioneler"],
+  ["formal", "Formeler (u)"],
 ];
 
 const STATUS_TEXT = { open: "Open", pending: "In afwachting", resolved: "Afgehandeld" } as const;
-const STATUS_ICON = {
-  pending: [Clock, "Wordt verstuurd"],
-  sent: [Check, "Verzonden"],
-  delivered: [CheckCheck, "Afgeleverd"],
-  read: [CheckCheck, "Gelezen"],
-  failed: [AlertCircle, "Niet verzonden"],
-  received: [Check, "Ontvangen"],
-} as const;
+const SENT_TEXT = { pending: "wordt verstuurd", sent: "verzonden", delivered: "afgeleverd", read: "gelezen", failed: "niet verzonden", received: "" } as const;
+
+/** Messages from the same side within 5 minutes read as one group. */
+const joins = (a?: MessageView, b?: MessageView) =>
+  !!a && !!b && a.direction === b.direction && a.direction !== "note" && a.author === b.author && dayKey(a.createdAt) === dayKey(b.createdAt) && Math.abs(Date.parse(b.createdAt) - Date.parse(a.createdAt)) < 300000;
 
 function Attachments({ m }: { m: MessageView }) {
   if (!m.attachments.length) return null;
@@ -110,6 +87,8 @@ export function Thread({
   userId,
   draft,
   onDraft,
+  noteDraft,
+  onNoteDraft,
   onSend,
   onNote,
   onRetry,
@@ -119,20 +98,21 @@ export function Thread({
   onDetails,
   detailsOpen = false,
   onUpdate,
+  onHandled,
   onSuggest,
   onRewrite,
   templates,
   onLoadTemplates,
-  account = "",
 }: {
   detail: Detail;
   /** Test mode: a fixed example answer instead of AI, and no rewriting. */
   demo?: boolean;
   userId: string;
-  /** Name of the connected account or page this conversation runs through. */
-  account?: string;
   draft: string;
   onDraft: (v: string) => void;
+  /** Kept apart from the answer: a note never ends up in a message. */
+  noteDraft: string;
+  onNoteDraft: (v: string) => void;
   onSend: (p: SendPayload) => void;
   onNote: (body: string) => void;
   onRetry: (clientId: string) => void;
@@ -142,6 +122,8 @@ export function Thread({
   onDetails: () => void;
   detailsOpen?: boolean;
   onUpdate: (patch: ConversationPatch) => void;
+  /** "Afhandelen": closes the conversation and offers to undo it. */
+  onHandled: () => void;
   onSuggest: () => Promise<string | null>;
   /** Rewrites the current draft (tone/length); the result is a draft again. */
   onRewrite: (draft: string, style: RewriteStyle) => Promise<string | null>;
@@ -176,13 +158,25 @@ export function Thread({
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [c.id, lastId]);
+  // The last message stays in sight when the answer field below it grows.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let height = el.clientHeight;
+    const size = new ResizeObserver(() => {
+      if (el.scrollHeight - el.scrollTop - height < 24) el.scrollTop = el.scrollHeight;
+      height = el.clientHeight;
+    });
+    size.observe(el);
+    return () => size.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = input.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = Math.min(el.scrollHeight, 200) + "px";
-  }, [draft]);
+  }, [draft, noteDraft, mode]);
 
   const closed = win.applies && !win.open;
   const noteMode = mode === "note";
@@ -195,9 +189,9 @@ export function Thread({
 
   function submit() {
     if (noteMode) {
-      if (!draft.trim()) return;
-      onNote(draft);
-      onDraft("");
+      if (!noteDraft.trim()) return;
+      onNote(noteDraft);
+      onNoteDraft("");
       return;
     }
     if (useTemplate) {
@@ -283,29 +277,33 @@ export function Thread({
 
   const assignee = detail.members.find((m) => m.userId === c.assignedUserId);
   const resolved = c.status === "resolved";
+  // The time left to answer is only worth saying when it is short.
+  const left = !noteMode && win.applies && win.open && win.closesAt && Date.parse(win.closesAt) - Date.now() < REPLY_SOON_HOURS * 3600000 ? windowLabel(win.closesAt) : "";
+  const canWrite = !suggesting && !blocked;
 
   return (
     <section className="ib-thread" aria-label={"Gesprek met " + c.contact.name}>
       <header className="ib-thread-head">
         <IconButton label="Terug naar gesprekken" className="ib-back" onClick={onBack}>
-          <ArrowLeft size={17} />
+          <ArrowLeft size={18} />
         </IconButton>
-        <ContactAvatar name={c.contact.name} channel={c.channel} size={36} />
         <div className="ib-thread-title">
           <h2 title={c.contact.name}>{c.contact.name}</h2>
-          <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>
           <p>
-            <ChannelIcon channel={c.channel} size={12} label />
-            {c.contact.handle && c.contact.handle !== c.contact.name && <span>{c.contact.handle}</span>}
-            {account && <span className="ib-via">via {account}</span>}
+            <ChannelIcon channel={c.channel} size={13} label />
+            {c.status !== "open" && <span className={"ib-state is-" + c.status}>{STATUS_TEXT[c.status]}</span>}
+            {assignee && <span>{assignee.userId === userId ? "Toegewezen aan jou" : "Toegewezen aan " + assignee.name}</span>}
             {c.subject && <span className="ib-subject">{c.subject}</span>}
-            {assignee && <span className="ib-assignee">· {assignee.userId === userId ? "Toegewezen aan jou" : assignee.name}</span>}
           </p>
         </div>
         <div className="ib-thread-actions">
+          <button type="button" className="button secondary ib-handle" aria-label={resolved ? "Heropenen" : "Afhandelen"} onClick={() => (resolved ? onUpdate({ status: "open" }) : onHandled())}>
+            {resolved ? <RotateCcw size={15} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+            <span>{resolved ? "Heropenen" : "Afhandelen"}</span>
+          </button>
           <Menu
-            label="Toewijzen"
-            trigger={<UserPlus size={16} />}
+            label="Meer"
+            trigger={<MoreHorizontal size={18} />}
             items={[
               { type: "heading", label: "Toewijzen aan" },
               { label: "Niemand", checked: !c.assignedUserId, onSelect: () => onUpdate({ assignedUserId: null }) },
@@ -314,28 +312,17 @@ export function Thread({
                 checked: c.assignedUserId === m.userId,
                 onSelect: () => onUpdate({ assignedUserId: m.userId }),
               })),
-            ]}
-          />
-          <IconButton
-            label={resolved ? "Heropenen" : "Afhandelen en archiveren"}
-            onClick={() => onUpdate({ status: resolved ? "open" : "resolved" })}
-          >
-            {resolved ? <ArchiveRestore size={16} /> : <Archive size={16} />}
-          </IconButton>
-          <Menu
-            label="Meer acties"
-            trigger={<MoreHorizontal size={16} />}
-            items={[
+              { type: "separator" },
               { type: "heading", label: "Status" },
               { label: "Open", checked: c.status === "open", onSelect: () => onUpdate({ status: "open" }) },
               { label: "In afwachting", checked: c.status === "pending", onSelect: () => onUpdate({ status: "pending" }) },
-              { label: "Afgehandeld", checked: c.status === "resolved", onSelect: () => onUpdate({ status: "resolved" }) },
+              { label: "Afgehandeld", checked: resolved, onSelect: () => !resolved && onHandled() },
               { type: "separator" },
               { label: "Markeren als ongelezen", icon: <MailOpen size={15} />, onSelect: () => onUpdate({ unread: true }) },
             ]}
           />
           <IconButton label={detailsOpen ? "Klantgegevens verbergen" : "Klantgegevens tonen"} active={detailsOpen} className="ib-details-btn" onClick={onDetails}>
-            <PanelRight size={16} />
+            <PanelRight size={17} />
           </IconButton>
         </div>
       </header>
@@ -347,39 +334,29 @@ export function Thread({
           </button>
         )}
         {detail.messages.map((m, i) => {
-          const icon = m.direction === "outbound" ? STATUS_ICON[m.status] : null;
-          const StatusGlyph = icon?.[0];
           const prev = detail.messages[i - 1];
-          const next = detail.messages[i + 1];
           const newDay = !prev || dayKey(prev.createdAt) !== dayKey(m.createdAt);
-          // Consecutive messages from the same side within 5 minutes form a group.
-          const joins = (a?: MessageView, b?: MessageView) => !!a && !!b && a.direction === b.direction && a.direction !== "note" && dayKey(a.createdAt) === dayKey(b.createdAt) && Math.abs(Date.parse(b.createdAt) - Date.parse(a.createdAt)) < 300000;
-          const lastOfGroup = !joins(m, next);
+          const grouped = joins(prev, m);
+          const last = !joins(m, detail.messages[i + 1]);
+          const sent = m.direction === "outbound" ? SENT_TEXT[m.status] : "";
           return (
             <Fragment key={m.id}>
             {newDay && (
-              <div className="ib-day" role="separator">
-                <span>{dayLabel(m.createdAt)}</span>
-              </div>
+              <p className="ib-day" role="separator">
+                {dayLabel(m.createdAt)}
+              </p>
             )}
-            <article className={"ib-msg ib-msg-" + m.direction + (m.status === "failed" ? " is-failed" : "") + (joins(prev, m) && !newDay ? " is-grouped" : "")}>
-              {m.direction === "note" && (
-                <p className="ib-note-label">
-                  <StickyNote size={12} aria-hidden="true" /> Interne notitie
-                </p>
-              )}
+            <article className={"ib-msg ib-msg-" + m.direction + (m.status === "failed" ? " is-failed" : "") + (grouped ? " is-grouped" : "")}>
               {m.body && <p className="ib-msg-body">{m.body}</p>}
               <Attachments m={m} />
-              {(lastOfGroup || m.status === "failed") && (<footer>
-                {m.direction !== "inbound" && <span>{m.author}</span>}
-                <time dateTime={m.createdAt}>{messageTime(m.createdAt)}</time>
-                {icon && StatusGlyph && (
-                  <span className={"ib-status ib-status-" + m.status} title={icon[1]}>
-                    <StatusGlyph size={12} aria-hidden="true" />
-                    <span className="sr-only">{icon[1]}</span>
-                  </span>
-                )}
-              </footer>)}
+              {(last || m.status === "failed") && (
+                <footer>
+                  {[m.direction === "note" && "Interne notitie", m.direction !== "inbound" && m.author].filter(Boolean).join(" · ")}
+                  {m.direction !== "inbound" && " · "}
+                  <time dateTime={m.createdAt} title={fullTime(m.createdAt)}>{clock(m.createdAt)}</time>
+                  {sent && " · " + sent}
+                </footer>
+              )}
               {m.status === "failed" && (
                 <p className="ib-msg-error" role="alert">
                   {m.error || "Versturen is niet gelukt."}
@@ -394,167 +371,144 @@ export function Thread({
             </Fragment>
           );
         })}
-        {!detail.messages.length && <p className="ib-list-empty">Nog geen berichten in dit gesprek.</p>}
+        {!detail.messages.length && <p className="ib-muted ib-no-messages">Nog geen berichten in dit gesprek.</p>}
       </div>
 
-      <div className={"ib-composer" + (noteMode ? " is-note" : "")}>
-        <div className="ib-composer-tabs" role="tablist" aria-label="Soort bericht">
-          <button type="button" role="tab" aria-selected={!noteMode} onClick={() => setMode("reply")}>
-            Bericht
-          </button>
-          <button type="button" role="tab" aria-selected={noteMode} onClick={() => setMode("note")}>
-            Interne notitie
-          </button>
-          {!noteMode && win.applies && win.open && windowLabel(win.closesAt) && (
-            <span className="ib-window" title="Antwoordvenster: zo lang kun je nog antwoorden">
-              <span className="ib-window-name">Antwoordvenster: </span>
-              {windowLabel(win.closesAt)}
-            </span>
-          )}
-        </div>
-
+      <div className="ib-composer">
         {!noteMode && closed && !caps.templates && (
           <p className="ib-banner">
             <Lock size={14} aria-hidden="true" />
             <span>
-              <strong>Antwoorden via Mafix kan nu niet.</strong> {caps.label} staat antwoorden toe tot 24 uur na het laatste bericht van de klant. Stuurt de klant een nieuw bericht, dan kun je hier weer antwoorden.
+              <strong>Antwoorden kan nu niet.</strong> {capabilities[c.channel].label} staat dat toe tot 24 uur na het laatste bericht van de klant. Schrijft de klant opnieuw, dan kun je hier weer antwoorden.
             </span>
           </p>
         )}
         {suggested && !noteMode && (
-          <div className="ib-ai-review">
-            <p className="ib-ai-note">
-              <Mavi size={14} state={suggesting ? "thinking" : "done"} tone="brand" />
-              <span>
-                {demo
-                  ? "Voorbeeldantwoord: een vaste tekst voor de testmodus. Vul zelf in wat tussen haakjes staat."
-                  : "Voorstel van Mafix AI. Controleer en pas het aan; er wordt niets verstuurd tot jij op Versturen drukt."}
-              </span>
-              {undo !== null && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDraft(undo);
-                    setUndo(null);
-                    setSuggested(false);
-                  }}
-                >
-                  Ongedaan maken
-                </button>
-              )}
-            </p>
-            {!demo && (
-            <div className="ib-ai-refine" role="group" aria-label="Voorstel verfijnen">
-              {REWRITE.filter(([s]) => s !== "formal").map(([style, label]) => (
-                <button key={style} type="button" className="ib-chip" disabled={suggesting || !draft.trim()} onClick={() => void rewrite(style)}>
-                  {label}
-                </button>
-              ))}
-              <button type="button" className="ib-chip" disabled={suggesting} onClick={() => void suggest()}>
-                <RotateCcw size={12} aria-hidden="true" /> Opnieuw genereren
+          <p className="ib-ai-note" role="status">
+            <span>{demo ? "Voorbeeldtekst. Vul in wat tussen haakjes staat." : "Concept van Mafix AI, nog niet verstuurd."}</span>
+            {undo !== null && (
+              <button
+                type="button"
+                className="ib-link"
+                onClick={() => {
+                  onDraft(undo);
+                  setUndo(null);
+                  setSuggested(false);
+                }}
+              >
+                Ongedaan maken
               </button>
-            </div>
             )}
-          </div>
+          </p>
         )}
         {notice && (
           <p className="ib-error" role="alert">
             {notice}
           </p>
         )}
-
-        {(
-          <div className="ib-compose-box">
-            {files.length > 0 && (
-              <ul className="ib-files">
-                {files.map((f, i) => (
-                  <li key={i}>
-                    <FileText size={13} aria-hidden="true" />
-                    {f.name}
-                    <button type="button" aria-label={"Verwijder " + f.name} onClick={() => setFiles(files.filter((_, j) => j !== i))}>
-                      <X size={12} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <label className="sr-only" htmlFor="ib-input">
-              {noteMode ? "Interne notitie" : "Bericht"}
-            </label>
-            <textarea
-              id="ib-input"
-              ref={input}
-              rows={2}
-              value={draft}
-              disabled={blocked}
-              maxLength={noteMode ? 5000 : caps.subject ? 20000 : 4000}
-              placeholder={noteMode ? "Notitie voor je team — de klant ziet dit niet" : blocked ? "Antwoorden kan nu niet" : "Bericht schrijven…"}
-              onChange={(e) => onDraft(e.target.value)}
-              onKeyDown={keyDown}
-            />
-            <div className="ib-compose-bar">
-              <div className="ib-compose-tools">
-                {!noteMode && caps.outboundAttachments && (
-                  <>
-                    <IconButton label="Bijlage toevoegen" onClick={() => fileInput.current?.click()}>
-                      <Paperclip size={16} />
-                    </IconButton>
-                    <input
-                      ref={fileInput}
-                      type="file"
-                      multiple
-                      hidden
-                      accept={Object.keys(ALLOWED_UPLOADS).join(",")}
-                      onChange={(e) => {
-                        void addFiles(e.target.files);
-                        e.target.value = "";
-                      }}
-                    />
-                  </>
-                )}
-                {!noteMode && (
-                  <button type="button" className="ib-ai-btn" onClick={() => void suggest()} disabled={suggesting || blocked} aria-busy={suggesting}>
-                    <Mavi size={16} state={suggesting ? "thinking" : "idle"} tone="brand" live={suggesting} />
-                    {suggesting ? (
-                      "Mafix schrijft…"
-                    ) : (
-                      <>
-                        <span className="ib-ai-long">Antwoord voorstellen met AI</span>
-                        <span className="ib-ai-short">AI-antwoord</span>
-                      </>
-                    )}
-                  </button>
-                )}
-                {!noteMode && !demo && (
-                  <Menu
-                    label="Tekst aanpassen met Mafix"
-                    className="ib-rewrite-menu"
-                    trigger={<Wand2 size={16} />}
-                    align="start"
-                    items={[
-                      { type: "heading", label: draft.trim() ? "Mafix past je tekst aan" : "Schrijf eerst een tekst" },
-                      ...REWRITE.map(([style, label]) => ({
-                        label,
-                        disabled: !draft.trim() || suggesting || blocked,
-                        onSelect: () => void rewrite(style),
-                      })),
-                    ]}
-                  />
-                )}
-                <span className="ib-compose-hint">Enter om te versturen · Shift+Enter nieuwe regel</span>
-              </div>
-              <button
-                type="button"
-                className="composer-send"
-                onClick={submit}
-                aria-label={noteMode ? "Notitie opslaan" : "Versturen"}
-                disabled={noteMode ? !draft.trim() : blocked || (!draft.trim() && !files.length)}
-              >
-                {noteMode ? <StickyNote size={16} /> : <ArrowUp size={17} />}
+        <div className={"ib-compose-box" + (noteMode ? " is-note" : "")}>
+          <div className="ib-modes">
+            <div role="tablist" aria-label="Soort bericht">
+              <button type="button" role="tab" aria-selected={!noteMode} onClick={() => setMode("reply")}>
+                Antwoord
+              </button>
+              <button type="button" role="tab" aria-selected={noteMode} onClick={() => setMode("note")}>
+                Interne notitie
               </button>
             </div>
+            {noteMode ? (
+              <span className="ib-modes-info">
+                <Lock size={12} aria-hidden="true" /> De klant ziet dit niet
+              </span>
+            ) : (
+              left && (
+                <span className="ib-modes-info is-soon" title="Zo lang kun je nog antwoorden">
+                  {left}
+                </span>
+              )
+            )}
           </div>
-        )}
+          <label className="sr-only" htmlFor="ib-input">
+            {noteMode ? "Interne notitie" : "Bericht"}
+          </label>
+          <textarea
+            id="ib-input"
+            ref={input}
+            rows={2}
+            value={noteMode ? noteDraft : draft}
+            disabled={blocked}
+            maxLength={noteMode ? 5000 : caps.subject ? 20000 : 4000}
+            placeholder={noteMode ? "Schrijf een notitie voor je team" : blocked ? "Antwoorden kan nu niet" : "Schrijf je antwoord"}
+            onChange={(e) => (noteMode ? onNoteDraft : onDraft)(e.target.value)}
+            onKeyDown={keyDown}
+          />
+          {files.length > 0 && !noteMode && (
+            <ul className="ib-files">
+              {files.map((f, i) => (
+                <li key={i}>
+                  <FileText size={13} aria-hidden="true" />
+                  <span>{f.name}</span>
+                  <button type="button" aria-label={"Verwijder " + f.name} onClick={() => setFiles(files.filter((_, j) => j !== i))}>
+                    <X size={13} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="ib-compose-bar">
+            {!noteMode && caps.outboundAttachments && (
+              <>
+                <IconButton label="Bijlage toevoegen" onClick={() => fileInput.current?.click()}>
+                  <Paperclip size={17} />
+                </IconButton>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  multiple
+                  hidden
+                  accept={Object.keys(ALLOWED_UPLOADS).join(",")}
+                  onChange={(e) => {
+                    void addFiles(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </>
+            )}
+            {!noteMode && !blocked && (
+              <Menu
+                label="Mafix AI"
+                className="ib-ai"
+                align="start"
+                trigger={<Mavi size={18} state={suggesting ? "thinking" : "idle"} live={suggesting} />}
+                items={[
+                  { label: suggested && !demo ? "Ander antwoord voorstellen" : "Antwoord voorstellen", disabled: !canWrite, onSelect: () => void suggest() },
+                  // Test mode has no AI: only the fixed example answer.
+                  ...(demo
+                    ? []
+                    : [
+                        { type: "separator" as const },
+                        { type: "heading" as const, label: draft.trim() ? "Maak je tekst" : "Je tekst aanpassen (schrijf eerst iets)" },
+                        ...REWRITE.map(([style, label]) => ({ label, disabled: !draft.trim() || !canWrite, onSelect: () => void rewrite(style) })),
+                      ]),
+                ]}
+              />
+            )}
+            {suggesting && (
+              <span className="ib-ai-busy" role="status">
+                Mafix schrijft…
+              </span>
+            )}
+            <button
+              type="button"
+              className="button primary composer-send ib-send"
+              onClick={submit}
+              title={(noteMode ? "Enter om op te slaan" : "Enter om te versturen") + ", Shift+Enter voor een nieuwe regel"}
+              disabled={noteMode ? !noteDraft.trim() : blocked || (!draft.trim() && !files.length)}
+            >
+              {noteMode ? "Notitie opslaan" : "Versturen"}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

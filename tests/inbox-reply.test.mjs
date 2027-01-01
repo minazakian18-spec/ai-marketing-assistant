@@ -88,8 +88,8 @@ test("the Inbox layout follows its own width and gives the conversation 480 px",
   const css = fs.readFileSync("src/app/inbox.css", "utf8");
   assert.match(css, /container-type: inline-size|container: \w+ \/ inline-size/);
   assert.match(css, /minmax\(480px, 1fr\)/);
-  // Only the phone frame (650) and the "Nieuwe e-mail" window (640) look at
-  // the browser window; the columns never do.
+  // Only the "Nieuwe e-mail" window (640) looks at the browser window; the
+  // columns never do. The phone frame is in mobile-pages.css.
   const windowRules = [...css.matchAll(/@media \((?:min|max)-width: ?([\d.]+)px\)/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(windowRules)].sort(), ["640", "650"]);
+  assert.deepEqual([...new Set(windowRules)].sort(), ["640"]);
 });

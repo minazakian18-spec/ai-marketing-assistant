@@ -1,14 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { CheckCircle2, Info, X } from "lucide-react";
 export function Toast({
   message,
   onClose,
   tone = "success",
+  action,
+  seconds = 4,
 }: {
   message: string;
   onClose: () => void;
   tone?: "success" | "info";
+  /** One thing to do about it, such as "Ongedaan maken". */
+  action?: { label: string; onSelect: () => void };
+  seconds?: number;
 }) {
   const [paused, setPaused] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -22,13 +27,14 @@ export function Toast({
   }, [closing, onClose]);
   useEffect(() => {
     if (paused || closing) return;
-    const timer = window.setTimeout(() => setClosing(true), 4000);
+    const timer = window.setTimeout(() => setClosing(true), seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [message, paused, closing]);
+  }, [message, paused, closing, seconds]);
   return (
     <div
       className="mafix-toast"
       data-state={closing ? "closed" : "open"}
+      style={{ "--toast-time": seconds + "s" } as CSSProperties}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -40,7 +46,12 @@ export function Toast({
       <span role="status" aria-live="polite" aria-atomic="true">
         {message}
       </span>
-      <button aria-label="Melding sluiten" onClick={() => setClosing(true)}>
+      {action && (
+        <button type="button" className="mafix-toast-action" onClick={action.onSelect}>
+          {action.label}
+        </button>
+      )}
+      <button type="button" aria-label="Melding sluiten" onClick={() => setClosing(true)}>
         <X size={16} />
       </button>
     </div>

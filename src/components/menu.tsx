@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { MenuLayer } from "@/components/mobile/menu-layer";
 
 export type MenuItem =
-  | { type?: "item"; label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; checked?: boolean; disabled?: boolean }
+  | { type?: "item"; label: string; /** Small grey text behind the label. */ hint?: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; checked?: boolean; disabled?: boolean }
   | { type: "separator" }
   | { type: "heading"; label: string };
 
@@ -98,6 +98,7 @@ export function Menu({
               >
                 <span className="ui-menu-icon">{item.checked ? <Check size={14} /> : item.icon}</span>
                 {item.label}
+                {item.hint && <small className="ui-menu-hint">{item.hint}</small>}
               </button>
             );
           })}
