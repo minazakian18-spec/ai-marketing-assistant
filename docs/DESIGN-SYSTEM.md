@@ -1,10 +1,10 @@
 # Mafix ontwerpsysteem
 
-Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron van waarheid:
+Stand januari 2027. Er zijn twee lagen, elk met één bron van waarheid:
 
 | Laag | Bestand | Bereik |
 |---|---|---|
-| Ingelogde app | `src/app/app-theme.css` | Laadt als **laatste** in `src/app/(app)/layout.tsx` en beslecht de oudere lagen (polish, design-system, minimal, soft, channel-themes …). Een test bewaakt die volgorde. |
+| Ingelogde app | `src/app/app-theme.css`, daarna `src/app/mafix-theme.css` | `mafix-theme.css` geeft de waarden die je echt ziet en wint van `app-theme.css`. Samen laden ze als **laatste** in `src/app/(app)/layout.tsx` en beslecht de oudere lagen (polish, design-system, minimal, soft, channel-themes …). Een test bewaakt die volgorde. |
 | Publieke site, inloggen en aanvragen | `src/app/marketing-theme.css` | Elke regel staat onder `.mkt`. De sectiebladen (`home-showcase.css`, `pricing.css`) laden op sommige routes later; regels die daarop moeten winnen, hebben daarom één klasse of element extra. Nooit `!important`. |
 
 **Werkafspraken:**
@@ -18,7 +18,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
   - Op de publieke site krijgen ook de productillustraties een schaduw.
 - **Geen decoratie:** geen kleurverlopen, gloed, stippen of tegels achter iconen.
   - Eén uitzondering: de schuine Mafix-kleurband in de hero en op de inlogpagina's.
-- **Kleur:** paars (`#5a3fd9`, uit het logo) is een accent voor:
+- **Kleur:** paars (in de app `#6d28d9` en `#7c3aed`) is een accent voor:
   - de primaire actie;
   - de actieve staat;
   - Mafix AI.
@@ -32,21 +32,21 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 
 | Groep | Tokens | Waarde en gebruik |
 |---|---|---|
-| Tekst | `--app-ink`, `--app-text`, `--app-muted`, `--app-subtle` | `#1a1f36` koppen · `#30354a` tekst · `#576072` secundair · `#687385` alleen placeholders en iconen |
-| Vlakken | `--app-bg`, `--app-sunken`, `--app-hover`, `--app-nav`, `--app-line`, `--app-line-strong` | wit · `#f6f8fa` · `#f3f5f8` hover · `#f9fafb` zijbalk · `#e5e8ec` haarlijn · `#d5dbe1` rand van knoppen en velden |
-| Accent | `--app-accent`, `--app-accent-hover`, `--app-accent-text`, `--app-accent-soft`, `--app-accent-line` | `#5a3fd9` · `#4a31c2` · `#4a31c2` · `#f2effd` · `#d6cef8` |
+| Tekst | `--app-ink`, `--app-text`, `--app-muted`, `--app-subtle` | `#1d1e20` koppen · `#2f2b3a` tekst · `#6b6280` secundair · `#8a8299` alleen placeholders en iconen op de telefoon (op de computer `#6b6280`) |
+| Vlakken | `--app-bg`, `--app-sunken`, `--app-hover`, `--app-nav`, `--app-line`, `--app-line-strong` | wit · `#f6f5fa` (ook de paginaachtergrond) · `#f1f0f4` hover · zijbalk · `#ebe9f0` haarlijn · `#e5e3ec` rand van knoppen en velden |
+| Accent | `--app-accent`, `--app-accent-hover`, `--app-accent-text`, `--app-accent-soft`, `--app-accent-line` | `#7c3aed` · donkerder · `#6d28d9` · `#f5f3ff` · `#ddd6fe`. Hoofdknop: `--mx-primary` `#6d28d9`, hover `#5b21b6` |
 | Betekenis | `--app-success(-bg)`, `--app-warning(-bg)`, `--app-danger(-bg/-line)`, `--app-info(-bg)` | groen `#12703a` · oranje `#94470a` · rood `#c0123c` · blauw `#0b5bd3`, elk met een lichte achtergrond |
 | Letters | `--app-fs-xs` … `--app-fs-xl`, `--app-fs-page` | 12 · 13 · 14 tekst · 16 sectiekop · 20 · 24 · **26 paginatitel** |
 | Ruimte | `--app-sp-1` … `--app-sp-6` | 4 · 8 · 12 · 16 · 24 · 32 |
-| Radius | `--app-r-xs`, `-sm`, `-md`, `-lg` | 4 badges · 6 knoppen en velden · 8 kaarten en menu's · 12 dialogen |
-| Hoogte | `--app-h-sm`, `--app-h-md` | 28 compact · 32 standaard. Formuliervelden in de content zijn 36px; op telefoons zijn knoppen 40px. |
-| Indeling | `--app-sidebar`, `--app-topbar`, `--app-content` | 232 · 56 · 1240 |
+| Radius | `--app-r-xs`, `-sm`, `-md`, `-lg` | badges · 10 velden · 14 kaarten en menu's · 16 dialogen. Knoppen: 12 |
+| Hoogte | `--app-h-sm`, `--app-h-md` | compact · 36. Knoppen (`.button`) zijn 38px, velden 36px; op de telefoon is alles 44px. |
+| Indeling | `--app-topbar` | 56. De zijbalk is 236px, dicht 64px. |
 | Diepte | `--app-shadow-control`, `--app-shadow-primary`, `--app-shadow-overlay`, `--app-shadow-dialog` | 1px-schaduw onder knoppen · menu's · dialogen. `--app-shadow` is bewust leeg. |
 | Beweging | `--app-dur`, `--app-ease` | 120 ms; uit bij `prefers-reduced-motion` |
 
 ## Typografie
 
-- **Lettertype:** Inter (variabel, `--font-inter`). Gewichten: 400 tekst, 500 labels en knoppen, 600 koppen, 650 voor de paginatitel.
+- **Lettertype:** in de app Plus Jakarta Sans (`--font-jakarta`), op de publieke site Inter. Gewichten: 400 tekst, 500 labels, 600 knoppen en koppen.
 - **Paginatitel:** 26/650, letterafstand -0,02em, regelhoogte 32px. Eronder één zin uitleg in `--app-muted`.
 - **Uitzonderingen:**
   - Inbox (eigen werkbalk) gebruikt 20px.
@@ -65,7 +65,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 | `danger`, `danger-outline`, `danger-text` | Verwijderen en ontkoppelen, van nadrukkelijk naar subtiel |
 | `is-small` | 28px, met iconen van 14px |
 
-**Vaste afmetingen:** 32px hoog, 12px links en rechts, 14/500, radius 6, iconen 16px.
+**Vaste afmetingen in de app:** 38px hoog, 16px links en rechts, 13,5/600, radius 12, iconen 16px.
 
 **Staten:**
 - Hover: donkerder accent.
@@ -98,7 +98,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
   - Elk cijfer heeft een label (13/500), een waarde (24/600) en context (12px).
   - Zonder koppeling toont een cijfer "—" en wat er nodig is; nooit een verzonnen waarde.
 - **Tabs** (`.ws-tabs`, `.seo-tabs`): teksttabs met een accentlijn van 2px onder het actieve tabblad.
-- **Segmentknoppen** (`.cs-view-switch`, `.ib-composer-tabs`): grijze bak met een witte, actieve knop.
+- **Segmentknoppen** (`.cs-view-switch`): grijze bak met een witte, actieve knop.
 - **Tabellen:**
   - kop 36px, 13/500, transparant;
   - rijen 44px;
@@ -112,7 +112,7 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 
 ## Indeling van de app
 
-- **Zijbalk** (232px, achtergrond `#f9fafb`):
+- **Zijbalk** (236px, dicht 64px):
   - Groepen: zonder label (Dashboard, Mafix Agent, Inbox, Contacten), dan Marketing, Groei en Bedrijf. Daaronder Instellingen en het account.
   - Items zijn 32px, 14/500; actief betekent een licht accent en accenttekst.
   - Groepslabels zijn 12/600, zonder hoofdletters.
@@ -122,6 +122,20 @@ Stand december 2026 (Stripe-richting). Er zijn twee lagen, elk met één bron va
 - **Instellingen:**
   - linkernavigatie met de groepen Persoonlijk en Werkruimte;
   - destructieve acties staan apart in een blok met een rode haarlijn (`.st-danger`, onder Beveiliging en privacy).
+
+## Rustige pagina's (Dashboard en Inbox, januari 2027)
+
+Zo zijn het Dashboard en de Inbox opgezet; gebruik dit ook voor Content, Marketing, Groei, Bedrijf en Instellingen.
+
+- **Secties** met een korte kop in plaats van losse blokken onder elkaar.
+- **Cijfers** zonder icoon: naam, groot getal, verandering. Een stand van dit moment krijgt "nu".
+- **Ontbreekt er iets:** één regel met de reden en een link, geen groot leeg blok. Meerdere ontbrekende koppelingen samen in één regel.
+- **Periode** één keer bovenaan: `PeriodPicker` (`src/components/period-picker.tsx`).
+- **Aanpassen** gebeurt op de pagina zelf, met Annuleren en Opslaan.
+- **Werkschermen van rand tot rand:** `PageLayout` met `edge`. De pagina zet zelf haar titel (`h1`) in de eerste balk.
+- **Filters:** teksttabs voor wat je vaak kiest, de rest in één menu. Staat er een filter aan, dan zegt een regel welk filter dat is, met "Wissen".
+- **Terugdraaien:** `Toast` met één actie ("Ongedaan maken").
+- **Mededeling achter een menukeuze:** `hint` bij `Menu`.
 
 ## Publieke site (`.mkt`)
 
