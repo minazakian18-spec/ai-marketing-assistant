@@ -145,6 +145,8 @@
 .dv-attn svg:last-child { margin-left: auto; }
 .dv-attn .is-urgent svg:first-child { color: #c2410c; }
 
+/* A long name stops at the edge of its own row. */
+.dv-list.is-people strong { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .dv-plain { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; font-size: 13.5px; list-style: none; }
 .dv-plain li { display: flex; justify-content: space-between; gap: 12px; }
 .dv-plain span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -229,7 +231,7 @@
   .dv-card { padding: 16px; }
   .dv-head { margin-bottom: 12px; }
   .dv-head h3 { font-size: 16px; }
-  .dv-head h3 a { display: block; margin-block: -13px; padding-block: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .dv-head h3 a { display: block; min-width: 44px; margin-block: -13px; padding-block: 13px; overflow: hidden; text-overflow: ellipsis; }
   .dv-list a, .dv-attn a { min-height: 48px; font-size: 15px; }
   .dv-attn a > span { flex: 1; font-weight: 500; }
   .dv-list li + li a, .dv-attn li + li a { border-top: 1px solid var(--app-line); border-radius: 0; }
