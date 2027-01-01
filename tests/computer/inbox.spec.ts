@@ -94,11 +94,11 @@ test("een gesprek dat niet laadt, zegt dat en kun je opnieuw openen", async ({ p
   await expect(page.locator(".ib-compose-box")).toBeVisible();
 });
 
-test("vanaf het dashboard opent meteen het juiste gesprek", async ({ page, naar }) => {
-  await naar("/dashboard");
-  const link = page.locator('a[href^="/inbox?gesprek="]').first();
-  const naam = await link.locator("strong").first().innerText();
-  await link.click();
-  await expect(page.locator(".ib-thread-title h2")).toHaveText(naam);
+test("een link naar een gesprek opent meteen het juiste gesprek", async ({ page, naar }) => {
+  const lijst = page.waitForResponse((r) => /\/api\/inbox\?/.test(r.url()));
+  await naar("/inbox");
+  const { id, contact } = (await (await lijst).json()).conversations[1];
+  await naar("/inbox?gesprek=" + id);
+  await expect(page.locator(".ib-thread-title h2")).toHaveText(contact.name);
   await expect(page).toHaveURL(/\/inbox$/);
 });
