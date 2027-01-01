@@ -8,7 +8,7 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Dashboard en Inbox opnieuw opgezet (1 januari 2027, branch `feature/dashboard-inbox-v2`; lokaal, nog niet gepusht):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten. `GMAIL_READING` en `GOOGLE_EXTRAS` blijven `false`.
+- **Dashboard en Inbox opnieuw opgezet (1 januari 2027, branch `feature/dashboard-inbox-v2`; gepusht naar `main` op 2 januari 2027):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten. `GMAIL_READING` en `GOOGLE_EXTRAS` blijven `false`.
   - **Dashboard, secties:** kerncijfers, Vandaag, Resultaten, Mafix. Blokken schuiven binnen hun sectie, secties als geheel. `src/lib/dashboard-layout.ts`: `normalizeLayout()` leest ook oude opgeslagen indelingen; `spans()` vult elke rij.
   - **Dashboard, aanpassen:** een bewerkstand op het dashboard zelf (`customize.tsx`, `sections.tsx`), met paneel Toevoegen. Pas bij Opslaan gaat de keuze naar het account. Slepen met de muis, pijltjes met het toetsenbord en op de telefoon.
   - **Periode:** `src/components/period-picker.tsx` is los te gebruiken. Regels in `src/lib/dashboard-metrics.ts`. `/api/dashboard` neemt `from` en `to` aan (`src/lib/server/report-period.ts` controleert ze); zonder periode is het antwoord gelijk aan vroeger, want Inzichten en de Agent gebruiken dezelfde `insights()`. Begin- én einddatum tellen mee. Valt de periode buiten wat Meta of Google levert, dan staat erbij waarover het cijfer gaat. Standen van nu hebben het woordje "nu".
