@@ -400,6 +400,9 @@
   margin: 0;
   padding: 6px 0;
   overflow-y: auto;
+  /* After an answer the open conversation moves to the top; without this the
+     browser scrolls along with it. */
+  overflow-anchor: none;
   overscroll-behavior: contain;
   list-style: none;
 }
