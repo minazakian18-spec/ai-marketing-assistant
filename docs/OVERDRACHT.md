@@ -8,18 +8,15 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Dashboard en Inbox opnieuw opgezet (1 januari 2027, branch `feature/dashboard-inbox-v2`; gepusht naar `main` op 2 januari 2027):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten. `GMAIL_READING` en `GOOGLE_EXTRAS` blijven `false`.
-  - **Dashboard, secties:** kerncijfers, Vandaag, Resultaten, Mafix. Blokken schuiven binnen hun sectie, secties als geheel. `src/lib/dashboard-layout.ts`: `normalizeLayout()` leest ook oude opgeslagen indelingen; `spans()` vult elke rij.
-  - **Dashboard, aanpassen:** een bewerkstand op het dashboard zelf (`customize.tsx`, `sections.tsx`), met paneel Toevoegen. Pas bij Opslaan gaat de keuze naar het account. Slepen met de muis, pijltjes met het toetsenbord en op de telefoon.
-  - **Periode:** `src/components/period-picker.tsx` is los te gebruiken. Regels in `src/lib/dashboard-metrics.ts`. `/api/dashboard` neemt `from` en `to` aan (`src/lib/server/report-period.ts` controleert ze); zonder periode is het antwoord gelijk aan vroeger, want Inzichten en de Agent gebruiken dezelfde `insights()`. Begin- én einddatum tellen mee. Valt de periode buiten wat Meta of Google levert, dan staat erbij waarover het cijfer gaat. Standen van nu hebben het woordje "nu".
-  - **E-mailcijfers:** de database telt (`emailCounts()` in `src/lib/server/insights.ts`) in plaats van losse rijen op te halen.
+- **Dashboard teruggezet (2 januari 2027, branch `fix/dashboard-terug`; nog niet gepusht):** besluit van de eigenaar. De nieuwe opzet (secties, bewerkstand, eigen periodekiezer) stond kort live en is helemaal teruggedraaid naar `539efe2`. De eigenaar wil een dashboard met losse blokken die snel informatie geven, met weinig tekst. De teruggedraaide code staat in commit `13db84a`.
+- **Inbox opnieuw opgezet (1 januari 2027, branch `feature/dashboard-inbox-v2`; gepusht naar `main` op 2 januari 2027):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten. `GMAIL_READING` en `GOOGLE_EXTRAS` blijven `false`.
   - **Inbox, indeling:** drie delen van rand tot rand (`PageLayout` met `edge`): lijst, gesprek, klantgegevens. `inbox.css` kijkt naar de breedte van de Inbox zelf: onder 780 px één deel, vanaf 780 px lijst + gesprek, vanaf 1100 px ook de klantgegevens als kolom (daaronder een paneel over het gesprek). Het gesprek is naast de lijst altijd minstens 480 px. Het script leest `--ib-details` om te weten welke van de twee geldt; zet dus geen vaste grens in de code. Of de kolom open staat, wordt onthouden (`mafix.inbox.details`).
   - **Inbox, kiezen:** tabs Alle, Te beantwoorden en Ongelezen; kanaal, sortering en "Alleen afgehandeld" in één filtermenu. Tab en kanaal werken samen (`listUrl(tab, sort, q, cursor, kanaal)`). `/api/inbox` geeft nu ook `total`; `total` en `needsReply` volgen het gevraagde kanaal. Alleen een kapotte koppeling staat direct in de lijst.
   - **Inbox, afhandelen:** melding met "Ongedaan maken" (`Toast` kan nu één actie tonen). Een afgehandeld gesprek staat in Alle met een vinkje en onder "Alleen afgehandeld".
   - **Inbox, antwoorden:** een interne notitie heeft een eigen concept en komt nooit in het antwoordveld. Alle AI-acties zitten in één menu; een voorstel blijft een concept.
-  - **Link naar één gesprek:** `/inbox?gesprek=<id>`, gebruikt door het Dashboard.
-  - **Vervallen:** `channel-rail.tsx`, `dashboard-agent.css`.
-  - **Tests:** `tests/dashboard-v2.test.mjs`, `tests/inbox-*.test.mjs`, `tests/computer/dashboard.spec.ts`, `tests/computer/inbox.spec.ts`. Bewust aangepast: de breedtecontrole in `tests/inbox-reply.test.mjs` (de telefoonregels staan nu in `mobile-pages.css`).
+  - **Link naar één gesprek:** `/inbox?gesprek=<id>`.
+  - **Vervallen:** `channel-rail.tsx`.
+  - **Tests:** `tests/inbox-*.test.mjs`, `tests/computer/inbox.spec.ts`. Bewust aangepast: de breedtecontrole in `tests/inbox-reply.test.mjs` (de telefoonregels staan nu in `mobile-pages.css`).
   - **Niet getest:** echte accounts en een echte telefoon; de nieuwe tellingen tegen de echte database.
   - **Bestond al:** `tests/computer/taken.spec.ts` "5. afspraak verplaatsen door te slepen" faalt in WebKit, ook op `main` (`539efe2`).
   - **Bestond ook al:** `tests/mobiel/specs/vensters.spec.ts` "vensters op beheer" faalt in WebKit: het veld "Toegang tot en met" is breder dan het telefoonscherm. Ook op `main`; niet aangepast.

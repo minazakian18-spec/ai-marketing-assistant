@@ -162,23 +162,9 @@ const metrics = (r: Row) => ({
 });
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Google's final numbers run this many days behind… */
-export const SEARCH_LAG_DAYS = 3;
-/** …and go back this many months. */
-export const SEARCH_MONTHS = 16;
-
-/** Daily totals between two days (sixteen months is about 490 rows). */
-export async function searchDays(workspaceId: string, property: string, startDate: string, endDate: string) {
-  const result = await gsc<{ rows?: Row[] }>(workspaceId, "/sites/" + encodeURIComponent(property) + "/searchAnalytics/query", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ startDate, endDate, dataState: "final", dimensions: ["date"], rowLimit: 1000 }),
-  });
-  return (result.rows || []).map((r) => ({ date: String(r.keys?.[0] || ""), ...metrics(r) }));
-}
-
-/** Insights needs only daily totals, in two fixed date windows. */
+/** Dashboard needs only daily totals, in two fixed date windows. */
 export async function searchDaily(workspaceId: string, property: string, now: number, days = 56) {
-  const end = new Date(now - SEARCH_LAG_DAYS * 86400000);
+  const end = new Date(now - 3 * 86400000);
   const start = new Date(end.getTime() - (days - 1) * 86400000);
   const range = { start: day(start), end: day(end) };
   const result = await gsc<{ rows?: Row[] }>(workspaceId, "/sites/" + encodeURIComponent(property) + "/searchAnalytics/query", {

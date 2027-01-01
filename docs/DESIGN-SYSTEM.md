@@ -123,15 +123,10 @@ Stand januari 2027. Er zijn twee lagen, elk met één bron van waarheid:
   - linkernavigatie met de groepen Persoonlijk en Werkruimte;
   - destructieve acties staan apart in een blok met een rode haarlijn (`.st-danger`, onder Beveiliging en privacy).
 
-## Rustige pagina's (Dashboard en Inbox, januari 2027)
+## Werkschermen (Inbox, januari 2027)
 
-Zo zijn het Dashboard en de Inbox opgezet; gebruik dit ook voor Content, Marketing, Groei, Bedrijf en Instellingen.
+Het Dashboard blijft bij losse blokken met weinig tekst: dat wil de eigenaar.
 
-- **Secties** met een korte kop in plaats van losse blokken onder elkaar.
-- **Cijfers** zonder icoon: naam, groot getal, verandering. Een stand van dit moment krijgt "nu".
-- **Ontbreekt er iets:** één regel met de reden en een link, geen groot leeg blok. Meerdere ontbrekende koppelingen samen in één regel.
-- **Periode** één keer bovenaan: `PeriodPicker` (`src/components/period-picker.tsx`).
-- **Aanpassen** gebeurt op de pagina zelf, met Annuleren en Opslaan.
 - **Werkschermen van rand tot rand:** `PageLayout` met `edge`. De pagina zet zelf haar titel (`h1`) in de eerste balk.
 - **Filters:** teksttabs voor wat je vaak kiest, de rest in één menu. Staat er een filter aan, dan zegt een regel welk filter dat is, met "Wissen".
 - **Terugdraaien:** `Toast` met één actie ("Ongedaan maken").

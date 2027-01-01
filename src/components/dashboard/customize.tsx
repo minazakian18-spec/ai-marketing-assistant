@@ -1,120 +1,211 @@
 "use client";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, EyeOff, GripVertical, Plus, X } from "lucide-react";
-import { apiFetch, keepAnswer, lastAnswer } from "@/lib/api-cache";
+import { apiFetch, lastAnswer } from "@/lib/api-cache";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isBrowserDemo } from "@/lib/demo";
-import { useMobile } from "@/components/mobile/use-mobile";
+import { ArrowDown, ArrowUp, EyeOff, GripVertical, Plus, RotateCcw } from "lucide-react";
 import {
-  DASHBOARD_LAYOUT_KEY, DEFAULT_LAYOUT, KPI_CARDS, blockInfo, blockOffered, isDefaultLayout, kpiOffered, normalizeLayout, resizeBlock,
-  sectionInfo, sectionOf, sectionsOf, shownKpis, sizeOf, toggleBlock, toggleKpi,
-  type DashboardBlock, type DashboardLayout, type KpiCard, type WidgetSize,
+  KPI_CARDS,
+  blockInfo,
+  blockOffered,
+  kpiOffered,
+  shownKpis,
+  visibleBlocks,
+  moveKpiTo,
+  resizeBlock,
+  sizeOf,
+  toggleKpi,
+  type WidgetSize,
+  DASHBOARD_LAYOUT_KEY,
+  DEFAULT_LAYOUT,
+  isDefaultLayout,
+  moveBlockTo,
+  normalizeLayout,
+  toggleBlock,
+  type DashboardBlock,
+  type DashboardLayout,
 } from "@/lib/dashboard-layout";
 
-const PREFERENCES = "/api/dashboard/preferences";
-
-/**
- * The saved layout and a way to save a new one. Signed-in users keep it on
- * their account; the browser keeps a copy (also for older, local-only
- * layouts). `save` answers whether it really was saved.
- */
+/** Local fallback and migration for older layouts; signed-in choices sync to the account. */
 export function useDashboardLayout() {
   const [layout, setLayout] = useState<DashboardLayout>(() => {
-    const known = lastAnswer<{ layout?: unknown }>(PREFERENCES)?.layout;
+    const known = lastAnswer<{ layout?: unknown }>("/api/dashboard/preferences")?.layout;
     return known ? normalizeLayout(known) : DEFAULT_LAYOUT;
   });
   const changed = useRef(false);
-  async function toAccount(next: DashboardLayout) {
-    try {
-      const r = await fetch(PREFERENCES, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: next }) });
-      return r.ok;
-    } catch {
-      return false;
-    }
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  function saveLayout(next: DashboardLayout) {
+    pending.current = pending.current.catch(() => undefined).then(() => fetch("/api/dashboard/preferences", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ layout: next }),
+    }));
+    return pending.current;
   }
   useEffect(() => {
     let local = DEFAULT_LAYOUT;
     try {
       const raw = localStorage.getItem(DASHBOARD_LAYOUT_KEY);
-      if (raw) { local = normalizeLayout(JSON.parse(raw)); if (!lastAnswer(PREFERENCES)) setLayout(local); }
+      if (raw) { local = normalizeLayout(JSON.parse(raw)); if (!lastAnswer("/api/dashboard/preferences")) setLayout(local); }
     } catch {
       // Unreadable or blocked storage: the default layout.
     }
     if (isBrowserDemo()) return;
     const controller = new AbortController();
-    apiFetch(PREFERENCES)
+    apiFetch("/api/dashboard/preferences")
       .then((r) => r.ok ? r.json() : null)
       .then((result) => {
         if (!result || changed.current || controller.signal.aborted) return;
         if (result.layout) setLayout(normalizeLayout(result.layout));
-        else if (!isDefaultLayout(local)) void toAccount(local);
+        else if (!isDefaultLayout(local)) void saveLayout(local);
       })
       .catch(() => { /* Keep the browser copy if offline. */ });
     return () => controller.abort();
   }, []);
-  async function save(next: DashboardLayout) {
-    if (!isBrowserDemo()) {
-      if (!(await toAccount(next))) return false;
-      keepAnswer(PREFERENCES, { layout: next });
-    }
+  function update(next: DashboardLayout) {
     changed.current = true;
     setLayout(next);
     try {
       if (isDefaultLayout(next)) localStorage.removeItem(DASHBOARD_LAYOUT_KEY);
       else localStorage.setItem(DASHBOARD_LAYOUT_KEY, JSON.stringify(next));
     } catch {
-      // Storage blocked: the account (or this page) still knows it.
+      // Storage blocked: the choice holds until the page is reloaded.
     }
-    return true;
+    if (!isBrowserDemo()) void saveLayout(next);
   }
-  return [layout, save] as const;
+  return [layout, update] as const;
 }
 
+const label = (id: DashboardBlock) => blockInfo(id).label;
 const SIZE_LABEL: Record<WidgetSize, string> = { s: "Smal", m: "Middel", l: "Breed" };
-export const kpiLabel = (id: KpiCard) => KPI_CARDS.find((k) => k.id === id)!.label;
 
-/** What is being dragged; `index` decides on which side of a block it lands. */
-export type Drag = { group: string; id: string; index: number } | null;
+export function DashboardCustomizer({ layout, onChange, onClose }: { layout: DashboardLayout; onChange: (l: DashboardLayout) => void; onClose: () => void }) {
+  const shown = visibleBlocks(layout);
+  const hidden = layout.order.filter((id) => layout.hidden.includes(id) && blockOffered(id));
+  const kpis = shownKpis(layout);
+  const offKpis = KPI_CARDS.filter((k) => !kpis.includes(k.id) && kpiOffered(k.id));
+  return (
+    <section className="dash-custom" aria-labelledby="dash-custom-title">
+      <div className="dash-custom-head">
+        <div>
+          <h2 id="dash-custom-title">Dashboard aanpassen</h2>
+          <p><span className="mb-hide">Sleep widgets op het dashboard of gebruik de pijltjes.</span><span className="mb-only">Gebruik de pijltjes om een blok te verplaatsen.</span> Je keuze wordt bij je account bewaard.</p>
+        </div>
+        <div className="dash-custom-actions">
+          {!isDefaultLayout(layout) && (
+            <button type="button" className="button secondary small" onClick={() => onChange(DEFAULT_LAYOUT)}>
+              <RotateCcw size={13} aria-hidden="true" /> Standaard
+            </button>
+          )}
+          <button type="button" className="button primary small" onClick={onClose}>
+            Klaar
+          </button>
+        </div>
+      </div>
+      <div className="dash-custom-cols">
+        <div>
+          <h3>Widgets</h3>
+          <ol className="dash-custom-list">
+            {shown.map((id, i) => {
+              const sizes = blockInfo(id).sizes as readonly WidgetSize[];
+              return (
+                <li key={id}>
+                  <span className="dash-custom-name">{label(id)}</span>
+                  {sizes.length > 1 && (
+                    <select className="dash-custom-size" aria-label={"Breedte van " + label(id)} value={sizeOf(layout, id)} onChange={(e) => onChange(resizeBlock(layout, id, e.target.value as WidgetSize))}>
+                      {sizes.map((sz) => <option key={sz} value={sz}>{SIZE_LABEL[sz]}</option>)}
+                    </select>
+                  )}
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={label(id) + " omhoog"} disabled={i === 0} onClick={() => onChange(moveBlockTo(layout, id, shown[i - 1]))}>
+                    <ArrowUp size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={label(id) + " omlaag"} disabled={i === shown.length - 1} onClick={() => onChange(moveBlockTo(layout, id, shown[i + 1]))}>
+                    <ArrowDown size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={"Verberg " + label(id)} onClick={() => onChange(toggleBlock(layout, id))}>
+                    <EyeOff size={15} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {hidden.length > 0 && (
+            <>
+              <h3>Toevoegen</h3>
+              <ul className="dash-custom-add">
+                {hidden.map((id) => (
+                  <li key={id}>
+                    <button type="button" className="dash-custom-chip" onClick={() => onChange(toggleBlock(layout, id))} aria-label={"Voeg " + label(id) + " toe"}>
+                      <Plus size={13} aria-hidden="true" /> {label(id)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        <div>
+          <h3>Kerncijfers</h3>
+          <ol className="dash-custom-list">
+            {kpis.map((id, i) => {
+              const name = KPI_CARDS.find((k) => k.id === id)!.label;
+              return (
+                <li key={id}>
+                  <span className="dash-custom-name">{name}</span>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar links"} disabled={i === 0} onClick={() => onChange(moveKpiTo(layout, id, kpis[i - 1]))}>
+                    <ArrowUp size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={name + " naar rechts"} disabled={i === kpis.length - 1} onClick={() => onChange(moveKpiTo(layout, id, kpis[i + 1]))}>
+                    <ArrowDown size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="dash-custom-btn is-icon" aria-label={"Verberg " + name} onClick={() => onChange(toggleKpi(layout, id))}>
+                    <EyeOff size={15} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {offKpis.length > 0 && (
+            <ul className="dash-custom-add">
+              {offKpis.map((k) => (
+                <li key={k.id}>
+                  <button type="button" className="dash-custom-chip" onClick={() => onChange(toggleKpi(layout, k.id))} aria-label={"Voeg kerncijfer " + k.label + " toe"}>
+                    <Plus size={13} aria-hidden="true" /> {k.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-/**
- * A block or key figure while customising: drag it anywhere, or use the grip
- * with the arrow keys. A line shows where it lands. On a phone the grip is
- * replaced by two arrows.
- */
-export function EditItem({ group, id, label, index, count, drag, onDrag, onDropHere, onStep, onHide, tools, className = "", children, ...rest }: {
-  group: string;
-  id: string;
-  label: string;
-  index: number;
-  count: number;
-  drag: Drag;
-  onDrag: (d: Drag) => void;
-  onDropHere: (from: string) => void;
-  onStep: (dir: -1 | 1) => void;
-  onHide: () => void;
-  tools?: ReactNode;
-  className?: string;
-  children: ReactNode;
-} & Record<`data-${string}`, string | undefined>) {
+const DRAG_TYPE = "application/x-mafix-block";
+
+/** A dashboard block that can be dragged by its grip to a new place. The
+ *  arrows in "Aanpassen" stay the keyboard way to reorder. */
+export function DraggableBlock({ id, layout, onChange, children }: { id: DashboardBlock; layout: DashboardLayout; onChange: (l: DashboardLayout) => void; children: ReactNode }) {
+  const [armed, setArmed] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [over, setOver] = useState(false);
-  const mobile = useMobile();
-  const accepts = !!drag && drag.group === group && drag.id !== id;
-  const step = (dir: -1 | 1) => {
-    if (index + dir >= 0 && index + dir < count) onStep(dir);
-  };
   return (
     <div
-      {...rest}
-      className={"dash-edit " + className + (drag?.id === id && drag.group === group ? " is-dragging" : "") + (over && accepts ? (drag.index < index ? " is-after" : " is-before") : "")}
-      draggable={!mobile}
-      onDragStart={(e: DragEvent) => {
-        e.stopPropagation();
-        e.dataTransfer.setData("text/plain", label);
+      className={"dash-block dv-cell" + (dragging ? " is-dragging" : "") + (over ? " is-over" : "")}
+      data-size={sizeOf(layout, id)}
+      data-widget={id}
+      draggable={armed}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, id);
         e.dataTransfer.effectAllowed = "move";
-        onDrag({ group, id, index });
+        setDragging(true);
       }}
-      onDragEnd={() => onDrag(null)}
+      onDragEnd={() => {
+        setDragging(false);
+        setArmed(false);
+      }}
       onDragOver={(e) => {
-        if (!accepts) return;
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";
         if (!over) setOver(true);
@@ -123,97 +214,22 @@ export function EditItem({ group, id, label, index, count, drag, onDrag, onDropH
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
       }}
       onDrop={(e) => {
-        if (!accepts) return;
         e.preventDefault();
         setOver(false);
-        onDropHere(drag.id);
+        const from = e.dataTransfer.getData(DRAG_TYPE) as DashboardBlock;
+        if (from && from !== id) onChange(moveBlockTo(layout, from, id));
       }}
     >
-      <div className="dash-tools">
-        <button
-          type="button"
-          className="dash-tool dash-grip"
-          data-grip={id}
-          aria-label={`${label} verplaatsen, plek ${index + 1} van ${count}. Gebruik de pijltjestoetsen.`}
-          title="Sleep, of gebruik de pijltjestoetsen"
-          onKeyDown={(e) => {
-            const dir = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : 0;
-            if (!dir) return;
-            e.preventDefault();
-            step(dir);
-          }}
-        >
-          <GripVertical size={16} aria-hidden="true" />
-        </button>
-        <span className="dash-tools-name">{label}</span>
-        {tools}
-        <span className="dash-steps">
-          <button type="button" className="dash-tool" aria-label={label + " omhoog"} disabled={index === 0} onClick={() => step(-1)}><ArrowUp size={16} aria-hidden="true" /></button>
-          <button type="button" className="dash-tool" aria-label={label + " omlaag"} disabled={index === count - 1} onClick={() => step(1)}><ArrowDown size={16} aria-hidden="true" /></button>
-        </span>
-        <button type="button" className="dash-tool" aria-label={label + " verbergen"} title="Verbergen" onClick={onHide}>
-          <EyeOff size={16} aria-hidden="true" />
-        </button>
-      </div>
-      {/* Only to look at while customising: links in it do nothing. */}
-      <div className="dash-edit-view" inert>{children}</div>
+      <span
+        className="dash-block-grip"
+        title={"Sleep om " + label(id) + " te verplaatsen"}
+        aria-hidden="true"
+        onPointerDown={() => setArmed(true)}
+        onPointerUp={() => setArmed(false)}
+      >
+        <GripVertical size={16} />
+      </span>
+      {children}
     </div>
-  );
-}
-
-/** Width of a block, only when there is a choice. */
-export function SizePicker({ id, layout, onChange }: { id: DashboardBlock; layout: DashboardLayout; onChange: (l: DashboardLayout) => void }) {
-  const sizes = blockInfo(id).sizes as readonly WidgetSize[];
-  if (sizes.length < 2) return null;
-  return (
-    <span className="dash-sizes" role="group" aria-label={"Breedte van " + blockInfo(id).label}>
-      {sizes.map((s) => (
-        <button key={s} type="button" aria-label={SIZE_LABEL[s]} title={SIZE_LABEL[s]} aria-pressed={sizeOf(layout, id) === s} onClick={() => onChange(resizeBlock(layout, id, s))}>{s.toUpperCase()}</button>
-      ))}
-    </span>
-  );
-}
-
-/** "Toevoegen": everything that is not on the dashboard, with one line about it. */
-export function AddPanel({ layout, onAdd, onClose }: { layout: DashboardLayout; onAdd: (next: DashboardLayout, id: string, label: string) => void; onClose: () => void }) {
-  const figuresOff = layout.hidden.includes("overview");
-  const withFigures = figuresOff ? toggleBlock(layout, "overview") : layout;
-  const kpis = KPI_CARDS.filter((k) => kpiOffered(k.id) && (figuresOff || !shownKpis(layout).includes(k.id)));
-  const groups = [
-    {
-      id: "figures", label: "Kerncijfers",
-      items: kpis.map((k) => ({ id: k.id as string, label: k.label as string, about: k.about as string, next: shownKpis(layout).includes(k.id) ? withFigures : toggleKpi(withFigures, k.id) })),
-    },
-    ...sectionsOf(layout).filter((s) => s !== "figures").map((s) => ({
-      id: s as string, label: sectionInfo(s).label as string,
-      items: layout.order.filter((id) => layout.hidden.includes(id) && sectionOf(id) === s && blockOffered(id)).map((id) => ({ id: id as string, label: blockInfo(id).label as string, about: blockInfo(id).about as string, next: toggleBlock(layout, id) })),
-    })),
-  ].filter((g) => g.items.length);
-  return (
-    <aside className="dash-add" aria-labelledby="dash-add-title">
-      <header>
-        <h2 id="dash-add-title" tabIndex={-1}>Toevoegen</h2>
-        <button type="button" className="dash-tool dash-add-close" aria-label="Toevoegen sluiten" onClick={onClose}><X size={16} aria-hidden="true" /></button>
-      </header>
-      {!groups.length && <p className="dv-muted">Alles staat al op je dashboard.</p>}
-      {groups.map((g) => (
-        <section key={g.id} aria-label={g.label}>
-          <h3>{g.label}</h3>
-          <ul>
-            {g.items.map((i) => (
-              <li key={i.id}>
-                <button type="button" onClick={() => onAdd(i.next, i.id, i.label)} aria-label={i.label + " toevoegen"} aria-describedby={"dash-about-" + g.id + i.id}>
-                  <span>
-                    <strong>{i.label}</strong>
-                    <small id={"dash-about-" + g.id + i.id}>{i.about}</small>
-                  </span>
-                  <Plus size={16} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </aside>
   );
 }
