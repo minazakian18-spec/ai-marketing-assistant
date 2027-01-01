@@ -85,6 +85,7 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
       returning = false,
       countMode = false,
       head = false,
+      slice = null,
       embed = null;
     const predicates = [];
     const sorters = [];
@@ -154,6 +155,10 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
         return q;
       },
       limit() {
+        return q;
+      },
+      range(from, to) {
+        slice = [from, to + 1];
         return q;
       },
       insert(value) {
@@ -254,6 +259,7 @@ export function memoryDb(tables, { uuid = false, maxRows } = {}) {
         if (name === "workspaces") for (const row of tables.workspaces || []) row.access_status ??= "approved";
         selected = selected.map((row) => ({ ...row, [name]: (tables[name] || []).find((r) => r.id === row[name.replace(/s$/, "") + "_id"]) || null })).filter((row) => !inner || row[name]);
       }
+      if (operation === "read" && slice) selected = selected.slice(...slice);
       return {
         data:
           head ? null : operation === "read" || returning ? structuredClone(selected.slice(0, maxRows)) : null,

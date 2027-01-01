@@ -26,29 +26,6 @@
     text-align: right;
   }
 
-  /* ---------- Dashboard ---------- */
-  /* Aandacht nodig: een lange naam mag twee regels, nooit buiten het kader. */
-  #app .main-shell .dv-cell .dv-attn {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #app .main-shell .dv-cell .dv-attn .is-urgent a > .mb-hide {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-  }
-  #app .main-shell .dv-cell .dv-list,
-  #app .main-shell .dv-cell .dv-list li {
-    min-width: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #app .main-shell .dv-cell .dv-list a > span {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
   #app .main-shell .channel-kpis > .panel {
     border: 0;
     border-radius: 0;
@@ -651,13 +628,6 @@
   }
 }
 
-/* Smal computerscherm: twee nette rijen van drie cijfers op het dashboard. */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  #app .main-shell .dv-kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* Smal computerscherm: het zijpaneel van de kalender schuift erover, zodat de
    dagen breed genoeg zijn om titels te lezen. */
 @media (min-width: 1024px) and (max-width: 1239px) {
@@ -767,7 +737,7 @@
   #app #mafix-theme ~ .app-shell {
     --app-subtle: #6b6280;
   }
-  #app :is(.dv-kpi-note, .dv-area-y, .dv-area-x, .dv-legend-list em, .dv-list em, .mx-recents-empty) {
+  #app .mx-recents-empty {
     color: #6b6280;
   }
   #app #mafix-theme:not([data-theme-flag="paars"]) ~ .app-shell .sidebar .sidebar-top .sidebar-head-text small {

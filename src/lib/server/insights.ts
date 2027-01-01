@@ -2,7 +2,7 @@ import "server-only";
 import { adminClient } from "./supabase";
 import { readWorkspace } from "./workspace-store";
 import { listGoogleReviews } from "./google-business";
-import { searchDaily } from "./search-console";
+import { searchDaily, searchDays, SEARCH_LAG_DAYS, SEARCH_MONTHS } from "./search-console";
 import { HttpError } from "./access";
 import { integrationIssue } from "../integration-status";
 import { activeCampaignCounts, periodCompare, type Metric, type SourceBlock } from "../insights";
@@ -10,6 +10,7 @@ import type { Post } from "../types";
 import type { EmailCampaign } from "../email-model";
 import type { Campaign } from "../campaigns";
 import { monthToDate } from "../dashboard-overview";
+import { buckets, daysBetween, inPrevious, inRange, shiftDay, type Range } from "../dashboard-metrics";
 
 // Marketing results for Insights, only from measured sources:
 //   - Mafix itself: content made, approved, really published/sent;
@@ -21,6 +22,7 @@ import { monthToDate } from "../dashboard-overview";
 // Every block says where its numbers come from; a source that cannot deliver
 // says why instead of showing zeros.
 
+const LAST_REVIEWS = "van de laatste 50 reviews";
 const db = () => adminClient();
 const DAY = 86400_000;
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -43,12 +45,92 @@ export function searchWindows(perf: Awaited<ReturnType<typeof searchDaily>>) {
   };
 }
 
+/**
+ * Search Console for a chosen period. Google runs a few days behind and keeps
+ * about sixteen months, so the numbers can cover fewer days than asked:
+ * `range` says which ones. The comparison takes the same days of the period
+ * before, and is left out when Google no longer has all of them.
+ */
+export async function searchPeriod(workspaceId: string, property: string, now: number, period: Range) {
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const newest = day(now - SEARCH_LAG_DAYS * DAY);
+  const kept = new Date(now);
+  kept.setUTCMonth(kept.getUTCMonth() - SEARCH_MONTHS);
+  const oldest = day(kept.getTime());
+  const from = period.from && period.from > oldest ? period.from : oldest;
+  const to = period.to < newest ? period.to : newest;
+  if (from > to) return null;
+  const shift = period.from ? daysBetween(period.from, period.to) : 0;
+  const before = period.previousStart === null ? null : period.compare === "month" ? monthBefore(from, to) : { start: shiftDay(from, -shift), end: shiftDay(to, -shift) };
+  const compare = before && from === period.from && before.start >= oldest ? before : null;
+  const rows = await searchDays(workspaceId, property, compare?.start ?? from, to);
+  const current = rows.filter((r) => r.date >= from && r.date <= to);
+  const previous = compare && rows.filter((r) => r.date >= compare.start && r.date <= compare.end);
+  const metric = (label: string, key: "clicks" | "impressions"): Metric => ({
+    label, value: current.reduce((n, r) => n + r[key], 0), previous: previous ? previous.reduce((n, r) => n + r[key], 0) : null,
+  });
+  // "Alle tijd" starts on the first day Google has numbers for.
+  const first = period.from ? from : (current.map((r) => r.date).sort()[0] ?? from);
+  return {
+    range: { start: first, end: to, ...(compare ? { previousStart: compare.start, previousEnd: compare.end } : {}) },
+    metrics: [metric("Klikken", "clicks"), metric("Vertoningen", "impressions")],
+    series: current.map((r) => ({ date: r.date, clicks: r.clicks, impressions: r.impressions, position: r.position })),
+  };
+}
+const monthBefore = (from: string, to: string) => {
+  const start = shiftDay(from, -1).slice(0, 8) + "01";
+  const end = shiftDay(start, daysBetween(from, to) - 1);
+  return { start, end: end < from ? end : shiftDay(from, -1) };
+};
+
 const errorIssue = (e: unknown) =>
   e instanceof HttpError && e.status === 429 ? "quota" as const :
   e instanceof HttpError && e.status === 403 ? "permission_missing" as const :
   e instanceof HttpError && e.status === 409 ? "access_lost" as const : "temporary" as const;
 
-export async function insights(workspaceId: string, now = Date.now()) {
+const RUNS = 1000;
+/** Totals of the campaigns sent in a stretch of time, or null when there were none. */
+async function emailCounts(workspaceId: string, start: number, end?: number) {
+  const from = new Date(start).toISOString();
+  const until = end === undefined ? null : new Date(end).toISOString();
+  let sent = 0;
+  for (let page = 0; ; page++) {
+    let query = db().from("email_campaign_runs").select("id,sent").eq("workspace_id", workspaceId).eq("kind", "send").gte("created_at", from);
+    if (until) query = query.lte("created_at", until);
+    const { data, error } = await query.order("id").range(page * RUNS, (page + 1) * RUNS - 1);
+    if (error) throw error;
+    sent += (data || []).reduce((n, run) => n + (run.sent || 0), 0);
+    if ((data?.length ?? 0) < RUNS) break;
+  }
+  if (!sent) return null;
+  // The campaign's own send date decides, so a late open still belongs to it.
+  const deliveries = (columns: string, options?: { count: "exact"; head: true }) => {
+    const query = db().from("email_deliveries").select(columns + ",email_campaign_runs!inner(id)", options).eq("workspace_id", workspaceId).eq("email_campaign_runs.kind", "send").gte("email_campaign_runs.created_at", from);
+    return until ? query.lte("email_campaign_runs.created_at", until) : query;
+  };
+  const count = async (query: PromiseLike<{ count: number | null; error: unknown }>) => {
+    const { count: n, error } = await query;
+    if (error || n === null) throw error ?? new Error("no count");
+    return n;
+  };
+  const only = { count: "exact", head: true } as const;
+  const [delivered, opened, clicked, bounced, latest] = await Promise.all([
+    count(deliveries("id", only).eq("status", "delivered")),
+    count(deliveries("id", only).not("opened_at", "is", null)),
+    count(deliveries("id", only).not("clicked_at", "is", null)),
+    count(deliveries("id", only).in("status", ["bounced", "complained"])),
+    deliveries("updated_at").order("updated_at", { ascending: false }).limit(1),
+  ]);
+  if (latest.error) throw latest.error;
+  return { sent, delivered, opened, clicked, bounced, syncedAt: (latest.data as unknown as { updated_at?: string }[] | null)?.[0]?.updated_at };
+}
+
+/** `period`: only for the dashboard. Without it every source keeps its own window (28 or 30 days). */
+export async function insights(workspaceId: string, now = Date.now(), period?: Range) {
+  const counted = (label: string, times: number[]): Metric =>
+    period
+      ? { label, value: times.filter((t) => inRange(t, period)).length, previous: period.previousStart === null ? null : times.filter((t) => inPrevious(t, period)).length }
+      : periodCompare(label, times, now);
   const [ws, { data: conns, error: connectionsError }, { data: sites, error: sitesError }] = await Promise.all([
     readWorkspace(workspaceId),
     db().from("integration_connections").select("provider,status").eq("workspace_id", workspaceId),
@@ -74,13 +156,13 @@ export async function insights(workspaceId: string, now = Date.now()) {
     title: "Je marketingactiviteit",
     available: true,
     syncedAt: new Date().toISOString(),
-    period: "30 dagen vs. de 30 dagen ervoor",
+    ...(period ? {} : { period: "30 dagen vs. de 30 dagen ervoor" }),
     href: "/studio",
     metrics: [
-      periodCompare("Instagram-posts gemaakt", posts.map((p) => created(p.createdAt)), now),
-      periodCompare("E-mails gemaakt", mails.map((c) => created(c.createdAt)), now),
-      periodCompare("Echt gepubliceerd op Instagram", posts.filter((p) => p.instagram?.mediaId).map((p) => created(p.instagram!.publishedAt)), now),
-      periodCompare("Echt verstuurde campagnes", mails.filter((c) => c.delivery).map((c) => created(c.delivery!.sentAt)), now),
+      counted("Instagram-posts gemaakt", posts.map((p) => created(p.createdAt))),
+      counted("E-mails gemaakt", mails.map((c) => created(c.createdAt))),
+      counted("Echt gepubliceerd op Instagram", posts.filter((p) => p.instagram?.mediaId).map((p) => created(p.instagram!.publishedAt))),
+      counted("Echt verstuurde campagnes", mails.filter((c) => c.delivery).map((c) => created(c.delivery!.sentAt))),
     ],
   });
 
@@ -91,6 +173,12 @@ export async function insights(workspaceId: string, now = Date.now()) {
     else if (!property) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: sitesError ? "temporary" : "selection_required", reason: sitesError ? "Websitegegevens konden niet worden geladen." : "Kies in SEO Intelligence welke Search Console-property bij je website hoort.", href: "/seo" });
     else
       try {
+        if (period) {
+          const found = await searchPeriod(workspaceId, property, now, period);
+          if (found) blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: true, href: "/seo", syncedAt: new Date().toISOString(), ...found });
+          else blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: false, reasonCode: "no_measurements", reason: "Google heeft over deze dagen geen zoekcijfers (meer). De cijfers lopen enkele dagen achter en gaan ongeveer 16 maanden terug.", href: "/seo" });
+          return;
+        }
         const perf = await searchDaily(workspaceId, property, now);
         blocks.push({ id: "search", source: "Google Search Console", title: "Zoekresultaten in Google", available: true, period: "28 dagen vs. de 28 dagen ervoor (Google loopt ~3 dagen achter)", href: "/seo", syncedAt: new Date().toISOString(), ...searchWindows(perf) });
       } catch (e) {
@@ -105,6 +193,13 @@ export async function insights(workspaceId: string, now = Date.now()) {
       try {
         const page = await listGoogleReviews(workspaceId, { pageSize: 50 });
         const times = page.reviews.map((r) => Date.parse(r.createTime));
+        // Newest change first: reviews that were not read are all older than the
+        // last one that was. So the count is complete from that moment on.
+        const readAll = !page.nextPageToken;
+        const since = readAll ? 0 : Math.min(...page.reviews.map((r) => Date.parse(r.updateTime || r.createTime)));
+        const fresh = counted("Nieuwe reviews", times);
+        if (period && since > period.start) fresh.note = LAST_REVIEWS;
+        if (period?.previousStart != null && since > period.previousStart) fresh.previous = null;
         blocks.push({
           id: "reviews",
           source: "Google Bedrijfsprofiel",
@@ -116,8 +211,8 @@ export async function insights(workspaceId: string, now = Date.now()) {
           metrics: [
             { label: "Gemiddelde score", value: (page.totalReviewCount ?? 0) > 0 ? page.averageRating : null, previous: null },
             { label: "Reviews in totaal", value: page.totalReviewCount, previous: null },
-            periodCompare("Nieuwe reviews", times, now),
-            { label: "Onbeantwoord", value: page.reviews.filter((r) => !r.reply).length, previous: null },
+            fresh,
+            { label: "Onbeantwoord", value: page.reviews.filter((r) => !r.reply).length, previous: null, ...(period && !readAll ? { note: LAST_REVIEWS } : {}) },
           ],
         });
       } catch (e) {
@@ -125,34 +220,30 @@ export async function insights(workspaceId: string, now = Date.now()) {
       }
   };
 
-  // E-mail delivery (provider events of real sends).
+  // E-mail delivery (provider events of real sends), counted by the database:
+  // a long period can hold any number of deliveries.
   const email = async (blocks: SourceBlock[]) => {
-    const since = new Date(now - 30 * DAY).toISOString();
-    const { data: runs, count, error: runsError } = await db().from("email_campaign_runs").select("id,sent,created_at", { count: "exact" }).eq("workspace_id", workspaceId).eq("kind", "send").gte("created_at", since);
-    const emailUnavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mafix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : "Nog geen campagne verstuurd via Mafix in de afgelopen 30 dagen.", href: "/email" });
-    if (runsError || (count ?? 0) > (runs?.length ?? 0)) emailUnavailable(true);
-    else if (!runs?.some((run) => run.sent > 0)) emailUnavailable(false);
-    else {
-      const { data: rows, count: deliveries, error } = await db().from("email_deliveries").select("status,opened_at,clicked_at,updated_at", { count: "exact" }).eq("workspace_id", workspaceId).in("run_id", runs.map((r) => r.id)).limit(20000);
-      const d = rows || [];
-      const sent = runs.reduce((s, r) => s + (r.sent || 0), 0);
-      if (error || (deliveries ?? 0) > d.length) emailUnavailable(true);
-      else blocks.push({
+    const unavailable = (isError: boolean) => blocks.push({ id: "email", source: "E-mail via Mafix", title: "E-mailresultaten", available: false, reasonCode: isError ? "temporary" : "no_measurements", reason: isError ? "E-mailresultaten konden niet volledig worden geladen." : period ? "Geen campagne verstuurd via Mafix in deze periode." : "Nog geen campagne verstuurd via Mafix in de afgelopen 30 dagen.", href: "/email" });
+    const since = period ? period.start : now - 30 * DAY;
+    try {
+      const [current, before] = await Promise.all([
+        emailCounts(workspaceId, since, period?.end),
+        period?.previousStart != null && period.previousEnd != null ? emailCounts(workspaceId, period.previousStart, period.previousEnd) : null,
+      ]);
+      if (!current) return void unavailable(false);
+      const metric = (label: string, key: "sent" | "delivered" | "opened" | "clicked" | "bounced"): Metric => ({ label, value: current[key], previous: before ? before[key] : null });
+      blocks.push({
         id: "email",
         source: "E-mail via Mafix",
         title: "E-mailresultaten",
         available: true,
-        syncedAt: d.reduce<string | undefined>((latest, item) => item.updated_at && (!latest || item.updated_at > latest) ? item.updated_at : latest, undefined),
-        period: "Laatste 30 dagen, volgens de e-mailprovider",
+        syncedAt: current.syncedAt,
+        ...(period ? {} : { period: "Laatste 30 dagen, volgens de e-mailprovider" }),
         href: "/email",
-        metrics: [
-          { label: "Verstuurd", value: sent, previous: null },
-          { label: "Afgeleverd", value: d.filter((x) => x.status === "delivered").length, previous: null },
-          { label: "Geopend (indicatie)", value: d.filter((x) => x.opened_at).length, previous: null },
-          { label: "Geklikt", value: d.filter((x) => x.clicked_at).length, previous: null },
-          { label: "Bounces en klachten", value: d.filter((x) => x.status === "bounced" || x.status === "complained").length, previous: null },
-        ],
+        metrics: [metric("Verstuurd", "sent"), metric("Afgeleverd", "delivered"), metric("Geopend (indicatie)", "opened"), metric("Geklikt", "clicked"), metric("Bounces en klachten", "bounced")],
       });
+    } catch {
+      unavailable(true);
     }
   };
 

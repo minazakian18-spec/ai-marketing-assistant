@@ -49,6 +49,18 @@ const blokken = [
   { id: "instagram", source: "Instagram", title: "Instagram", available: true, href: "/social", metrics: [{ label: "Volgers", value: 2841, previous: 2790 }, { label: "Bereik", value: 12400, previous: 9800 }] },
   { id: "activity", source: "Mafix", title: "Activiteit in Mafix", available: true, href: "/studio", metrics: [{ label: "Gepubliceerd", value: 6, previous: 4 }] },
 ];
+// Het dashboard vraagt zijn cijfers met een periode (?from=&to=).
+const dashboardBlokken = (q: URLSearchParams) => {
+  const eind = dag(-3).slice(0, 10), van = q.get("from"), tot = q.get("to") || "";
+  const start = van && van !== "all" ? van : dag(van ? -200 : -30).slice(0, 10), stop = !tot || tot > eind ? eind : tot;
+  const dagen = Math.round((Date.parse(stop) - Date.parse(start)) / 86400000) + 1;
+  const reeks = Array.from({ length: Math.max(0, dagen) }, (_, i) => ({ date: new Date(Date.parse(start) + i * 86400000).toISOString().slice(0, 10), clicks: 18 + ((i * 13) % 21), impressions: 520 + ((i * 97) % 260), position: 8 + (i % 5) / 5 }));
+  const som = (k: "clicks" | "impressions") => reeks.reduce((t, r) => t + r[k], 0);
+  const vorige = van === "all" ? null : 1;
+  return blokken.map((b) => b.id === "search" ? { ...b, range: { start, end: stop }, series: reeks, metrics: [{ label: "Klikken", value: som("clicks"), previous: vorige && Math.round(som("clicks") * 0.9) }, { label: "Vertoningen", value: som("impressions"), previous: vorige && Math.round(som("impressions") * 1.05) }] }
+    : b.id === "reviews" ? { ...b, metrics: [...b.metrics, { label: "Nieuwe reviews", value: 11, previous: vorige && 8 }] }
+    : b.id === "email" ? { ...b, metrics: [{ label: "Verstuurd", value: 640, previous: vorige && 590 }, { label: "Afgeleverd", value: 631, previous: vorige && 580 }, { label: "Geopend (indicatie)", value: 301, previous: vorige && 262 }, { label: "Geklikt", value: 44, previous: vorige && 47 }] } : b);
+};
 const klant = (i: number) => ({ id: uid(700 + i), name: ["Bistro De Gouden Lepel en Catering Service Amersfoort", "Bloemenwinkel Roos", "Kapsalon Knip"][i % 3], state: ["active", "pending", "expired"][i % 3], lastDay: i % 3 === 2 ? "2026-12-01" : null, pendingMembers: i === 0 ? 1 : 0, aiLimit: null, priceCents: 9900, plan: "growth", unpaidInvoices: i % 2, createdAt: dag(-60 - i), ownerEmail: "eigenaar.met.een.lang.adres" + i + "@voorbeeld.test", tokensThisMonth: 120400, costUsdThisMonth: 1.2, billing: "active", integrations: { connected: ["instagram"], attention: i % 2 ? ["gmail"] : [] } });
 const aanvraag = (i: number) => ({ id: uid(800 + i), status: ["demo_requested", "application_pending"][i % 2], payment_status: "not_started", demo_completed_at: null, demo_scheduled_at: i ? null : dag(1, 15), demo_note: null, name: "Test Ondernemer " + i, email: "ondernemer" + i + "@voorbeeld.test", company: "Restaurant Voorbeeld " + i, phone: "06 12345678", website: "https://voorbeeld.test", industry: "Restaurant", plan: "growth", message: "Graag een demo op een rustige middag.", preferred_time: null, rejection_reason: null, created_at: dag(-2), account: null, events: [] });
 
@@ -63,7 +75,7 @@ export function antwoord(pad: string, q: URLSearchParams, methode: string, inhou
   if (/^\/api\/integrations\/google_[a-z_]+\/status$/.test(pad)) return ja({ ...google, customerId: "123-456-7890", propertyId: "1", propertyName: "dagiovanni.voorbeeld.test" });
   if (pad === "/api/integrations/google_ads/report") return ja({ account: { id: "1", name: "Da Giovanni", currency: "EUR" }, period: { from: q.get("from"), to: q.get("to"), days: 30 }, unit: "week", current: totalen(10), previous: totalen(8), weeks: weken(8, 7).map((week, i) => ({ week, ...totalen(1 + (i % 4)) })), campaigns: ["Zoeken: reserveren italiaans restaurant Utrecht centrum", "Kerstmenu", "Bezorging doordeweeks"].map((name, i) => ({ id: "c" + i, name, status: i === 2 ? "PAUSED" : "ENABLED", type: i ? "PERFORMANCE_MAX" : "SEARCH", dailyBudget: 12.5, ...totalen(5 - i) })), searchTerms: ["italiaans restaurant utrecht", "restaurant met kinderstoel in de buurt van utrecht centraal", "pizza"].map((term, i) => ({ term, ...totalen(3 - i) })) });
   if (pad === "/api/integrations/google_analytics/report") return ja({ users: { value: 3120, previous: 2800 }, sessions: { value: 4210, previous: 4400 }, newUsers: { value: 2500, previous: 2300 }, keyEvents: { value: 86, previous: 71 }, weeks: weken(4, 7).map((_, i) => ({ week: String(202648 + i), users: 700 + i * 60, sessions: 900 + i * 80 })), channels: [["Organic Search", 2100], ["Direct", 900], ["Organic Social", 640], ["Referral", 210]].map(([name, sessions]) => ({ name, sessions })), pages: ["/", "/menu", "/over-ons-en-onze-familiegeschiedenis-sinds-1994", "/reserveren"].map((path, i) => ({ path, views: 1800 - i * 400 })) });
-  if (pad === "/api/insights" || pad === "/api/dashboard") return ja({ blocks: blokken, generatedAt: dag(0, 9), dashboard: { activeCampaigns: { value: 3, previous: 2, asOf: dag(0, 9), source: "Mafix" }, publishedPosts: { value: 6, previous: 4 } } });
+  if (pad === "/api/insights" || pad === "/api/dashboard") return ja({ blocks: pad === "/api/dashboard" ? dashboardBlokken(q) : blokken, generatedAt: dag(0, 9), dashboard: { activeCampaigns: { value: 3, previous: 2, asOf: dag(0, 9), source: "Mafix" }, publishedPosts: { value: 6, previous: 4 } } });
   if (pad === "/api/dashboard/preferences") return methode === "GET" ? ja({ layout: null, preferences: null }) : ja({ ok: true });
   if (pad === "/api/reviews/all") return ja({ reviews, nextPageToken: null, averageRating: 4.4, totalReviewCount: 34, complete: true, fetchedAt: dag(0, 9), source: "cache" });
   if (/^\/api\/reviews/.test(pad)) return methode === "GET" ? ja({ settings: null, reviews }) : ja({ suggestion: "Bedankt voor je review! We geven je tip over het zout door aan de keuken.", text: "Bedankt voor je review! We geven je tip over het zout door aan de keuken.", reply: { comment: "Bedankt voor je review!", updateTime: dag(0, 10) }, ok: true });
@@ -154,7 +166,7 @@ export async function echtAccount(context: BrowserContext, base: string, aanpass
     const a = eigen || antwoord(u.pathname, u.searchParams, methode, inhoud);
     // Net als de echte server: de koppelingen horen bij de gevraagde werkruimte.
     const scope = r.request().headers()["x-mafix-scope"];
-    if (u.pathname === "/api/integrations" && scope && !eigen) (a.inhoud as { scope: string }).scope = scope;
+    if (u.pathname === "/api/integrations" && scope && (a.inhoud as { scope?: string }).scope) (a.inhoud as { scope: string }).scope = scope;
     await r.fulfill({ status: a.status || 200, contentType: "application/json", body: JSON.stringify(a.inhoud) }).catch(() => {});
   });
   return verzonden;

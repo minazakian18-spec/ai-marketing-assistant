@@ -298,16 +298,6 @@ a.mx-ask-button { text-decoration: none; }
 #mafix-theme[data-theme-flag] ~ .app-shell .main-shell .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 #mafix-theme[data-theme-flag] ~ .app-shell .main-shell .ov-grid > .ov-card { padding: 20px; border: 1px solid #ebe9f0; border-radius: 16px; background: #fff; }
 
-/* Dashboard: blokken slepen aan de greep */
-.app-shell .dash-block { position: relative; border-radius: 20px; transition: opacity 150ms ease, outline-color 150ms ease; outline: 2px dashed transparent; outline-offset: 6px; }
-.app-shell .dash-block-grip { position: absolute; top: 2px; left: -26px; display: grid; place-items: center; width: 22px; height: 28px; border-radius: 8px; color: #8a8299; cursor: grab; opacity: 0; transition: opacity 150ms ease; z-index: 2; }
-.app-shell .dash-block:hover > .dash-block-grip { opacity: 1; }
-.app-shell .dash-block-grip:hover { background: #ebe9f0; color: #1d1e20; }
-.app-shell .dash-block-grip:active { cursor: grabbing; }
-.app-shell .dash-block.is-dragging { opacity: .45; }
-.app-shell .dash-block.is-over { outline-color: #a78bfa; }
-@media (max-width: 760px) { .app-shell .dash-block-grip { left: auto; right: 0; opacity: .8; } }
-
 /* Ingeklapt menu: nooit horizontaal scrollen */
 .app-shell .sidebar > .side-nav { overflow-x: hidden; }
 .app-shell.is-collapsed .sidebar > .side-nav { scrollbar-width: none; }

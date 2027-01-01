@@ -13,7 +13,11 @@ export function activeCampaignCounts(campaigns: { id: string }[], posts: Campaig
   return { openCampaigns, scheduledEmails, total: openCampaigns + scheduledEmails };
 }
 
-export type Metric = { label: string; value: number | null; previous: number | null };
+export type Metric = {
+  label: string; value: number | null; previous: number | null;
+  /** What the number covers when that is less than the chosen period, e.g. "van de laatste 50 reviews". */
+  note?: string;
+};
 export type SourceBlock = {
   id: string;
   source: string;

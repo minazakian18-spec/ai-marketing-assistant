@@ -63,182 +63,6 @@
     font-size: 16px;
   }
 
-  /* ---------- Dashboard ---------- */
-  #app#app .main-shell .page-body.dv .dash-block-grip {
-    display: none;
-  }
-  #app#app .main-shell .page-layout:has(.page-body.dv) .page-header {
-    margin-bottom: 12px;
-  }
-  #app#app .main-shell .page-layout:has(.page-body.dv) .page-header-actions {
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-  #app#app .dv-period-select {
-    display: block;
-    flex: 1 1 50%;
-    min-width: 0;
-    margin: 0;
-  }
-  #app#app .dv-period-select select {
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    padding: 0 32px 0 14px;
-  }
-  #app#app .dv-grid {
-    gap: 12px;
-  }
-  #app#app .dv-card {
-    padding: 16px;
-  }
-  #app#app .dv-head {
-    margin-bottom: 12px;
-    padding-right: 0;
-  }
-  #app#app .dv-head h3 {
-    font-size: 16px;
-  }
-  #app#app .dv-head h3 a {
-    display: block;
-    margin-block: -13px;
-    padding-block: 13px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #app#app .dv-attn {
-    margin-block: -4px;
-    gap: 0;
-  }
-  #app#app .dv-attn a,
-  #app#app .dv-list a {
-    min-height: 48px;
-    margin: 0;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--app-line);
-    border-radius: 0;
-    font-size: 15px;
-  }
-  #app#app :is(.dv-attn, .dv-list) li:last-child a {
-    border-bottom: 0;
-  }
-  #app#app .dv-attn span {
-    white-space: normal;
-  }
-  #app#app :is(.dv-attn, .dv-list) li {
-    min-width: 0;
-  }
-  #app#app .dv-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #app#app .dv-attn .dv-dot {
-    margin: 0 4px 0 0;
-  }
-  /* Key figures: label with its icon, value below; two next to each other. */
-  #app#app .dv-kpis {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 8px;
-  }
-  #app#app .dv-kpi-label {
-    hyphens: auto;
-  }
-  #app#app .dv-kpi-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
-    gap: 4px 6px;
-    padding: 12px;
-  }
-  #app#app .dv-kpi-link > * {
-    grid-column: 1 / -1;
-  }
-  #app#app .dv-kpi-link > .dv-kpi-label {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: 34px;
-  }
-  #app#app .dv-kpi-link > .dv-kpi-icon {
-    grid-column: 2;
-    grid-row: 1;
-    width: 28px;
-    height: 28px;
-    margin: 0;
-  }
-  #app#app .dv-kpi-foot {
-    min-height: 18px;
-  }
-  #app#app .dv-kpi-note {
-    color: var(--app-muted);
-  }
-  /* Explanations open with a tap and lie over the full width of the card. */
-  #app#app :is(.dv-card, .dv-stats) {
-    position: relative;
-  }
-  #app#app .dv-tip {
-    position: static;
-    margin: -16px;
-    padding: 16px;
-  }
-  #app#app .dv-tip::after {
-    right: 0;
-    left: 0;
-    top: 48px;
-    width: auto;
-    max-width: none;
-    margin: 0 12px;
-    font-size: 14px;
-  }
-  #app#app .dv-stats .dv-tip::after {
-    top: auto;
-    bottom: calc(100% + 4px);
-    margin: 0;
-  }
-  #app#app .dv-tip:focus::after {
-    opacity: 1;
-  }
-  #app#app .dv-stat-label {
-    white-space: normal;
-  }
-  #app#app :is(.dv-area-x, .dv-area-y, .dv-period, .dv-list em, .dv-list time) {
-    font-size: 12px;
-    color: var(--app-muted);
-  }
-  #app#app .dash-custom {
-    padding: 16px;
-  }
-  #app#app .dash-custom-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  #app#app .dash-custom-actions > .button {
-    flex: 1;
-    justify-content: center;
-  }
-  #app#app .dash-custom-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #app#app .dash-custom-list li {
-    flex-wrap: wrap;
-    gap: 0;
-    padding-block: 2px;
-  }
-  #app#app .dash-custom-list li .dash-custom-name {
-    flex: 1 1 120px;
-    font-size: 15px;
-  }
-  #app#app .dash-custom-list li select.dash-custom-size {
-    flex: 1 1 110px;
-    height: 44px;
-  }
-  #app#app .dash-custom-btn.is-icon {
-    width: 44px;
-  }
-  #app#app .dash-custom-chip {
-    min-height: 44px;
-    padding: 0 14px;
-    font-size: 15px;
-  }
-
   /* ---------- Contacten: every contact is a card ---------- */
   #app#app .ct-actions > .button.primary {
     flex-basis: 100%;
@@ -429,19 +253,6 @@
     border-color: transparent;
     background: none;
     box-shadow: none;
-  }
-
-  /* Numbers of the tapped point of a chart. */
-  #app#app .dv-readout {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 12px;
-    margin: 8px 0 0;
-    font-size: 14px;
-  }
-  #app#app .dv-tapped {
-    stroke: var(--app-ink);
-    stroke-width: 1;
   }
 
   /* ---------- Reviews ---------- */
@@ -1611,27 +1422,6 @@
     width: 44px;
   }
 
-  /* ---------- Dashboard aanpassen ---------- */
-  #app#app .dash-custom-list > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
-    align-items: center;
-    gap: 0;
-    padding: 6px 4px 6px 14px;
-  }
-  #app#app .dash-custom-list .dash-custom-name {
-    grid-column: 1 / -1;
-    padding: 6px 0;
-  }
-  #app#app .dash-custom-list .dash-custom-name:has(+ .dash-custom-btn) {
-    grid-column: auto;
-  }
-  #app#app .dash-custom-list .dash-custom-size {
-    width: auto;
-    max-width: 160px;
-    margin: 0;
-  }
-
   #app#app .mx-recents ul {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1760,10 +1550,10 @@
 
   /* ---------- Raakvlak ----------
      A text link on its own line: 44 pixels to tap, without moving the text. */
-  #app#app :is(.ig-workspace-footer > a, .panel h3 + * a, .panel h3 ~ * a, .seo-page-list a, .seo-link-button, [class*="overview_archive"] a, .dv-card-head h3 a, .dash-block h3 > a, .ew-sent-main) {
+  #app#app :is(.ig-workspace-footer > a, .panel h3 + * a, .panel h3 ~ * a, .seo-page-list a, .seo-link-button, [class*="overview_archive"] a, .ew-sent-main) {
     position: relative;
   }
-  #app#app :is(.ig-workspace-footer > a, [class*="overview_archive"] a, .dash-block h3 > a) {
+  #app#app :is(.ig-workspace-footer > a, [class*="overview_archive"] a) {
     display: inline-flex;
     align-items: center;
     min-width: 44px;
@@ -2022,9 +1812,6 @@
   #app#app .theme-picker > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-  #app#app .dv-head {
-    gap: 12px;
-  }
   #app#app .ct-actions > .button.primary {
     order: -1;
   }
@@ -2201,9 +1988,6 @@
     #app#app .ct-actions {
       flex: 1 1 100%;
       order: 0;
-    }
-    #app#app .dv-kpis {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

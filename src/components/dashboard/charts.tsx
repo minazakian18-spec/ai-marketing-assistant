@@ -2,27 +2,12 @@
 // Small, dependency-free SVG charts for the dashboard. Every chart has an
 // accessible text summary (aria-label or a visually hidden table) so the
 // numbers are never only visible as shapes.
-import { useId, useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { MOBILE } from "@/components/mobile/use-mobile";
 
-const PALETTE = ["#6d28d9", "#0ea5e9", "#f59e0b", "#10b981", "#ef4444", "#a78bfa", "#64748b", "#ec4899"];
-export const chartColor = (i: number) => PALETTE[i % PALETTE.length];
-
-function path(values: number[], w: number, h: number, pad = 2) {
-  const max = Math.max(1, ...values);
-  const step = values.length > 1 ? w / (values.length - 1) : 0;
-  return values.map((v, i) => [i * step, h - pad - (v / max) * (h - pad * 2)] as const);
-}
-
-export function Sparkline({ values, tone = "neutral" }: { values: number[]; tone?: "good" | "bad" | "neutral" }) {
-  if (values.length < 2) return null;
-  const pts = path(values, 100, 28);
-  return (
-    <svg className={"dv-spark is-" + tone} viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")} fill="none" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
+// Purple is for actions and Mafix AI (docs/DESIGN-SYSTEM.md), so not in charts.
+const PALETTE = ["#3a3448", "#0284c7", "#d97706", "#059669", "#dc2626", "#64748b"];
+const chartColor = (i: number) => PALETTE[i % PALETTE.length];
 
 /** On a phone a tap on a chart shows the numbers of that point below it. */
 function useTap(count: number) {
@@ -37,14 +22,13 @@ function useTap(count: number) {
 }
 
 /** Area/line chart with a few x labels and y gridlines. */
-export function AreaChart({ series, labels, height = 180, format = (n: number) => String(n), name }: {
+export function AreaChart({ series, labels, height = 150, format = (n: number) => String(n), name }: {
   series: { label: string; values: number[]; color?: string }[];
   labels: string[];
   height?: number;
   format?: (n: number) => string;
   name: string;
 }) {
-  const gid = useId().replace(/:/g, "");
   const w = 600;
   const h = height;
   const all = series.flatMap((s) => s.values);
@@ -60,14 +44,6 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
   return (
     <figure className="dv-area">
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={name} onPointerUp={onPointerUp}>
-        <defs>
-          {series.map((s, i) => (
-            <linearGradient key={i} id={gid + i} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor={s.color || chartColor(i)} stopOpacity=".18" />
-              <stop offset="1" stopColor={s.color || chartColor(i)} stopOpacity="0" />
-            </linearGradient>
-          ))}
-        </defs>
         {ticks.map((t) => (
           <line key={t} x1="0" x2={w} y1={y(t)} y2={y(t)} className="dv-grid" vectorEffect="non-scaling-stroke" />
         ))}
@@ -75,7 +51,7 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
           const pts = s.values.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`);
           return (
             <g key={s.label}>
-              {i === 0 && <polygon points={`0,${y(0)} ${pts.join(" ")} ${x(s.values.length - 1)},${y(0)}`} fill={`url(#${gid + i})`} />}
+              {i === 0 && <polygon points={`0,${y(0)} ${pts.join(" ")} ${x(s.values.length - 1)},${y(0)}`} fill={s.color || chartColor(i)} fillOpacity=".06" />}
               <polyline points={pts.join(" ")} fill="none" stroke={s.color || chartColor(i)} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             </g>
           );
@@ -86,7 +62,7 @@ export function AreaChart({ series, labels, height = 180, format = (n: number) =
         {[...ticks].reverse().map((t) => <span key={t}>{format(t)}</span>)}
       </div>
       <div className="dv-area-x" aria-hidden="true">
-        {labels.map((l, i) => (i % every === 0 || i === labels.length - 1 ? <span key={i} style={{ left: `${(i / (len - 1)) * 100}%` }}>{l}</span> : null))}
+        {labels.map((l, i) => ((i % every === 0 && labels.length - 1 - i > every / 2) || i === labels.length - 1 ? <span key={i} style={{ left: `${(i / (len - 1)) * 100}%` }}>{l}</span> : null))}
       </div>
       {tapped !== null && (
         <p className="dv-readout" role="status">

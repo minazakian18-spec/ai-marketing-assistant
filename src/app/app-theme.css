@@ -2323,7 +2323,6 @@ body:has(.demo-banner) .app-shell .main-shell .page-layout.is-fill {
   min-width: 0;
   margin: 0;
 }
-/* Mafix Agent block: its colour accent lives in dashboard-agent.css. */
 /* Per kanaal: compact cards in one row (stacked on phones). */
 .app-shell .main-shell .dash-channels {
   display: grid;
