@@ -8,7 +8,7 @@ Live (indien gekoppeld): https://mavix.webbo-solutions.nl/ — controleer of dez
 
 ## Stand december 2026 (lees dit eerst)
 Deze sectie gaat voor op oudere secties hieronder.
-- **Content Studio: één route (2 januari 2027, branch `feature/content-studio-route`; nog niet gepusht):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten.
+- **Content Studio: één route (2 januari 2027, branch `feature/content-studio-route`; gepusht naar `main` op 2 januari 2027):** geen migratie, geen nieuwe dependencies, geen nieuwe rechten.
   - **Menu:** drie tabs: Maken, Ideeën (met Notities als tweede lijst) en Mijn content (met onderaan "Samen gemaakt"). Oude adressen blijven werken: `?tab=in-een`, `?tab=campagne`, `?tab=notities`, `?kanaal=`, `?brief=` en `/studio/campagne?doel=`.
   - **Route onder Maken:** wat, stijl, foto en onderwerp, bekijken, klaar. Regels in `src/lib/content-route.ts`, opslag in `src/lib/content-route-store.ts`, schermen in `src/components/studio/route/`, opmaak in `src/app/content-route.css`.
   - **Opslag:** de stappen staan op de campagne (`campaign.route`); elk onderdeel is een gewone post, e-mail of tekst met dat `campaignId`. Alles wordt vanzelf bewaard; `/studio?maak=<id>` opent een concept op dezelfde stap. Iets wat geplaatst of verstuurd is, verandert de route nooit.
