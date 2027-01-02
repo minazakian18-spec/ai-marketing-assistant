@@ -49,7 +49,8 @@ async function draw(s: Story, scale: number) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  const text = s.text.trim();
+  // A price stays on one line: "€ 14,50" never breaks after the euro sign.
+  const text = s.text.trim().replace(/€\s+(?=\d)/g, "€\u00a0");
   if (text) {
     await document.fonts.ready;
     const sans = getComputedStyle(document.body).fontFamily || "sans-serif";

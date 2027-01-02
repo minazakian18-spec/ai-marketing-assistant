@@ -1479,6 +1479,10 @@
   #app#app .mr .mr-row-set input {
     flex: 1.7 1 168px;
   }
+  #app#app .mr .mr-row-set select {
+    flex: 1 0 140px;
+    padding-left: 10px;
+  }
   #app#app .mr .mr-nav .pw-next {
     min-width: 0;
   }

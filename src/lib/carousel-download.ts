@@ -16,7 +16,7 @@ export function isLight(hex: string) {
 const W = 1080;
 
 export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = text.split(/[^\S\u00a0]+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
   for (const w of words) {
