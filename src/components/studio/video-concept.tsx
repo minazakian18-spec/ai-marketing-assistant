@@ -72,7 +72,7 @@ export function VideoConcept({ post }: { post: Post }) {
         <p role="status" className="vc-status">
           {state === "saved" && (
             <>
-              Opgeslagen. <Link href="/studio?tab=alles">Naar Alle content</Link>
+              Opgeslagen. <Link href="/studio?tab=alles">Naar Mijn content</Link>
             </>
           )}
           {state === "error" && "Opslaan is niet gelukt. Probeer het opnieuw."}

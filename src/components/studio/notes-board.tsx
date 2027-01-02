@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { NotebookPen, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
+import { NotebookPen, Pin, PinOff, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { NOTE_LIMIT, sortNotes, type Note } from "@/lib/studio-board";
@@ -101,6 +102,9 @@ export function NotesBoard() {
                   <Trash2 size={14} />
                 </button>
               </div>
+              <Link className="sx-note-make" href={"/studio?" + new URLSearchParams({ brief: [n.title, n.body].filter(Boolean).join(". ").slice(0, 700) })}>
+                <Sparkles size={14} aria-hidden="true" /> Hiermee maken
+              </Link>
             </li>
           ))}
         </ul>

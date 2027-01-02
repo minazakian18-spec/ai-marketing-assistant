@@ -15,7 +15,7 @@ export const appSchermen: Scherm[] = [
   { naam: "studio-maken", pad: "/studio/maken" },
   { naam: "studio-maken-story", pad: "/studio/maken?type=Story" },
   { naam: "studio-tekst", pad: "/studio/tekst" },
-  { naam: "studio-campagne", pad: "/studio/campagne" },
+  { naam: "studio-email", pad: "/studio?kanaal=email&brief=Kerstmenu" },
   { naam: "social", pad: "/social" },
   { naam: "email", pad: "/email" },
   { naam: "email-maken", pad: "/email?tab=assist" },
@@ -47,7 +47,7 @@ export const appSchermen: Scherm[] = [
   { naam: "beheer", pad: "/beheer" },
 ];
 /** Oude adressen die alleen doorsturen. */
-export const doorsturen: [string, string][] = [["/media", "/studio"], ["/bedrijfsprofiel", "/brand-hub"], ["/ads/ideeen", "/dashboard"], ["/studio/nieuw", "/studio"]];
+export const doorsturen: [string, string][] = [["/media", "/studio"], ["/bedrijfsprofiel", "/brand-hub"], ["/ads/ideeen", "/dashboard"], ["/studio/nieuw", "/studio"], ["/studio/campagne?doel=Kerstmenu", "/studio"]];
 export const losseSchermen: Scherm[] = [
   { naam: "inloggen", pad: "/login" },
   { naam: "registreren", pad: "/register" },

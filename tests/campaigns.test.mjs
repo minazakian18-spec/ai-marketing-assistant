@@ -173,3 +173,15 @@ test("generate route: members, signed-out users and invalid input are refused wi
   assert.equal((await bad.post({ goal: "Promoot iets moois", channels: ["reel"] })).status, 400);
   assert.equal(member.calls.length + anon.calls.length + bad.calls.length, 0);
 });
+
+test("generate route: the chosen example only gives a direction; an unknown style is refused before the AI", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const env = routeSetup();
+  assert.equal((await env.post({ goal: "Promoot het weekendmenu", channels: ["instagram"], style: "x" })).status, 400);
+  assert.equal(env.calls.length, 0);
+  assert.equal((await env.post({ goal: "Promoot het weekendmenu", channels: ["instagram"] })).status, 200);
+  assert.equal((await env.post({ goal: "Promoot het weekendmenu", channels: ["instagram"], style: "persoonlijk" })).status, 200);
+  const [without, withStyle] = env.calls.map((x) => JSON.stringify(x));
+  assert.ok(withStyle.length > without.length, "the direction is added");
+  assert.equal(env.calls.length, 2, "one AI call each");
+});

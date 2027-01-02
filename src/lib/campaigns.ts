@@ -1,6 +1,7 @@
 import type { Post, Workspace } from "./types";
 import { defaultEmail, type EmailCampaign } from "./email-model.ts";
 import { COPY_LABEL, type MarketingCopy } from "./studio.ts";
+import { routeValid, type RouteState } from "./content-route.ts";
 
 // Multi-channel campaigns in Content Studio.
 //
@@ -26,6 +27,8 @@ export type Campaign = {
   /** Suggested publishing moments (local "YYYY-MM-DDTHH:mm"); a suggestion, not a schedule. */
   schedule?: { channel: CampaignChannel; date: string }[];
   source: "studio" | "agent";
+  /** The steps of the route in Content Studio (src/lib/content-route.ts); absent for older campaigns. */
+  route?: RouteState;
   createdAt: string;
   updatedAt: string;
 };
@@ -94,6 +97,7 @@ export function campaignValid(c: unknown): c is Campaign {
     (v.visualBrief === undefined || str(v.visualBrief, 2000)) &&
     (v.ctas === undefined || (Array.isArray(v.ctas) && v.ctas.length <= 10 && v.ctas.every((x) => str(x, 200)))) &&
     (v.schedule === undefined || (Array.isArray(v.schedule) && v.schedule.length <= 20 && v.schedule.every((s) => s && CAMPAIGN_CHANNEL_IDS.includes(s.channel) && str(s.date, 30)))) &&
+    (v.route === undefined || routeValid(v.route)) &&
     ["studio", "agent"].includes(v.source) &&
     str(v.createdAt, 40) &&
     str(v.updatedAt, 40)

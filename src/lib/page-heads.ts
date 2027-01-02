@@ -6,7 +6,7 @@ export const PAGE_HEADS: Record<string, { title: string; subtitle?: string; shap
   "/dashboard": { title: "Dashboard", shape: "dashboard", action: true },
   "/inbox": { title: "Inbox", shape: "gesprekken" },
   "/contacten": { title: "Contacten", subtitle: "Je klanten en e-mailcontacten, in groepen voor gerichte campagnes.", shape: "tabel" },
-  "/studio": { title: "Content Studio", subtitle: "Maak, bewaar en plan al je content.", shape: "blokken", tabs: true },
+  "/studio": { title: "Content Studio", subtitle: "Maak in één keer je posts, stories en e-mail.", shape: "blokken", tabs: true },
   "/social": { title: "Social media", subtitle: "Resultaten van je social kanalen.", shape: "blokken", action: true },
   "/email": { title: "E-mailmarketing", subtitle: "Maak, plan en automatiseer je e-mailcampagnes.", shape: "blokken", tabs: true, action: true },
   "/calendar": { title: "Contentkalender", subtitle: "Plan, verplaats en keur al je content op één plek.", shape: "kalender", action: true },

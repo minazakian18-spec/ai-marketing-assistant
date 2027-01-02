@@ -12,7 +12,7 @@ import { brandGaps, duplicateDraft, isDraft, removeDrafts, renameDraft, studioCo
 import { CONTENT_KINDS, CONTENT_STATUSES, DATE_RANGES, inRange, type ContentKind, type ContentStatus, type DateRange } from "@/lib/studio-board";
 import { usePanel } from "@/components/mobile/use-panel";
 
-// Content Studio → Alle content: everything made in Mafix in one list
+// Content Studio → Mijn content: everything made in Mafix in one list
 // (Instagram posts and stories, Facebook posts, e-mails, extra texts), read
 // from the records the calendar, Social and E-mail use. Filter on type,
 // status and date; drafts can be renamed, copied and removed here.
@@ -52,6 +52,11 @@ export function AllContent() {
   const shown = filtered.slice(0, limit);
   const filtering = kind !== "all" || status !== "all" || range !== "all" || !!q;
   const campaignTitle = (id?: string) => (id ? (data.campaigns || []).find((c) => c.id === id)?.title : undefined);
+  // A draft that is still on its way through the steps opens there, with its photo and the other parts.
+  const hrefOf = (i: (typeof items)[number]) => {
+    const c = i.campaignId ? (data.campaigns || []).find((x) => x.id === i.campaignId) : undefined;
+    return c?.route && !c.route.done && i.status === "draft" && Object.values(c.route.items).includes(i.id) ? "/studio?maak=" + c.id : i.href;
+  };
   const reset = () => (setKind("all"), setStatus("all"), setRange("all"), setQuery(""), setLimit(PAGE));
 
   return (
@@ -65,7 +70,7 @@ export function AllContent() {
       <section className="st2-panel sx-list" aria-labelledby="sx-all">
         <div className="st2-panel-head">
           <h2 id="sx-all">
-            Alle content <span className="sx-total">{items.length}</span>
+            Mijn content <span className="sx-total">{items.length}</span>
           </h2>
         </div>
         <div className="sx-toolbar" role="search">
@@ -123,9 +128,9 @@ export function AllContent() {
         {!items.length ? (
           <div className="st2-empty">
             <FileText size={22} aria-hidden="true" />
-            <p>Je hebt nog geen content gemaakt. Begin met een idee, een campagne of kies hierboven wat je wilt maken.</p>
-            <Link href="/studio?tab=ideeen" className="button secondary">
-              Naar je ideeën
+            <p>Je hebt nog geen content gemaakt.</p>
+            <Link href="/studio" className="button primary">
+              Maak je eerste content
             </Link>
           </div>
         ) : !filtered.length ? (
@@ -158,7 +163,7 @@ export function AllContent() {
                   ) : (
                     <span className="st2-check" aria-hidden="true" />
                   )}
-                  <Link href={i.href} className="st2-item">
+                  <Link href={hrefOf(i)} className="st2-item">
                     <span className={"st2-thumb is-" + i.kind} title={camp ? "Campagne: " + camp : undefined}>
                       {i.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -175,12 +180,12 @@ export function AllContent() {
                       <span className={"st2-status is-" + i.status}>{i.statusLabel}</span>
                       <small>
                         {KIND_LABEL[i.kind]}
-                        {camp ? " · uit campagne" : ""} · {i.date && (i.status === "scheduled" || i.status === "published") ? planned(i.date) : i.date ? "voorgesteld " + planned(i.date) : "bewerkt " + when(i.updatedAt)}
+                        {camp ? " · " + camp : ""} · {i.date && (i.status === "scheduled" || i.status === "published") ? planned(i.date) : i.date ? "voorgesteld " + planned(i.date) : "bewerkt " + when(i.updatedAt)}
                       </small>
                     </span>
                   </Link>
                   <DraftMenu
-                    href={i.href}
+                    href={hrefOf(i)}
                     title={i.title}
                     canDelete={draft}
                     onRename={() => setRename({ key: k, name: i.title })}

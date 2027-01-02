@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Lightbulb, Loader2, Megaphone, Pencil, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { CalendarDays, Lightbulb, Loader2, Pencil, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { ConfirmDialog } from "@/components/account/confirm-dialog";
 import { generateContentIdeas } from "@/lib/api-client";
@@ -11,9 +11,8 @@ import { IDEA_LIMIT, ideaMoments, type Idea, type IdeaChannel } from "@/lib/stud
 import { KIND_ICON } from "./all-content";
 
 // Content Studio → Ideeën: the customer's own ideas and ideas Mafix suggests
-// from the Brand Hub, the season and upcoming holidays. From an idea one
-// click opens the content editor (or the campaign builder) with the idea
-// filled in; nothing is published from here.
+// from the Brand Hub, the season and upcoming holidays. One click takes an
+// idea into the route under Maken; nothing is published from here.
 
 type Filter = "open" | "own" | "mafix" | "used";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -81,13 +80,12 @@ export function IdeasBoard() {
     if (ok) setForm(null);
   }
 
-  // One click: mark the idea as used and open the editor with the idea filled in.
-  async function use(idea: Idea, to: "content" | "campaign") {
-    const brief = [idea.title, idea.note].filter(Boolean).join(". ").slice(0, 1000);
+  // One click: mark the idea as used and start the route with the idea filled in.
+  async function use(idea: Idea) {
+    const brief = [idea.title, idea.note].filter(Boolean).join(". ").slice(0, 700);
     const now = new Date().toISOString();
     await save({ ...data, ideas: ideas.map((i) => (i.id === idea.id ? { ...i, usedAt: i.usedAt || now, updatedAt: now } : i)) });
-    if (to === "campaign") router.push("/studio/campagne?doel=" + encodeURIComponent(brief));
-    else router.push("/studio?" + new URLSearchParams({ kanaal: idea.channel || "instagram", brief }));
+    router.push("/studio?" + new URLSearchParams({ ...(idea.channel ? { kanaal: idea.channel } : {}), brief }));
   }
 
   return (
@@ -216,11 +214,8 @@ export function IdeasBoard() {
                   </span>
                 )}
                 <div className="sx-idea-actions">
-                  <button type="button" className="button primary" onClick={() => void use(i, "content")}>
-                    <Sparkles size={14} /> Content maken
-                  </button>
-                  <button type="button" className="button secondary" onClick={() => void use(i, "campaign")} title="Maak er een campagne van">
-                    <Megaphone size={14} /> Campagne
+                  <button type="button" className="button primary" onClick={() => void use(i)}>
+                    <Sparkles size={14} /> Hiermee maken
                   </button>
                 </div>
               </li>

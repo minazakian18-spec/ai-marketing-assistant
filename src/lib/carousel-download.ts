@@ -15,7 +15,7 @@ export function isLight(hex: string) {
 
 const W = 1080;
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
@@ -30,7 +30,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   return lines;
 }
 
-async function loadImage(src: string) {
+export async function loadImage(src: string) {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.src = src;

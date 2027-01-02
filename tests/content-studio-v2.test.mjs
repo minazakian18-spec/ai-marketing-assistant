@@ -33,28 +33,16 @@ test("Social media has no create button, editor or create tab left", () => {
   for (const f of ["src/lib/studio.ts", "src/lib/calendar-data.ts", "src/lib/dashboard-data.ts", "src/components/library/drafts.tsx"]) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /\/social\?(tab=assist|post=)/, f);
 });
 
-test("Content Studio tabs in working order; old ?tab=campagne still works", () => {
-  assert.deepEqual(qc.STUDIO_TABS.map((t) => t.label), ["Snel maken", "Alles in één keer", "Ideeën", "Alle content", "Notities"]);
-  assert.equal(qc.studioTab(null), "maken");
-  assert.equal(qc.studioTab("campagne"), "in-een");
-  assert.equal(qc.studioTab("alles"), "alles");
-  assert.equal(qc.studioTab("video"), "maken", "Video Studio is its own page");
+test("Content Studio has three tabs; every old ?tab= still leads somewhere sensible", () => {
+  assert.deepEqual(qc.STUDIO_TABS.map((t) => t.label), ["Maken", "Ideeën", "Mijn content"]);
+  for (const [raw, tab] of [[null, "maken"], ["in-een", "maken"], ["campagne", "maken"], ["video", "maken"], ["ideeen", "ideeen"], ["notities", "notities"], ["alles", "alles"]]) assert.equal(qc.studioTab(raw), tab, String(raw));
 });
 
-test("Snel maken: platform first, then type; each choice opens the right editor", () => {
-  assert.deepEqual(qc.QUICK_PLATFORMS.filter((p) => p.id !== "copy").map((p) => [p.label, p.types.map((t) => t.label)]), [
-    ["Instagram", ["Post", "Story"]],
-    ["Facebook", ["Post", "Story"]],
-    ["E-mail", ["Nieuwsbrief"]],
-  ]);
-  const o = { brief: "Nieuw menu", start: "ai" };
-  assert.equal(qc.quickCreateHref("instagram", "post", o), "/studio/maken?brief=Nieuw+menu&start=ai&type=Post");
-  assert.equal(qc.quickCreateHref("instagram", "story", o), "/studio/maken?brief=Nieuw+menu&start=ai&type=Story");
-  assert.equal(qc.quickCreateHref("facebook", "story", o), "/studio/maken?brief=Nieuw+menu&start=ai&type=Story&platform=facebook");
-  assert.equal(qc.quickCreateHref("email", "newsletter", o), "/email?tab=assist&brief=Nieuw+menu&start=ai");
-  assert.equal(qc.quickCreateHref("copy", "text", { ...o, kind: "flyer" }), "/studio/tekst?brief=Nieuw+menu&start=ai&kind=flyer");
-  assert.deepEqual(qc.quickPreset("story"), { platform: "instagram", type: "story" });
-  assert.equal(qc.quickPreset("onbekend"), null);
+test("a link starts the route with the right parts ticked", () => {
+  assert.deepEqual(qc.presetParts("in-een", null), ["instagram", "instagram_story", "facebook", "facebook_story", "email"]);
+  assert.deepEqual(qc.presetParts("campagne", null), qc.presetParts("in-een", null));
+  for (const [kanaal, part] of [["instagram", "instagram"], ["story", "instagram_story"], ["facebook", "facebook"], ["facebook-story", "facebook_story"], ["email", "email"], ["copy", "copy"]]) assert.deepEqual(qc.presetParts(null, kanaal), [part]);
+  for (const k of [null, "onbekend", "constructor"]) assert.deepEqual(qc.presetParts(null, k), []);
 });
 
 test("Alles in één keer: stories for Instagram and Facebook become story drafts per platform", () => {

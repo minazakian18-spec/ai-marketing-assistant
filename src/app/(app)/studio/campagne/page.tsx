@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { Check, Copy, ExternalLink, History, Loader2, RefreshCw } from "lucide-react";
+import { redirect, useSearchParams } from "next/navigation";
+import { Check, Copy, ExternalLink, History, Loader2, Pencil, RefreshCw } from "lucide-react";
 import { TwoPane } from "@/components/mobile/two-pane";
 import { useWorkspace } from "@/components/workspace-provider";
 import { generateCampaignDraft } from "@/lib/api-client";
@@ -11,17 +11,20 @@ import { postKind } from "@/lib/studio-board";
 import type { Post, Workspace } from "@/lib/types";
 import type { EmailCampaign } from "@/lib/email-model";
 import type { MarketingCopy } from "@/lib/studio";
-import { CampaignBuilder, CAMPAIGN_PARTS } from "@/components/studio/campaign-builder";
-import { EmailPreview, FacebookPreview, InstagramPreview } from "@/components/studio/previews";
+import { PARTS, PartPreview } from "@/components/studio/route/parts";
+import { photoFor, styleFor } from "@/lib/content-route";
 import { PageLayout } from "@/components/page-layout";
 import "../../../studio.css";
+import "../../../post-wizard.css";
+import "../../../content-route.css";
 
-// Multi-channel campaigns in Content Studio: one goal -> coherent drafts for
-// Instagram, e-mail and marketing copy, saved as drafts in the modules that
-// own them (linked by campaignId). Approving happens here; scheduling and
-// sending stay in Social / E-mail, where their checks already live.
+// Everything that was made together, from the route in Content Studio or by
+// Mafix Agent: posts, stories, an e-mail and a text, each in the module that
+// owns it (linked by campaignId). Scheduling and sending stay in Social and
+// E-mail, where their checks already live.
 
-const CHANNEL = CAMPAIGN_PARTS;
+const CHANNEL = PARTS;
+const BACK = { href: "/studio?tab=alles", label: "Mijn content" };
 const STATUS_LABEL: Record<string, string> = {
   draft: "Concept",
   approved: "Goedgekeurd",
@@ -64,13 +67,13 @@ function CampaignView({ id }: { id: string }) {
   }, [data, campaign]);
   if (!ready)
     return (
-      <PageLayout title="Campagne" back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
+      <PageLayout title="Campagne" back={BACK} className="st2 cp">
         <p role="status">Campagne laden…</p>
       </PageLayout>
     );
   if (!campaign)
     return (
-      <PageLayout title="Campagne niet gevonden" back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
+      <PageLayout title="Campagne niet gevonden" back={BACK} className="st2 cp">
         <p>Deze campagne bestaat niet (meer).</p>
       </PageLayout>
     );
@@ -141,7 +144,7 @@ function CampaignView({ id }: { id: string }) {
   const href = (i: Item) => (i.kind === "instagram" ? "/studio/maken?post=" + i.record.id : i.kind === "email" ? "/email?tab=assist&campaign=" + i.record.id : "/studio/tekst?id=" + i.record.id);
 
   return (
-    <PageLayout title={campaign.title} subtitle={campaign.goal} back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2 cp">
+    <PageLayout title={campaign.title} subtitle={campaign.goal.split("\n")[0]} back={BACK} className="st2 cp" actions={campaign.route && sum.done < sum.total ? <Link href={"/studio?maak=" + campaign.id} className="button primary"><Pencil size={15} aria-hidden="true" /> Aanpassen</Link> : undefined}>
       <p className="cp-summary">
         {sum.total} {sum.total === 1 ? "onderdeel" : "onderdelen"} · {sum.drafts} concept · {sum.approved} goedgekeurd · {sum.scheduled} ingepland
         {campaign.source === "agent" && " · gemaakt met Mafix Agent"}
@@ -155,7 +158,7 @@ function CampaignView({ id }: { id: string }) {
         <section className="st2-panel cp-brief-box">
           <h2 className="st2-section-title">Fotobriefing</h2>
           <p>{campaign.visualBrief}</p>
-          <small className="cp-muted">Mafix maakt geen afbeeldingen. Kies of maak een foto die hierbij past en voeg hem toe bij het inplannen.</small>
+          <small className="cp-muted">Kies of maak een foto die hierbij past en voeg hem toe bij het inplannen.</small>
         </section>
       )}
       <div className="cp-items">
@@ -163,7 +166,9 @@ function CampaignView({ id }: { id: string }) {
           const part = partOf(i);
           const Icon = CHANNEL[part].icon;
           const status = i.record.status as string;
-          const editable = status === "draft" || status === "approved" || status === "ready";
+          // The text of a story is part of its picture: it changes in the steps, where the picture is made again.
+          const drawn = !!campaign.route && (part === "instagram_story" || part === "facebook_story");
+          const editable = !drawn && (status === "draft" || status === "approved" || status === "ready");
           const versions = i.record.history || [];
           const isEditing = editing === i.record.id;
           return (
@@ -186,16 +191,19 @@ function CampaignView({ id }: { id: string }) {
               {i.kind === "instagram" ? (
                 <TwoPane first="Tekst">
                   {isEditing ? <textarea rows={8} value={text[i.record.id] ?? i.record.caption} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Caption" /> : <p className="cp-text">{i.record.caption}</p>}
-                  {part === "facebook" ? (
-                    <FacebookPreview name={data.profile.name} text={text[i.record.id] ?? i.record.caption} brief={i.record.visualBrief} />
-                  ) : (
-                    <InstagramPreview name={data.profile.name} caption={text[i.record.id] ?? i.record.caption} hashtags={i.record.hashtags} brief={i.record.visualBrief} />
-                  )}
+                  <PartPreview
+                    part={part}
+                    profile={data.profile}
+                    photo={i.record.media?.[0] || ""}
+                    style={campaign.route ? styleFor(campaign.route, part) : "sfeer"}
+                    ready={drawn && !!i.record.media?.[0] && i.record.media[0] !== photoFor(campaign.route!, part)}
+                    texts={{ [part]: { text: i.record.caption, caption: text[i.record.id] ?? i.record.caption, hashtags: i.record.hashtags } }}
+                  />
                 </TwoPane>
               ) : i.kind === "email" ? (
                 <TwoPane first="Tekst">
                   {isEditing ? <textarea rows={8} value={text[i.record.id] ?? i.record.body} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Inhoud" /> : <p className="cp-text">{i.record.body}</p>}
-                  <EmailPreview sender={i.record.sender} subject={i.record.subject} preview={i.record.preview} body={text[i.record.id] ?? i.record.body} cta={i.record.cta} />
+                  <PartPreview part="email" profile={data.profile} photo={i.record.hero} style="sfeer" texts={{ email: { subject: i.record.subject, preview: i.record.preview, body: text[i.record.id] ?? i.record.body, cta: i.record.cta } }} />
                 </TwoPane>
               ) : isEditing ? (
                 <textarea rows={6} value={text[i.record.id] ?? i.record.body} onChange={(e) => setText({ ...text, [i.record.id]: e.target.value })} aria-label="Tekst" />
@@ -292,11 +300,9 @@ function CampaignPage() {
   const search = useSearchParams();
   const id = search.get("id");
   if (id) return <CampaignView id={id} />;
-  return (
-    <PageLayout title="Alles in één keer" subtitle="Eén onderwerp: Instagram- en Facebook-post en -story en een nieuwsbrief. Jij controleert alles." back={{ href: "/studio?tab=in-een", label: "Alles in één keer" }} className="st2">
-      <CampaignBuilder initialGoal={search.get("doel")?.slice(0, 700) || ""} />
-    </PageLayout>
-  );
+  // Without an id this was the old "Alles in één keer": now the route under Maken.
+  const goal = search.get("doel")?.slice(0, 700);
+  redirect("/studio?tab=in-een" + (goal ? "&brief=" + encodeURIComponent(goal) : ""));
 }
 
 export default function Page() {

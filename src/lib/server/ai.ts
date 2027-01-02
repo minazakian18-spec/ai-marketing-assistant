@@ -3,6 +3,7 @@ import { HttpError } from "./access";
 import { aiText, aiJson, aiConfigured, type AiMessage, type AiTier } from "./openai";
 import { buildBrandContext } from "../ai/brand-context";
 import { goalOf, memoryOf } from "../content-memory";
+import type { RouteStyle } from "../content-route";
 import type { Profile } from "../types";
 import { capabilities, type Channel } from "../inbox/core";
 import type { ResearchReport } from "../research/types";
@@ -271,10 +272,16 @@ export type CampaignDraft = {
 
 const cut = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-/** Drafts a coherent campaign for the requested channels. Nothing is saved here. */
 /** What the AI writes per campaign: one story text serves both the Instagram and the Facebook story. */
 export type CampaignAiChannel = "instagram" | "facebook" | "story" | "email" | "copy";
-export async function generateCampaign(goal: string, channels: CampaignAiChannel[], profile: Record<string, unknown>, today: string): Promise<CampaignDraft> {
+/** The example the owner pointed at in Content Studio: a direction for every item, never a source of facts. */
+const CAMPAIGN_STYLE: Record<RouteStyle, string> = {
+  sfeer: "Atmosphere: the photo does the work. Few words, sensory and calm; first line of at most 6 words; Instagram at most 40 words; story text 2 to 5 words; no exclamation marks; the e-mail opens with a short scene and stays under 110 words.",
+  aanbieding: "Offer: say in the first line what the customer gets. Put price, discount and end date up front when the owner gave them (otherwise leave them out or use a placeholder); short clear sentences; one direct call to action; story text names the offer; the e-mail subject names the offer.",
+  persoonlijk: "Personal: written by a person at the business in the we or I form, warm and spoken, about the people or the work behind it; no sales talk; end with a question or an invitation; the e-mail reads like a short letter. Never invent names or personal stories.",
+};
+/** Drafts a coherent campaign for the requested channels. Nothing is saved here. */
+export async function generateCampaign(goal: string, channels: CampaignAiChannel[], profile: Record<string, unknown>, today: string, style?: RouteStyle): Promise<CampaignDraft> {
   const raw = await aiJson<CampaignDraft>(
     SYSTEM_CAMPAIGN,
     [
@@ -284,6 +291,7 @@ export async function generateCampaign(goal: string, channels: CampaignAiChannel
           { type: "text", text: "<business_context>\n" + data(businessContext(profile)) + "\n</business_context>" },
           { type: "text", text: "<goal>\n" + data(goal.slice(0, 1000)) + "\n</goal>" },
           { type: "text", text: "<channels>\n" + data(channels) + "\n</channels>\n<today>" + today + "</today>" },
+          ...(style ? [{ type: "text" as const, text: "<style>\n" + CAMPAIGN_STYLE[style] + "\n</style>\nFollow <style> for build-up, length and tone; the brand rules and facts above always win." }] : []),
         ],
       },
     ],

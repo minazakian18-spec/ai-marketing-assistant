@@ -56,12 +56,16 @@ test("vensters zijn donker in het donkere thema", async ({ page, naar }) => {
 
 test("voorbeeld van een story is leesbaar", async ({ page, naar }) => {
   await naar("/studio?tab=in-een");
-  await page.locator("main textarea").first().fill("Kerstmenu met zes gangen");
-  await page.getByRole("button", { name: "Alles in één keer maken" }).click();
-  await expect(page.locator(".cp-story-text").first()).toBeVisible();
-  expect(helder(await stijl(page, ".cp-story-text", "color"))).toBeLessThan(80);
-  expect(helder(await stijl(page, ".cp-story .cp-ig-head strong", "color"))).toBeGreaterThan(200);
-  expect(helder(await stijl(page, ".cp-story-note", "color"))).toBeGreaterThan(200);
+  const verder = page.locator(".mr-nav .pw-next");
+  await verder.click();
+  // De vaste voorbeelden: wit op rood, ook de kleine regel.
+  for (const s of ["b", "strong", "small"]) expect(helder(await stijl(page, ".mr-ex.is-aanbieding .mr-ex-text " + s, "color"))).toBeGreaterThan(200);
+  await page.getByRole("radio", { name: /Sfeer/ }).click();
+  await page.locator(".mr-fields textarea").first().fill("Kerstmenu met zes gangen");
+  await verder.click();
+  // De naam boven de story staat op de foto; de tekst zelf zit in het beeld.
+  await expect(page.locator(".mr-card .pv-story header strong").first()).toBeAttached();
+  expect(helder(await stijl(page, ".mr-card .pv-story header strong", "color"))).toBeGreaterThan(200);
 });
 
 test("carrousel: de kop krijgt de gekozen kleur", async ({ page, naar }) => {

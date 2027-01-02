@@ -78,7 +78,7 @@ export function StoryPreview({ name, platform, text, brief }: { name: string; pl
   );
 }
 
-export function EmailPreview({ sender, subject, preview, body, cta }: { sender: string; subject: string; preview: string; body: string; cta: string }) {
+export function EmailPreview({ sender, subject, preview, body, cta, photo }: { sender: string; subject: string; preview: string; body: string; cta: string; photo?: string }) {
   return (
     <div className="cp-mail" aria-label="Voorbeeld e-mail">
       <div className="cp-mail-env">
@@ -87,6 +87,8 @@ export function EmailPreview({ sender, subject, preview, body, cta }: { sender: 
           <b>{subject || "Onderwerp"}</b> — {preview}
         </span>
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the customer's own photo */}
+      {photo && <img className="cp-mail-photo" src={photo} alt="" />}
       <div className="cp-mail-body">{body}</div>
       {cta && <span className="cp-mail-cta">{cta}</span>}
     </div>

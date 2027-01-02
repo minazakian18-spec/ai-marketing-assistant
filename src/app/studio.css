@@ -1451,6 +1451,22 @@ a.st2-channel:hover,
   color: var(--app-accent);
 }
 
+.sx-note-make {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-top: 1px solid var(--app-line);
+  color: var(--app-accent-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sx-note-make:hover {
+  text-decoration: underline;
+}
+
 /* ---------- Campaign builder ---------- */
 .cpb .cp-brief {
   display: grid;
@@ -1899,5 +1915,46 @@ a.st2-channel:hover,
 @media (max-width: 760px) {
   .vc {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Ideeën | Notities: two lists in one tab. */
+.sx-sub {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin: 16px 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--app-hover, #f1f0f4);
+}
+.sx-sub a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 9px;
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sx-sub a[aria-current="page"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(29, 16, 48, 0.14);
+  color: var(--app-accent-text);
+}
+@media (max-width: 1023px) {
+  .sx-sub {
+    width: auto;
+    margin-block: 12px;
+  }
+  .sx-sub a {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
   }
 }

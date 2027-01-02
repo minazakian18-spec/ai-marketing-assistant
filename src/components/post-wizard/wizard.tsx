@@ -295,7 +295,7 @@ export function PostWizard({ postId }: { postId?: string | null }) {
         {done === "publish" && savedPost && <PublishButton post={savedPost} capability={capability} />}
         <div className="pw-done-links">
           <Link href="/studio?tab=alles" className="pw-back">
-            Naar Alle content
+            Naar Mijn content
           </Link>
           <button
             type="button"

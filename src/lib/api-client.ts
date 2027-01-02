@@ -1,6 +1,7 @@
 import { ruleIdeas } from "./studio-board";
 import { emailTopicIdeas, emailTypeById, type EmailTypeId, type TopicIdea } from "./email-wizard";
 import { isBrowserDemo } from "./demo";
+import type { RouteStyle } from "./content-route";
 import type { GenerationRequest } from "./providers/contracts";
 import type { EmailRequest } from "./providers/email-mock";
 import type { Post } from "./types";
@@ -72,30 +73,29 @@ export type CampaignDraft = {
 
 /** A multi-channel campaign draft (nothing is saved). In test mode: a labelled example, no AI. */
 export type CampaignAiChannel = "instagram" | "facebook" | "story" | "email" | "copy";
-export async function generateCampaignDraft(goal: string, channels: CampaignAiChannel[], businessName = ""): Promise<{ draft: CampaignDraft; example: boolean }> {
+export async function generateCampaignDraft(goal: string, channels: CampaignAiChannel[], businessName = "", style?: RouteStyle): Promise<{ draft: CampaignDraft; example: boolean }> {
   if (isBrowserDemo()) {
-    const who = businessName || "[bedrijfsnaam]";
+    const who = businessName || "onze zaak";
     const has = (c: string) => channels.includes(c as "instagram");
+    const what = goal.split("\n")[0].trim().replace(/[.!]+$/, "");
+    const open = { sfeer: what + ".", aanbieding: "Nu bij " + who + ": " + what + ".", persoonlijk: "Hier zijn we trots op: " + what + "." }[style || "sfeer"];
+    const end = { sfeer: "Kom langs en proef de sfeer.", aanbieding: "Wees er op tijd bij en kom langs.", persoonlijk: "Kom je het zelf bekijken? We maken graag een praatje." }[style || "sfeer"];
     return {
       example: true,
       draft: {
-        title: goal.slice(0, 60),
-        instagram: has("instagram") ? { caption: `${goal}\n\nKom langs bij ${who} en ontdek het zelf. [voeg een concreet detail toe]\n\nReserveer via de link in onze bio.`, hashtags: "#lokaal #nieuw #genieten", visual_brief: "Een close-up van het product in natuurlijk licht, met de zaak op de achtergrond." } : null,
-        facebook: has("facebook") ? { caption: `${goal}
-
-Bij ${who} [vertel wat het bijzonder maakt en voor wie het is]. Kom gerust langs of stuur ons een bericht als je vragen hebt.
-
-[voeg een link of adres toe]` } : null,
-        story: has("story") ? { text: "[korte tekst op de foto]", visual_brief: "Een staande foto (9:16) van het product of de zaak, met ruimte bovenin voor tekst." } : null,
-        email: has("email") ? { subject: goal.slice(0, 55), preview: `Nieuw bij ${who}`, body: `Beste [voornaam],\n\n${goal}\n\n[voeg details toe: wat, wanneer en waarom het de moeite waard is]\n\nWe zien je graag!\n\nGroet,\n${who}`, cta: "Reserveer nu" } : null,
-        copy: has("copy") ? { title: goal.slice(0, 60), body: `${goal}. Bij ${who} [beschrijf wat het bijzonder maakt]. Kom langs of reserveer online.` } : null,
-        ctas: ["Reserveer nu", "Bekijk het menu"],
+        title: what.slice(0, 60),
+        instagram: has("instagram") ? { caption: `${open}\n\n${end}`, hashtags: "#lokaal #nieuw #genieten", visual_brief: "Een close-up van het product in natuurlijk licht, met de zaak op de achtergrond." } : null,
+        facebook: has("facebook") ? { caption: `${open}\n\nBij ${who} ben je altijd welkom. ${end} Heb je een vraag? Stuur ons gerust een bericht.` } : null,
+        story: has("story") ? { text: what.split(" ").slice(0, 8).join(" "), visual_brief: "Een staande foto (9:16) van het product of de zaak, met ruimte onderin voor tekst." } : null,
+        email: has("email") ? { subject: what.slice(0, 55), preview: `Nieuws van ${who}`, body: `Hallo [voornaam],\n\n${open}\n\n${end}\n\nTot snel,\n${who}`, cta: "Bekijk het" } : null,
+        copy: has("copy") ? { title: what.slice(0, 60), body: `${open} ${end}` } : null,
+        ctas: ["Reserveer nu", "Kom langs"],
         schedule: channels.map((c, i) => ({ channel: c, day_offset: i * 2 + 1, time: c === "email" ? "09:30" : "17:00" })),
         missing_facts: ["Testmodus: dit is een voorbeeld zonder AI. Met een echt account schrijft Mafix op basis van je Brand Hub."],
       },
     };
   }
-  const { draft } = await postJson<{ draft: CampaignDraft }>("/api/generate/campaign", { goal, channels });
+  const { draft } = await postJson<{ draft: CampaignDraft }>("/api/generate/campaign", { goal, channels, style });
   return { draft, example: false };
 }
 
