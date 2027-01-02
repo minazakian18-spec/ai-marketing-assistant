@@ -20,16 +20,25 @@ const TEXT: Record<Kind, Record<RouteStyle, { line: string; price?: string; unti
     sfeer: { line: "Vrijdagavond, samen aan tafel", subject: "De avond begint hier", cta: "Reserveer" },
     aanbieding: { line: "Pizza met drankje", price: "€ 14,50", until: "t/m zondag", subject: "Pizza met drankje voor € 14,50", cta: "Bestel nu" },
     persoonlijk: { line: "Sara bakt elke ochtend vers", subject: "Maak kennis met Sara", cta: "Kom langs" },
+    strak: { line: "Nieuw op de kaart", subject: "Nieuw op de kaart", cta: "Bekijk de kaart" },
+    feestelijk: { line: "Wij bestaan 5 jaar!", subject: "Vier je het met ons mee?", cta: "Ik kom ook" },
+    tip: { line: "Pizza over? Bak hem kort in de pan", subject: "Zo blijft je pizza krokant", cta: "Meer tips" },
   },
   winkel: {
     sfeer: { line: "Rust in huis", subject: "Nieuw: rust in huis", cta: "Bekijk" },
     aanbieding: { line: "Handgemaakte vaas", price: "€ 24,95", until: "zolang de voorraad strekt", subject: "Handgemaakte vaas voor € 24,95", cta: "Bekijk de vaas" },
     persoonlijk: { line: "Jamal zoekt het mooiste voor je uit", subject: "De keuze van Jamal", cta: "Kom langs" },
+    strak: { line: "Vaas van klei", subject: "Nieuw: vaas van klei", cta: "Bekijk" },
+    feestelijk: { line: "Feestweek in de winkel!", subject: "Kom je ook naar de feestweek?", cta: "Ik kom ook" },
+    tip: { line: "Droogbloemen? Zet ze uit de zon", subject: "Zo blijven droogbloemen mooi", cta: "Meer tips" },
   },
   dienst: {
     sfeer: { line: "Even tijd voor jezelf", subject: "Even tijd voor jezelf", cta: "Plan een afspraak" },
     aanbieding: { line: "Kennismaking", price: "€ 35", until: "t/m vrijdag", subject: "Kennismaken voor € 35", cta: "Boek nu" },
     persoonlijk: { line: "Noor luistert eerst goed", subject: "Maak kennis met Noor", cta: "Stel je vraag" },
+    strak: { line: "Nu ook in de avond", subject: "Nu ook in de avond open", cta: "Plan een afspraak" },
+    feestelijk: { line: "Kom naar onze open dag!", subject: "Je bent uitgenodigd", cta: "Ik kom ook" },
+    tip: { line: "Kom vijf minuten eerder, dan begin je rustig", subject: "Zo haal je meer uit je afspraak", cta: "Meer tips" },
   },
 };
 const COLOR: Record<Kind, string> = { horeca: "#b3261e", winkel: "#1f5f5b", dienst: "#3d3a8c" };
@@ -149,7 +158,7 @@ function Person({ kind }: { kind: Kind }) {
   );
 }
 
-function Scene({ kind, style }: { kind: Kind; style: RouteStyle }) {
+function Scene({ kind, style, shape }: { kind: Kind; style: RouteStyle; shape: Shape }) {
   const Product = PRODUCT[kind];
   const id = `vb-${kind}-${style}`;
   if (style === "aanbieding")
@@ -160,6 +169,49 @@ function Scene({ kind, style }: { kind: Kind; style: RouteStyle }) {
         <Product />
       </svg>
     );
+  if (style === "strak")
+    return (
+      <svg viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="711" fill="#eceae6" />
+        <rect y="0" width="400" height="392" fill={{ horeca: "#dfe3e0", winkel: "#e2ddd4", dienst: "#dedfe8" }[kind]} />
+        <g transform="translate(42 28) scale(.79)">
+          <Product />
+        </g>
+      </svg>
+    );
+  if (style === "tip")
+    return (
+      <svg viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="711" fill={{ horeca: "#f4c95d", winkel: "#a9cdb8", dienst: "#b9b3e6" }[kind]} />
+        <path d="M0 520 400 430v281H0Z" fill="#fff" opacity=".35" />
+        <g transform={shape === "email" ? undefined : "translate(20 128) scale(.9)"}>
+          <Product />
+        </g>
+      </svg>
+    );
+  if (style === "feestelijk") {
+    const flags = ["#ffd45e", "#ffffff", "#ff8fa3", "#7fd8be"];
+    return (
+      <svg viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="711" fill={{ horeca: "#8f1f2f", winkel: "#17544f", dienst: "#37338a" }[kind]} />
+        <circle cx="200" cy="340" r="190" fill="#fff" opacity=".12" />
+        <path d="M-10 122Q200 196 410 122" fill="none" stroke="#fff" strokeWidth="3" opacity=".8" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+          const x = 12 + i * 51;
+          const y = 130 + 30 * (1 - ((x + 16 - 200) / 200) ** 2);
+          return <path key={i} d={`M${x} ${y}h34l-17 38Z`} fill={flags[i % 4]} />;
+        })}
+        <g transform="translate(36 62) scale(.82)">
+          <Product />
+        </g>
+        {Array.from({ length: 34 }, (_, i) => {
+          const x = (i * 157 + 23) % 400;
+          const y = 190 + ((i * 97) % 330);
+          return Math.hypot(x - 200, y - 353) < 118 ? null : <rect key={i} x={x} y={y} width="13" height="6" rx="2" fill={flags[i % 4]} transform={`rotate(${i * 47} ${x} ${y})`} />;
+        })}
+      </svg>
+    );
+  }
   const person = style === "persoonlijk";
   return (
     <svg viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -242,14 +294,15 @@ export function StyleExample({ style, kind, shape }: { style: RouteStyle; kind: 
           <i style={{ background: color }} /> <b>{t.subject}</b>
         </span>
         <span className="mr-ex-mailpic">
-          <Scene kind={kind} style={style} />
+          <Scene kind={kind} style={style} shape={shape} />
           {t.price && <em style={{ background: color }}>{t.price}</em>}
         </span>
         <span className="mr-ex-mailtext">
+          {style === "tip" && <span className="mr-ex-tip" style={{ background: color }}>Tip</span>}
           <b>{t.line}</b>
           <i />
           <i />
-          {style !== "sfeer" && <i />}
+          {style !== "sfeer" && style !== "strak" && <i />}
           {style === "persoonlijk" && <i />}
           <u style={{ background: color }}>{t.cta}</u>
         </span>
@@ -257,9 +310,11 @@ export function StyleExample({ style, kind, shape }: { style: RouteStyle; kind: 
     );
   return (
     <span className={"mr-ex is-" + shape + " is-" + style} role="img" aria-label={`Voorbeeld van een ${label}: ${[t.line, t.price, t.until].filter(Boolean).join(", ")}`}>
-      <Scene kind={kind} style={style} />
+      <Scene kind={kind} style={style} shape={shape} />
       {shape === "story" && <span className="mr-ex-bar" />}
       <span className="mr-ex-text" style={style === "aanbieding" ? { background: color } : undefined}>
+        {style === "tip" && <span className="mr-ex-tip" style={{ background: color }}>Tip</span>}
+        {style === "strak" && <i style={{ background: color }} />}
         <b>{t.line}</b>
         {t.price && <strong>{t.price}</strong>}
         {t.until && <small>{t.until}</small>}

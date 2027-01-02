@@ -16,11 +16,15 @@ export const ROUTE_STEPS = ["Wat", "Stijl", "Foto en onderwerp", "Bekijken", "Kl
 export type RouteStep = 1 | 2 | 3 | 4 | 5;
 
 /** The fixed examples a customer can point at. They cost no AI: only the direction goes along with the request. */
-export type RouteStyle = "sfeer" | "aanbieding" | "persoonlijk";
+export const ROUTE_STYLE_IDS = ["sfeer", "aanbieding", "persoonlijk", "strak", "feestelijk", "tip"] as const;
+export type RouteStyle = (typeof ROUTE_STYLE_IDS)[number];
 export const ROUTE_STYLES: { id: RouteStyle; label: string; hint: string }[] = [
   { id: "sfeer", label: "Sfeer", hint: "Grote foto, weinig tekst" },
   { id: "aanbieding", label: "Aanbieding", hint: "Je aanbod valt meteen op" },
   { id: "persoonlijk", label: "Persoonlijk", hint: "De mensen achter je zaak" },
+  { id: "strak", label: "Strak", hint: "Rustig en modern" },
+  { id: "feestelijk", label: "Feestelijk", hint: "Voor een feest of evenement" },
+  { id: "tip", label: "Tip", hint: "Deel iets waar je klant wat aan heeft" },
 ];
 export const isRouteStyle = (v: unknown): v is RouteStyle => ROUTE_STYLES.some((s) => s.id === v);
 
@@ -59,7 +63,7 @@ export function styleFor(r: Pick<RouteState, "style" | "styles" | "goal">, part?
   const own = part && r.styles?.[part];
   if (own) return own;
   if (r.style && r.style !== "verras") return r.style;
-  return r.goal === "promo" || r.goal === "event" ? "aanbieding" : r.goal === "behind" ? "persoonlijk" : "sfeer";
+  return r.goal === "promo" ? "aanbieding" : r.goal === "event" ? "feestelijk" : r.goal === "product" ? "strak" : r.goal === "behind" ? "persoonlijk" : "sfeer";
 }
 export const photoFor = (r: Pick<RouteState, "photo" | "photos">, part: RoutePart) => r.photos?.[part] || r.photo || "";
 

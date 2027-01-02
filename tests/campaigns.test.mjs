@@ -184,4 +184,6 @@ test("generate route: the chosen example only gives a direction; an unknown styl
   const [without, withStyle] = env.calls.map((x) => JSON.stringify(x));
   assert.ok(withStyle.length > without.length, "the direction is added");
   assert.equal(env.calls.length, 2, "one AI call each");
+  for (const style of ["sfeer", "aanbieding", "strak", "feestelijk", "tip"]) assert.equal((await env.post({ goal: "Promoot het weekendmenu", channels: ["instagram"], style })).status, 200, style);
+  assert.equal(new Set(env.calls.map((x) => JSON.stringify(x))).size, 7, "every style gives its own direction");
 });

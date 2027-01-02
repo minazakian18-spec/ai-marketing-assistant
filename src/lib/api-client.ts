@@ -78,8 +78,8 @@ export async function generateCampaignDraft(goal: string, channels: CampaignAiCh
     const who = businessName || "onze zaak";
     const has = (c: string) => channels.includes(c as "instagram");
     const what = goal.split("\n")[0].trim().replace(/[.!]+$/, "");
-    const open = { sfeer: what + ".", aanbieding: "Nu bij " + who + ": " + what + ".", persoonlijk: "Hier zijn we trots op: " + what + "." }[style || "sfeer"];
-    const end = { sfeer: "Kom langs en proef de sfeer.", aanbieding: "Wees er op tijd bij en kom langs.", persoonlijk: "Kom je het zelf bekijken? We maken graag een praatje." }[style || "sfeer"];
+    const open = { sfeer: what + ".", aanbieding: "Nu bij " + who + ": " + what + ".", persoonlijk: "Hier zijn we trots op: " + what + ".", strak: what + ".", feestelijk: "Vier het met ons mee: " + what + "!", tip: "Handig om te weten: " + what + "." }[style || "sfeer"];
+    const end = { sfeer: "Kom langs en proef de sfeer.", aanbieding: "Wees er op tijd bij en kom langs.", persoonlijk: "Kom je het zelf bekijken? We maken graag een praatje.", strak: "Nu bij " + who + ".", feestelijk: "Kom je ook? We zien je graag.", tip: "Nog een vraag? We helpen je graag verder." }[style || "sfeer"];
     return {
       example: true,
       draft: {

@@ -31,6 +31,26 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number, font: (
   }
 }
 
+/** Always the same pieces, so the preview and the placed picture are equal. */
+function confetti(ctx: CanvasRenderingContext2D, accent: string) {
+  const colors = ["#ffd45e", "#ffffff", "#ff8fa3", accent, "#7fd8be"];
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 397 + 83) % W;
+    const y = SAFE_TOP * 0.9 + ((i * 613) % Math.round(H * 0.42));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((i * 47 * Math.PI) / 180);
+    ctx.fillStyle = colors[i % colors.length];
+    if (i % 3) box(ctx, -15, -7, 30, 14, 4);
+    else {
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
 async function draw(s: Story, scale: number) {
   const canvas = document.createElement("canvas");
   canvas.width = W * scale;
@@ -81,6 +101,50 @@ async function draw(s: Story, scale: number) {
       ctx.fill();
       ctx.fillStyle = "#1d1e20";
       lines.forEach((l, i) => ctx.fillText(l, PAD + 56, y + 46 + line * i + px * 0.95));
+    } else if (s.style === "strak") {
+      // A white area over the full width, a short line in the brand colour, tight letters.
+      const { px, lines } = fit(ctx, text, W - PAD * 2, (n) => `700 ${n}px ${sans}`, 92, 4);
+      const line = px * 1.14;
+      const y = H - SAFE_BOTTOM - lines.length * line - 118;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, y, W, H - y);
+      ctx.fillStyle = s.accent;
+      ctx.fillRect(PAD, y + 62, 96, 10);
+      ctx.fillStyle = "#1d1e20";
+      lines.forEach((l, i) => ctx.fillText(l, PAD, y + 112 + line * i + px * 0.9));
+    } else if (s.style === "feestelijk") {
+      const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
+      g.addColorStop(0, "rgba(29,16,48,0)");
+      g.addColorStop(0.6, "rgba(29,16,48,0.72)");
+      g.addColorStop(1, "rgba(29,16,48,0.9)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, H * 0.4, W, H * 0.6);
+      confetti(ctx, s.accent);
+      const { px, lines } = fit(ctx, text, W - PAD * 2, (n) => `800 ${n}px ${sans}`, 120, 4);
+      const line = px * 1.1;
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      const y = H - SAFE_BOTTOM - lines.length * line;
+      lines.forEach((l, i) => ctx.fillText(l, W / 2, y + line * i + px * 0.9));
+      ctx.textAlign = "left";
+    } else if (s.style === "tip") {
+      // A card at the top, so the photo below shows what it is about.
+      const top = SAFE_TOP + 30;
+      const inner = W - PAD * 2 - 120;
+      const { px, lines } = fit(ctx, text, inner, (n) => `700 ${n}px ${sans}`, 82, 5);
+      const line = px * 1.2;
+      ctx.fillStyle = "#ffffff";
+      box(ctx, PAD, top, W - PAD * 2, lines.length * line + 190, 44);
+      ctx.fillStyle = s.accent;
+      box(ctx, PAD + 60, top + 52, 150, 74, 37);
+      ctx.fillStyle = isLight(s.accent) ? "#1d1e20" : "#ffffff";
+      ctx.font = `800 42px ${sans}`;
+      ctx.textAlign = "center";
+      ctx.fillText("Tip", PAD + 135, top + 104);
+      ctx.textAlign = "left";
+      ctx.font = `700 ${px}px ${sans}`;
+      ctx.fillStyle = "#1d1e20";
+      lines.forEach((l, i) => ctx.fillText(l, PAD + 60, top + 142 + line * i + px * 0.95));
     } else {
       const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
       g.addColorStop(0, "rgba(12,6,20,0)");

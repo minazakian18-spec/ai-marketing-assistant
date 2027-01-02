@@ -334,12 +334,14 @@
 }
 .mr-styles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 270px));
+  justify-content: center;
   gap: 16px;
 }
 .mr-style {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2px;
   padding: 10px 10px 14px;
@@ -368,6 +370,7 @@
 }
 .mr-style-pic {
   display: grid;
+  grid-template-columns: minmax(0, auto);
   place-items: center;
   margin-bottom: 10px;
   padding: 0;
@@ -523,6 +526,83 @@
 }
 .mr-ex.is-story.is-persoonlijk .mr-ex-text b {
   font-size: 9.5cqw;
+}
+/* Strak: a white area at the bottom with a short line in the brand colour. */
+.mr-ex.is-strak .mr-ex-text {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  justify-items: start;
+  gap: 4cqw;
+  padding: 6cqw 7cqw 7cqw;
+  background: #fff;
+}
+.mr-ex.is-strak:not(.is-email)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--mr-line);
+  border-radius: inherit;
+}
+.mr-ex.is-strak .mr-ex-text i {
+  width: 11cqw;
+  height: 1.2cqw;
+}
+.mr-ex.is-strak .mr-ex-text b {
+  font-size: 8cqw;
+  letter-spacing: -0.03em;
+}
+.mr-ex.is-story.is-strak .mr-ex-text {
+  bottom: 0;
+  padding-bottom: 20cqw;
+}
+.mr-ex.is-story.is-strak .mr-ex-text b {
+  font-size: 10.5cqw;
+}
+/* Feestelijk: large, in the middle. */
+.mr-ex.is-feestelijk .mr-ex-text {
+  color: #fff;
+  text-align: center;
+}
+.mr-ex.is-feestelijk .mr-ex-text b {
+  font-size: 9.5cqw;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.mr-ex.is-story.is-feestelijk .mr-ex-text b {
+  font-size: 14cqw;
+}
+/* Tip: a card at the top. */
+.mr-ex.is-tip .mr-ex-text {
+  top: 6cqw;
+  bottom: auto;
+  justify-items: start;
+  gap: 2.5cqw;
+  padding: 5cqw;
+  border-radius: 4cqw;
+  background: #fff;
+}
+.mr-ex.is-story.is-tip .mr-ex-text {
+  top: 14cqw;
+  padding: 7cqw;
+}
+.mr-ex.is-story.is-tip .mr-ex-text b {
+  font-size: 9.5cqw;
+}
+.mr-ex-tip {
+  padding: 1.2cqw 4cqw;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 5.2cqw;
+  font-weight: 700;
+}
+.is-email .mr-ex-tip {
+  padding: 2px 9px;
+  font-size: 11px;
+}
+.is-story .mr-ex-tip {
+  font-size: 7.5cqw;
 }
 .mr-ex.is-email {
   display: grid;
@@ -1426,21 +1506,26 @@
   .mr-shapes button {
     flex: 1;
   }
-  /* The next example shows a little, so it is clear there is more to swipe. */
+  /* Two next to each other: four of the six are in view right away. */
   .mr-styles {
-    grid-auto-columns: 74%;
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    gap: 12px;
-    margin-inline: -16px;
-    padding: 2px 16px 10px;
-    overflow-x: auto;
-    scroll-padding-inline: 16px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .mr-style {
-    scroll-snap-align: start;
+    padding: 6px 6px 12px;
+  }
+  .mr-style > .mr-tick {
+    top: 12px;
+    right: 12px;
+  }
+  .mr-styles:not(.is-post) .mr-style-pic {
+    padding: 8px;
+  }
+  .mr-style > strong {
+    font-size: 15px;
+  }
+  .mr-style > span:not(.mr-style-pic, .mr-tick) {
+    font-size: 13px;
   }
   .mr-photo-from > * {
     flex: 1 1 auto;

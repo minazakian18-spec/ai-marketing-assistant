@@ -113,6 +113,31 @@ test.describe("computer", () => {
   });
 });
 
+test("zes stijlen: elk voorbeeld past op het scherm en elke story ziet er anders uit", async ({ page, naar, verzonden }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await naar("/studio?kanaal=story&brief=Truffelweken");
+  await verder(page).click();
+  const stijlen = page.locator(".mr-style");
+  await expect(stijlen).toHaveCount(6);
+  await past(page);
+  await page.getByRole("radio", { name: /Strak/ }).click();
+  await expect(page.getByRole("heading", { name: "Foto en onderwerp" })).toBeVisible();
+  await verder(page).click();
+  await expect(page.locator(".mr-writing")).toHaveCount(0);
+  await page.getByRole("button", { name: "Aanpassen" }).click();
+  const beelden = new Set<string>();
+  const beeld = page.locator(".mr-card .pv-story img").first();
+  for (const naam of ["Strak", "Feestelijk", "Tip", "Sfeer", "Aanbieding", "Persoonlijk"]) {
+    const knop = page.getByRole("button", { name: naam, exact: true });
+    if ((await knop.getAttribute("aria-pressed")) !== "true") await knop.click();
+    await expect(knop).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => { const s = (await beeld.getAttribute("src")) || ""; return s.startsWith("data:") && !beelden.has(s); }).toBe(true);
+    beelden.add((await beeld.getAttribute("src"))!);
+  }
+  expect(beelden.size).toBe(6);
+  expect(verzonden.filter((v) => v.pad === "/api/generate/campaign").map((v) => JSON.parse(v.inhoud).style)).toEqual(["strak", "feestelijk", "tip", "sfeer", "aanbieding", "persoonlijk"]);
+});
+
 test.describe("testmodus", () => {
   test.use({ viewport: { width: 1440, height: 900 }, soort: "los" });
 

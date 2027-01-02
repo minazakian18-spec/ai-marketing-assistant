@@ -21,7 +21,15 @@ test("a style: own choice per part, the chosen one, or what fits the subject", (
   assert.equal(route.styleFor({ style: "sfeer", goal: "promo" }, "instagram"), "sfeer");
   assert.equal(route.styleFor({ style: "verras", goal: "promo" }), "aanbieding");
   assert.equal(route.styleFor({ style: "verras", goal: "behind" }), "persoonlijk");
+  assert.equal(route.styleFor({ style: "verras", goal: "event" }), "feestelijk");
+  assert.equal(route.styleFor({ style: "verras", goal: "product" }), "strak");
   assert.equal(route.styleFor({}), "sfeer");
+});
+
+test("six styles; each can be saved on a route", () => {
+  assert.deepEqual(route.ROUTE_STYLES.map((s) => s.id), [...route.ROUTE_STYLE_IDS]);
+  assert.equal(route.ROUTE_STYLES.length, 6);
+  for (const s of route.ROUTE_STYLES) assert.ok(route.routeValid(route.emptyRoute({ style: s.id, styles: { email: s.id } })), s.id);
 });
 
 test("the brief has only what the customer filled in", () => {
